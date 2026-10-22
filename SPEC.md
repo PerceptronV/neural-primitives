@@ -1,0 +1,1273 @@
+# Learned symbolic interfaces as an objective for fast learning
+
+*Research framework, three experimental programmes, and discussion record — 22 October 2026*
+
+## 1. Scope and central question
+
+Can a model turn its experience into a discrete interface through which independently initialised models learn useful behaviour more efficiently?
+
+The proposal is to optimise the interface for the learning curves of replacement learners. A successful encoder–decoder partnership is insufficient: the interface should remain useful when the original decoder is discarded. The main empirical questions are whether this pressure produces reusable structure, whether discreteness or sequential execution contributes, and whether the benefits extend to unseen combinations or genuinely new mechanisms.
+
+Three settings make different aspects of this question testable:
+
+| Setting | What the code describes | What a replacement learner learns |
+| --- | --- | --- |
+| Visual-exemplar object manipulation | The requested colour–size–shape category | Scene-conditioned joint actions using the goal code |
+| NLI extension | A transformation inferred from a specification of input–output examples | How to execute the generator's programs on query inputs |
+| NEO extension | A transformation inferred through interleaved proposal and execution | How to replay the resulting programs with an independently learned executor |
+
+The manipulation task uses a visual exemplar to encode intent and a separate scene image for action selection. The original strict image bottleneck is retained only as historical motivation; the current code describes the goal, not the complete scene.
+
+**Benchmark decision, 22 October 2026.** Both the NLI and NEO extensions will use the same two domains: sequence transformations and DeepCoder integer-list programs. Section 9.6 is the authoritative data and evaluation specification. NEO's original grid, arithmetic and image experiments remain background, not additional core benchmarks. Section 5 specifies visual-exemplar manipulation with a YAM arm in MuJoCo, four colours, four sizes and four shapes, including a held-out eight-category corner and an alphabet/length sweep. Physical dimensions and control settings remain to be calibrated.
+
+**Status.** This is an experimental framework, not a claim that its ingredients are novel. Statements about existing papers are cited. All experimental designs, proposed objectives and extensions below are proposals unless explicitly labelled as published results. No experiments have yet been run for this document. The code symbols have no supplied English meanings, operation labels or ground-truth program traces; the environment may nevertheless be generated using known factors or programs for evaluation.
+
+## 2. The scientific motivation and constraints we want to preserve
+
+The discussion began with three candidate properties of language: **discreteness, sequentiality and syntax**. The interest was not merely in giving a neural model another latent vector, but in whether a learned system of reusable expressions changes what the model can learn and generalise to.
+
+The initial cube example asked whether a robot trained on cubes varying in colour and size could discover its own categories, use combinations of those categories to control behaviour, and succeed on unseen combinations. The three desired properties were:
+
+1. The model discovers its own discrete abstraction while learning the task.
+2. The abstraction supports combinations.
+3. The invented interface contributes to generalisation, rather than merely naming clusters that already exist in a representation.
+
+The subsequent objections sharpened the claim:
+
+- **A discrete code is not automatically a language with useful syntax.** A decoder can treat an entire sequence as a lookup key.
+- **Successful task execution does not establish reusable semantics.** A code can exploit the peculiarities of its original interpreter.
+- **Categories alone are insufficient evidence.** Clustering in an autoencoder can arise without a useful system of compositional operations.
+- **An arbitrarily powerful interpreter weakens purely architectural distinctions.** Many apparent language interfaces can implement the same bounded input–output functions.
+- **A continuously embedded bank of discrete operations remains a discrete-choice system.** A continuous baseline should genuinely allow continuously varying controls, not simply soften a fixed operator choice.
+- **Learning a code and training another model on it already has precedents.** The scientific target must specify which subsequent learning is improved and why.
+- **Recombining supplied abstractions is not the core ambition.** The desired direction is learning useful operations or distinctions from experience. DreamCoder remains relevant, but its supplied executable starting primitives are a substantive difference [R13].
+- **No language-capable initial model is required.** Train the core models from random initialisation; any pretrained perception component belongs in a separately labelled condition.
+- **Avoid claiming that a handcrafted law has emerged when it was supplied as a loss.** Prefer broad behavioural tests and permit the learned representation to choose its own decomposition.
+
+The latest refinement makes the functional claim explicit: a language is valuable here if it makes a specified population of new learners learn faster. This does not settle whether it has human-like syntax, nor whether it enables reflective theory revision. Those need additional evidence.
+
+## 3. A general formalisation
+
+### 3.1 Separate the generator's evidence from the executor's input
+
+Let:
+
+- \(u\in\mathcal U\): information available to the interface generator;
+- \(v\in\mathcal V\): additional information independently available to the learner at execution;
+- \(y\in\mathcal Y\): desired output;
+- \(z\in\mathcal Z\): a message or program;
+- \(q_\phi(z\mid u)\): the learned generator;
+- \(p_\theta(y\mid v,z)\): the learner or interpreter.
+
+The prediction model is
+
+\[
+p_{\phi,\theta}(y\mid u,v)
+=\sum_{z\in\mathcal Z}q_\phi(z\mid u)p_\theta(y\mid v,z).
+\]
+
+For a hard deterministic interface this becomes
+
+\[
+z=G_\phi(u),\qquad \hat y=D_\theta(v,z).
+\]
+
+The strict factorisation is the special case \(\mathcal V=\{\varnothing\}\): all input-dependent information crosses the code. Conditional program execution retains a nontrivial query input \(v\).
+
+For a vocabulary \(\mathcal A\) with \(V\) symbols and fixed length \(L\), set \(\mathcal Z=\mathcal A^L\). Variable-length programs use \(\bigcup_{\ell=0}^{L_{\max}}\mathcal A^\ell\), with an explicit stopping convention. Distinguish program length \(L\), learner updates \(K\), and physical control timesteps \(t\).
+
+### 3.2 Specifications and task semantics
+
+Let a task \(\tau\) specify a function \(f_\tau:\mathcal X\to\mathcal Y\), or a stochastic conditional distribution. A specification can be a finite collection
+
+\[
+S_\tau=\{(x_j,f_\tau(x_j))\}_{j=1}^{n}.
+\]
+
+Its logical interpretation is the set of compatible functions:
+
+\[
+\llbracket S_\tau\rrbracket
+=\{f\in\mathcal F:\; f(x_j)=y_j\text{ for every }(x_j,y_j)\in S_\tau\}.
+\]
+
+An interpreter supplies semantics \(\mathcal I_\theta(z):\mathcal X\to\mathcal Y\). In the deterministic idealisation, fitting the specification requires
+
+\[
+\mathcal I_\theta(G_\phi(S_\tau))\in\llbracket S_\tau\rrbracket.
+\]
+
+But fitting \(S_\tau\) does not identify the intended function: several mechanisms can agree on a small specification. Generalisation must be tested on independent query examples and, where possible, designed disambiguating inputs. For noisy tasks replace exact satisfaction by likelihood or a tolerance criterion.
+
+The task-conditioned factorisation is therefore
+
+\[
+M(S,x)=D_\theta(x,G_\phi(S)),
+\]
+
+not generally \(M(x)=D(G(x))\). In the current manipulation task, \(u=I_{\mathrm{exemplar}}\), \(v=(I_{\mathrm{scene},t},q_t)\), and \(y=a^\star_{t:t+H-1}\), an action chunk under the architecture in Section 5.1.1. The earlier strict scene-image factorisation is a historical special case, not the selected task.
+
+### 3.3 A learner is more than its initial weights
+
+Sample a learner configuration
+
+\[
+\omega=(a,\theta_0,o,\eta,\xi)\sim P_{\mathrm{learner}},
+\]
+
+where \(a\) denotes architecture, \(\theta_0\) initial weights, \(o\) optimiser, \(\eta\) its settings and \(\xi\) training randomness. Initially vary random initialisation and minibatch order while keeping the other components controlled. Later test architecture and optimiser transfer.
+
+For an adaptation corpus \(\mathcal C^{\mathrm{adapt}}\), freeze \(\phi\) and update only the replacement learner:
+
+\[
+\theta_{k+1}
+=U_\omega\!\left(\theta_k,
+\nabla_{\theta_k}\mathcal L_{\mathrm{adapt}}(\theta_k;\phi,B_k)\right),
+\]
+
+\[
+\mathcal L_{\mathrm{adapt}}
+=\mathbb E_{(u,v,y)\in B_k,\;z\sim q_\phi(\cdot\mid u)}
+[-\log p_{\theta_k}(y\mid v,z)].
+\]
+
+This accommodates classification, regression, behaviour cloning, diffusion losses or policy optimisation by changing the inner loss and update operator. Initialisation includes token embeddings and optimiser state; do not silently inherit the original interpreter's symbol embeddings in a from-scratch condition.
+
+**Important correction to an overly simple per-task formulation:** a fresh program interpreter should normally learn across *many* task codes within its adaptation corpus. Training a powerful learner on only one task permits it to ignore a constant program and put that task into its weights. Present different codes on overlapping query-input distributions, and test code removal or swapping. A separate experiment can study acquiring one new mechanism after learning a base language.
+
+### 3.4 The outer objective explicitly rewards a learning curve
+
+Let \(\mathcal C=(\mathcal C^{\mathrm{adapt}},\mathcal C^{\mathrm{query}})\) be a sampled learning problem, potentially containing many task specifications. Define a non-negative task loss \(\mathcal R_Q(\theta;\phi,\mathcal C)\) on query data unavailable to the inner learner's updates. The objective is
+
+\[
+\boxed{
+\min_\phi\;
+\mathcal J(\phi)
+=\mathbb E_{\mathcal C,\omega}
+\left[
+\sum_{k\in\mathcal B}w_k
+\mathcal R_Q(\theta_k(\phi,\mathcal C,\omega);\phi,\mathcal C)
+\right]
++\lambda\Omega(\phi).
+}
+\]
+
+Here \(w_k\geq0\), \(\sum_kw_k=1\); \(\mathcal B\) is a declared set of training checkpoints. \(\Omega\) is optional channel cost, such as expected message length. It is not a compositionality score and is not required for the core test.
+
+The endpoint version sets all weight on a small budget \(K\). The learning-curve version rewards useful performance throughout acquisition. A third option is the budget needed to attain a prespecified success level, with explicit censoring or penalty for learners that never attain it.
+
+The source of fast-learning pressure is **performance under a limited learning budget**, not the word ‘validation’. A generator rewarded only with its mature, co-adapted decoder is optimising a partnership. A generator rewarded through independently trained replacement decoders is optimising an interface relative to a learner distribution.
+
+Do not equate these budgets:
+
+| Budget | What the experiment establishes |
+| --- | --- |
+| Number of distinct labelled examples or demonstrations | Sample efficiency |
+| Number of updates at fixed batch size | Optimisation efficiency |
+| Measured compute, including encoding and program execution | Computational efficiency |
+| Measured elapsed time on specified hardware | Practical learning speed |
+
+Report the full learning curve, initial performance and late performance. An area-under-curve gain alone does not distinguish a higher ceiling from faster convergence to the same ceiling. Avoid using raw improvement from step zero as the only reward: it could reward making initial performance deliberately poor.
+
+This is related to meta-learning, but the principal outer variable is the **interface**, rather than only the learner's starting weights. MAML optimises an initialisation for adaptation [R6]; our primary condition samples fresh initialisations and optimises \(\phi\).
+
+### 3.5 Random initialisation and data separation
+
+The user's correction is essential: every outer evaluation should sample multiple learner initialisations, and fresh seeds should enter across outer iterations. A fixed set of seeds can itself become something the generator overfits to.
+
+For comparing candidate interfaces, including final comparisons across training regimes, use common random numbers: the same independently sampled seed set, data order and tasks for all candidates in that comparison. The learners differ across replicates, while candidate scores are paired within a replicate. This controls noise without selecting one privileged initialisation.
+
+Use three levels of separation:
+
+1. **Within a task:** specification examples, inner-training targets and query targets have distinct roles. No query target is supplied to the generator for that query.
+2. **Within outer optimisation:** sample acquisition corpora and query episodes from the allowed outer-training distribution. These query episodes are training signals for \(\phi\), even though they are held out from the inner learner.
+3. **Final assessment:** reserve unseen learner seeds, task identities/combinations, scenes and designated distribution shifts. Use a separate development split for choosing budgets and hyperparameters.
+
+Maintain strict combinations that no outer update or hyperparameter choice sees. If examples from an ‘OOD’ combination influence the outer reward, that combination is no longer held out from the full system.
+
+### 3.6 What freezes and what is permitted to adapt
+
+In Stage 2 acquisition measurements and Stage 4 inner trials, hold the generator parameters, vocabulary identities, tokenisation policy and any producer-side reference model fixed throughout each replacement-learner run. Only the declared consumer learns within that run. Preserve computational dependencies for Stage 4 meta-gradients; fully detach the producer for final evaluation. Stage 3 reset-only training is deliberately different: the producer continues to co-adapt during each consumer lifetime, and its frozen snapshots are evaluated using Stage 2. These regimes must not be conflated.
+
+Three different studies should not be conflated:
+
+- **Interface acquisition:** learn to interpret a frozen language from scratch.
+- **Task induction:** infer a program for a new task using an already trained interpreter.
+- **Mechanism acquisition:** learn a genuinely new operation after acquiring a base repertoire.
+
+The first is the main new objective in this document. The second is part of the functional evaluation. The third preserves the broader cumulative-learning ambition, but requires its own adaptation protocol.
+
+## 4. How to optimise the framework
+
+### 4.1 Differentiating through the inner learner
+
+For differentiable inner updates, backpropagate the query objective through the \(K\) updates. The chain includes how changing the code changes the learner's training gradients. The query generator also contributes a direct dependency where it produces query-side codes.
+
+A discrete channel requires an estimator: relaxed categorical variables, straight-through estimators, or score-function gradients. Relaxations and straight-through updates are not exact derivatives of hard discrete execution. Evaluate actual hard token transmission separately; otherwise probability vectors can carry information beyond the declared finite channel. Short unrolls are a sensible initial implementation, with memory and truncation bias reported. MAML supplies an optimisation precedent, not a result about emergent languages [R6].
+
+### 4.2 Black-box outer optimisation
+
+Let \(C\) denote all sampled messages that influence the replacement learner and its evaluated predictions, including query messages if sampled. If \(\phi\) affects the score only through \(C\), then
+
+\[
+\nabla_\phi\mathbb E_{C\sim p_\phi}[R(C)]
+=\mathbb E[(R(C)-b)\nabla_\phi\log p_\phi(C)].
+\]
+
+This allows the entire training run to be treated as a black box. If parameters also affect reward through a shared encoder or executor outside the sampled messages, this expression is incomplete: include those dependencies or freeze those components.
+
+PPO is one possible outer policy-gradient optimiser [R8], not a synonym for this score-function identity. An implementation must define message-generation actions, conditioning information, rollout boundaries and delayed rewards. Do not treat each message as having an independent reward when its consequence is mediated by the learner's accumulated training. Deterministic generators can instead be searched by parameter perturbation and selection, or trained with a relaxed estimator.
+
+The method need not backpropagate through a simulator or through inner optimisation. It still pays for training replacement learners, and a single delayed score over a long training history can have high variance. Training is not inherently non-differentiable; treating it as a black box is a design choice.
+
+### 4.3 Reset training and iterated learning are indispensable comparisons
+
+Li and Bowling periodically replace listeners with randomly initialised listeners while continuing speaker learning. They evaluate subsequent teaching speed and language structure. They also test listener populations; larger populations do not uniformly strengthen the effect, and reset scheduling matters [R3]. This is a particularly close, simpler baseline for our explicit outer objective.
+
+Ren et al. alternate limited imitation of a previous speaker's language, listener preparation, communication-game training and transmission to a new generation. Their agents use attribute-based object representations. They do not optimise an outer PPO reward through the training of the next generation; transmission supplies an indirect learning pressure [R4].
+
+Chaabouni et al. distinguish compositionality, generalisation and transmission, finding that compositionality can aid learning by new receivers without being necessary for the original agents' generalisation [R5]. Thus replacement-learner performance and OOD execution need separate measurements.
+
+### 4.4 EMA and inherited learners
+
+An optional inherited-prior condition starts local learners from a common checkpoint \(\bar\theta\), adapts them, then interpolates:
+
+\[
+\bar\theta\leftarrow(1-\beta)\bar\theta+
+\beta\frac1m\sum_{j=1}^{m}\theta_j^K.
+\]
+
+This resembles the batched Reptile update [R7]. It develops a useful starting point; it does not itself supply a gradient for language learnability. Keep the checkpoint fixed during a comparison batch and update it afterwards.
+
+This condition measures acquisition from an inherited prior. It cannot replace the independent-from-scratch condition. Small perturbations of a common EMA checkpoint also do not sample the same population as independent random initialisations. Averaging independently initialised learners is particularly problematic because their internal coordinates need not align.
+
+Generator EMA is another possible stabiliser. It smooths the generator trajectory; it is not evidence that the resulting code is easier to learn. Report which parameters are averaged and which checkpoints generate training and evaluation messages.
+
+### 4.5 Population search, selection and averaging
+
+The proposed population variant maintains pairs \((\phi_i,\theta_i)\), permits local co-adaptation, and selects successful generators. Selection should use replacement-learner fitness, not only each generator's resident partner. Copy successful pairs to preserve viable partnerships while exploring new data orders, hyperparameters or controlled perturbations.
+
+PBT supplies a precedent for copying stronger models and varying hyperparameters [R9]. Model soups support weight averaging among compatible descendants of a shared pretrained model [R10]. DiLoCo supports local training followed by aggregation of parameter changes [R11]. None establishes that independently invented symbol systems can be averaged successfully.
+
+For example, two equally capable pairs can assign opposite meanings to symbols A and B. Their averaged weights can destroy both conventions. Averaging both generator and learner is not generally equivalent to ensembling their composed predictions. Distillation from several generators also requires care: incompatible symbol labels cannot simply be pooled as if they agree.
+
+Test copy-and-perturb first. Treat averaging recent descendants of a shared checkpoint as an ablation, with immediate post-merge performance measured before repair training. Preserve multiple lineages to avoid conflating population search with repeated collapse to one individual.
+
+Population communication also has relevant precedents beyond PBT: L2C learns adaptation across communication partners [R25], dynamic population meta-learning studies evolving partner populations with natural-language grounding [R26], and population heterogeneity can change emergent structure [R27]. These motivate controls; they do not imply that a larger population automatically solves our objective.
+
+## 5. Application A: visual-exemplar object manipulation
+
+### 5.1 Confirmed task and information flow
+
+The task now supersedes the initial strict scene-to-action proposal. In MuJoCo, a YAM arm must select and lift the object specified by an independently rendered visual exemplar, among distractors. Objects vary over four colours, four physical sizes and four shapes: sphere, tetrahedron, cube and octahedron. There are \(4^3=64\) target categories.
+
+\[
+z=E_\phi(I_{\mathrm{exemplar}})\in\mathcal A^L,\qquad
+\widehat{\mathbf a}_t=\pi_\theta(I_{\mathrm{scene},t},q_t,z)\in\mathbb R^{H\times7}.
+\]
+
+The scene image bypasses the goal bottleneck by design. The code need only preserve the requested object category; it need not encode its current position. The initial architecture includes joint positions and gripper state \(q_t\) as an explicit implementation default (Section 5.1.1). Freeze the exemplar code throughout a rollout. No exemplar features, hidden vectors or continuous residuals reach the policy alongside the code.
+
+Here the policy predicts a normalised action chunk; its initial execution window is denormalised and sent to the controller (Sections 5.1.1 and 5.4).
+
+A finite goal code does not restrict the policy to finitely many joint commands: continuously varying scene and robot observations remain available. The earlier finite-output argument applied to a strict code-only decoder and is not a limitation of this conditional architecture.
+
+**Confirmed size definition:** physical size is the circumscribed diameter, defined as the diameter of the smallest enclosing sphere. Each of the four size levels uses the same diameter across spheres, regular tetrahedra, cubes and regular octahedra. The four numerical diameters remain to be chosen within the gripper's feasible range.
+
+Render exemplars with fixed physical camera scale so size remains visible. Do not resize every object to the same bounding box. Pose, lighting and background can vary independently of the scene, while preserving enough evidence for category identification. Equal circumscribed diameter does not imply equal volume, projected area or required gripper opening; validate grasp feasibility separately for each shape–size pair.
+
+I2RT supplies MuJoCo models and joint-position control for YAM [R35]. Pin the selected arm/gripper model and simulator versions when implementing; a source reference is not a verified grasping environment.
+
+### 5.1.1 CNN producer and ACT-style consumer
+
+The user's architectural starting point is CNNs and Action Chunking Transformers (ACT). The following dimensions and control settings are initial implementation defaults, rather than empirically validated hyperparameters. Train both visual networks from random initialisation; do not supply pretrained language or category labels.
+
+| Component | Initial specification | Ownership |
+| --- | --- | --- |
+| Exemplar CNN | RGB 128×128; four 3×3 convolutions, stride 2, padding 1, channels 32/64/128/256; each followed by GroupNorm (8 groups) and GELU | Producer |
+| Goal head | Adaptive average pooling to 4×4; flatten; MLP 4,096→256→\(L V\), GELU between linear layers; reshape to \(L\times V\) logits | Producer |
+| Discrete channel | \(L\) categorical slots, \(V\) symbols per slot; hard forward values; no predefined colour/size/shape slots | Interface |
+| Scene CNN | Separate CNN with the same convolutional specification; preserve the 8×8 feature grid as 64 tokens of width 256, with 2D positional encodings | Consumer |
+| Goal embedding | Shared \(V\times256\) symbol table plus learned slot-position embeddings; append the resulting \(L\) tokens to scene tokens | Consumer |
+| Robot state | Six measured joint positions and measured gripper opening, normalised using training statistics and linearly projected to one 256-dimensional token | Consumer |
+| ACT-style policy | Transformer encoder: 4 layers; decoder: 4 layers; width 256, 8 attention heads, feedforward width 1,024, dropout 0.1; token-type embeddings distinguish scene, goal and robot state | Consumer |
+| Action output | \(H=20\) learned temporal queries cross-attend to encoded observations/goals; linear head produces \(H\times7\) normalised joint-position/gripper targets | Consumer |
+
+Use one fixed scene camera initially. The exemplar remains at a fixed physical rendering scale before resizing the full camera frame to the network resolution. Do not tightly crop and normalise each object's apparent size. The two CNNs share their architecture, **not their weights**: producer–consumer weight sharing would compromise the fresh-consumer experiment.
+
+Initial control default: commands at 20 Hz; predict a one-second chunk, execute its first five commands (0.25 seconds), then reobserve and replan. MuJoCo physics runs at a separately calibrated finer timestep. Hold the goal code constant throughout the rollout. Do not initially use temporal ensembling or observation history; add either only as a declared, matched change across conditions. Verify that the chosen control rate, gains and chunk execution window support reliable expert and student grasps.
+
+ACT originally trains a conditional variational autoencoder (CVAE): an action-sequence encoder supplies a continuous style latent during training; inference uses a zero prior-mean latent [R38]. **Our primary architecture is a deterministic ACT-style variant, omitting that posterior encoder and style latent.** Because demonstrated actions reveal the intended object, a training-time action-derived latent could carry goal information and reduce pressure to use our discrete channel. This is a possible confound, not a claim that the original ACT necessarily ignores conditioning. An otherwise matched CVAE-ACT variant is a separate ablation, evaluated with its inference-time prior convention. The goal code is not ACT's original style latent.
+
+Implementation pointers: the [ACT project](https://tonyzhaozh.github.io/aloha/), paper and [official repository](https://github.com/tonyzhaozh/act) [R38]. Inspected snapshot: `742c753c0d4a5d87076c8f69e5628c79a8cc5488`. Relevant files are [`detr/models/detr_vae.py`](https://github.com/tonyzhaozh/act/blob/742c753c0d4a5d87076c8f69e5628c79a8cc5488/detr/models/detr_vae.py) for the action queries, posterior and policy; [`detr/models/backbone.py`](https://github.com/tonyzhaozh/act/blob/742c753c0d4a5d87076c8f69e5628c79a8cc5488/detr/models/backbone.py) for visual features; [`detr/models/transformer.py`](https://github.com/tonyzhaozh/act/blob/742c753c0d4a5d87076c8f69e5628c79a8cc5488/detr/models/transformer.py) for attention; and [`policy.py`](https://github.com/tonyzhaozh/act/blob/742c753c0d4a5d87076c8f69e5628c79a8cc5488/policy.py) for masked L1 and KL losses. Our single-arm dimensions, small CNNs, discrete conditioning and omission of the CVAE require explicit changes; this is not an unmodified run of the released bimanual implementation.
+
+### 5.1.2 Gradients through the goal bottleneck
+
+Start with a **categorical straight-through estimator (STE)**. For slot \(\ell\), let \(r_\ell\in\mathbb R^V\) be producer logits, \(p_\ell=\operatorname{softmax}(r_\ell/\tau)\), and \(h_\ell=\operatorname{onehot}(\arg\max_v r_{\ell v})\). Define
+
+\[
+\widetilde z_\ell
+=p_\ell+\operatorname{stopgrad}(h_\ell-p_\ell),
+\qquad
+e_\ell=\widetilde z_\ell W_\theta+b_{\theta,\ell}.
+\]
+
+Forward execution uses exactly one symbol embedding; backward differentiation substitutes the softmax derivative for the unavailable argmax derivative. This is a biased surrogate gradient, not differentiation of the true hard categorical objective. The consumer owns both the symbol table \(W_\theta\) and slot-position embeddings \(b_{\theta,\ell}\); reset them with each fresh consumer.
+
+Minimal implementation:
+
+```python
+p = torch.softmax(logits / temperature, dim=-1)  # [batch, L, V]
+hard = F.one_hot(logits.argmax(-1), num_classes=V).to(p.dtype)
+z_st = hard - p.detach() + p
+goal_tokens = z_st @ symbol_embeddings + slot_embeddings
+```
+
+Use the matrix product during training: computing integer argmax indices and passing only those through an embedding lookup would disconnect the producer gradient. At evaluation, integer lookup is equivalent to the hard forward pass. No soft probabilities, logits or continuous exemplar features are supplied as additional policy inputs.
+
+Begin with deterministic STE at \(\tau=1\). A declared temperature sweep or schedule to 0.5 may be tested; temperature changes the backward surrogate, not the deterministic hard argmax. Optional exploration ablation: add independent Gumbel noise to logits and apply hard-forward/soft-backward Gumbel–Softmax [R39]. Remove sampling noise for deterministic evaluation, and measure the resulting train–test discrepancy. Deterministic STE without noise should not be described as stochastic Gumbel–Softmax.
+
+The task-only joint baseline backpropagates the behavioural-cloning loss through the policy and this surrogate into the exemplar producer. **STE alone supplies no fast-learning objective.** For the meta-trained condition, initialise each consumer independently and optimise query losses after prescribed inner learning steps. A differentiable implementation must retain the dependence of those inner updates on producer-generated codes; use functional unrolled updates with the required higher-order derivatives. With hard-forward STE, these remain surrogate meta-gradients; retaining the full unroll does not make them exact gradients of the hard discrete objective. Merely backpropagating a final query loss through a detached, already-trained consumer omits the effect of the producer on how that consumer learned.
+
+“Freeze the producer within an acquisition trial” means that its parameter values are not updated by inner optimisation; its computational dependence must remain available when computing the outer gradient. For final evaluation, freeze and detach the producer completely, train fresh consumers on hard codes, and measure acquisition curves and closed-loop performance. If unrolling the visual policy is too costly, use a separately specified truncated/approximate meta-gradient or black-box outer estimator; report that approximation and its budget. A nondifferentiable rollout-success outer reward cannot be differentiated by STE alone.
+
+Monitor per-slot symbol usage, full-code collisions, exemplar-augmentation agreement, goal-swap behaviour and acquisition curves. Do not silently add factor supervision or usage-balancing penalties: these introduce additional objectives. Hard forward communication prevents a soft-valued side channel, but neither STE nor \(4^3\) capacity guarantees compositional semantics.
+
+
+
+### 5.2 Object factors and the held-out corner
+
+Index colour, size and shape by \(c,s,h\in\{0,1,2,3\}\). Interpret the user's “2×2 corner” in this three-dimensional space as a **2×2×2 block**, holding out eight conjunctions:
+
+\[
+\mathcal T_{\mathrm{OOD}}
+=\{2,3\}\times\{2,3\}\times\{2,3\},\qquad
+\mathcal T_{\mathrm{train}}
+=\{0,1,2,3\}^3\setminus\mathcal T_{\mathrm{OOD}}.
+\]
+
+Thus 56 categories are available for training and eight reserved for OOD. Fix and record the mapping of indices to actual colours/shapes before experiments. “Corner” is a bookkeeping metaphor for categorical axes, not an intrinsic ordering of shapes or colours.
+
+The three complete factor lines through the reference category \((0,0,0)\) are
+
+\[
+\{(c,0,0)\}_c,\quad \{(0,s,0)\}_s,\quad \{(0,0,h)\}_h.
+\]
+
+Their union contains ten categories, all included in training. The other 46 training categories supply combinations. Every individual factor value and every pairwise conjunction occurs in training; only the eight designated triple conjunctions are absent. Sample all 56 training targets uniformly initially. The axis categories are guaranteed coverage, not a supplied interpretation of latent slots. A separate axis-oversampling/curriculum ablation can study their influence.
+
+This is the dense split corresponding to the user's suggestion. A sparse training design containing only the factor lines and a few combinations would pose a different, harder problem and must specify which additional categories it includes.
+
+Use fresh scenes and exemplars of the 56 categories for validation and ID tests. Keep all eight OOD categories out of model selection and outer rewards. Do not remove a second block for validation without changing the declared training-category count. Repeat the full experiment with alternative predeclared corner assignments to check that results do not depend on holding out unusually easy colours or difficult shapes.
+
+Coverage makes compositional learning possible; it does not ensure the learner identifies our three factors. That remains an empirical question.
+
+### 5.3 Scene sampling, quantities and unambiguous intent
+
+Randomise object positions, pairwise arrangements, valid resting orientations, distances from the arm and distractor count. Sample physically stable, non-overlapping placements, then allow physics to settle before taking observations. Keep target location and reach difficulty balanced across categories. Do not use object-generation order, segmentation IDs, camera centring or target-specific rendering as hidden cues.
+
+Every scene contains **exactly one object matching all three target attributes**. Repeated attributes and repeated non-target categories are allowed. No second object with the target's full colour–size–shape triple is allowed.
+
+Recommended initial quantity distribution: 2–8 objects uniformly, including the target. For half of scenes with at least four objects, insert three hard distractors:
+
+- same size and shape, different colour;
+- same colour and shape, different size;
+- same colour and size, different shape.
+
+Choose valid categories from the permitted split and sample remaining distractors randomly. Balance the one-factor alternatives for scenes with fewer objects. Reject scenes with infeasible placement and record rejection rates by category/count. These counts and proportions are proposed defaults rather than user-specified numbers.
+
+Reuse some scene layouts with different exemplar goals and corresponding expert trajectories, using only categories unique in that scene as targets. This tests whether changing the code actually changes the selected object.
+
+**Strict composition protocol:** held-out triples appear nowhere in training or validation—not as exemplars, targets or distractors. Primary OOD scenes contain one held-out target and training-category distractors. Add a harder OOD test with other held-out categories as distractors, while retaining a unique target. A separate exposure-control condition may show held-out categories as training distractors but never request them; label it as novel-goal generalisation with prior visual exposure.
+
+Use the same quantity/placement distribution for the primary composition comparison. Test unseen counts, denser clutter, camera shifts and workspace extrapolation separately so they do not confound composition. Partition by complete scene/trajectory family, including all paired goals and render variants, rather than randomly splitting individual video frames.
+
+### 5.4 Demonstrations and behavioural cloning
+
+The proposed first training method is behavioural cloning from a scripted expert. The expert may use true object identities, poses and sizes; the learned networks may not. Generate approach, grasp, close and lift motions using IK and collision checks, execute them through MuJoCo actuators/contact dynamics, and verify successful lifting. An IK solution or a teleported object is not a successful physical demonstration.
+
+For polyhedra, grasp choice must account for the actual settled pose. Validate the expert independently for every shape–size pair before interpreting student failures. Record expert failures and filtering rates rather than silently obtaining an easy subset. Use consistent grasp/IK conventions where possible to avoid averaging incompatible valid trajectories. Begin with accessible separated objects; increase clutter after establishing reliable demonstrations.
+
+The policy predicts chunks of six desired joint positions plus gripper opening. Section 5.1.1 fixes the initial architecture, 20 Hz command rate, 20-step prediction horizon and five-step execution window. Control gains and success thresholds still require calibration. Do not provide expert phase labels to the policy.
+
+The dataset contains \((I_{\mathrm{exemplar}},I_{\mathrm{scene},t},q_t,a^\star_{t:t+H-1},m_t)\), where \(m_{t,h}\) marks valid, non-padded actions near trajectory ends. Use a masked L1 behavioural-cloning objective, following ACT's reconstruction-loss choice [R38], with each action coordinate normalised using training-set statistics:
+
+\[
+\mathcal L_{\mathrm{BC}}(\phi,\theta)=
+\mathbb E_{\mathcal D}\left[
+\frac{\sum_{h=0}^{H-1}m_{t,h}\sum_{j=1}^{7}
+|\widehat a_{t,h,j}-\overline a^\star_{t+h,j}|}
+{7\sum_{h=0}^{H-1}m_{t,h}}
+\right],\qquad
+\widehat a_t=\pi_\theta(I_{\mathrm{scene},t},q_t,E_\phi(I_{\mathrm{exemplar}})).
+\]
+
+The bar denotes normalised demonstration commands; denormalise predictions before execution. Only sample chunks with at least one valid action. The primary deterministic policy has no CVAE KL term. A distributional/CVAE variant must be declared separately, including its training-time information paths and inference convention (Section 5.1.1).
+
+Fresh consumer policies train across many goals. Under the outer objective, hold the entire exemplar producer's parameter values fixed within each acquisition trial and reinitialise all consumer parameters: scene CNN, token embeddings, state projections, Transformer and action head. Preserve the producer's computational dependence for meta-gradients during outer training; detach it for final acquisition evaluation (Section 5.1.2).
+
+Held-out BC loss supplies a cheap outer learning-curve signal; final evaluation measures closed-loop correct-object lift/retention. Also report wrong-object pickup, grasp failure after correct selection, and failure by shape/size/count. If off-demonstration states dominate errors, introduce a separately budgeted DAgger-style condition using the expert to label learner-visited states [R36]. Apply equal expert-interaction budgets across methods.
+
+### 5.5 Alphabet and program-length sweep
+
+The main sweep is \(V=|\mathcal A|\in\{4,8,16\}\) crossed with fixed \(L\in\{3,4,6\}\). This includes the user's requested smallest setting \(V=4,L=3\).
+
+| Alphabet \(V\) | Length \(L\) | Possible codes \(V^L\) | Maximum fixed-length capacity |
+| --- | --- | ---: | ---: |
+| 4 | 3 | 64 | 6 bits |
+| 4 | 4 | 256 | 8 bits |
+| 4 | 6 | 4,096 | 12 bits |
+| 8 | 3 | 512 | 9 bits |
+| 8 | 4 | 4,096 | 12 bits |
+| 8 | 6 | 262,144 | 18 bits |
+| 16 | 3 | 4,096 | 12 bits |
+| 16 | 4 | 65,536 | 16 bits |
+| 16 | 6 | 16,777,216 | 24 bits |
+
+At \(V=4,L=3\), the channel has exactly enough distinct messages to identify 64 categories. This counting argument assumes every pair of categories may need distinguishing when co-present in a scene and the code is the only goal information; it does not require all 64 objects to appear simultaneously. It concerns representational capacity, not guaranteed learnability or a lower bound on observed success under a restricted scene sampler.
+
+Do not assign the three slots to colour, size and shape. A successful model could use a holistic permutation of 64 codewords. Analyse invariance across exemplar renderings, collisions between categories, factor predictability and counterfactual slot/subsequence edits. Choose any slot-to-factor analysis on training/development categories and freeze it before OOD evaluation. Six-bit capacity can permit factorisation but does not enforce it.
+
+The codes are fixed length and hard at evaluation. No confidence vector, timing, variable stopping length or residual embedding supplies extra goal information. At minimum capacity, nuisance invariance may be particularly important: redundant codes for different views of one category consume distinctions needed elsewhere.
+
+The 12-bit conditions \((4,6),(8,4),(16,3)\) compare tokenisation choices at equal code capacity. Optional additional 6-bit controls \((8,2)\) and \((64,1)\) compare the minimal condition with shorter or holistic codes; these are separately labelled controls outside the primary length range. Include an oracle factor code only as a privileged diagnostic ceiling.
+
+A static goal sequence is not automatically an executable program. Compare whole-code conditioning and recurrent code consumption separately; do not claim procedural syntax solely because the goal has several tokens.
+
+### 5.6 Evaluation suite and baselines
+
+Follow the shared five-stage progression in Section 9.0. The suite below specifies measurements and follow-up analyses, not their execution order.
+
+| Experiment | Protocol | Main interpretation |
+| --- | --- | --- |
+| C1: Policy acquisition | Frozen exemplar encoder; independently initialised policies; matched demonstrations | Learning curves for action prediction and closed-loop success |
+| C2: Held-out corner | Eight unseen triples, with known individual values and pairings | Zero-demonstration goal composition given a visual exemplar |
+| C3: Scene variation | New layouts, orientations and counts; extrapolation separately | Scene grounding versus goal-code invariance |
+| C4: Intent intervention | Same scene, different exemplars; hard distractors | Whether the goal code causes appropriate target changes |
+| C5: Code structure | Swap slots/subsequences; remove/shuffle codes; compare exemplar views | Systematic reuse beyond holistic category IDs |
+| C6: Capacity sweep | Nine primary settings above plus matched-capacity controls | Role of bitrate, alphabet and sequence length |
+| C7: New consumer | Change policy family; optionally robot embodiment with new demonstrations | Portability beyond one co-adapted policy |
+| C8: New distinction | Introduce a new relevant factor or manipulation requirement | Whether the frozen goal code discarded needed information |
+
+Primary controls: direct exemplar-conditioned policy; jointly trained discrete goal code; consumer-reset training; explicit acquisition objective; equally optimised continuous goal code; frozen generic/VQ representation; oracle category/factor input. Match scene access, demonstrations and consumer initialisation policy. Frozen shared scene perception is a separate condition, not complete consumer replacement.
+
+**Required task-only joint baseline (C-Joint).** Jointly optimise the exemplar encoder and one persistent scene-conditioned policy using the demonstration action loss in Section 5.4. Do not reset the policy or reward acquisition by replacement policies during training. Select checkpoints using resident-policy ID validation performance, then freeze the exemplar encoder and evaluate both the resident policy and fresh policies trained under the common acquisition protocol. Report resident and replacement closed-loop success on the same ID/OOD scenes. Run this baseline at every primary alphabet/length setting; it isolates the fast-learning objective from simply learning a useful goal code. Section 9.0, Stage 2 defines the common comparison rules.
+
+A new exemplar of a held-out category is goal input, not a demonstration of how to manipulate it. Call C2 generalisation without action demonstrations for that conjunction, not learning without any information about the goal.
+
+COIN is the user's and co-authors' unpublished internal work, not public prior art [R12]. Its demonstration-conditioned concepts remain a useful comparator, but the primary interface here is explicitly a visual exemplar. Do not silently equate the two evidence modalities.
+
+### 5.7 Decisions still needed before implementation
+
+The factor counts, shapes, circumscribed-diameter size metric, exemplar goal interface, MuJoCo/YAM setting, scene variation and code sweep are specified. Sections 5.1.1–5.1.2 now set CNN/ACT-style architecture defaults, proprioceptive inputs, discrete-channel gradients, input resolution and initial control/chunk settings. Remaining physical settings are the four numerical diameters; four colours; exact arm/gripper revision; camera geometry and rendering; actuator gains; success thresholds; and demonstration counts. Validate the proposed control/chunk defaults against expert grasp feasibility before locking the experimental configuration.
+
+**Discussion preserved.** The original image-to-code-to-joints factorisation motivated the investigation. The user subsequently clarified that the exemplar image expresses intent while a separate scene image conditions the policy, and expanded the cube task to four shapes and three factors. Earlier strict-bottleneck ideas remain historical alternatives, not the current experimental architecture.
+
+
+
+## 6. Application B: NLI
+
+### 6.1 Existing method: concise factual anchor
+
+NLI induces a program from grouped input–output examples. Pairwise Transformer representations are mean-pooled by program position, then mapped to relaxed categorical tokens. A shared executor applies tokens sequentially, re-embedding intermediate categorical output distributions; a skip token permits no-ops. Training combines leave-one-out output likelihood with token-reuse regularisation. Test-time search optimises relaxed programs through the interpreter. Its custom OOD results improve markedly with gradient search: encoder-only scores are 0, 0 and 0.17, versus 0.99, 1 and 0.91 with search. It also evaluates DeepCoder. These are results for the learned interpreter, not replacement-interpreter acquisition [R1].
+
+The pooling is over evidence representations, not arithmetic averaging of candidate programs. The practical inductor has fixed slots, while recurrent execution and search permit other lengths. Soft test-time programs require separate hard-discretisation checks [R1].
+
+#### 6.1.1 Full method and implementation references
+
+This document gives a research-level summary, **not a complete implementation specification**. Use [R1], [full PDF, pinned v1](https://arxiv.org/pdf/2604.18907v1), and [HTML, pinned v1](https://arxiv.org/html/2604.18907v1) for the original method:
+
+| Implementation question | Exact paper location |
+| --- | --- |
+| Evidence, query and prediction interface | Section 2 |
+| Training objective | Section 3.1, Equations 1–3 |
+| Pair encoder, pooling, categorical program | Section 3.2 |
+| Recurrent interpreter and skip behaviour | Section 3.3, Algorithm 1 |
+| Gradient-based program search | Section 3.4 |
+| Model, optimisation and search settings | Appendix C, Table 4 |
+| Temperature ablation | Appendix D |
+| Optional source-program supervision | Appendix E |
+| Token-reuse regularisation details | Appendix H |
+
+**Code status, checked 22 October 2026:** no official NLI implementation repository was verified in this search. The [OpenReview record](https://openreview.net/forum?id=NAORIWBaoO) is another publication entry point, not a verified code directory. Do not treat [clement-bonnet/lpn](https://github.com/clement-bonnet/lpn) as NLI: it implements the related *Searching Latent Program Spaces* model. Likewise, ExeDec in Section 9.6 supplies the benchmark, not the NLI architecture.
+
+Until original code is obtained, label our implementation a **paper-based reimplementation** and record unresolved choices and deviations. The hard-channel, workspace and acquisition changes in this proposal are extensions, not claimed published defaults. No NLI source-directory or checkpoint availability is assumed.
+
+
+
+### 6.2 Proposed extension: optimise the portability of the program interface
+
+The generator sees \(u=S_\tau\), the consumer sees \(v=x\), and the target is \(y=f_\tau(x)\). Our proposed consumer family is
+
+\[
+s_0=H_{\theta}(x),\qquad
+s_\ell=F_\theta(s_{\ell-1},z_\ell),\qquad
+\hat y=O_\theta(s_L).
+\]
+
+This schematic defines the experimental family, not a substitute for reproducing the published implementation. Use both a faithful categorical-state implementation and a separately labelled unconstrained latent-workspace variant.
+
+An outer episode freezes the inductor and generates codes for many specifications. An independently initialised interpreter learns from records \((x,z_\tau,y)\) spanning multiple transformations. It receives neither the specification nor the ground-truth source program. Token embeddings, shared executor and output mapping are reinitialised in the complete-replacement condition.
+
+Evaluate two transfer stages:
+
+1. **Learn the language:** measure how rapidly the interpreter learns executions of codes for an acquisition set of tasks.
+2. **Use the learned language:** freeze that interpreter; generate codes from support examples of held-out task combinations; measure query execution with no interpreter weight updates.
+
+The outer objective can include both stages, but final task combinations remain outside outer training. Report acquisition of familiar task meanings and transfer to unfamiliar compositions separately. Otherwise an apparent OOD learning-curve gain may reflect direct exposure to the nominal test tasks.
+
+### 6.3 Keep language learning separate from program search
+
+First evaluate feed-forward induction without search. Then permit a fixed budget of support-only program refinement using the replacement interpreter. Search changes the candidate program, not the frozen generator parameters or interpreter weights in this condition.
+
+Track at least three costs: examples used to learn the interpreter, examples used to specify the new task, and compute spent searching its program. A good language might be easy to learn but hard to infer from examples, or the reverse. These are distinct results.
+
+When using gradient refinement, compare hard sampled programs, hard projections of relaxed solutions, and the original relaxed execution. If only the relaxed solution works, describe it as a relaxed interface. Do not count the soft vector as \(L\log_2V\) bits.
+
+### 6.4 NLI evaluation suite
+
+Follow the shared five-stage progression in Section 9.0. The suite below specifies measurements and follow-up analyses, not their execution order.
+
+| Experiment | Protocol | Primary measurement and interpretation |
+| --- | --- | --- |
+| N1: Interpreter acquisition | Freeze each inductor; reinitialise complete interpreters and train on multi-task execution records | Exact-match learning curves across fresh initialisations |
+| N2: Held-out compositions | Withhold combinations of operations while retaining relevant components in other contexts | Query execution without updates to interpreter weights |
+| N3: Length extrapolation | Increase required transformation depth; separately vary input/output sequence lengths | Performance versus program depth and execution compute; no conflation with longer observations |
+| N4: Inference versus execution | Cross direct induction, sampling and gradient search with original versus replacement interpreters | Whether gains come from easier language acquisition, better inference or more search |
+| N5: Semantic stability | Apply one token or subsequence across many valid contexts; compare different specifications of the same task | Behavioural agreement and reusable effects; allow synonymous programs |
+| N6: Decoder form | Match channel and resource budgets for whole-program, recurrent and latent-workspace consumers | Whether sequential execution adds benefit beyond the code itself |
+| N7: Learner transfer | Evaluate new architectures, widths, optimisers and learning rates after freezing the language | Robustness to the chosen consumer family |
+| N8: New mechanism | Introduce an operation absent from the acquisition repertoire, initially only in isolation | Sample cost of learning it and using it with old operations; retention of old meanings |
+
+For N8, declare the extension mechanism. Compare learning a new sequence over a fixed vocabulary, activating an unused token, and adding a token plus controlled interpreter updates. If the fixed language already expresses the new operation, this tests discovering a composition rather than acquiring an unavailable primitive. Evaluator-known source programs diagnose this distinction but are not learner supervision.
+
+Use exact functional agreement over a suitably broad input set where exhaustive testing is feasible. Otherwise use extensive independent queries and report residual ambiguity. Different tokens need not correspond one-to-one with the simulator's hand-written operations to count as useful abstractions.
+
+**Core NLI baselines:** original joint training; reset-only interpreter training; explicit outer learning-curve training; continuous program codes with the same recurrent computation; a monolithic discrete-bottleneck decoder; raw-specification in-context prediction; and matched-budget test-time training. Apply comparable search budgets to searchable baselines and report both training and inference compute.
+
+**Required task-only joint baseline (N-Joint).** Jointly train the specification-to-program generator and one persistent interpreter solely on query-output prediction from support examples. Match the primary experiment's support count, data, hard-channel capacity and interpreter architecture. There is no replacement-interpreter reward, reset schedule or differentiation through acquisition. After checkpoint selection on resident-interpreter ID task accuracy, freeze the generator and measure both resident execution and fresh-interpreter learning curves, including OOD query execution. Keep the original-paper objective, with its token-reuse regularisation, as a separately labelled reproduction control rather than silently calling it the pure task-only baseline.
+
+## 7. Application C: NEO
+
+### 7.1 Existing method: concise factual anchor
+
+NEO infers a program from one observation pair. Its programmer repeatedly selects a vector-quantised code from the current latent state and encoded target; a shared transition model executes the code before the next selection. Training uses target reconstruction, VQ loss and a state-grounding loss, with a length-selection criterion. Grounding encourages agreement with a decode–encode round trip; it is a regulariser, not an obligatory replacement of the live state. Transfer replays the inferred sequence on a new input without the query target. Domains include GridWorld, arithmetic factorisation and image editing. Its transfer and primitive-alignment analyses do not constitute a replacement-executor learning-curve experiment [R2].
+
+#### 7.1.1 Full method and implementation references
+
+The summary above refers to [R2], [full PDF, pinned v1](https://arxiv.org/pdf/2605.03413v1), and [HTML, pinned v1](https://arxiv.org/html/2605.03413v1). Read Section 3.1 for the probabilistic formulation; Sections 3.2–3.3 for programming and length selection; Sections 3.4–3.5 for implementation and inference; Appendix B for pseudocode; Appendix C for experiments; and Appendix F for architecture/hyperparameters. The [author project page](https://doojinbaek.github.io/publications/learning-to-theorize-the-world/) provides orientation.
+
+**Official code is available:** [ahn-ml/learning-to-theorize](https://github.com/ahn-ml/learning-to-theorize) [R37]. The following paths were checked in the downloaded snapshot `a3bf1bc7fcea498f3edc5dcc5b812b537a2b6a10`; links are pinned to that commit:
+
+| Component | Code or documentation |
+| --- | --- |
+| Shared rollout, loss assembly and explanation-length selection | [src/models/neo.py](https://github.com/ahn-ml/learning-to-theorize/blob/a3bf1bc7fcea498f3edc5dcc5b812b537a2b6a10/src/models/neo.py) |
+| Next-operation proposal | [src/models/theory_programmer.py](https://github.com/ahn-ml/learning-to-theorize/blob/a3bf1bc7fcea498f3edc5dcc5b812b537a2b6a10/src/models/theory_programmer.py) |
+| Latent state transition | [src/models/program_execution.py](https://github.com/ahn-ml/learning-to-theorize/blob/a3bf1bc7fcea498f3edc5dcc5b812b537a2b6a10/src/models/program_execution.py) |
+| Discrete action channel and EMA codebook | [src/models/quantizer.py](https://github.com/ahn-ml/learning-to-theorize/blob/a3bf1bc7fcea498f3edc5dcc5b812b537a2b6a10/src/models/quantizer.py); [src/models/codebook_ema.py](https://github.com/ahn-ml/learning-to-theorize/blob/a3bf1bc7fcea498f3edc5dcc5b812b537a2b6a10/src/models/codebook_ema.py) |
+| Configuration types and task-specific implementations | [src/models/config.py](https://github.com/ahn-ml/learning-to-theorize/blob/a3bf1bc7fcea498f3edc5dcc5b812b537a2b6a10/src/models/config.py); [src/tasks/](https://github.com/ahn-ml/learning-to-theorize/tree/a3bf1bc7fcea498f3edc5dcc5b812b537a2b6a10/src/tasks) |
+| Generate data, pretrain, train and evaluate | [scripts/](https://github.com/ahn-ml/learning-to-theorize/tree/a3bf1bc7fcea498f3edc5dcc5b812b537a2b6a10/scripts) |
+| Runtime installation | [environments/README.md](https://github.com/ahn-ml/learning-to-theorize/blob/a3bf1bc7fcea498f3edc5dcc5b812b537a2b6a10/environments/README.md) |
+| Full reproduction workflow and checkpoint requirements | [docs/reproduction.md](https://github.com/ahn-ml/learning-to-theorize/blob/a3bf1bc7fcea498f3edc5dcc5b812b537a2b6a10/docs/reproduction.md) |
+| Reported results and development caveats | [docs/results.md](https://github.com/ahn-ml/learning-to-theorize/blob/a3bf1bc7fcea498f3edc5dcc5b812b537a2b6a10/docs/results.md) |
+
+The executable entry points are `scripts/generate_data.py`, `scripts/pretrain.py`, `scripts/train.py`, `scripts/evaluate.py` and `scripts/download_checkpoints.py`. Start with the pinned reproduction guide rather than inferring commands from this proposal. Source and documentation inspection does not mean the training runs have been reproduced here.
+
+**Version boundary.** The paper's current release is [v4](https://arxiv.org/abs/2605.03413v4), while our historical summary uses v1. Do not assume that v1, v4 and the current code are identical. In particular, the inspected code exposes an evaluation-only `hard_grounding` option that actually decodes and re-encodes states between transitions. The release guide enables it for GridWorld/Arithmetic and disables it for ImageEditing; this is distinct from the training grounding regulariser described above. Declare the chosen setting in every replication or adaptation.
+
+The release guide also identifies differences in observation pretraining, distributes observation weights rather than trained NEO checkpoints, and does not include implementations of paper baselines. Its results notes disclose OOD inspection during development. Preserve our independent validation/test rules instead of treating those reported runs as our untouched test evidence.
+
+For our sequence/list extension, use these model components as a starting point and implement new task adapters. The repository's original domains are GridWorld, arithmetic and image editing; it does not supply our proposed DeepCoder/Seq-v1 integration or replacement-learner outer loop.
+
+
+
+### 7.2 The generator depends on an executor: define the boundary carefully
+
+An interleaved producer cannot generally be frozen by freezing only its next-token network. Its future decisions depend on states produced by its reference executor. Our proposed decomposition is
+
+\[
+\psi=(H_{\mathrm{ref}},Q_{\mathrm{ref}},F_{\mathrm{ref}},O_{\mathrm{ref}},\text{codebook},\text{stopping/selection rule}),
+\]
+
+\[
+h_0=H_{\mathrm{ref}}(x_s),\quad
+g=H_{\mathrm{ref}}(y_s),\quad
+z_\ell=Q_{\mathrm{ref}}(h_{\ell-1},g),\quad
+h_\ell=F_{\mathrm{ref}}(h_{\ell-1},z_\ell).
+\]
+
+Treat the full reference system as \(G_\psi(S)\). Include the reference output decoder \(O_{\mathrm{ref}}\) whenever length selection, candidate scoring or hard grounding uses decoded predictions. Freeze the complete producer throughout each acquisition trial; this boundary does not prohibit its updates between trials or during Stage 3 co-adaptation. Pass only the resulting discrete sequence to the replacement executor. The consumer evolves its own state:
+
+\[
+\tilde h_0=H_\theta(x_q),\qquad
+\tilde h_\ell=F_\theta(\tilde h_{\ell-1},z_\ell),\qquad
+\hat y_q=O_\theta(\tilde h_L).
+\]
+
+The consumer receives no reference hidden states, target embedding or reference token embeddings. Otherwise it inherits more than the claimed symbolic interface.
+
+Replacing the executor *inside* the frozen programmer's inference loop is a different test. Its hidden coordinates may be incompatible with the programmer, even when the replacement can execute exported programs perfectly. Evaluate that stronger coupling question separately; do not interpret its failure as proof that the exported language is unlearnable.
+
+### 7.3 Two acquisition-data protocols
+
+**Protocol A: preserve ungrouped observation-pair training.** For each pair \((x,y)\), the reference produces \(z=G_\psi(\{(x,y)\})\). Train the replacement on \((x,z,y)\) and evaluate it on independent support/query pairs sharing a hidden transformation. This preserves minimal grouping in inner training. However, a code can encode target-instance information rather than a reusable transformation, so query transfer is essential.
+
+**Protocol B: provide cross-instance grounding.** Infer \(z\) from a support pair, then train the replacement to execute it on additional inputs from that mechanism. This makes transfer supervision explicit and may improve acquisition, but adds same-mechanism grouping. It must be labelled as an additional supervision condition.
+
+For either protocol, if the outer reward uses pairs known to share a mechanism, the complete training system receives that grouping through the reward. It is inaccurate to claim that the proposed meta-trained extension is entirely free of task grouping. Simulator knowledge used only for final evaluation is different from simulator knowledge used for outer optimisation.
+
+### 7.4 NEO evaluation suite
+
+Follow the shared five-stage progression in Section 9.0. The suite below specifies measurements and follow-up analyses, not their execution order.
+
+| Experiment | Protocol | Primary measurement and interpretation |
+| --- | --- | --- |
+| E1: Executor acquisition | Freeze the complete reference producer; retrain independent executors on exported programs | Learning curves for reconstruction and cross-instance execution |
+| E2: Support-pair transfer | Infer a code from one pair; replay it on multiple fresh inputs from the same mechanism | Instance-independent behaviour rather than target copying |
+| E3: Combinations and depth | Withhold compositions and longer chains; test at controlled inference and execution budgets | Combinatorial and length generalisation separately |
+| E4: Interleaved versus one-shot inference | Compare reference-state interleaving with a whole-program producer under matched information and compute | Whether adaptive decomposition helps induction or subsequent learnability |
+| E5: Grounding and length pressure | Ablate state grounding and length penalties independently under the same outer objective | Whether these biases improve transfer, acquisition, both or neither |
+| E6: Representation inheritance | Compare complete executor replacement with shared frozen perception and reinitialised transitions | Separate visual representation transfer from learning code semantics |
+| E7: Cross-modality or rendering transfer | Export programs; train a new consumer on another renderer, symbolic state representation or modality | Whether operational meaning transfers after explicitly budgeted grounding |
+| E8: New mechanism and stable reuse | Introduce a new operation, learn from isolated examples, then test compositions and old operations | Cumulative acquisition, interference and code stability |
+
+Run E1–E5 on the shared sequence and DeepCoder benchmarks in Section 9.6. E8 is a later extension requiring a separately specified novel-mechanism and adaptation protocol, as for N8; it is not included in the initial benchmark claim. For E6, compare complete replacement against inheritance of the input/output embeddings; there is no visual encoder in the core benchmarks. Defer E7 and visual rendering to an optional extension. Record reference induction failure separately from consumer execution failure. Grounding for the adapted NEO uses decode–encode agreement in the common typed sequence representation; this is a domain adaptation, not a reproduction of NEO's published visual model.
+
+Cross-modality transfer requires an alignment resource: demonstrations, paired examples or a known simulator mapping used to supply training targets. Arbitrary symbols do not identify their meaning to a new modality without evidence. Keep any such resource explicit and budgeted.
+
+**Core NEO baselines:** original-style joint training; reset-only executors; explicit outer acquisition objective; continuous controls; whole-program discrete codes; no-grounding and no-length-penalty variants; and direct conditional prediction. For the strongest continuous control, let a transition network depend smoothly on a vector rather than select among a fixed bank of operations.
+
+**Required task-only joint baseline (E-Joint).** Jointly train the interleaved programmer and its resident execution system on the same task-output objective and evidence protocol as the primary NEO extension. For the matched grouped-transfer experiment this means query-output prediction from a support-induced program; the original ungrouped reconstruction condition remains a separate control. No training score depends on a fresh executor's learning speed. At evaluation freeze the complete reference producer, including the reference executor required for interleaved induction, export hard programs, and train fresh consumers without copying reference weights or states. Report resident performance, reference induction cost and replacement acquisition separately. State-grounding and length penalties belong to explicitly matched auxiliary-loss ablations or the original-method control, not the pure task-only objective.
+
+## 8. Shared ablations and interpretation
+
+### 8.1 The original three tenets
+
+Three binary factors have \(2^3=8\) combinations. A 3×3 display is not a complete factorial design. More importantly, ‘syntax’ needs an operational definition: every network has rules of computation, and a sequence alone does not imply a learned grammar.
+
+Use the following three axes, reporting interactions rather than claiming perfect independence:
+
+| Axis | Stronger constraint | Ablation | What must be controlled |
+| --- | --- | --- | --- |
+| Discreteness | Hard finite vocabulary | Unrestricted continuous code/control | Precision, noise, effective capacity, consumer size |
+| Sequentiality | Ordered, shared iterative execution | Parallel whole-code decoder or permutation-invariant set consumer | Depth, FLOPs, parameter count, access to positions |
+| Compositional rule of use | Explicit shared operator application, binding or composition mechanism | Consumer may interpret the entire code as one identifier | Whether computational structure was supplied; code length and information |
+
+Concrete combinations include a continuous control sequence, a discrete unordered concept set, a continuous unordered set, an ordinary discrete program, and a fixed-length categorical task identifier. A continuous unordered set should genuinely lack order and categorical selection; representing a discrete operator bank by floating-point embeddings does not remove discreteness.
+
+For the current programme, prioritise the crossed comparison **hard versus continuous interface × task-only joint, reset-only and explicit acquisition training** (two channel conditions by three training regimes). Add sequential versus whole-code execution in the symbolic settings. Treat emergence of syntax as an empirical analysis, not an assumed consequence of the channel design.
+
+### 8.2 Why expressivity alone cannot decide the question
+
+With fixed program length and arbitrary sufficiently rich models, a whole-program decoder and a recurrent executor with enough workspace can simulate one another. A recurrent state can store the original input, the program prefix and a step counter, then compute the whole decoder's result. Deterministic interleaved generation can likewise be compiled into a whole-program map when it receives no additional external information. These are mathematical observations about the chosen computational model, not learnability guarantees.
+
+Restricting the state space changes the result. For example, with \(X=\{0,1,2\}\), one symbol A and length three, a decoder can implement \(D(x,AAA)=x+1\pmod3\). No single map \(F_A:X\to X\) has \(F_A^3\) equal to that three-cycle: \(F_A\) would have to be a permutation, and cubing a permutation of three elements gives the identity or a transposition. Extra workspace removes this particular obstruction.
+
+For variable-length words, exact execution on the same state space imposes
+
+\[
+D(x,uv)=D(D(x,u),v),\qquad D(x,\epsilon)=x.
+\]
+
+An arbitrary whole-program decoder need not satisfy these identities. They concern representation of a prescribed family of functions, not a universal demand that every meaningful language be sequential.
+
+Transformer universal-approximation results are relevant context but have domain and continuity assumptions [R24]. They do not establish equal sample complexity, optimisation behaviour or efficient extrapolation to arbitrary program lengths. The experiments therefore target inductive bias and learning cost, not a bare claim of greater expressivity.
+
+### 8.3 Controls for what the language actually contributes
+
+Use stable symbol renaming as a control: consistently permute token identities before retraining a fresh consumer. Under an exchangeable embedding initialisation, an arbitrary renaming should not systematically change learnability. In contrast, a bijection over *whole programs* can preserve task information while destroying reusable substructure. Compare learnability after such recoding, preserving collision-free assignments and the declared capacity; restrict claims to the finite program set covered by the experiment.
+
+The contrast asks whether the organisation of the interface matters, beyond its information content. It does not prove that one token must mean ‘red’ or ‘move left’. Codes can be redundant, synonymous or distributed while still providing useful reuse.
+
+The alternative paradigms raised earlier remain useful controls rather than additional main methods: declarative codes can specify energies whose sum is minimised, \(y^*=\arg\min_y\sum_j E_\theta(v,y,z_j)\) [R21]; production systems can bind reusable rules to different entities [R20]; sparse recurrent mechanisms can encourage modular dynamics [R30]; and object slots can structure perceptual input without requiring a textual code [R31]. Symbolic regression of a learned network is another route from experience to explicit expressions, but uses a supplied expression-search system rather than testing a freely learned interface's acquisition [R32]. These alternatives preserve the question of whether useful organisation requires an explicitly language-like channel.
+
+Report token frequency, code entropy, length, behavioural intervention outcomes and semantic agreement. Topographic similarity and attribute probes are secondary diagnostics. Neither a visually appealing cluster plot nor a positive correlation establishes that compositional structure caused faster learning.
+
+### 8.4 Consistency and reflective learning: retain the question without overclaiming
+
+The earlier question was whether explicit commitments can expose errors in a model's own representations, with independent grounding preventing self-confirmation. The present framework provides independent *behavioural* tests through query outcomes and new learners. It does not automatically produce axioms, entailment or a system that revises its own theory after a contradiction.
+
+Distinguish:
+
+- **Predictive consistency:** the same task description supports correct behaviour across inputs.
+- **Operational consistency:** a token or composition has stable behavioural effects across contexts and consumers after learning.
+- **Formal consistency:** conclusions obey an explicit calculus or constraint theory.
+- **Empirical adequacy:** the resulting predictions agree with independently obtained outcomes.
+
+A neural interpreter can satisfy the first two without the third. A formally consistent theory can still fail the fourth. No familiar external natural language is logically necessary, but evidence, admissible operations and evaluation rules must be fixed somewhere outside the model's self-assessment.
+
+Abductive learning supplies a related perception–reasoning correction loop [R22]. MetaAbd extends this towards joint neural learning and induction of recursive logic theories with predicate invention [R23]. These methods rely on supplied logical machinery. They inform the earlier bootstrapping question; they are not evidence that our replacement-learner objective produces an autonomous formal calculus.
+
+## 9. Experimental execution and decision criteria
+
+### 9.0 Shared five-stage experimental progression
+
+**Execution order.** The following five stages are the organising protocol for all three cases: visual-exemplar manipulation, NLI and NEO. Earlier versions specified the individual comparisons and evaluation suites but did not assemble them into this explicit progression. The user's revised order combines task feasibility and initial discrete-interface learning into one validation stage. Sections 5–7 supply domain details; their numbered evaluation suites are diagnostic catalogues, not a competing execution order.
+
+#### Stage 1 — Establish that the task is learnable with a discrete interface
+
+Train a generator and persistent consumer jointly on task performance alone (C-Joint, N-Joint or E-Joint). Use actual hard codes at evaluation and the declared discrete estimator during training. Verify held-out ID task success and that the consumer uses the code. This establishes a functioning learned interface, not compositionality or fast acquisition.
+
+For manipulation, first validate the physical expert across all shape–size pairs, then use oracle-factor and direct-exemplar policy controls to separate task/control failures from bottleneck failures. Start the learned channel at \(V=4,L=3\); verify goal swaps in identical scenes and distinguish target-selection errors from grasp failures. For NLI and NEO, validate exact execution and data splits, begin with Seq-v1, then repeat on DeepCoder. Infer codes from support evidence and test on separate query inputs; reconstructing the same target used for induction is insufficient. NEO additionally needs a verified exported-code replay path.
+
+**Deliverable:** competent task-only generator–consumer pairs, their ID task scores and basic code-dependence checks. Choose checkpoints by resident-task validation, not replacement acquisition scores. If this stage fails, diagnose task/data/model/optimisation feasibility before attributing failure to the acquisition hypothesis.
+
+#### Stage 2 — Freeze the interface and measure acquisition speed
+
+Freeze the producer, discard the original consumer and train independently initialised replacements on matched multi-task records. Reset all declared consumer weights, symbol embeddings and optimiser state. For NEO, the frozen producer includes the reference executor needed for interleaved induction; do not transfer its states or weights into replacement consumers.
+
+Measure held-out task performance against updates, distinct training examples and compute, extending curves beyond the short budgets intended for outer training. Manipulation requires closed-loop success as well as action loss; sequence/list tasks require exact outputs. Keep the language fixed throughout each acquisition run. This is evaluation of Stage 1, not an additional generator-training condition.
+
+**Deliverable:** reference acquisition curves and variability across generator runs and fresh learners. These establish how teachable an ordinary jointly learned interface already is and calibrate meaningful inner budgets.
+
+##### Task-only reference and common acquisition comparison
+
+The task-only pair established in Stage 1 is the reference for Stage 2. For each setting, its training objective is
+
+\[
+\min_{\phi,\theta}\;\mathcal J_{\mathrm{joint}}(\phi,\theta)
+=\mathbb E_{(u,v,y)\sim\mathcal D_{\mathrm{train}}}
+\big[\ell_{\mathrm{task}}(D_\theta(v,G_\phi(u)),y)\big].
+\]
+
+The generator and interpreter co-adapt throughout training. The interpreter persists across updates; it is not replaced to create teaching pressure. There is no objective over its initialisation distribution, limited-budget acquisition performance, learning-curve area or fresh-consumer validation. Ordinary task validation and early stopping are allowed. For NEO the displayed composition abbreviates the coupled interleaved system; the reference execution dependencies must be included when computing training gradients and when freezing the producer later.
+
+| Setting | Generator evidence | Resident learner input | Task-only training loss |
+| --- | --- | --- | --- |
+| C-Joint: object manipulation | Visual exemplar | Code, current scene and declared robot state | Behavioural-cloning action loss; closed-loop success validates task utility |
+| N-Joint: NLI | Support I/O examples | Code and query input | Query-output negative log-likelihood, with matched support count |
+| E-Joint: NEO | Support I/O evidence through interleaved induction | Exported code and query input in the grouped-transfer condition | Query-output loss under the same supervision as the acquisition-trained extension |
+
+For the **pure task-only baseline**, omit additional semantic-consistency, token-reuse, description-length and acquisition regularisers. Hold the discrete-channel architecture and gradient estimator fixed where feasible. If a chosen VQ implementation requires a commitment/codebook auxiliary loss rather than a non-loss codebook update, report that variant explicitly as task training with quantiser stabilisation, and include the same stabilisation in its acquisition-trained comparator. Do not count a published method's entire regularised objective as literally task-only. A second matched-auxiliary-loss comparison can isolate the acquisition objective while retaining each method's original machinery.
+
+After training, evaluate two distinct properties:
+
+1. **Resident task competence:** the generator and its original interpreter solve ID/OOD tasks together, with declared inference/search budgets.
+2. **Interface acquisition:** freeze the generator (the complete reference producer for NEO), discard the consumer, and train independently initialised replacements on the identical records, initialisation seeds, optimisers and budgets used for the proposed method. Measure their task performance throughout learning. These replacement scores never select or train the task-only baseline's generator.
+
+The primary causal comparison is whether acquisition-trained generators yield faster replacement learning than task-only generators **at comparable mature-consumer task competence**, architecture and channel capacity. Report resident scores alongside acquisition curves; if one method has much better resident competence, do not attribute the entire acquisition gap to a more teachable language. Include a separate comparison matched on total training compute, because outer training can be more expensive. Match the available training corpus and information access: any data reserved as outer queries for the proposed method are still part of its training allocation, not free extra supervision. Track example reuse and actual compute rather than assuming equal step counts are fair.
+
+A pure Stage 4 method need not retain a resident consumer. For a competence comparison available to every method, freeze each producer and train fresh assessment consumers to the same longer, predeclared budget; report their late performance alongside early acquisition curves. Report original resident scores additionally where a resident exists. Do not silently introduce resident co-training into the pure acquisition condition just to obtain this metric, or equate different long-run ceilings with faster acquisition of the same competence.
+
+Implement the baseline as an explicit condition in every result table, not just an architectural reference in related work. It should answer: **does optimising for learning efficiency improve the interface beyond what emerges from jointly solving the tasks alone?**
+
+#### Stage 3 — Add resets and observe the interface across learners
+
+Continue generator learning while repeatedly replacing its consumer with an independently initialised learner. The generator persists and adapts using ordinary task gradients; there is no explicit objective differentiated through acquisition or reward over the learning curve. Specify each consumer's lifespan in updates and reset all its declared state. Start with one active consumer at a time; a staggered population is a separate extension. Use matched Stage-1 starting points where warm-starting and record their cost; retain a persistent-consumer continuation control. For NEO, the resettable consumer is the executor replaying exported codes, not the reference executor inside induction. Preserve the complete reference producer across resets and let it co-adapt through the declared task objective. Resetting its internal reference executor would be a different intervention. If the Stage-1 implementation ties reference and query-executor parameters, separate them at this branch before resetting the query consumer; apply the same separation in the persistent-consumer continuation control.
+
+The user's question is whether the interface “changes softly as it iterates over many learners”. Treat gradual change as a hypothesis, not a guaranteed consequence of resets. Parameters can move smoothly while categorical outputs switch abruptly. On a fixed development probe set, record hard-code changes, token usage, collisions and resident task performance before/after resets. Where comparing symbol identities across checkpoints, report both raw changes and changes after a consistent vocabulary-label alignment; a mere global renaming need not be a semantic change. Periodically freeze snapshots and run the same fresh-consumer acquisition test from Stage 2. For the primary reset-only baseline, use resident ID task validation at a fixed consumer age for checkpoint selection; acquisition curves remain diagnostic rather than a selection objective. A variant selected for replacement acquisition is an additional, explicitly labelled source of acquisition pressure. Inspect whether changes yield better acquisition, merely different conventions, or unstable drift.
+
+**Deliverable:** a reset-only baseline with acquisition curves and interface-evolution traces. This isolates pressure supplied by changing partners from an explicitly optimised rapid-acquisition objective. Generator EMA or explicit drift penalties are separately labelled interventions, not part of this baseline.
+
+#### Stage 4 — Apply explicit rapid-acquisition objectives
+
+Optimise the producer for the held-out performance of independently initialised consumers after limited training. Keep producer parameter values fixed within each trial; update them between trials. Use Stage 2 again for final evaluation. The initial objective is the weighted held-out learning-curve loss in Section 3.4, with the implementation options and estimator limitations in Section 4.
+
+Vary how acquisition pressure is applied along separate axes rather than treating all choices as one method:
+
+| Axis | Initial comparison and extensions | Question |
+| --- | --- | --- |
+| Scored learning horizon | Loss after one declared budget versus weighted losses at several checkpoints | Does pressure favour one training horizon or broader acquisition? |
+| Available evidence | Fixed acquisition corpus versus varied, nested demonstration/example budgets | Does it improve optimisation speed, sample efficiency, or both? |
+| Pressure strength | Pure acquisition objective versus a weighted mixture with resident task loss | What acquisition–competence trade-off is introduced? |
+| Learner distribution | Independent random initialisations first; later vary architectures and optimisers | Is the interface teachable across seeds or only a narrow learner family? |
+| Aggregation over learners | Mean performance first; later lower-tail/risk-sensitive scoring | Does the benefit hold for difficult initialisations? |
+| Optimisation estimator | Short unrolled meta-gradients first where feasible; black-box scoring/selection as alternatives | Can the same declared acquisition objective be optimised reliably within budget? |
+
+The last row changes the optimisation procedure, not the intended scientific target. EMA, inherited learner initialisations, population selection and weight averaging remain separate variants from Sections 4.4–4.5; they do not themselves constitute a rapid-acquisition objective. Do not begin with the full Cartesian product of these settings. Establish one working explicit-objective condition, then vary one pressure axis at a time against task-only and reset-only controls. Keep data access, channel architecture, initialisation protocols and total training costs explicit.
+
+**Deliverable:** the central three-way comparison—task-only joint training, reset-only training and explicit acquisition training—at comparable task competence, with resource accounting and independent evaluation learners.
+
+#### Stage 5 — Analyse successful or otherwise informative runs
+
+Use the domain-specific suites (C1–C8, N1–N8, E1–E8) to explain interesting outcomes: held-out compositions, code interventions, semantic stability, capacity, continuous-channel controls, consumer transfer and, later, new mechanisms. Expand the alphabet/length sweep after establishing a working initial setting. In NLI/NEO, separate search improvements from execution and acquisition; in manipulation, separate goal recognition from scene grounding and control.
+
+Prioritise expensive mechanistic analysis on informative runs, including failures and unexpectedly strong baselines. However, report predeclared core ID/OOD and acquisition results for every trained condition; do not retain only successful seeds. Keep exploratory analysis on development data where it guides further choices, and preserve final test splits for fixed comparisons. Negative results may identify whether reset exposure already suffices, continuous codes work equally well, or the chosen task provides no advantage for the proposed interface.
+
+**Deliverable:** an explanation of which training pressure helped, which properties of the interface matter, and the limits of the result. A successful hard bottleneck alone is not evidence for syntax, compositionality or cumulative concept acquisition.
+
+Stages describe experimental progression, not a requirement that every method inherit the preceding method's weights. State and match warm-start policies explicitly. Stage 2 is the common measurement protocol reused after Stages 3 and 4. The common outer loop below belongs to Stage 4; Stage 3 intentionally permits producer co-adaptation within a consumer lifetime.
+
+
+
+### 9.1 A common outer loop for Stage 4
+
+```text
+Initialise a generator or reference producer without language pretraining.
+Optionally warm-start it jointly with a resident consumer; record this cost.
+
+For each outer iteration:
+    Sample an acquisition corpus and separate outer-query episodes.
+    Sample several fresh learner initialisations and training seeds.
+    Freeze each candidate interface for the entire acquisition trial.
+    For each learner:
+        Reset all declared consumer parameters and optimiser state.
+        Train on the encoded acquisition corpus under a fixed budget.
+        Evaluate at declared checkpoints using independent query targets.
+    Aggregate the learning-curve scores across learners and tasks.
+    Update the generator using a valid meta-gradient, policy-gradient,
+        or population-selection procedure.
+    Apply optional EMA/population operations only at declared boundaries.
+
+Freeze the selected interface.
+Evaluate on untouched task splits and independently sampled test learners.
+```
+
+If the producer changes between outer iterations, regenerate cached codes or version them. Cache reuse across changing generators otherwise mixes incompatible languages. Within a trial, query evaluation must not update the learner's optimiser state, normalisation statistics or recurrent memory unless explicitly part of the protocol.
+
+### 9.2 The first decisive comparison
+
+Stages 1–4 above establish this comparison; Stage 2 supplies the acquisition measurement shared by every condition. For each application, compare the same channel architecture under:
+
+1. **Task-only joint training:** jointly optimise the generator and one persistent resident consumer for solving the tasks, without any fast-learning constraint (C-Joint, N-Joint and E-Joint).
+2. Consumer-reset training without an explicit through-learning outer objective.
+3. Explicit replacement-learner learning-curve optimisation.
+
+Then compare hard and continuous channels within each training regime. Use several independently trained generators per condition, not merely many consumers of one generator. Consumers are nested replicates, not independent replications of the entire training method.
+
+A practical pilot can use a handful of replacement seeds per outer score and a larger independent seed set for final evaluation. Exact counts should follow a pilot variance estimate, not be presented as a power calculation. Pair candidates on task samples and learner seeds; report confidence intervals over generator runs and task families, plus failure rates and lower-tail learner performance.
+
+### 9.3 Resource accounting
+
+With \(P\) generator candidates, \(m\) learners per candidate, \(K\) inner updates and \(T\) outer iterations, the approximate number of consumer updates is \(TPmK\), plus producer optimisation and evaluation. For example, eight learners and twenty updates imply 160 consumer updates per outer iteration, not 160 complete trainings to convergence. This is bookkeeping, not a hardware runtime estimate.
+
+Report total outer-training compute as well as the later savings for replacement learners. Include the cost of reference-program induction, image encoding, search and evaluation rollouts. Also report adaptation-only compute when the intended deployment amortises the producer. Parallelisation reduces elapsed time but not total work.
+
+Use longer acquisition runs for final assessment than the cheapest outer-loop proxy. A gain that disappears outside the optimised budget range is a narrow result. Avoid comparing a cheap inner proxy against a costly baseline while omitting the proxy's outer-search cost.
+
+### 9.4 Implementation artefacts to build
+
+- A versioned task generator with separate outer-training, development and final-test splits.
+- A generator interface that exports hard symbols and documents all side channels.
+- Independent consumer factories that reset weights, embeddings, optimiser state and randomness.
+- A common acquisition runner recording examples, updates, FLOPs estimates, elapsed time and query losses.
+- Domain evaluators: exact sequence/list output comparison and closed-loop exemplar-conditioned object manipulation. Visual-editing evaluation is optional future work.
+- Baselines with matched information access, data and declared resource budgets.
+- Diagnostic scripts for symbol interventions, code permutations, hard/soft execution, parameter inheritance and population merges.
+- Reproducible logs of producer versions, task definitions, data seeds and learner seeds.
+
+The most consequential checks are against target leakage, undeclared parameter inheritance and accidental reuse of test combinations. These directly determine whether the measured quantity is language acquisition.
+
+### 9.5 What would count as progress, and what would not
+
+| Outcome | Defensible interpretation |
+| --- | --- |
+| New consumers learn faster than with a jointly learned interface | The outer pressure improved interface acquisition |
+| Hard codes outperform equally optimised continuous codes | Evidence for discreteness under these capacity and learner controls |
+| Both improve equally | Acquisition pressure matters; discreteness has not shown an additional benefit |
+| Gains survive whole-program recoding | The measured advantage may not depend on the proposed compositional organisation |
+| Gains survive architecture changes and unseen task combinations | Stronger evidence for reusable organisation beyond one consumer family |
+| Only resident partners improve | Better co-adaptation; no demonstrated portability |
+| Only soft programs work | A useful relaxed representation, not the claimed hard symbolic channel |
+| New operations are acquired and reused without forgetting | Evidence towards cumulative mechanism learning, subject to extension controls |
+| More compute explains the gain | An optimisation trade-off, not yet a data-efficiency advantage at matched resources |
+
+Do not label a null result ‘language emergence failed’. It may show that continuous representations already provide the useful organisation, that the consumer architecture dominates, or that the task does not require the distinctions we hoped would appear.
+
+### 9.6 Standardised sequence and DeepCoder protocol
+
+**Status.** This is the initial **benchmark-v1** protocol. Numerical budgets are our experimental choices, not attributed to the papers. Source inspection and download checks are complete; adapted generators, manifests and training runs have not yet been implemented. Train each structural split separately: pooling their training sets could expose another split's withheld compositions.
+
+#### 9.6.1 Downloads and provenance
+
+| Resource | Location | Use |
+| --- | --- | --- |
+| NLI sequence description | [Appendix A.1](https://arxiv.org/html/2604.18907v1#A1) [R1] | Inspiration for shift/composition tasks. No verified release of the exact custom dataset/generator was located. Our explicit generator is **Seq-v1**, not an exact replication. |
+| ExeDec | [Official repository](https://github.com/google-deepmind/exedec), commit `ef046ce2cc3fcd024e32f5dfe00e69700dac82ed` [R33] | DeepCoder DSL and structural partitions. This is the integer-list benchmark, not the similarly named coding model. |
+| Released tests | `data/test_data/deepcoder/{EXPERIMENT}.jsonl` [R33] | Six files, locally verified to contain 1,000 tasks each, with three I/O pairs per task. Preserve unchanged. |
+| Generation code | `tasks/deepcoder/dataset/run_data_generation.sh`, `run_data_generation.py` and `write_data.py` [R34] | Generate training/development and independent test data. Use whole-program records; exclude decomposition traces from model supervision. |
+
+Download and pin:
+
+~~~bash
+git clone https://github.com/google-deepmind/exedec.git
+git -C exedec checkout ef046ce2cc3fcd024e32f5dfe00e69700dac82ed
+~~~
+
+Test filenames use `NONE`, `LENGTH_GENERALIZATION`, `COMPOSE_DIFFERENT_CONCEPTS`, `SWITCH_CONCEPT_ORDER`, `COMPOSE_NEW_OP` and `ADD_OP_FUNCTIONALITY`.
+
+Data generation requires NumPy, TensorFlow and `absl-py` in an isolated Python environment. Upstream model training additionally uses historical JAX/Flax dependencies; our data adapter need not adopt that stack [R33]. Record a dependency lockfile once tested. This **source-checked, unexecuted** command generates smoke data:
+
+~~~bash
+cd exedec
+export PYTHONPATH="$(dirname "$PWD")"
+python -m tasks.deepcoder.dataset.run_data_generation \
+  --seed=4101 \
+  --save_dir="$PWD/generated_smoke" \
+  --num_processes=2 \
+  --experiments=LENGTH_GENERALIZATION \
+  --splits=train,valid,test \
+  --num_shards_train=1 \
+  --num_programs_per_search_train=10 \
+  --num_searches_train=10 \
+  --num_shards_test=1 \
+  --num_programs_per_search_test=1 \
+  --num_searches_test=10 \
+  --max_program_arity=2 \
+  --num_examples=6 \
+  --deepcoder_max_list_length=5 \
+  --deepcoder_max_int=50
+~~~
+
+The wrapper must generate until accepted counts below are reached after filtering. Requested search counts do not guarantee accepted sample counts. The upstream script's default smoke size and full-data switch are not our budgets.
+
+#### 9.6.2 Seq-v1: exact semantics
+
+Inputs are length-20 lists with entries independently uniform in \(\{0,\ldots,99\}\). Operations preserve length:
+
+- \(R_k(x)_i=x_{(i+k)\bmod20}\): cyclic left rotation.
+- \(V(x)_i=x_{19-i}\): reversal.
+- \(I_c(x)_i=(x_i+c)\bmod100\): modular increment.
+- \(P(x)\): swap adjacent positions \((0,1),(2,3),\ldots,(18,19)\).
+- \(E(x)=[x_0,x_2,\ldots,x_{18},x_1,x_3,\ldots,x_{19}]\).
+- \(H(x)\): reverse positions 0–4, leaving the rest fixed.
+- \(T(x)\): reverse positions 15–19, leaving the rest fixed.
+
+The composition library contains 23 generating operations: \(R_1,\ldots,R_9,V,I_1,\ldots,I_9,P,E,H,T\). These are evaluator definitions, not supplied neural operators. Models receive no operation labels, names or traces.
+
+| Split | Training and ID development | Final structural OOD |
+| --- | --- | --- |
+| `SHIFT-L` | Rotations 1–5, balanced | Rotations 6–10, balanced |
+| `SHIFT-P` | Rotations 7, 8, 9, balanced | Rotations 1, 2, 3, balanced |
+| `COMPOSE` | Individual library operations | Functions with minimum generating depth 2, 3 or 4 |
+
+Shift ranges follow NLI; the alphabet, complete library and sampling details are our choices [R1]. Every function has normal form \((\pi,c)\), where \(f(x)_i=(x_{\pi(i)}+c)\bmod100\). Enumerate normal forms through depth four, assign minimum generating depth and sample functions uniformly within depth buckets. Exclude identity and depth-one functions from composition OOD. Redundant long expressions must not count as deeper transformations.
+
+Report order-sensitive cases separately: some permutations do not commute. ID validation/test reuse the small set of training functions with fresh inputs; call these new-instance tests. OOD reserves genuinely different normal forms. Variable observation length is deferred.
+
+#### 9.6.3 DeepCoder domain and partitions
+
+Use the pinned interpreter for semantics, invalid executions, arithmetic and input sampling. Configure at most two inputs, maximum input-list length five and integer bound 50. Preserve validity checks rather than clipping values. Scalar arguments and scalar outputs are allowed [R34].
+
+Let \(A\) be first-order operations plus `Map`; \(B\) is the other higher-order operations.
+
+| Experiment | Training/ID-development | Structural test |
+| --- | --- | --- |
+| `NONE` | 1–5 statements | Same structural distribution |
+| `LENGTH_GENERALIZATION` | 1–4 statements | 5 statements |
+| `COMPOSE_DIFFERENT_CONCEPTS` | 2–4 statements within \(A\) or within \(B\) | 2–4 statements using both |
+| `SWITCH_CONCEPT_ORDER` | 2–4 statements: \(B\) then \(A\), upstream midpoint rule | \(A\) then \(B\) |
+| `COMPOSE_NEW_OP` | 2–4 statements excluding `Scanl1`, plus isolated `Scanl1` examples | 2–4 statements containing `Scanl1` in composition |
+| `ADD_OP_FUNCTIONALITY` | 1–4 statements; `Scanl1` uses subtraction/minimum | Contains `Scanl1` with addition, multiplication or maximum |
+
+The sampling code, including rejection filters and the proportion of isolated `Scanl1` examples, is authoritative. Upstream `valid` uses training-side structural rules; the order direction above was verified in code [R34]. Source length need not equal minimal computational depth.
+
+Canonicalise source-variable names for identifiers, preserving argument order. Serialize with type markers, argument separators, categorical integer tokens and an end marker. Distinguish scalars from one-element lists. Pad observations to 64 positions and mask padding in the loss. Reject/log overlength records rather than truncating them.
+
+Permit a fixed neural workspace sufficient to retain initial arguments and working values, without source-intermediate supervision. Match workspace capacity across adapted NLI/NEO. Report original categorical-state NLI separately: a workspace change is an architectural extension, not evidence solely for interleaving.
+
+#### 9.6.4 Train, validation and test
+
+Counts are accepted **episodes**, not unique functions. Each generated episode has six distinct input tuples for one transformation: three supports and three independent queries.
+
+| Partition, per structural split | Seq-v1 | DeepCoder | Use |
+| --- | ---: | ---: | --- |
+| `train_fit` | 90,000 | 180,000 | Warm-up and inner consumer updates |
+| `train_outer_query` | 10,000 | 20,000 | Stage 4 outer objective; ordinary training allocation for task-only/reset-only controls |
+| `val_id` | 5,000 | 5,000 | Hyperparameters, stopping, selection |
+| `test_id` | 10,000 | 10,000 | Final new-instance performance |
+| `test_ood` | 10,000 | 10,000 | Final structural OOD |
+| `test_published` | Unavailable | 1,000 released records per split | Separate external evaluation |
+
+Omit `test_ood` for `NONE`. Allocate composition OOD as 3,334/3,333/3,333 episodes at minimum depths 2/3/4. Scale-up studies retain final tests.
+
+Derive RNG namespaces from `(version, domain, experiment, partition, shard, record)`, using base seeds 4101/4102/4103/4104/4105 for fit/outer-query/validation/ID-test/OOD-test. Save accepted manifests, generator SHA, dependency versions and checksums; seeds alone are insufficient.
+
+1. Support/query inputs are distinct within episodes. Exclude repeated `(canonical function or program, input tuple)` pairs across partitions.
+2. Outer queries are **training data for the generator**. In Stage 4, they do not enter inner consumer updates. Task-only and reset-only controls may use the same total training allocation for ordinary task updates; account for reuse and compute. Validation targets may select checkpoints/hyperparameters by the regime-specific ID rule, but never enter training gradients or training-time population/EMA updates. Final-test targets enter neither training nor model selection.
+3. Reserve Seq-v1 OOD normal forms exactly. ID partitions may share training functions.
+4. Exclude DeepCoder canonical source programs in structural final tests from training/development. Audit semantic overlap on 256 fixed typed probes, including invalid-execution markers; exclude detected equivalent training candidates when sufficient valid probes exist and report unresolved cases. Probe agreement is not a proof of equivalence.
+5. Main ID tests intentionally allow familiar functions. An auxiliary unseen-source-program ID variant uses a 90/5/5 SHA-256 bucket assignment of canonical ASTs to train/development/test pools. Generate this separately, report achieved counts after deduplication, and do not conflate it with familiar-function acquisition.
+6. Build final manifests first for exclusion audits, then keep them outside training/selection. Source programs are evaluator-only metadata.
+
+Use ID validation for primary selection. There is **no OOD development split** in the main protocol. Tuning on OOD development compositions would require a distinct condition with disjoint final compositions.
+
+The wrapper must explicitly map these project partition names to upstream semantics: fit, outer-query, validation and ID-test all use the training-side structural sampler, but independent seeds and manifests. Only structural OOD uses the upstream test-side sampler. Do not generate ID-test by blindly selecting upstream `split=test`. For DeepCoder, sample fresh valid inputs conditioned on each program when expanding an episode; reject and resample episodes with fewer than six distinct valid inputs. Record rejection rates to make any resulting distribution change visible.
+
+#### 9.6.5 Match evidence and supervision
+
+**Primary architecture comparison:** both systems receive the same single support pair and query examples. Choose support via a fixed random permutation independent of outputs and shared across methods. Train with cross-instance query supervision. NLI pools a singleton; NEO uses reference execution. Label the latter **NEO with grouped transfer supervision**, distinguishing it from original ungrouped training.
+
+**Evidence-count comparison:** evaluate one and three supports. For three-support NEO, induce one candidate per pair, score candidates on all supports with the frozen reference executor, and select lowest support loss; break ties by shorter code, then support index. This is a candidate-selection wrapper, not native pooling. Include extra compute; query targets never select candidates.
+
+**Original-objective controls:** retain NLI leave-one-out training and NEO ungrouped reconstruction. Compare objectives within architecture as well as architectures under matched supervision.
+
+Released DeepCoder records have only three pairs. Evaluate three leave-one-out folds: two supports and one query per fold. Also report one-support evaluation with a deterministic support choice from the other two. Freeze weights and reset code-search state between folds. These exact-output scores are not directly interchangeable with ExeDec's source-program synthesis scores.
+
+#### 9.6.6 Initial training settings and metrics
+
+These defaults apply only to the Seq-v1/DeepCoder extensions, not the CNN–ACT manipulation architecture. They may be revised on `val_id` before any final tests:
+
+The outer-trial budget and acquisition-based selection rule below apply to acquisition-trained conditions. Task-only joint baselines use resident-task validation for selection, as specified in Section 9.0, Stage 2; fresh-consumer acquisition is evaluation only for those baselines.
+
+| Component | Initial setting |
+| --- | --- |
+| Model scale | Width 128; 8 heads; feed-forward width 512; 2 encoder layers for Seq-v1, 4 for DeepCoder; 2-layer shared executor |
+| Interface | 64-symbol alphabet including any reserved control symbols; at most 16 slots; record the precise stop/no-op convention in configuration; hard evaluation separate from relaxations |
+| Consumer optimiser | Adam; learning rate \(2\times10^{-4}\); batch 32 execution records; gradient norm limit 2; reset all weights, embeddings and optimiser state |
+| Outer trial | Four independent consumers; 128 updates each; query checkpoints 8/32/128, equal weights |
+| Initial outer budget | 2,000 iterations; report estimator from Section 4 and all training cost |
+| Final acquisition checkpoints | 0, 8, 32, 128, 512, 2,048 updates |
+| Replication | Five independently trained generators per method; ten fresh consumers each at final evaluation |
+| Stage 4 gradient-based outer loss | Mean query-output negative log-likelihood at 8/32/128 updates; hard-forward surrogate gradients as declared |
+| Stage 4 checkpoint selection | Mean `val_id` exact-output accuracy at 8/32/128 updates on development consumers |
+| Primary inference | Hard-code induction, no search |
+| Secondary inference | Support-only search with separately reported executor-call budgets |
+
+Exact-output accuracy is an evaluation/selection statistic, not a differentiable loss. A black-box optimiser may instead use an accuracy reward, but must declare that change of outer objective. Task-only and reset-only checkpoint selection follows Stages 1–3, not the Stage 4 acquisition rule. The symbolic consumer budgets above do not specify the producer optimiser, reset period or manipulation acquisition budgets; those remain pilot choices to lock before final comparisons.
+
+These are neither a power calculation nor a paper-replication configuration. Vocabulary entries are learned controls, not supplied DSL primitives. Match information, workspace, channel and resource budgets across controls; report interleaving's additional parameters and computation.
+
+Measure sample efficiency separately using nested acquisition sets of 128, 512, 2,048 and 8,192 distinct execution records across multiple transformations, training each for ten passes. Fixed-data and fixed-update curves answer different questions. Pair methods on records, initialisation seeds and minibatch orders; reserve independent queries.
+
+Report exact match per query, all-query success per episode, and accuracy against updates, distinct examples and compute. Exactness includes type, length and values; invalid predictions fail. Report structural splits separately before macro-averaging. Supplement with support fit, code length, token use, failure rates and total training/inference costs. Estimate uncertainty over generator runs, with consumers nested within them.
+
+At acquisition checkpoints, evaluate OOD without updating interpreter weights on OOD tasks. Support-only code refinement is a separate inference condition. Replacement consumers always train across multiple functions.
+
+#### 9.6.7 Implementation and boundaries
+
+Build a shared data adapter, exact interpreters, typed serializers, deduplication/split audits and acquisition runner. Unit-check semantics, round trips and partition restrictions before training. Keep source programs and traces in an evaluator-only sidecar.
+
+Archive `benchmark_config.yaml`, dependency lockfile, source SHA, counts, filtering reports, SHA-256 hashes, RNG namespaces and model seeds. Keep published tests untouched.
+
+`COMPOSE_NEW_OP` does not test a wholly unknown mechanism: its operation has appeared in isolation. N8/E8 need a separately specified withheld mechanism and adaptation phase.
+
+**Manipulation task.** Section 5 now specifies the exemplar-conditioned object task. Section 5.7 lists the remaining physical and control choices; do not reuse the earlier strict image-only factorisation as its architecture.
+
+
+## 10. Relevant discussion record
+
+The following preserves the questions and suggestions that motivated the framework. Short quotations retain the user's wording apart from obvious spelling corrections. The accompanying interpretations are the present synthesis, not quotations.
+
+### 10.1 From abstraction to a learned interface
+
+> ‘Revisit our initial three tenets of discreteness, sequentiality, and syntax. I want to perform an ablation study on the three.’
+
+The original request included removing discreteness, sequentiality and both together, with standard language as the all-three case. Section 8 preserves that factorial ambition while making clear that three binary variables give eight configurations and that syntax needs a measurable definition.
+
+> ‘Can a neural policy come up with its own language to describe variations in tasks?’
+
+The motivating variations were cube colours and sizes, with unseen combinations used to test independently recombinable behavioural controls. The user wanted the abstraction and task policy to be learned together, with combinatorial structure providing a real benefit rather than an imposed annotation scheme.
+
+> ‘I don't really see how we're adding anything scientifically beyond NLI and COIN.’
+
+This objection remains active. Jointly discovering a latent goal interface, using demonstrations, or demonstrating held-out compositions is not sufficient positioning. The current distinction to investigate is optimisation and assessment of acquisition by replacement consumers, compared with reset-training and continuous-interface baselines. Even that belongs to an established teachability literature [R3–R5].
+
+### 10.2 From learned representations to new knowledge
+
+The discussion noted that models already learn without English or Python. Genie learns video and action representations without action annotations [R14]; V-JEPA 2 learns predictive visual representations and supports planning [R15]; LARP explicitly makes video tokenisation more suitable for downstream autoregressive modelling [R16]. The open research target is therefore not merely ‘invent tokens’.
+
+The broader ambition was whether a learned language makes acquiring new concepts or mechanisms easier. The proposed visual-workbench experiment would first teach local transformations, then introduce a new operation such as propagating a change through a connected region, demonstrate it only in isolation, and test its use inside unfamiliar combinations. This is retained as N8/E8, with an explicit distinction between genuinely new operations and rediscovering a composition already expressible by the old vocabulary.
+
+> ‘I am not interested in recombining existing abstractions into new ones. … I am interested in Transformers converting from learnt experience into a DSL.’
+
+Accordingly, no source-operation names or program traces are supplied in the main experiments. Architectural biases remain allowed; their contribution is measured. A simulator's hand-written primitives are an evaluation scaffold, not a claim that the model has independently discovered the only correct decomposition.
+
+### 10.3 What NLI and NEO actually buy
+
+The user asked, step by step, what each model receives, emits, executes and minimises; why mean pooling makes sense; how each latent operation runs; whether input/output lengths are constrained; and what the most complex tested domains are. The key retained distinction is between task inference, intermediate execution and transfer to query inputs. A formalism should not silently assume arbitrary modalities or lengths merely because its functions have abstract names.
+
+> ‘Do they actually establish task success, but not a consistent grammar?’
+
+The present framework consequently separates task correctness, reusable token behaviour, formal grammar and learner portability. It does not deny the papers' generalisation results; it asks an additional question about what a new interpreter can acquire.
+
+> ‘How is NLI different to an encoder–decoder Transformer with a discrete bottleneck?’
+
+> ‘So is NEO basically \(F_C(F_B(F_A(x)))\) …? Oh, they also interleave encoding, right?’
+
+These questions led to the expressivity analysis in Section 8 and the explicit producer boundary in Section 7. Whole-program decoding, recurrent execution and interleaved inference must be compared under fixed information and resource budgets. Architectural form alone does not establish a stronger language.
+
+> ‘How can we formalise it in terms of a specification \(S\)?’
+
+This led to \(M(S,x)=D(x,G(S))\) and the distinction between finite evidence and the set of functions it permits. It also exposed why the strict cube image bottleneck and the conditional program interface require different types.
+
+### 10.4 Bottlenecks, categories and consistency
+
+> ‘These works all constrain the system to generate something that is explicitly language-like. … Are there more subtle ways to get the benefit of language inside the inductive bias of an architecture?’
+
+The discussion raised Webb's bottleneck work. Verified relevant references are the relational-bottleneck account [R17], Abstractors [R18] and ESBN [R19]. The exact second paper originally remembered as an ‘information bottleneck’ paper is not securely identified in the available record. The general information-bottleneck reference is Tishby, Pereira and Bialek [R28]; it should not be misattributed to Webb.
+
+> ‘If you train an autoencoder on images, e.g. MNIST, object categories already emerge in the latent space, right? What would be the additional benefit?’
+
+The additional benefit proposed here is measured through downstream learning, interventions and transfer. Cluster separation alone does not answer that question, and meaningful categories are not guaranteed by every reconstruction objective.
+
+The wider discussion asked how abstraction and rules arise from task solving in natural language, mathematics and programming, and whether formalising intuition can expose discrepancies that revise intuition. It rejected a narrowly handcrafted consistency test and sought a broad commitment type whose content the model chooses.
+
+> ‘Can a learner develop explicit commitments whose consequences expose errors in its own representations, while retaining enough independent grounding to distinguish improvement from self-confirmation?’
+
+This remains a larger research question. The current framework studies acquisition and behavioural transfer, not the complete reflective cycle. Calling it merely ‘self-regularisation’ misses the independent learner and task outcomes; calling it emergent formal reasoning would overstate what is tested. Abductive methods [R22–R23] remain relevant context, not the main experimental proposal.
+
+### 10.5 The optimisation questions that produced the current objective
+
+> ‘How do they optimise the latent language over a non-differentiable process, e.g. training a new learner?’
+
+The correction was that Ren et al.'s iterated-learning method does not optimise through future learners [R4]. A direct outer reward through a learner is a separate proposed variant. PPO is one possible estimator family, not a description of that paper's mechanism.
+
+> ‘Could we have both inner and outer optimisation, and have the weights evolve according to some EMA?’
+
+The framework permits both, while distinguishing a learned inherited prior from independent initialisation and distinguishing parameter smoothing from a learnability objective. The cost is the number and length of acquisition trials, not necessarily full convergence of every learner.
+
+> ‘What if we spawn multiple generators, let each co-evolve with a learner, pick the few that work well, and then do some weight averaging?’
+
+The population option is retained. Selecting a resident partnership alone rewards co-adaptation. Averaging faces coordinate and symbol-meaning incompatibilities. Copying and averaging are separate experimental choices, with PBT, model soups and DiLoCo supplying different precedents [R9–R11].
+
+> ‘I still fail to see how that gives us an objective that encourages fast learning.’
+
+This prompted the explicit finite-budget and learning-curve objectives. Mature held-out accuracy alone does not measure learning speed. Query success after controlled acquisition does.
+
+> ‘Each original learner should also be initialised differently: otherwise you'd just be optimising for that particular initialisation.’
+
+The final framework therefore averages over independently initialised learners, refreshes them across outer iterations, uses paired seed sets when comparing candidates, and reserves independent seeds for final assessment. Giving each generator one different resident partner is not enough.
+
+## 11. Related literature and bibliography
+
+The references below distinguish directly relevant precedents from adjacent approaches raised during the discussion. Links are to primary papers or proceedings where available. COIN is the user's and their co-authors' unpublished manuscript, provided for this discussion; it is listed as an internal reference without a public link or an invented author list.
+
+### Main methods and acquisition pressure
+
+**[R1]** Macfarlane, M. V., Bonnet, C., van Hoof, H. and Lelis, L. H. S. (2026). *Gradient-Based Program Synthesis with Neurally Interpreted Languages*. [Paper](https://arxiv.org/abs/2604.18907). Architectural starting point for the NLI extension.
+
+**[R2]** Baek, D., Lee, G., Baek, J., Lee, H. and Ahn, S. (2026). *Learning to Theorize the World from Observation*. [Paper](https://arxiv.org/abs/2605.03413). Architectural starting point for the NEO extension. The architectural summary uses v1; Section 7.1.1 separately links the current v4 release and a pinned official implementation, with version differences stated.
+
+**[R3]** Li, F. and Bowling, M. (2019). *Ease-of-Teaching and Language Structure from Emergent Communication*. NeurIPS. [Paper](https://proceedings.neurips.cc/paper/2019/file/b0cf188d74589db9b23d5d277238a929-Paper.pdf). Direct precedent for learner replacement as a pressure on language acquisition.
+
+**[R4]** Ren, Y., Guo, S., Labeau, M., Cohen, S. B. and Kirby, S. (2020). *Compositional Languages Emerge in a Neural Iterated Learning Model*. ICLR. [Paper](https://arxiv.org/abs/2002.01365). Transmission-based pressure, distinct from direct outer optimisation through a learner.
+
+**[R5]** Chaabouni, R., Kharitonov, E., Bouchacourt, D., Dupoux, E. and Baroni, M. (2020). *Compositionality and Generalization In Emergent Languages*. ACL. [Paper](https://aclanthology.org/2020.acl-main.407/). Motivates separating transmission, compositionality and original-pair generalisation.
+
+### Optimisation and population mechanisms
+
+**[R6]** Finn, C., Abbeel, P. and Levine, S. (2017). *Model-Agnostic Meta-Learning for Fast Adaptation of Deep Networks*. ICML. [Paper](https://proceedings.mlr.press/v70/finn17a.html).
+
+**[R7]** Nichol, A., Achiam, J. and Schulman, J. (2018). *On First-Order Meta-Learning Algorithms*. [Paper](https://arxiv.org/abs/1803.02999). Reptile and first-order meta-learning; relevant to the inherited-initialisation variant.
+
+**[R8]** Schulman, J., Wolski, F., Dhariwal, P., Radford, A. and Klimov, O. (2017). *Proximal Policy Optimization Algorithms*. [Paper](https://arxiv.org/abs/1707.06347). An outer optimisation option, not evidence for the proposed language objective.
+
+**[R9]** Jaderberg, M. et al. (2017). *Population Based Training of Neural Networks*. [Paper](https://arxiv.org/abs/1711.09846).
+
+**[R10]** Wortsman, M. et al. (2022). *Model soups: averaging weights of multiple fine-tuned models improves accuracy without increasing inference time*. [Paper](https://arxiv.org/abs/2203.05482).
+
+**[R11]** Douillard, A. et al. (2023; revised 2024). *DiLoCo: Distributed Low-Communication Training of Language Models*. [Paper](https://arxiv.org/abs/2311.08105).
+
+### Task concepts, world models and downstream-friendly representations
+
+**[R12]** The user and co-authors (2026). *Few-Shot Learning via Compositional Task Concepts* (COIN). **Unpublished internal manuscript**, supplied as `Coin.pdf`; especially Sections 3.1–3.2. The supplied review version is anonymised; the full author list is not specified here. Its continuous, additively composed task concepts are an important control and potential implementation base for the cube intent experiment. Reported performance is a manuscript claim, not independently reproduced here. No public link is available.
+
+**[R13]** Ellis, K. et al. (2020 preprint). *DreamCoder: Growing generalizable, interpretable knowledge with wake-sleep Bayesian program learning*. [Paper](https://arxiv.org/abs/2006.08381). Learns reusable symbolic libraries and search guidance, starting from supplied primitives. Relevant to cumulative abstraction, but not interchangeable with learning an unconstrained neural interface from observations.
+
+**[R14]** Bruce, J. et al. (2024). *Genie: Generative Interactive Environments*. [Paper](https://arxiv.org/abs/2402.15391). Learned video tokenisation and latent actions from unlabelled video; a precedent against equating non-linguistic world learning with an unexplored direction.
+
+**[R15]** Assran, M. et al. (2025). *V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning*. [Paper](https://arxiv.org/abs/2506.09985). Predictive visual representations and subsequent action-conditioned planning; relevant continuous representation context.
+
+**[R16]** Wang, H., Suri, S., Ren, Y., Chen, H. and Shrivastava, A. (2024; revised 2025). *LARP: Tokenizing Videos with a Learned Autoregressive Generative Prior*. [Paper](https://arxiv.org/abs/2410.21264). Shapes tokenisation for downstream autoregressive modelling. This is related to choosing representations for a consumer, but does not by itself establish our replacement-learner objective.
+
+### Alternative architectural biases and composition mechanisms
+
+**[R17]** Webb, T. W. et al. (2024). *The Relational Bottleneck as an Inductive Bias for Efficient Abstraction*. [Paper](https://arxiv.org/abs/2309.06629). An account of architectures that prioritise relations over object attributes; motivates testing less explicitly linguistic biases.
+
+**[R18]** Altabaa, A., Webb, T., Cohen, J. and Lafferty, J. (2024). *Abstractors and relational cross-attention: An inductive bias for explicit relational reasoning in Transformers*. ICLR. [Paper](https://arxiv.org/abs/2304.00195). Earlier versions used the title *Abstractors: Transformer Modules for Symbolic Message Passing and Relational Reasoning*. Relevant to an architectural rather than external-language approach.
+
+**[R19]** Webb, T. W., Sinha, I. and Cohen, J. D. (2021). *Emergent Symbols through Binding in External Memory*. ICLR. [Paper](https://arxiv.org/abs/2012.14601). Variable binding and indirection through external memory; an alternative route to reusable abstraction.
+
+**[R20]** Goyal, A. et al. (2021). *Neural Production Systems: Learning Rule-Governed Visual Dynamics*. NeurIPS. [Paper](https://arxiv.org/abs/2103.01937). Learned rules bound to entities motivate relational and variable-binding tests beyond attribute combinations.
+
+**[R21]** Du, Y., Li, S. and Mordatch, I. (2020). *Compositional Visual Generation and Inference with Energy Based Models*. NeurIPS. [Paper](https://arxiv.org/abs/2004.06030). Suggests a declarative alternative, composing learned energies and solving for outcomes. Its concept-conditioned distributions are not evidence that arbitrary concept semantics emerge without structure in the data.
+
+### Consistency, induction and representational limits
+
+**[R22]** Dai, W.-Z., Xu, Q., Yu, Y. and Zhou, Z.-H. (2019). *Bridging Machine Learning and Logical Reasoning by Abductive Learning*. NeurIPS. [Paper](https://proceedings.neurips.cc/paper/2019/file/9c19a2aa1d84e04b0bd4bc888792bd1e-Paper.pdf). Combines perceptual learning with logical correction and unknown-operation learning; the symbolic background is not absent.
+
+**[R23]** Dai, W.-Z. and Muggleton, S. (2021). *Abductive Knowledge Induction From Raw Data*. IJCAI. [Paper](https://www.ijcai.org/proceedings/2021/0254.pdf). MetaAbd jointly learns perception and logic theories under supplied meta-interpretive machinery.
+
+**[R24]** Yun, C., Bhojanapalli, S., Rawat, A. S., Reddi, S. J. and Kumar, S. (2020). *Are Transformers universal approximators of sequence-to-sequence functions?* ICLR. [Paper](https://arxiv.org/abs/1912.10077). Expressivity context; not a sample-complexity or unbounded-execution theorem.
+
+### Further communication and representation precedents raised in the discussion
+
+**[R25]** Lowe, R., Gupta, A., Foerster, J., Kiela, D. and Pineau, J. (2019). *Learning to Learn to Communicate*. Workshop paper. [Paper](https://openreview.net/pdf?id=rkxJrcHo2V). Learns a language-learning prior across partner protocols. The retrieved paper listing supports this positioning; this document does not claim a full replication-level comparison of its optimiser.
+
+**[R26]** Gupta, A., Lanctot, M. and Lazaridou, A. (2021). *Dynamic population-based meta-learning for multi-agent communication with natural language*. NeurIPS. [Paper](https://proceedings.neurips.cc/paper/2021/file/8caa38721906c1a0bb95c80fab33a893-Paper.pdf). Population/meta-learning precedent with natural-language grounding, unlike the proposed from-scratch setting.
+
+**[R27]** Rita, M., Strub, F., Grill, J.-B., Pietquin, O. and Dupoux, E. (2022). *On the role of population heterogeneity in emergent communication*. ICLR. [Primary publication page](https://research.google/pubs/on-the-role-of-population-heterogeneity-in-emergent-communication/). Heterogeneity in learning speed or capacity affects language structure; population size alone is an incomplete intervention.
+
+**[R28]** Tishby, N., Pereira, F. C. and Bialek, W. (1999; arXiv 2000). *The information bottleneck method*. [Paper](https://arxiv.org/abs/physics/0004057). Compression of input information while retaining predictive relevance; a finite or low-dimensional channel does not automatically discover a compositional grammar.
+
+**[R29]** Locatello, F. et al. (2020). *Weakly-Supervised Disentanglement Without Compromises*. ICML. [Paper](https://proceedings.mlr.press/v119/locatello20a.html). Paired observations sharing factors can support disentanglement. Such pairing is a source of structure even without individual factor names; include it explicitly if used in the cube task.
+
+**[R30]** Goyal, A. et al. (2019; revised 2020). *Recurrent Independent Mechanisms*. [Paper](https://arxiv.org/abs/1909.10893). Sparse communication and selective updates among recurrent modules provide a modular alternative to a serial symbolic interface.
+
+**[R31]** Locatello, F. et al. (2020). *Object-Centric Learning with Slot Attention*. NeurIPS. [Paper](https://arxiv.org/abs/2006.15055). Exchangeable object-centric slots are relevant to separating perceptual grouping from the later acquisition of a language.
+
+**[R32]** Cranmer, M. et al. (2020). *Discovering Symbolic Models from Deep Learning with Inductive Biases*. NeurIPS. [Paper](https://arxiv.org/abs/2006.11287). Extracts symbolic relations from trained neural components using symbolic regression; relevant to the broader experience-to-formalism question.
+
+Additional benchmark references for Section 9.6:
+
+**[R33]** Shi, K., Hong, J., Deng, Y., Yin, P., Zaheer, M. and Sutton, C. (2024). *ExeDec: Execution Decomposition for Compositional Generalization in Neural Program Synthesis*. ICLR. [Paper](https://arxiv.org/abs/2307.13883); [official code and datasets](https://github.com/google-deepmind/exedec). Repository snapshot inspected: `ef046ce2cc3fcd024e32f5dfe00e69700dac82ed`. Dataset counts were checked from the downloaded JSONL files, not inferred from the README.
+
+**[R34]** Google DeepMind, ExeDec implementation, same pinned snapshot: [generation script](https://github.com/google-deepmind/exedec/blob/ef046ce2cc3fcd024e32f5dfe00e69700dac82ed/tasks/deepcoder/dataset/run_data_generation.sh), [record generation](https://github.com/google-deepmind/exedec/blob/ef046ce2cc3fcd024e32f5dfe00e69700dac82ed/tasks/deepcoder/dataset/write_data.py), [structural sampling](https://github.com/google-deepmind/exedec/blob/ef046ce2cc3fcd024e32f5dfe00e69700dac82ed/tasks/deepcoder/sample_random.py), and [DSL semantics](https://github.com/google-deepmind/exedec/blob/ef046ce2cc3fcd024e32f5dfe00e69700dac82ed/tasks/deepcoder/deepcoder_dsl.py). These files were inspected locally to verify flags, split directions and defaults. Generation/training commands have not been executed.
+
+**[R35]** I2RT Robotics. *YAM Arm Series*, official documentation. [Models and control interface](https://doc.i2rt.com/products/yam); [SDK/model repository](https://github.com/i2rt-robotics/i2rt). Supports the source availability and joint-control description; our grasping benchmark is a proposed implementation.
+
+**[R36]** Ross, S., Gordon, G. and Bagnell, D. (2011). *A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning*. AISTATS. [Paper](https://proceedings.mlr.press/v15/ross11a.html). DAgger provides the precedent for collecting expert labels on learner-visited states; it is an optional extension to the initial offline BC protocol.
+
+**[R37]** Baek et al., official *Learning to Theorize* implementation. [Repository](https://github.com/ahn-ml/learning-to-theorize), inspected commit `a3bf1bc7fcea498f3edc5dcc5b812b537a2b6a10`. Section 7.1.1 maps components to pinned files and distinguishes the public release from the historical paper summary and our extensions.
+
+**[R38]** Zhao, Kumar, Levine and Finn (2023). *Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware*. [Paper](https://arxiv.org/abs/2304.13705), [ACT/ALOHA project](https://tonyzhaozh.github.io/aloha/), [official ACT implementation](https://github.com/tonyzhaozh/act). Code inspected at commit `742c753c0d4a5d87076c8f69e5628c79a8cc5488`. Our deterministic, discrete-goal-conditioned single-arm variant is specified in Section 5.1.1.
+
+**[R39]** Jang, Gu and Poole (2017). *Categorical Reparameterization with Gumbel-Softmax*. [Paper](https://arxiv.org/abs/1611.01144), especially Section 2.2 on the straight-through estimator. Section 5.1.2 distinguishes our deterministic softmax STE from its stochastic Gumbel–Softmax alternative.
+
+## 12. Claims to keep separate in any eventual paper
+
+1. We learned a finite code useful for a task.
+2. The code is easier for fresh consumers to learn than the controls.
+3. Its reusable organisation contributes causally to that advantage.
+4. Discreteness contributes beyond an equally optimised continuous interface.
+5. The advantage transfers to unseen combinations, consumer families or modalities.
+6. The interface supports acquiring genuinely new mechanisms.
+7. The system develops explicit commitments and revises its representations in response to their independently tested consequences.
+
+These are distinct claims, not a strict implication chain: acquisition, discreteness and OOD transfer require different controlled comparisons. Claims about causal organisation, new mechanisms and reflective revision need evidence beyond task success. The immediate programme targets claims 2–5 across the cube, NLI and NEO settings, with claim 1 as a prerequisite and claims 6–7 retained as distinct extensions.
+
+
+---
+
+# Implementation pre-registration: 22 October 2026
+
+**Kind:** experiment. **Status:** registered before implementation and model data.
+**Project:** `language_regularisation`. Sections 1–12 above are a byte-preserved copy of Vincent's source proposal; the additions below make the implementation contract explicit. The proposal's optional and later extensions remain optional/later, not silently asserted as implemented.
+
+## Positioning
+
+This experiment operationalises the ambition in [[& Waddle Research/Archive/- MLMP/Whitepaper|the MLMP whitepaper]]: learn useful primitives without supplied meanings, and test their contribution to efficient learning. It extends [[@ Chronology/2026/2026-10/2026-10-20 ChatGPT Emergent Language Discussion|the goal-interface proposal]] from joint task solving to acquisition by independently initialised consumers. [[& Experiments/neo-representation-bottlenecks/RESULTS|The earlier NEO experiment]] tested representations but failed its replication/transfer gate; its support-fitting failure motivates independent query execution and a competence gate here. This line uses newly released official NEO code as a reference and compares joint, reset-only and explicit acquisition training on shared tasks; it does not resume or reinterpret the earlier failed campaign.
+
+## Hypotheses, nulls and decision rule
+
+H1: at a matched channel, information allocation and mature-consumer competence, explicit acquisition training improves the weighted early exact-output accuracy (symbolic) or correct-object lift success (manipulation) of independently initialised consumers relative to task-only joint training and reset-only training. The presumed mechanism is pressure on the producer to make task distinctions reusable across consumer initialisations. H0: no reliable acquisition improvement; stronger resident competence or additional training compute can explain the observed gap.
+
+H2: hard codes retain an acquisition or structural-generalisation advantage against equally optimised continuous controls. H0: continuous controls match or outperform hard codes. H3: any advantage depends on code organisation, and decreases under collision-free whole-program recoding more than under a global symbol permutation. H0: the organisation controls do not support this account. These hypotheses do not establish human-like syntax.
+
+Report all seeds. Use paired comparisons and hierarchical bootstrap intervals over five generator runs, with ten consumers nested within each generator, separately by domain and split. H1 receives support only if the paired 95% interval for early accuracy difference is strictly positive against both baselines, the longer-run assessment accuracies differ by at most five percentage points, and the competence/code-use gates pass. Also report the total-compute-matched contrast; without it, describe an optimisation trade-off. No cross-domain universal conclusion follows from one passing split. Pilot runs calibrate budgets only on ID development; final tests remain sealed until configurations are locked.
+
+## Gates
+
+G0: invariant and deliberate-break tests pass; exact evaluators and split audits pass. G1: resident validation accuracy exceeds a code-removed control by at least ten percentage points, with at least 80% exact query accuracy for symbolic tasks. Manipulation additionally requires at least 90% physical expert success in every shape–size stratum, followed by at least 80% ID correct-object lift and retention under the learned policy. These are initial feasibility thresholds, not measured outcomes. Amendments before confirmatory runs must be dated in PLAN and logs. A failed G1 blocks scientific acquisition claims, not debugging.
+
+## Explicit invariants
+
+| ID | Invariant | Why it matters |
+|---|---|---|
+| I1 | Support/query inputs differ; model-facing records exclude programs, traces, category labels and query targets from producer input. | Prevents target/source leakage. |
+| I2 | Strict held-out functions/categories never enter training, validation, selection or outer rewards; final manifests built first. | Preserves structural generalisation. |
+| I3 | Hard-channel forward values are one-hot with declared vocabulary/length; no reference hidden states or soft side channel. | Defines what is transmitted. |
+| I4 | Fresh consumers reset every parameter, embedding and optimiser state; seeds are independent, refreshed and paired between methods. | Measures acquisition rather than inheritance. |
+| I5 | Producer values and buffers remain fixed within acquisition; all NEO reference components are producer-owned. Evaluation is detached and mutation-free. | Keeps a stable language. |
+| I6 | Meta-gradients include the dependency through inner updates and use declared surrogate/optimiser semantics. | Implements the actual learning objective. |
+| I7 | Joint has no acquisition/reset/auxiliary pressure; reset-only co-adapts the producer; outer queries never enter inner updates. | Separates causal conditions. |
+| I8 | Typed sequence exactness includes type, length and values; malformed/overlength outputs fail. | Prevents false symbolic success. |
+| I9 | Manipulation training scenes/exemplars exclude all eight triples, have one target, use fixed-scale exemplars and train-only normalisation. | Prevents visual and goal shortcuts. |
+| I10 | Actions are real MuJoCo joint controls; success requires correct physical lift and retention; padding has no loss weight. | Prevents simulator and loss shortcuts. |
+| I11 | Search and candidate selection use supports only; released tests are unchanged with fold-local search. | Prevents inference leakage. |
+| I12 | Manifests/checkpoints carry hashes, seeds, costs and condition; failures/censoring remain in aggregates; every figure has PDF variants and CSV. | Makes results auditable. |
+
+## Source preservation
+
+Source SHA-256: `ce526fc97421aaafbf696697489618dce37f2e0a58edea8e093a2acbecc9ebe5`. The preservation test checks the complete source prefix against this digest. New implementation decisions belong in PLAN.md and dated logs.

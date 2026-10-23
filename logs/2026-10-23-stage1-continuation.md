@@ -105,3 +105,10 @@ No simulator replacement, physics change, scientific retry or data replacement o
 The existing eight-worker collector continues. Applying a worker-count change requires a controlled migration because the live process pool is fixed and partial-parallel resume is not implemented; adopting the observation-reuse candidate also changes a source file bound by the queued runner. Preserve all in-flight/out-of-order attempts and establish an audited migration before deploying either change. These remain measured candidates, not changes to the current frozen run. All 103 queued source/configuration hashes were independently rechecked unchanged after the diagnostics.
 
 At the final audit, production training was 2,142/2,150; the same eight failures remain retained. Validation remains 720/721 and the Stage 1 policy queue still waits for the complete training corpus.
+
+
+## Further verified wait and retained octahedron lift failure
+
+After the CPU diagnostics, repeated live-process and advancing-ledger checks confirmed collector PID 3878445 and runner PID 3894486 continued normally; no restart or scientific-source change occurred. At 2,487 training attempts, the ninth retained failure appeared: seed 10002013, paired goal `83395042f0e052cef512c0b7:1`, green 35 mm octahedron. It recorded correct selection and bilateral contact, no wrong-object pickup, then `No precise reachable waypoint pose` at lift step 128. No additional causal diagnosis is established. The failed trajectory `stage1-train-parallel/failures/002486.npz` was independently checksum-verified against SHA-256 `6632811e8fb2c8a6b93df5411715f9872cef23e0f43efbe9973cbce48f3bc4ab`.
+
+The lowest partial shape-size success rate at the subsequent inspection was 174/177 (98.3%), in the 35 mm octahedron cell. This is incomplete evidence above the registered empirical 90% threshold, not a completed corpus gate. Preserve the outcome and continue the full 6,944 training-goal budget without retry or omission. Validation remains complete at 720/721; the queue still waits for complete training data, and no student gate or Stage 2–4 scientific result exists.

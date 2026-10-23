@@ -101,3 +101,13 @@ Final selection prelaunch suite: **197 passed in22.00s**, Ruff passed. The addit
 runner-level test verifies all per-trial acquisition outcomes and their agreement
 with aggregate accuracy. Full dataset declaration validates6,400 render identities
 and16,800 records; rendering and training are subsequent execution, not test results.
+
+### 23 October 2026: longer selection continuation
+
+**200 tests passed in18.85s**; Ruff and diff whitespace checks passed. New guards
+verify bitwise equality of continuation and existing task-only updates, saved
+Adam/sampler state and rejection of altered source/corpus bindings. A mathematical
+ontology guard verifies that four checksum codes suffice for single-factor
+negatives; code occupancy alone is not a competence metric. The continuation
+preserves architecture/loss and adds end-only evaluation plus training-only
+confusion diagnostics. No longer-training outcome is established by these checks.

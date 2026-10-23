@@ -156,3 +156,13 @@ The campaign checks an ID-only pilot before the five-generator/ten-consumer
 comparison and records every stage in `status.json`. A failed pilot stops the
 queue. Selection accuracy is not physical grasp competence. Frozen run sources
 must not change while this queue executes; all old robotics records remain intact.
+
+For the separately registered longer learned-interface development run:
+
+```bash
+uv run python -m experiments.object_selection.continue_training --checkpoint runs/object-selection-20261023-v1/campaign/pilot/learned/checkpoint.pt --dataset runs/object-selection-20261023-v1/dataset --output runs/object-selection-20261023-longer-v1
+```
+
+This adds24,000 updates to the6,000-update weights with newly initialised Adam
+(the predecessor lacks optimiser state), preserving the old run. It saves full
+optimiser/sampler/RNG payloads every1,000 updates and evaluates ID only at the end.

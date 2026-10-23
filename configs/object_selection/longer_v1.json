@@ -1,0 +1,9 @@
+{
+  "experiment": "object-selection-longer-v1",
+  "additional_updates": 24000,
+  "seed": 1,
+  "save_interval": 1000,
+  "diagnostic_interval": 1000,
+  "selection": "predeclared final update; end-only ID validation",
+  "optimiser_initialisation": "fresh Adam; predecessor checkpoint lacks optimiser state"
+}

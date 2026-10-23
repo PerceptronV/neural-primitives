@@ -4,12 +4,12 @@ No scientific acquisition comparison has run. The evidence below concerns implem
 
 | Gate | Evidence | Status |
 | --- | --- | --- |
-| G0 invariants and data | Current integrated suite: 155 tests passed in 16.62 seconds, including new grasp-path guards; historical evaluator, guard and wheel checks remain recorded. | Passed implementation verification |
+| G0 invariants and data | Current integrated suite: 167 tests passed in 25.08 seconds, including grasp-path, collection inheritance and stage-gate guards; historical evaluator, guard and wheel checks remain recorded. | Passed implementation verification |
 | G1 symbolic competence/code use | Short diagnostic runs across NLI/NEO, hard/continuous and joint/reset/acquisition. | Not established; smoke accuracy is not competence |
 | G1 physical expert, each shape/size | Original Linux v3 recheck retained one clutter failure. Repaired v4: 80/80 separated and 112/112 clutter on original seeds, then 80/80 and 112/112 on independent seeds. | Finite expert gate restored; student competence pending |
 | G1 manipulation student | Planned collection, one-update full ACT, four control routes and one exact meta-update executed; learned-policy diagnostic lift 0/1. | Not established |
 | Acquisition comparison | No five-generator, ten-consumer confirmatory campaign. | Not run |
-| Full-budget resource feasibility | Width-128, 128-update diagnostic resource preflight crossed 4 GiB host-memory cap; smaller width-16 diagnostic completed. | Full campaign not resource-validated |
+| Full-budget resource feasibility | Full-default manipulation outer update passed on H100: four learners × eight exact inner updates, 12,009 MiB CUDA peak, 2,134 MiB host RSS, 91 seconds including startup. Earlier symbolic width-128/128-step preflight remains censored above 4 GiB host RSS. | Manipulation one-update capacity verified; full campaign and symbolic defaults unvalidated |
 
 The planned physical diagnostic retained 3/4 successful training attempts and 2/2 validation attempts, including its failed trajectory in the ledger. The real-data control checks used 400 inner-fit frames, 200 outer-query frames and 400 validation frames. Learned-exemplar, direct-exemplar, privileged-oracle and frozen-VQ controls each completed one policy update. The VQ representation used one fit-image update. The exact ACT meta-check used two fresh learners, one inner step and one outer update plus development selection. These small budgets test procedures; their scores cannot support the acquisition hypothesis.
 
@@ -30,3 +30,9 @@ Policy training and stages 2–4 have not started. The user-requested pause is i
 The user authorised fixing grasp feasibility. Revision v4 interpolates wrist orientation and checks candidate approach/descent paths before execution. The failed cube scene now succeeds; independent replay of its 200 actuator commands exactly reproduces states/RGB and physical success. All 155 integrated tests pass.
 
 The complete original-seed checks passed 80/80 separated and 112/112 clutter. Frozen independent confirmation also passed 80/80 and 112/112, with every cell successful and the same physics, sampler and success checks. Descriptive independent aggregate 95% Wilson intervals are 95.4–100% and 96.7–100%, respectively. This restores the finite expert gate, not universal scene feasibility or policy competence. See [the repair log](logs/2026-10-23-grasp-feasibility.md). Full Stage 1 train/validation demonstration collection is now authorised to resume against the complete predeclared scene manifest.
+
+### Continuing Stage 1 and full-default manipulation resource check
+
+Parallel collection reuses all 433 training and 432 validation serial-prefix attempts, including failures, with source/scene/checksum verification. Deliberately interrupted in-flight attempts remain censored at the original paths. At the continuation audit, training had 607/610 successful attempts and validation 476/476; these are incomplete collection counts, not a gate result. Two training failures occurred during lift at the reach boundary; seed 10000459 also rejected all candidate grasp poses. Finite calibration does not guarantee universal graspability.
+
+The full-default manipulation resource check completed with finite meta-gradients and a changed producer hash. It saves no model for scientific use and does not change the pending student gate. A dedicated Stage 1 runner now verifies complete collections, trains full-budget controls and the learned interface, and stops on failed ID/code-dependence gates. All 167 integrated tests passed. See [the continuation log](logs/2026-10-23-stage1-continuation.md) for exact scope, resource records and live run locations.

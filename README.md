@@ -110,3 +110,13 @@ Every figure uses `analysis.figures.save_figure`, producing titled and untitled 
 The final built wheel has 118 members, including 100 Python modules, and all 114 packaged source/asset files were checked byte-for-byte against the settled tree: it contains the vendored ExeDec modules/licence and both YAM MJCF files, all nine mesh files and their licence. Isolated wheel imports covered every Python module, executed DeepCoder semantics and constructed the seven-actuator MuJoCo environment without source-tree assets.
 
 For large planned collections, `python -m language_regularisation.evaluation.manipulation collect-parallel --manifest scenes.json --split train --output train-parallel --workers 8 --render-threads 4` uses bounded spawned workers. `--resume-from stopped-serial-directory` preserves and verifies every completed serial attempt, including failures, before collecting the remaining declared goals. Stop and verify the original process first. Parallel partial runs retain per-attempt sidecars and require reconciliation before any restart; do not pass them as serial prefixes. The full scene declaration and scientific method remain unchanged.
+
+### Authorised cube Stage 1 continuation
+
+For the current cluster campaign, `scripts/run_cube_stage1.py` queues the unchanged full-budget seed-0 ID-development controls and learned interface behind verified complete collections. It records a source snapshot, commands, PIDs, gates and terminal status under `runs/cube-20261023/stage1-seed0/`. Inspect existing processes and that directory before launching: a new namespace is mandatory and failed runs are never silently resumed. The current live collector PIDs are recorded in the continuation log; the following command validates the plan without launching work:
+
+```bash
+uv run python scripts/run_cube_stage1.py --root runs/cube-20261023   --train-pid TRAIN_PID --validation-pid VALIDATION_PID --validate-only
+```
+
+Omitting `--validate-only` explicitly queues training and complete ID rollouts. It stops on collection/control/student failures and never launches Stage 2 or final tests. See [the continuation log](logs/2026-10-23-stage1-continuation.md) for the authorised run, full budgets and resource evidence.

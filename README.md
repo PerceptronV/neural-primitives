@@ -4,7 +4,7 @@ Repository: [`PerceptronV/language-regularisation`](https://github.com/Perceptro
 
 **Kind: experiment.** This project tests whether a learned interface can make independently initialised consumers learn useful behaviour faster. It implements the three programmes in Vincent's 22 October proposal: Seq-v1/DeepCoder NLI and NEO extensions, and visual-exemplar-conditioned YAM manipulation in MuJoCo. The full proposal is preserved at the start of [SPEC.md](SPEC.md), followed by a separately labelled implementation registration. [PLAN.md](PLAN.md) records implementation decisions and [logs/](logs/) preserves the work, including failures.
 
-The executable data, model, training and evaluation paths are implemented. The integrated suite passes 151 tests, and G0 implementation verification has passed. Diagnostic training runs and physical expert checks are separate from scientific results. No acquisition advantage, compositionality result or paper reproduction is claimed. [RESULTS.md](RESULTS.md) tracks those gates; the [completion review](docs/audits/2026-10-22-completion-review.md) records the adversarial findings and repairs.
+The executable data, model, training and evaluation paths are implemented. The current integrated suite passes 167 tests, and G0 implementation verification has passed. Diagnostic training runs and physical expert checks are separate from scientific results. No acquisition advantage, compositionality result or paper reproduction is claimed. [RESULTS.md](RESULTS.md) tracks those gates; the [completion review](docs/audits/2026-10-22-completion-review.md) records the adversarial findings and repairs.
 
 ## Install and verify
 

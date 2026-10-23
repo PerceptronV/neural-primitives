@@ -66,3 +66,17 @@ The revised compact CVAE-ACT/controller/training pipeline passed 185 implementat
 Both recovered compact controls completed their predeclared 62,500 updates and 8,000,000 example visits, followed by end-only demonstration validation. Final action L1 is 0.0058473224 (oracle) and 0.0057447167 (direct exemplar). Both final checkpoints and package/configuration bindings were independently verified. These metrics use the new eight-command recipe and do not establish physical success or a same-protocol comparison with the historical horizon-20 model.
 
 Complete 721-goal ID assessments are now running through four disjoint workers per control, with all assignments and live command identities verified. Initial observations were 0/16 successes per control and remain incomplete, concerning development evidence. All outcomes are retained; Stage 1 has not passed and stages 2–4 have not run. See `logs/2026-10-23-compact-act-restart.md` and `runs/cube-20261023/stage1-compact-cvae-v1-recovery1/control-training-and-evaluation-launch-verification.json`.
+
+## 23 October 2026: separate object-selection corpus and training launch
+
+The user-authorised additional experiment stays on main and preserves robotics.
+Its6,400 real fixed-camera MuJoCo renders form16,800 four-way selection records:
+11,200inner-fit,2,240outer-query,1,120ID-validation,1,120final-ID and1,120final-OOD.
+Complete checksum/loader/source verification passed. Goal/candidate roles and
+partitions have disjoint render identities; final test outcomes remain unevaluated.
+
+The197-test integrated suite passed. The registered five-stage queue has started
+its separate seed-0 ID pilot (campaign649571, pilot649627); oracle reported1,300 of
+6,000 updates with finite training loss. No selection competence or acquisition
+result follows from a dataset or launch. Evidence and seeds are recorded in
+`logs/2026-10-23-object-selection.md` and `runs/object-selection-20261023-v1/`.

@@ -105,3 +105,23 @@ full-budget exact-meta resource check and stages2–5 remain unrun; final tests
 remain unevaluated. The development intervention report is diagnostic and is not
 a completed Stage5 comparison. All checkpoints, costs, failures and stopped-state
 records are retained under `runs/object-selection-20261023-v1/`.
+
+## 23 October 2026: longer selection training failed; gradient diagnosis
+
+The authorised extension completed30,000 total updates. ID validation fell from
+625/1,120 (55.80%) to **447/1,120 (39.91%)**; all673 failures are retained. No-code
+scored211/1,120 (18.84%). Six codes were occupied at the end. The continuation
+restarted Adam because its predecessor lacked optimiser state, so this comparison
+does not isolate duration from optimiser restart. Final tests remain unevaluated.
+
+A checkpoint-only audit on eight paired training batches found all parameter
+gradients present/finite and agreement with the analytical straight-through
+formula. Code-logit gradient L2 was about9,388 times smaller at30,000 updates, with
+94.04% of slots above99% softmax confidence. Producer-only restored-Adam steps
+changed weights but no sampled codes or hard loss; consumer-only steps improved
+all eight batch losses. Counterfactual symbol changes also exposed weak local
+surrogate guidance. This supports ineffective late interface optimisation, not a
+missing-gradient implementation bug. It is one development run, not a replicated
+causal explanation or a validated fix. Details, limitations and retained artifacts:
+`logs/2026-10-23-selection-gradient-diagnosis.md`. No new training or later stage
+was launched by this diagnosis.

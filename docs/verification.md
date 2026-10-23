@@ -111,3 +111,16 @@ ontology guard verifies that four checksum codes suffice for single-factor
 negatives; code occupancy alone is not a competence metric. The continuation
 preserves architecture/loss and adds end-only evaluation plus training-only
 confusion diagnostics. No longer-training outcome is established by these checks.
+
+### 23 October 2026: selection gradient diagnosis
+
+The scientific model/training sources remain unchanged from the200-test-verified
+continuation. Two new standalone diagnostic scripts passed Ruff and executed on
+H100 using paired checkpoint copies. Internal checks verified all26 parameter
+gradients present/finite across eight batches per checkpoint, maximum analytic
+straight-through gradient discrepancy3.51e-9, loaded source/model identities and
+unchanged original checkpoint/recovery hashes. Forty-eight primary controlled
+Adam-step probes and56 follow-up producer-step probes were retained, including
+zero-effect and loss-increasing outcomes. Every plotted result was exported via
+`analysis.figures.save_figure` to titled/untitled PDFs and CSV. This validates the
+audit execution, not a repair, new competence gate or causal training comparison.

@@ -19,3 +19,23 @@ The regression now physically lifts and retains the target with correct selectio
 Freeze revision v4 after the regression and 155-test suite pass. The original-seed matrices remain in progress with no failures observed at declaration time. To use the idle CPU capacity, overlap their remaining attempts with independently seeded fixed checks under the same frozen code: five separated attempts per cell at base seed 1800000 (80 total), and one clutter attempt per cell at each count 2–8 at base seed 1900000 (112 total). Do not change expert code while any of these runs is active. The empirical per-cell threshold remains 90%; retain all failures and report them before scientific stage advancement. Any further repair would invalidate these runs as independent confirmation of that later revision.
 
 A rendered 200-command demonstration of the repaired cube scene succeeded with correct selection; its trajectory, source snapshot and last RGB frame are saved under `repaired-cube-rendered/`. Independent command replay is being checked.
+
+## Completed development checks
+
+The frozen v4 revision completed **80/80 separated** and **112/112 clutter** successes on the complete original budgets. All 16 shape–size cells passed; the original failed cube scene is included rather than replaced. Independent replay of its 200-command rendered trajectory matched every measured state and RGB pixel exactly (maximum errors zero), and reproduced physical success. New-seed confirmation remains in progress; no code changes have been made during these checks.
+
+## Preparation for resumed Stage 1
+
+While the last independent clutter trials finish, prepare the registered full scene declaration at base seed 10000000 using the existing CLI defaults: 5,600 training families, 560 validation families, 560 final ID families, 80 final OOD families and 80 hard OOD families, plus the predeclared paired-goal sampling. This is scene declaration only; no policy evaluation or fitting. Full collection will use the repaired frozen expert only if the independent gate passes. Keep every attempted scene and failure in collection ledgers; a physical test suite cannot prove feasibility of every future sampled scene.
+
+## Independent confirmation and restored expert gate
+
+Frozen revision `d68ec3c` completed **80/80 independent separated** and **112/112 independent clutter** grasps, using base seeds 1800000 and 1900000. All 16 cells succeeded 5/5 separated and 7/7 clutter. Together with the development regressions, this is 384/384 successful physical grasps; development and confirmation remain separate evidence. Every record also reported correct selection and no wrong pickup. An audit verified complete cell/count coverage, unique/disjoint seeds and identical frozen source hashes across all four runs and the current code. The source manifest SHA-256 is `f4d08db2d27a8fdb010f5319b65d4e9b0f3cd3743053f6a6f31e59b11dc70674`.
+
+Descriptive 95% Wilson intervals for the independent aggregates are 95.4–100% (separated) and 96.7–100% (clutter). Small per-cell samples do not prove universal feasibility: future collection failures must remain in the ledger. The historical v3 failure remains intact. All 384 v4 checks used unchanged scene sampling, physics and success criteria. Full verification is in `runs/cube-20261023/grasp-repair/verification-summary.json`. The finite expert gate is restored; student competence and stages 2–4 remain outstanding.
+
+The full scene declaration completed with SHA-256 `49de0232fd0986bd7dbcb414b0a449741510b7fe5310a707f6082136dd422a6d`: 6,944 training goals in 5,600 families; 721 validation goals in 560 families; 696 final ID goals in 560 families; and 80 goals/families in each OOD partition. Resume Stage 1 by collecting exactly the train and validation declarations under v4, in separate immutable output directories. Final policy evaluation remains sealed. Preserve all failed physical attempts and use only checksum-verified successful demonstrations for behavioural cloning.
+
+## Collection launch and live hand-off
+
+Both full Stage 1 collections started and were confirmed live through their execution handles: train session 78376 writes `runs/cube-20261023/stage1-train/`; validation session 66650 writes `runs/cube-20261023/stage1-val-id/`. Each had one completed successful attempt at the initial poll; neither had a terminal collection manifest. Full console logs are the sibling `.log` files. These are ongoing jobs, not completed corpora. Re-poll the handles or inspect their actual live processes before considering a restart. Preserve each `attempts.jsonl`, source snapshot and eventual summary. Policy training and stages 2–4 have not started.

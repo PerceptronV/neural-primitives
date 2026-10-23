@@ -4,9 +4,9 @@ No scientific acquisition comparison has run. The evidence below concerns implem
 
 | Gate | Evidence | Status |
 | --- | --- | --- |
-| G0 invariants and data | 151 tests passed in 9.60 seconds; deliberate-break guards, exact data/evaluator audits, final Ruff checks and isolated wheel verification. | Passed implementation verification |
+| G0 invariants and data | Current integrated suite: 155 tests passed in 16.62 seconds, including new grasp-path guards; historical evaluator, guard and wheel checks remain recorded. | Passed implementation verification |
 | G1 symbolic competence/code use | Short diagnostic runs across NLI/NEO, hard/continuous and joint/reset/acquisition. | Not established; smoke accuracy is not competence |
-| G1 physical expert, each shape/size | Historical confirmation: 80/80 separated and 112/112 clutter. Current Linux recheck: 80/80 separated and 111/112 clutter; size-2 cube cell 6/7 (85.7%). | Current clutter per-cell gate failed; Stage 1 on hold |
+| G1 physical expert, each shape/size | Original Linux v3 recheck retained one clutter failure. Repaired v4: 80/80 separated and 112/112 clutter on original seeds, then 80/80 and 112/112 on independent seeds. | Finite expert gate restored; student competence pending |
 | G1 manipulation student | Planned collection, one-update full ACT, four control routes and one exact meta-update executed; learned-policy diagnostic lift 0/1. | Not established |
 | Acquisition comparison | No five-generator, ten-consumer confirmatory campaign. | Not run |
 | Full-budget resource feasibility | Width-128, 128-update diagnostic resource preflight crossed 4 GiB host-memory cap; smaller width-16 diagnostic completed. | Full campaign not resource-validated |
@@ -24,3 +24,9 @@ The cluster installation passed all 151 tests (24.31 seconds), actual MuJoCo EGL
 At the previously logged seeds, the frozen separated expert succeeded 80/80. The clutter check succeeded 111/112; the 55 mm cube cell achieved 6/7, below the 90% per-cell threshold. Scene seed 922200 failed before motion with `No precise reachable downward grasp`. The historical 112/112 outcome was not reproduced; its cause is unresolved. No failed case was removed. Descriptive 95% Wilson intervals are 95.4–100% for separated aggregate, 95.1–99.8% for clutter aggregate and 48.7–97.4% for the failed cube cell; these are finite diagnostic checks, not scientific acquisition evidence.
 
 Policy training and stages 2–4 have not started. The user-requested pause is in effect pending review of the failure. Complete outcomes and next steps are in [the dated log](logs/2026-10-23-hardware-and-cube-stages.md); machine-readable records are in cluster `runs/cube-20261023/stage-status.json`, with complete frozen-source trial ledgers in its sibling expert directories.
+
+### Subsequent authorised repair and confirmation
+
+The user authorised fixing grasp feasibility. Revision v4 interpolates wrist orientation and checks candidate approach/descent paths before execution. The failed cube scene now succeeds; independent replay of its 200 actuator commands exactly reproduces states/RGB and physical success. All 155 integrated tests pass.
+
+The complete original-seed checks passed 80/80 separated and 112/112 clutter. Frozen independent confirmation also passed 80/80 and 112/112, with every cell successful and the same physics, sampler and success checks. Descriptive independent aggregate 95% Wilson intervals are 95.4–100% and 96.7–100%, respectively. This restores the finite expert gate, not universal scene feasibility or policy competence. See [the repair log](logs/2026-10-23-grasp-feasibility.md). Full Stage 1 train/validation demonstration collection is now authorised to resume against the complete predeclared scene manifest.

@@ -39,3 +39,11 @@ The full scene declaration completed with SHA-256 `49de0232fd0986bd7dbcb414b0a44
 ## Collection launch and live hand-off
 
 Both full Stage 1 collections started and were confirmed live through their execution handles: train session 78376 writes `runs/cube-20261023/stage1-train/`; validation session 66650 writes `runs/cube-20261023/stage1-val-id/`. Each had one completed successful attempt at the initial poll; neither had a terminal collection manifest. Full console logs are the sibling `.log` files. These are ongoing jobs, not completed corpora. Re-poll the handles or inspect their actual live processes before considering a restart. Preserve each `attempts.jsonl`, source snapshot and eventual summary. Policy training and stages 2–4 have not started.
+
+## Stage 2 readiness check
+
+At the user's subsequent Stage 2 enquiry, both collection processes were verified live after approximately 74 minutes (train PID 3794727, validation PID 3794652). The inspected ledgers contained 314/6,944 training attempts (313 successful) and 314/721 validation attempts (all successful). Neither collection has a terminal manifest; no `checkpoint.pt` exists in the campaign directory. Stage 1 policy training, controls and competence/code-use checks therefore remain incomplete. Stage 2 cannot yet freeze an established learned interface.
+
+The full corpus has exposed a new retained failure: scene seed 10000107, category (1,0,3), a blue 35 mm octahedron. Its accepted approach reached correct selection, but IK failed at physical step 127 with `No precise reachable waypoint pose`; the target had not lifted. This is a lift-phase failure, unlike the earlier zero-motion wrist rotation defect. The v4 planner prechecks approach/descent, not the full dynamically realised lift. Do not reinterpret the 384/384 finite checks as universal scene feasibility. Keep the live fixed-budget collections and frozen method unchanged; diagnose this retained failure before making a new expert revision or a Stage 1 competence claim.
+
+Recommendation: complete Stage 1 before Stage 2, including policy controls and learned-policy ID lift/retention of at least 80%, with a code-removal gap of at least ten percentage points. No scientific stage transition was made during this status check.

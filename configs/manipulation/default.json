@@ -1,0 +1,73 @@
+{
+  "domain": "manipulation",
+  "status": "expert_feasibility_checked_student_pending",
+  "producer": {
+    "alphabet": 4,
+    "slots": 3,
+    "channel": "discrete",
+    "temperature": 1.0
+  },
+  "consumer": {
+    "alphabet": 4,
+    "slots": 3,
+    "channel": "discrete",
+    "horizon": 20,
+    "layers": 4,
+    "dropout": 0.1
+  },
+  "execution_steps": 5,
+  "command_hz": 20,
+  "physics_dt": 0.002,
+  "diameters_metres": [
+    0.035,
+    0.045,
+    0.055,
+    0.065
+  ],
+  "target_categories": 56,
+  "held_out_corner": [
+    [
+      2,
+      3
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      2,
+      3
+    ]
+  ],
+  "object_count_uniform": [
+    2,
+    8
+  ],
+  "hard_distractor_fraction": 0.5,
+  "paired_goal_fraction": 0.25,
+  "primary_conditions": [
+    "joint",
+    "reset",
+    "acquisition"
+  ],
+  "controls": [
+    "continuous",
+    "direct_exemplar",
+    "oracle_factors",
+    "constant_code",
+    "shuffled_code"
+  ],
+  "separate_ablations": [
+    "cvae",
+    "temporal_ensemble",
+    "gumbel_noise",
+    "dagger"
+  ],
+  "gates": {
+    "expert_success_every_shape_size": 0.9,
+    "student_id_correct_lift": 0.8
+  },
+  "collection_attempts_per_training_category": 100,
+  "collection_budget_status": "initial candidate; use equal attempts and retain failures",
+  "physics_config": "configs/manipulation/physics.json"
+}

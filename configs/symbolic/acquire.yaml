@@ -1,0 +1,8 @@
+support_count: 1
+training:
+  updates: 2048
+  batch_size: 32
+  learning_rate: 0.0002
+  checkpoints: [0, 8, 32, 128, 512, 2048]
+  gradient_clip: 2.0
+  device: cpu

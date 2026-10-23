@@ -1,0 +1,23 @@
+architecture: nli
+regime: joint
+seed: 0
+support_count: 1
+selection_interval: 128
+model:
+  observation_vocab: 156
+  width: 128
+  heads: 8
+  feedforward: 512
+  encoder_layers: 2
+  executor_layers: 2
+  alphabet_size: 64
+  program_length: 16
+  channel: discrete
+  consumer_mode: workspace
+training:
+  updates: 10000
+  batch_size: 32
+  learning_rate: 0.0002
+  checkpoints: [8, 32, 128]
+  gradient_clip: 2.0
+  device: cpu

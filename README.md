@@ -1,0 +1,106 @@
+# language_regularisation
+
+**Kind: experiment.** This project tests whether a learned interface can make independently initialised consumers learn useful behaviour faster. It implements the three programmes in Vincent's 22 October proposal: Seq-v1/DeepCoder NLI and NEO extensions, and visual-exemplar-conditioned YAM manipulation in MuJoCo. The full proposal is preserved at the start of [SPEC.md](SPEC.md), followed by a separately labelled implementation registration. [PLAN.md](PLAN.md) records implementation decisions and [logs/](logs/) preserves the work, including failures.
+
+The executable data, model, training and evaluation paths are implemented. The integrated suite passes 151 tests, and G0 implementation verification has passed. Diagnostic training runs and physical expert checks are separate from scientific results. No acquisition advantage, compositionality result or paper reproduction is claimed. [RESULTS.md](RESULTS.md) tracks those gates; the [completion review](docs/audits/2026-10-22-completion-review.md) records the adversarial findings and repairs.
+
+## Install and verify
+
+Python 3.12 is the tested interpreter; `uv.lock` pins the environment. Run these commands from this repository:
+
+```bash
+uv sync --python 3.12 --extra dev --extra sim
+uv run pytest -q
+uv run language-regularisation --help
+```
+
+The `sim` extra adds MuJoCo and Pillow. Symbolic data, training and tests use PyTorch; no TensorFlow/JAX runtime is required. The minimal ExeDec interpreter and sampler are vendored with their Apache-2.0 licence. YAM assets retain their MIT licence and source hashes. CUDA runs use the same Python modules with `device: cuda` in configuration; memory for full higher-order unrolls must be budgeted separately. No campaign starts during installation or tests.
+
+## A complete symbolic diagnostic
+
+```bash
+uv run language-regularisation generate --domain sequence --split SHIFT-L --diagnostic-episodes 8 --output runs/smoke-data
+uv run language-regularisation train --config configs/symbolic/smoke.yaml --data runs/smoke-data --output runs/smoke-joint
+uv run language-regularisation acquire --config configs/symbolic/smoke_acquire.yaml --data runs/smoke-data --checkpoint runs/smoke-joint/checkpoint.pt --output runs/smoke-acquisition
+uv run language-regularisation evaluate --checkpoint runs/smoke-joint/checkpoint.pt --data runs/smoke-data --partition val_id --search-steps 2 --output runs/smoke-search
+uv run language-regularisation plot --acquisition runs/smoke-acquisition/acquisition.json --output runs/smoke-acquisition/curve.pdf
+```
+
+These tiny runs exercise the machinery. They are deliberately marked diagnostic and cannot become confirmatory checkpoints by changing an evaluation flag. Run directories are immutable: choose a new directory rather than overwriting an earlier attempt.
+
+The primary regimes are `joint`, `reset` and `acquisition`; set `architecture: nli` or `neo` and `model.channel: discrete` or `continuous`. `train-direct` runs the raw-specification conditional baseline, `evaluate-direct` supports separately budgeted test-time training, and `train-original` runs labelled original-objective controls on the adapted architectures. [Symbolic models](docs/symbolic-models.md) and [baseline protocols](docs/symbolic-baselines.md) document their differences from the papers.
+
+Use `configs/symbolic/seq_nli_joint.yaml`, `seq_nli_acquisition.yaml` and `acquire.yaml` for registered symbolic model/budget defaults. DeepCoder uses four encoder layers. Change the architecture/regime in a copied configuration, and record the resolved configuration with every run. `matrix --output runs/core-matrix.json` writes the full core allocation without launching it. Separate structural splits are never pooled.
+
+Reset training keeps the producer and its optimiser state while replacing the complete query consumer. NEO warm-start reset and persistent-continuation branches both separate the query executor from the producer's reference. The default reset diagnostics save the initial interface, one snapshot every ten lifetimes, and the final eligible fixed-age interface; each gets two fresh development learners. `snapshot_interval`, `snapshot_learners` and `snapshot_training` configure this diagnostic budget. Probe traces contain resident performance, code usage/collisions, and raw/aligned changes. Acquisition diagnostics never select reset or task-only checkpoints.
+
+Warm starts are explicit and require matching data manifests, evidence counts, model configuration and verified weights. Their source checkpoint, training record and compute are retained. Ordinary task training omits token-reuse, grounding and quantiser objectives. The optional NEO normalised-VQ source-objective control belongs to `train-original`; it is not silently substituted into the primary categorical acquisition condition.
+
+E5 uses `objective: grouped_with_grounding` with an explicit nonzero `model.grounding_weight`; `length_penalty: 1` removes multiplicative length pressure. These are named auxiliary conditions, and primary `task_only` rejects a nonzero grounding weight. E6 uses `inheritance: reference_io_embeddings` in an acquisition config to copy and freeze only the NEO reference observation embedding and output readout. Transitions, code embeddings and optimiser are fresh. This partial-inheritance control is reported separately from complete replacement.
+
+`intervene` and `intervene-manipulation` run paired controls for symbol renaming, finite whole-program recoding, constant/random/shuffled codes and slot edits. Their config contains explicit intervention declarations and seeds. Maps fit inner-training evidence only; finite recoders report uncovered codes instead of fitting on test evidence. The removed-goal control fixes both token values and masks. Use each command's `--help` for the domain-specific data/checkpoint arguments.
+
+## Resource preflight
+
+Exact higher-order acquisition is expensive even when training code works. The default symbolic configuration has four learners, 128 updates per learner and a 16-slot recurrent consumer. The runner accumulates each learner's exact averaged producer gradient separately and uses non-reentrant activation checkpointing by default. This preserves higher-order dependence; it does not establish that the registered default fits the intended hardware.
+
+```bash
+uv run language-regularisation preflight --config configs/symbolic/seq_nli_acquisition.yaml --data runs/full-seq-data --memory-mib 4096 --wall-seconds 120 --output runs/seq-resource-preflight
+```
+
+Preflight preserves the configured architecture, inner horizon, batch and learner count and measures one outer update in an isolated subprocess. It records censored memory/time limits and never silently shrinks a budget. Its monitor samples host process-tree RSS; accelerator memory requires separate device monitoring. A diagnostic width-128, 128-update attempt crossed a 4 GiB host limit within seconds. Full default campaigns are **not resource-validated**. Any smaller pilot must remain explicitly diagnostic or receive an ID-development protocol amendment before final evaluation.
+
+## Full data and final evaluation
+
+Omit `--diagnostic-episodes` to request the accepted counts in SPEC §9.6. The writer constructs final data first, then audits source identities, typed semantic probes and source/input overlaps before accepting training or validation episodes. Learner files contain observations only; `.metadata.jsonl` sidecars contain source programs and evaluator labels. Partition-specific seeds, dependency versions, generator hashes, accepted counts and rejections are in `manifest.json`.
+
+```bash
+uv run python scripts/fetch_references.py --output references
+uv run language-regularisation generate --domain deepcoder --split LENGTH_GENERALIZATION --published-dir references/exedec/data/test_data/deepcoder --workers 8 --output runs/deepcoder-length
+```
+
+DeepCoder generation retains the actual upstream search and rejection procedure. It is expensive: even a single source search can take many minutes. Worker results are consumed in deterministic order. There is no faster substitute distribution hidden behind a smoke flag. [Data protocol and verification](docs/references/symbolic-data.md) records tested paths and limitations.
+
+`acquire --final` evaluates untouched ID/OOD data with independent final consumer seeds. Primary evaluation requires the exact training dataset manifest. Consumer checkpoints are saved for later support-only search and replay. `evaluate --partition test_published --support-count 2` runs the released DeepCoder leave-one-out folds; each fold starts independent search state. Published tests remain byte-preserved. Observation exactness includes type, length and values.
+
+The acquisition config accepts `consumer_overrides` for separately labelled architecture transfer and `sample_budgets: [128, 512, 2048, 8192]` for nested distinct-label budgets, each trained for ten passes by default. Final-test choices must be locked from ID development beforehand.
+
+## MuJoCo YAM workflow
+
+The environment uses the pinned YAM v1 arm and linear 4310 gripper, actual MuJoCo actuator/contact dynamics, four circumscribed diameters and the strict eight-category holdout. The learned policy receives a scene image, seven measured state coordinates and the exemplar's code. It receives neither object labels nor reference hidden features. The primary ACT variant is deterministic, with no action-derived CVAE latent or temporal ensembling.
+
+```bash
+uv run python -m language_regularisation.evaluation.manipulation calibrate --output runs/expert-calibration --trials 5 --seed 800000
+uv run python -m language_regularisation.evaluation.manipulation clutter --output runs/expert-clutter --trials 1 --seed 910000
+uv run python -m language_regularisation.evaluation.manipulation prepare --output runs/scenes.json --seed 10000000
+uv run python -m language_regularisation.evaluation.manipulation collect --manifest runs/scenes.json --split train --output runs/demonstrations-train
+uv run python -m language_regularisation.evaluation.manipulation collect --manifest runs/scenes.json --split val_id --output runs/demonstrations-validation
+uv run language-regularisation train-manipulation --config configs/manipulation/joint.yaml --train-data runs/demonstrations-train --validation-data runs/demonstrations-validation --output runs/act-joint
+uv run python -m language_regularisation.evaluation.manipulation evaluate --checkpoint runs/act-joint/checkpoint.pt --manifest runs/scenes.json --split test_ood --output runs/act-ood
+```
+
+Prepare declares all final scenes before collection. Family identities include paired goals and render variants, so frames from a trajectory cannot leak between partitions. Attempts and failures remain in the ledger. Training uses only successful demonstrations and reports the filtering rates. `acquire-manipulation` measures action-loss and closed-loop lift/retention at every acquisition checkpoint; it saves each independently trained consumer for replay. Its arguments are shown by `--help`.
+
+Set `condition` to `learned_exemplar` (default), `direct_exemplar`, `privileged_oracle` or `frozen_vq`. The oracle is the only labelled path accepting category factors, and is reported as privileged. `pretrain-representation` learns the VQ control from inner-fit exemplar RGB reconstruction only; `representation_checkpoint` supplies it to `frozen_vq`. Its producer, codebook and decoder stay frozen during policy training. Frozen/oracle controls train consumers through ordinary task training and use the same fresh-consumer acquisition evaluator; they cannot receive a nonexistent producer meta-update. Representation-pretraining cost is retained.
+
+Finite independent expert confirmations reached 80/80 separated grasps and 112/112 clutter grasps across the declared shape/size cells. A small planned collection, all four policy controls, a one-step exact ACT meta-update and closed-loop checkpoint evaluation have run. The one-update learned-policy check achieved 0/1 lift, so student competence remains unestablished. These are implementation and finite expert checks, with failed attempts preserved; they do not establish real-robot performance or an acquisition advantage.
+
+On headless Linux, configure a working MuJoCo OpenGL backend such as EGL before rendering. macOS rendering requires access to its window server; physics-only tests do not. The CPU calibration settings and known failures are documented in [YAM references](docs/references/yam.md) and the experiment logs. The original ACT details and deliberate changes are in [the ACT audit](docs/references/act.md).
+
+## Package organisation
+
+| Directory | Responsibility |
+|---|---|
+| `common/` | Abstract producer/consumer boundary, hard Program contract, hashing and seed namespaces |
+| `data/` | Exact semantics, episode sources, typed codecs, split audits and manipulation scene/trajectory records |
+| `models/symbolic/` | Shared attention/executors, NLI pair pooling and NEO interleaving |
+| `models/manipulation/` | Independent CNN producer and goal-conditioned ACT consumer, labelled controls |
+| `environments/manipulation/` | Pinned YAM assets, MuJoCo physics, rendering and collision-aware expert |
+| `training/` | Lazy record protocol, domain adapters, fresh acquisition, resets, functional higher-order updates |
+| `experiments/` | Configuration, executable workflows, immutable run/checkpoint provenance |
+| `evaluation/` | Exact output, support-only search/adaptation, physical collection and closed-loop evaluation |
+| `analysis/` | Code interventions, fixed factor probes, nested uncertainty and learning curves |
+
+Every figure uses `analysis.figures.save_figure`, producing titled and untitled vector PDFs plus the plotted CSV. Run data and checkpoints are ignored and belong on the cluster. The repository versions the method, source references, tests, configuration and compact research chronology. See [verification scope](docs/verification.md) before interpreting any diagnostic output.
+
+The final built wheel has 118 members, including 100 Python modules, and all 114 packaged source/asset files were checked byte-for-byte against the settled tree: it contains the vendored ExeDec modules/licence and both YAM MJCF files, all nine mesh files and their licence. Isolated wheel imports covered every Python module, executed DeepCoder semantics and constructed the seven-actuator MuJoCo environment without source-tree assets.

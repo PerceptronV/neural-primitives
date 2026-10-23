@@ -2,7 +2,7 @@
 
 ## Orientation
 
-This is an experiment testing whether optimising a learned interface improves acquisition by independently initialised consumers. Status: implementation in progress; no scientific results. Read SPEC.md, PLAN.md, RESULTS.md and recent logs before working. SPEC preserves the complete 22 October proposal and a pre-implementation addendum; change choices in PLAN and append dated amendments before confirmatory data.
+This is an experiment testing whether optimising a learned interface improves acquisition by independently initialised consumers. The data/model/training/evaluation procedures are implemented and G0 implementation verification passed with 151 integrated tests. No scientific acquisition result exists. Read SPEC.md, PLAN.md, RESULTS.md, docs/verification.md and recent logs before working. SPEC preserves the complete 22 October proposal and a pre-implementation addendum; change choices in PLAN and append dated amendments before confirmatory data.
 
 ## Research chronology (binding)
 
@@ -11,24 +11,33 @@ Maintain version-controlled `logs/` entries for ideas, changes, failures, outcom
 ## Code map
 
 - common: producer/consumer interfaces, seeds and provenance.
-- data: symbolic and manipulation datasets, exact semantics and split audits.
-- models: independent producers/consumers, NLI, NEO and goal-conditioned ACT.
-- training: domain adapters, fresh acquisition, joint/reset and differentiable meta-training.
-- experiments: command entry points and configuration.
-- evaluation: exact task execution, support-only search and physical rollouts.
-- analysis: curves, interventions and figures.
+- data: typed symbolic episodes, exact Seq-v1/DeepCoder semantics, final-first manifests and separated evaluator sidecars; manipulation categories, scenes and trajectories.
+- models: independent producers/consumers, NLI, NEO and goal-conditioned ACT; labelled direct, privileged-oracle and frozen unsupervised-VQ controls.
+- environments/manipulation: pinned YAM/linear-gripper assets, MuJoCo dynamics, rendering and collision-aware physical expert.
+- training: lazy/materialised record API, domain adapters, fresh acquisition, joint/reset snapshots, exact functional meta-updates and inherited-cost accounting.
+- experiments: CLI/configuration, immutable runs, source/scene bindings, representation pretraining and bounded resource preflight.
+- evaluation: typed task execution, support-only code search/parameter adaptation, competence checks, physical collection/replay and closed-loop rollouts.
+- analysis: finite code interventions, development-fitted factor probes, hierarchical uncertainty and PDF/CSV figures.
 
 ## Invariants and guards
 
-SPEC I1–I12 are binding. Guard tests live under tests/guards; domain tests under tests/data and tests/models; deliberate malformed examples must be rejected. The shared API is docs/interfaces.md. Until guards are implemented and executed, G0 remains pending.
+SPEC I1–I12 are binding. Deliberate-break tests live under tests/guards; domain and learning checks also live under tests/data, tests/models, tests/manipulation and tests/training. The shared API is docs/interfaces.md. G0 passed the final integrated suite recorded in docs/verification.md; passed smokes never establish G1. Do not remove failing/censored cases to improve an aggregate.
 
 ## Running things
 
-Use `uv sync --extra dev --extra sim` to install and `uv run pytest` to verify. CLI entry is `language-regularisation`; README will record tested commands. Full experiments are governed by G0/G1, not smoke success.
+Use `uv sync --python 3.12 --extra dev --extra sim` to install and `uv run pytest -q` to verify. CLI entry is `language-regularisation`; README records data, training, acquisition, original/direct controls, representation pretraining and preflight commands. `python -m language_regularisation.evaluation.manipulation` provides scene preparation, expert calibration, collection, replay and resident evaluation. Never launch a full campaign as an installation/test side effect.
 
 ## Gotchas
 
 The NLI implementation is paper-based unless official source is verified. NEO reference includes its executor/codebook/decoder and must freeze completely. Primary ACT has no CVAE or temporal ensemble; scene and exemplar CNNs share architecture only. Simulation must use MuJoCo, not the older PyBullet environment. Never supply evaluator labels/source programs to models.
+
+E5 grounding/length ablations and E6 partial observation-embedding inheritance are explicit controls. `intervene` and `intervene-manipulation` run development-fitted code controls with recorded coverage. Complete consumer replacement remains primary. The primary NEO categorical implementation permits reference-state gradients; its optional normalised-VQ source-objective control is restricted to `train-original`. NEO warm-start reset and persistent continuations separate reference/query parameters identically. Fresh acquisition always constructs a new consumer and optimiser. Snapshot acquisition is diagnostic only; ordinary/reset selection remains resident ID performance at a fixed consumer age.
+
+Full symbolic acquisition retains exact higher-order dependencies. Per-learner gradient accumulation and activation checkpointing reduce simultaneous storage, but a 128-step width-128 diagnostic crossed a 4 GiB host-memory preflight cap. Full defaults are not resource-validated. Preserve censored preflights; never silently shrink the inner horizon or detach higher-order terms. The resource monitor measures host RSS, not accelerator memory.
+
+DeepCoder uses the pinned ExeDec sampler, including whole-search-batch rejection and exact 25% isolated-Scanl1 enrichment. A small accepted budget can still require a long source search. Do not replace this distribution to speed up tests. Published records stay unchanged; their folds are independent. Distinct sample budgets count canonical task/input labels, not repeated episode specifications. Loader identities, partition labels, source hashes and warm-start costs are checked explicitly.
+
+MuJoCo 3.3.7 and the frozen physical settings are pinned. The expert passed finite 80/80 separated and 112/112 clutter confirmations; student competence remains unestablished. Training loads checksum-verified successful attempts only, retaining failed attempts in the ledger. Complete scene families stay together and normalisation uses inner-fit demonstrations. Rendering requires a functioning platform graphics backend; do not substitute a fake renderer.
 
 Use British English, LaTeX maths in documentation, full-path vault links where relevant. Record seeds and uncertainty; never drop censored or failed runs. Route figures through analysis.figures.save_figure with two PDFs and data CSV.
 
@@ -69,3 +78,4 @@ copies drift and neither is then the source of truth.
 ## Changelog
 
 - 2026-10-22: created before model implementation; three domain modules delegated with shared API.
+- 2026-10-22: updated to the implemented pipelines, adversarial boundary repairs, exact meta-training resource constraints, finite expert outcomes and package verification. Scientific gates remain separate from implementation checks.

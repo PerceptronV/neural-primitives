@@ -1,0 +1,1 @@
+{"alphabet": [4, 8, 16], "slots": [3, 4, 6], "channels": ["discrete", "continuous"], "generator_seeds": [0,1,2,3,4], "consumer_seeds": [100,101,102,103,104,105,106,107,108,109], "note": "Cartesian product; no automatic scientific run. Match consumer budgets and test all G0/G1 gates first."}

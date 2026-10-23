@@ -1,0 +1,31 @@
+diagnostic: true
+architecture: nli
+regime: joint
+seed: 901
+support_count: 1
+selection_interval: 2
+reset_period: 2
+outer_iterations: 2
+outer_learners: 2
+outer_query_records: 4
+development_learners: 2
+episode_limit: 8
+model:
+  observation_vocab: 156
+  width: 16
+  heads: 2
+  feedforward: 32
+  encoder_layers: 1
+  executor_layers: 1
+  alphabet_size: 4
+  program_length: 2
+  channel: discrete
+  consumer_mode: workspace
+training:
+  updates: 4
+  batch_size: 2
+  learning_rate: 0.001
+  checkpoints: [0, 2, 4]
+  query_batch_size: 8
+  gradient_clip: 2.0
+  device: cpu

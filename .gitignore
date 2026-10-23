@@ -4,10 +4,10 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
-runs/
-data/
-checkpoints/
-references/
+/runs/
+/data/
+/checkpoints/
+/references/
 *.pt
 *.npz
 .DS_Store

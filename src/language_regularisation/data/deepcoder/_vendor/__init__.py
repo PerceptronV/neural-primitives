@@ -1,0 +1,1 @@
+"""Licensed minimal reference implementation."""

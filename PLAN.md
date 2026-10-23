@@ -23,6 +23,40 @@ Three Seq-v1 splits and six DeepCoder splits run separately. Cross NLI/NEO, disc
 
 Outer symbolic default: 2000 iterations × 4 learners × 128 updates = 1,024,000 consumer updates per condition/generator, plus query/producer cost. Final fixed-update acquisition extends to 2048. Nested sample budgets are 128/512/2048/8192 records, ten passes each. This is accounting, not a runtime promise. No expensive campaign is launched automatically by installation/tests.
 
-## Remaining implementation and verification
+## Verification and campaign work
 
-Track actual progress in logs and README; do not mark components verified from their presence alone. Physical calibration and scientific training outcomes remain separate from code validation.
+Track actual progress in logs, README and docs/verification.md; do not mark components verified from their presence alone. Final integration tests, full-budget resource feasibility, fresh production manifests and scientific training outcomes remain separate from code validation. Finite expert calibration and real-data policy/meta-training diagnostics have run; they do not establish student competence.
+
+## Resolutions from reference and adversarial review
+
+NLI uses a paper-based reimplementation; no official repository was verified. The categorical-state condition follows soft intermediate distributions and an explicit skip, while the latent workspace is a named extension. Appendix H supplies the token-reuse formula; the paper's two inconsistent temperature schedules are not silently conflated.
+
+The NEO producer owns its reference executor. Primary grouped E-Joint uses that reference as its persistent resident workspace consumer. For independent-consumer acquisition, gradients must reach the reference through its effect on later program choices, so the adapted programmer does not detach reference states. The official detach convention remains configurable as a source-control condition. Reference weights are never copied into fresh acquisition consumers. A matched continuation comparison must separate reference and query consumers identically on both branches.
+
+A predicted EOS terminates neural output: the evaluator clears subsequent positions and then performs strict typed decoding. Missing EOS, malformed type/value structure, wrong lengths and wrong values fail. Serialised data files themselves require a canonical padding tail and reject non-padding after EOS.
+
+DeepCoder semantic-overlap audits use 256 fixed typed probes and require at least 16 valid executions to exclude matching fingerprints. Cases below that evidence floor are preserved in `semantic_unresolved.metadata.jsonl`. Probe agreement is not a proof of equivalence. Probe generation varies sampled input ranges so short list domains cannot trap distinct-probe generation. The source-program sampler retains upstream structural and whole-search-batch rejection rules, including the writer's isolated-Scanl1 enrichment.
+
+Execution records and distinct labelled examples are different identities. Records retain episode/query identity for all-query accuracy; distinct-example accounting hashes canonical function/source and input. Nested sample budgets deduplicate those example identities before taking prefixes. Multiple support specifications do not create new labelled query examples.
+
+Manipulation action normalisation uses only the inner fit allocation. Complete scene families are assigned to fit versus outer query before chunking; validation uses separately collected families. Lazy batches avoid materialising the full float image corpus. Physical simulator settings are documented calibration candidates until independent confirmation; failed calibration attempts remain in logs.
+
+## Closing implementation resolutions, 22 October 2026
+
+The adversarial completion review is tracked at `docs/audits/2026-10-22-completion-review.md`. Reproduced defects included duplicate-label sample budgets, partition relabelling, repeated evaluator IDs, cross-manifest/diagnostic warm starts, unmatched NEO parameter separation and caller-directory-dependent source provenance. Guards preceded the repairs. These corrections preserve the registered information boundaries; they do not change the scientific hypotheses.
+
+Reset diagnostics now use fixed development probes before/after resets and at validation. They report resident task performance, active-mask-aware raw and aligned code changes, token usage and cross-task collisions. The symbolic default saves initial/final eligible interfaces and every ten consumer lifetimes, with two fresh development learners per snapshot and an inner budget equal to the largest configured acquisition checkpoint. The interval, learner count and diagnostic training budget are explicit configuration fields. Snapshot scores never select a joint/reset producer. Warm-start persistent continuation uses the same separated NEO query/reference convention as the reset branch.
+
+Exact meta-training now accumulates one learner's averaged producer gradient at a time and uses non-reentrant activation checkpointing by default. Tested small SGD/Adam gradients match the retained-graph implementation. A bounded subprocess preflight retains the requested architecture, horizon and learner count, measures one outer update, and records memory/time censoring. The width-128, 128-update diagnostic crossed a 4 GiB host-memory limit; this is a resource constraint, not permission to truncate gradients. Full default feasibility needs the intended hardware and an explicit ID-only pilot decision. Development selection, reset diagnostics, inherited training and representation pretraining contribute to reported costs.
+
+The manipulation condition factory makes learned exemplar, direct exemplar, privileged factor oracle and frozen unsupervised VQ explicit. VQ representation training uses only inner-fit RGB reconstruction plus its declared codebook/commitment terms, then freezes producer/codebook/decoder for policy training. Oracle/frozen controls have no producer acquisition update; their consumers use ordinary task training and the common acquisition evaluator. Labels reach only the named privileged adapter. Shared scene perception is not silently inherited by fresh consumers.
+
+Physical candidate choices were frozen and independently confirmed on 80 separated and 112 clutter expert attempts, all successful in those finite samples. The method uses MuJoCo 3.3.7, the pinned YAM model, the declared distal contact-pad approximation and the no-slip solver settings. These idealisations remain sensitivity questions. Planned collection and real-data policy/meta-training controls are diagnostic; the learned-policy one-update lift check was 0/1. No acquisition or compositionality finding follows.
+
+The wheel contains the vendored licensed ExeDec subset and the YAM/gripper MJCF/mesh assets. Isolated imports execute symbolic semantics and construct the MuJoCo model without a source checkout. Full generated data, diagnostic artefacts and future research runs remain outside tracked method files. Population/EMA variants, new-mechanism acquisition, visual NEO transfer and DAgger remain separately labelled later extensions.
+
+### 2026-10-22 — E5/E6 closure
+
+E5 uses an explicit `objective: grouped_with_grounding` label and nonzero `model.grounding_weight`. It adds the reference decode–encode agreement loss to the ordinary grouped task objective, or to each scored checkpoint of the acquisition objective. The primary `task_only` runner rejects a nonzero grounding weight instead of silently ignoring it. The fresh consumer's updates remain task learning: the producer-only auxiliary term has no derivative with respect to independent consumer parameters. `length_penalty: 1` removes multiplicative length pressure; exact-prefix stopping remains part of induction. Vary these two settings independently under otherwise matched configurations and report the auxiliary condition separately.
+
+E6 is implemented as `inheritance: reference_io_embeddings` in the acquisition configuration. It copies and freezes only the NEO reference's observation vocabulary embedding and affine output readout; transitions, observation Transformer layers, code embeddings and optimiser are fresh. Copies have independent storage. This is explicitly labelled partial inheritance, separate from the complete replacement used by the primary claim. Population learning and visual rendering transfer remain later extensions.

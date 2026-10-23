@@ -1,0 +1,33 @@
+# Verification scope
+
+Implementation verification is separate from the five scientific stages. Unit tests, diagnostic training and physical calibration establish specific machinery and feasibility properties; they do not establish that acquisition training produces a better interface.
+
+**Final integrated suite: 151 tests passed in 9.60 seconds with `.venv/bin/python -m pytest -q`, run outside the macOS rendering sandbox. G0 implementation verification passed.** Ruff check and formatting checks also passed on the final 120-file code tree. Intermediate focused suites passed, including deliberately failing tests written before boundary repairs. The [completion review](audits/2026-10-22-completion-review.md) maps SPEC requirements to code and reports the original failures.
+
+## What has been exercised
+
+| Area | Evidence | What it does not establish |
+| --- | --- | --- |
+| Source preservation | `test_spec_source.py` checks the complete proposal digest before its separate registration addendum. | The proposal is not a report of measured outcomes. |
+| Symbolic data | Exact Seq-v1 algebra/BFS, typed round trips, malformed-record rejection, final-first generation, accepted quotas, canonical source/input exclusions and semantic-overlap guards. | Full production manifests for all fresh DeepCoder splits have not been generated. |
+| Released DeepCoder | All 6,000 pinned programs, 18,000 published I/O pairs and 18,000 two-support folds were checked against the vendored interpreter. | Exact neural-output scores are not ExeDec source-program synthesis scores. |
+| Models | Hard-forward channel checks, independent embeddings, exported-code replay, support-only candidate selection and declared original-objective/VQ variants. | Adapted NLI/NEO are not asserted to reproduce original-domain numerical results. |
+| Acquisition | Differentiable Adam/SGD, finite-difference through-learning gradients, frozen producer/buffers, independent seeds, overlap rejection and complete consumer construction. | A meta-gradient existing does not establish a useful learning objective. |
+| Memory scheduling | Streamed per-learner gradients and non-reentrant checkpointing agree with the full retained-graph objective in the tested small SGD/Adam cases. | Full registered 128-step runtime/memory has not been validated. |
+| Reset procedures | Actual reset smoke saved interfaces at updates 0/2/4 and ran two fresh acquisition learners each; traces include usage/collisions and raw/aligned drift. | Smooth semantic change or an acquisition improvement is not established. |
+| Symbolic CLI | Joint/reset/acquisition diagnostics cross NLI/NEO and hard/continuous channels; direct/original controls and search have separate entry points. | Low or zero smoke accuracy does not pass G1. |
+| Physics expert | Independent 80/80 separated and 112/112 clutter grasps, with frozen source and all attempts retained. | Small per-cell samples do not provide a lower confidence bound above 90%, or real-robot validity. |
+| Physical data/replay | A planned diagnostic collected 3/4 training and 2/2 validation attempts; successful trajectories carry hashes; replay reproduced a saved 200-frame episode. | Filtering and small sample counts do not establish a full scientific dataset. |
+| ACT training | A full one-update ACT path, all four controls on real collected frames, and one exact outer update with two fresh learners completed. | The one-update learned policy's 0/1 lift does not establish student competence. |
+| Reporting | Failure/censoring retention, paired hierarchical uncertainty, finite code/factor diagnostics, titled/untitled PDF and plotted CSV guards. | Utilities do not supply generator replication or scientific uncertainty without actual runs. |
+| Packaging | The final wheel contains 118 members and 100 Python modules. All 114 packaged source/asset files were checked byte-for-byte; every Python module imported in isolation, typed DeepCoder semantics executed, and MuJoCo constructed with seven actuators. | A local wheel smoke is not a cluster deployment check. |
+
+E5 grounding/length ablations, E6 explicitly inherited observation embeddings, and symbolic/physical intervention runners have executable guarded paths. Complete replacement remains the primary acquisition condition. The final physical-loader review additionally verified retained failed trajectories while excluding them from BC, rejected missing successful demonstrations, and bound frozen-VQ warm starts to their representation provenance.
+
+The full-model resource preflight was censored after crossing a 4 GiB host-memory cap; a smaller width-16 diagnostic completed. Preflight retains the requested inner budget and records limits, rather than substituting an easier experiment. Host RSS does not include accelerator allocations. Full production campaigns require hardware-specific preflight and ID-only budget decisions.
+
+## Evidence locations and limits
+
+Compact source/protocol evidence is tracked in `docs/references/` and dated logs. Local diagnostic artefacts remain in `/private/tmp` and are not durable research-result bundles. They include `/private/tmp/language-regularisation-reset-audit-6zwncmh4`, `/private/tmp/lr-vq-real-v1`, `/private/tmp/lr-manip-controls-v1-*`, `/private/tmp/lr-manip-meta-v1`, and the physical calibration namespaces recorded in `logs/2026-10-22-manipulation.md`. Scientific runs and full data belong on the cluster; preserve their complete manifests and outcomes there.
+
+Confirmatory comparisons require registered accepted counts, configurations locked using ID development, resident competence/code dependence, independent final learners, and preserved final splits. Report all generator runs with consumers nested inside them, warm-start/representation/selection compute, censored runs and failure rates. Current verification supports implementation claims and finite expert feasibility only.

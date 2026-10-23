@@ -80,3 +80,13 @@ its separate seed-0 ID pilot (campaign649571, pilot649627); oracle reported1,300
 6,000 updates with finite training loss. No selection competence or acquisition
 result follows from a dataset or launch. Evidence and seeds are recorded in
 `logs/2026-10-23-object-selection.md` and `runs/object-selection-20261023-v1/`.
+
+### Selection controls: finite ID competence established
+
+Seed-0 oracle and direct-exemplar controls each completed6,000 updates and scored
+**1,120/1,120** correct ID selections. Their no-code counterparts scored193/1,120
+(17.23%) and136/1,120(12.14%), respectively. Both registered control gates pass.
+These are development results for the new selection task only; the learned hard
+interface and independent-consumer acquisition remain unestablished at this
+observation. Complete evidence: `campaign/pilot/{oracle,direct}/training.json`
+under the selection run namespace; final tests remain unevaluated.

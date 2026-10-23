@@ -88,6 +88,10 @@ At 19:53 UTC the compact supervisor and both workers were absent without termina
 
 Compact intervention gotcha: `intervene-manipulation` retains a legacy five-step default; compact temporal aggregation requires an explicit `execution_steps: 1` in its config. The current `evaluate` command already reads checkpoint execution settings. Unlaunched learned V=4,L=3 and identity/no-code configs are prepared in `runs/cube-20261023/compact-next-stage-preparation/`; both complete control gates must pass before using them. This is remaining Stage 1 work, not Stage 2. At 20:20 UTC the oracle had completed 62,500 updates and end-only demonstration validation (action L1 0.0058473224), with verified final checkpoint hashes and exit code 0. Direct exemplar remained live at 60,800. No new physical result exists; inspect current status before acting.
 
+## Compact full-budget completion and physical evaluation — 23 October 2026
+
+Both recovered controls completed 62,500 updates and one final demonstration validation with exit code 0. Final action L1 is 0.0058473224 oracle and 0.0057447167 direct; final checkpoint hashes/configurations and package sources were independently verified. Supervisor PID 591006 launched oracle physical PIDs 618822/618832/618834/618835 and direct PIDs 618836/618837/618838/618839. Their four shards per control assign all 721 IDs once. Check current process identities and terminal summaries before acting. At the early 20:27 observation both were 0/16 successful rollouts: concerning, incomplete evidence, with full assessment still running. No new competence claim or stage advancement follows. Retain all outcomes and report a failed gate before later stages; the original failures and censored recovery work remain preserved. Evidence: `stage1-compact-cvae-v1-recovery1/control-training-and-evaluation-launch-verification.json` and the compact restart log.
+
 ## Keeping this file true (binding; do not delete this section)
 
 **This file must describe the repository as it actually is.** It is a contract,

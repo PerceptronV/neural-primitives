@@ -82,3 +82,7 @@ Real-data batch-128 updates ran on both H100s, then both short-trained checkpoin
 ### 23 October 2026: interrupted compact-run recovery
 
 The full suite passed **189 tests in 18.74 s**. Four additional orchestration checks cover preserved total budgets and rejection of incompatible source, modified budget or completed recovery states. Ruff passed. The package source is unchanged from the frozen compact run; only the supervisor adds `--resume-from` into a new output directory. Actual surviving states were inspected at oracle update 52,000 and direct update 49,000, with matching source/configuration hashes. Recovery is not a new scientific budget or competence finding.
+
+### 23 October 2026: compact full-budget execution and evaluation launch
+
+Both compact controls finished 62,500 updates and end-only demonstration validation with exit code 0. Independent checkpoint loading verified selected update 62,500, configuration and producer/consumer hashes; all package source hashes match the queued request. Eight physical workers were verified alive, with four disjoint assignments per control covering all 721 declared ID goals. Completed trial records confirm real MuJoCo/EGL rollout execution despite the known DRM warning. Initial 0/16 outcomes per policy do not pass the physical gate; full outcomes remain pending. Evidence is in the recovery namespace's `control-training-and-evaluation-launch-verification.json` and checkpoint verification files.

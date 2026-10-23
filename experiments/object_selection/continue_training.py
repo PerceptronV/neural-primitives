@@ -41,7 +41,9 @@ def verify_parent(saved, dataset):
         raise ValueError("Expected the predecessor's final selected joint checkpoint")
 
 
-def train_more(p, c, pool, cfg, settings, device, output, binding, inherited):
+def train_more(
+    p, c, pool, cfg, settings, device, output, binding, inherited, *, diagnostic_callback=None
+):
     """Same task loss/Adam/clip as ordinary_training, with durable optimiser state."""
     if (
         settings["additional_updates"] < 1
@@ -90,6 +92,8 @@ def train_more(p, c, pool, cfg, settings, device, output, binding, inherited):
             "any_distractor_code_collision": distractor_collisions / count,
             "collision_definition": "same producer applied independently to goal/candidate images",
         }
+        if diagnostic_callback is not None:
+            row["gradient_diagnostic"] = diagnostic_callback(step, p, c)
         trace.append(row)
         write_json(output / "training-code-usage.json", trace)
 

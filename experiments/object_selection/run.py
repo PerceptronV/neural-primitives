@@ -89,7 +89,12 @@ def factory(condition, cfg):
 
 def producer(condition, cfg, seed, device):
     return fresh_consumer(
-        lambda: SelectionProducer(condition, cfg["slots"], cfg["alphabet"]),
+        lambda: SelectionProducer(
+            condition,
+            cfg["slots"],
+            cfg["alphabet"],
+            estimator=cfg.get("estimator", "softmax") if condition == "learned" else "softmax",
+        ),
         seed_for("selection-producer", seed),
         device,
     )

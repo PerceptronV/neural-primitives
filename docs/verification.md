@@ -124,3 +124,5 @@ Adam-step probes and56 follow-up producer-step probes were retained, including
 zero-effect and loss-increasing outcomes. Every plotted result was exported via
 `analysis.figures.save_figure` to titled/untitled PDFs and CSV. This validates the
 audit execution, not a repair, new competence gate or causal training comparison.
+
+Prelaunch verification: all203 integrated tests passed in21.16s; Ruff and whitespace checks passed. Focused selection tests passed14/14. These checks establish implementation behaviour, not a competence improvement.

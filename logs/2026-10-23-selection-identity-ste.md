@@ -1,0 +1,11 @@
+# 23 October 2026 — identity straight-through selection comparison
+
+The user explicitly requested trying the identity-gradient proposal. The motivation is the retained6k/30k gradient audit: large attenuation through the softmax surrogate and ineffective late producer steps. Expectation: removing that local Jacobian may preserve a stronger producer signal and allow more useful code changes. Neither stronger gradients nor more occupied codes guarantees better selection; unstable score growth, biased update directions and global clipping are plausible failure modes.
+
+The prospective method/budget is appended to SPEC and PLAN and frozen in `configs/object_selection/identity_ste_v1.json`. Compare softmax/identity backward rules with identical hard one-hot forward semantics, model shape, task-only loss and optimiser settings. Three matched fresh seeds0/1/2 run6,000 updates each, with final-only ID validation. The three seeds are development replications, not the full acquisition comparison. Old runs, failures and corpus remain intact on main. Final tests and stages2–5 remain unopened. No new training has started at this initial entry.
+
+Implementation: `experiments/object_selection/model.py` adds the opt-in estimator; `run.py` reconstructs it from config; `continue_training.py` adds an optional diagnostic callback; `estimator_comparison.py` records training-only gradients and complete identity/no-code validation trials. Numeric implementation uses hard plus a parenthesised score-minus-detached-score zero, avoiding cancellation of the hard1 at large scores. Recovery payloads retain optimiser/sampler/RNG and source/config identities. Tests are in `tests/selection/test_selection.py`.
+
+The GPUs already contain two unrelated training jobs (PIDs584643/587652, about15GiB each); do not stop or modify them. Selection jobs fit in remaining memory, but concurrent utilisation means wall-clock times are not isolated throughput measurements. No source-bound selection or robotics process was found live before editing.
+
+Prelaunch verification: all203 integrated tests passed in21.16s; Ruff and whitespace checks passed. Focused selection tests passed14/14. These checks establish implementation behaviour, not a competence improvement.

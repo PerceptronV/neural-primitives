@@ -31,10 +31,15 @@ class Vision(nn.Module):
 
 
 class SelectionProducer(nn.Module):
-    def __init__(self, condition="learned", slots=3, alphabet=4):
+    def __init__(self, condition="learned", slots=3, alphabet=4, estimator="softmax"):
         super().__init__()
         if condition not in {"learned", "continuous", "direct", "oracle"}:
             raise ValueError("Unknown selection condition")
+        if estimator not in {"softmax", "identity"}:
+            raise ValueError("Unknown selection gradient estimator")
+        if condition != "learned" and estimator != "softmax":
+            raise ValueError("Identity estimator requires the learned discrete condition")
+        self.estimator = estimator
         self.condition, self.slots, self.alphabet = condition, slots, alphabet
         if condition != "oracle":
             self.vision = Vision()
@@ -51,7 +56,15 @@ class SelectionProducer(nn.Module):
                 values = features[:, None]
             else:
                 logits = features.reshape(-1, self.slots, self.alphabet)
-                values = straight_through(logits) if self.condition == "learned" else logits
+                if self.condition != "learned":
+                    values = logits
+                elif self.estimator == "identity":
+                    hard = F.one_hot(logits.argmax(-1), self.alphabet).to(logits)
+                    # Parentheses preserve exact hard values even for large finite scores.
+                    # The derivative is identity; this is not normalised VQ or sampling.
+                    values = hard + (logits - logits.detach())
+                else:
+                    values = straight_through(logits)
         channel = "discrete" if self.condition in {"learned", "oracle"} else "continuous"
         return Program(
             values, torch.ones(values.shape[:2], dtype=torch.bool, device=values.device), channel

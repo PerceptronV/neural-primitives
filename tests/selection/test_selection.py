@@ -89,9 +89,10 @@ def test_full_replacement_and_fixed_producer():
     assert {id(x) for x in p.parameters()}.isdisjoint(id(x) for x in result.consumer.parameters())
 
 
-def test_exact_higher_order_reaches_visual_producer():
+@pytest.mark.parametrize("estimator", ["softmax", "identity"])
+def test_exact_higher_order_reaches_visual_producer(estimator):
     _, data = tiny_data()
-    p = SelectionProducer()
+    p = SelectionProducer(estimator=estimator)
     config = TrainConfig(updates=2, batch_size=2, checkpoints=(1, 2), query_batch_size=2)
     loss, log = meta_objective(
         p,
@@ -236,3 +237,86 @@ def test_single_factor_negatives_admit_four_code_solution():
                     distractor = list(target)
                     distractor[axis] = alternative
                     assert sum(distractor) % 4 != target_code
+
+
+def test_identity_estimator_preserves_hard_forward_and_bypasses_saturation():
+    from experiments.object_selection.run import producer
+
+    cfg = {"slots": 3, "alphabet": 4}
+    soft = producer("learned", cfg, 17, "cpu")
+    identity = producer("learned", {**cfg, "estimator": "identity"}, 17, "cpu")
+    assert all(torch.equal(v, identity.state_dict()[k]) for k, v in soft.state_dict().items())
+    batch = torch.randint(0, 256, (2, 3, 32, 32), dtype=torch.uint8)
+    weights = torch.arange(12, dtype=torch.float32).reshape(1, 3, 4)
+    for p in (soft, identity):
+        with torch.no_grad():
+            p.head.weight.zero_()
+            p.head.bias.copy_(torch.tensor([-1e8, 0.0, 10.0, 1e8]).repeat(3))
+    z_soft, z_identity = soft(batch).validate(hard=True), identity(batch).validate(hard=True)
+    assert torch.equal(z_soft.values, z_identity.values)
+    c = SelectionConsumer()
+    candidates = batch[:, None].expand(-1, 4, -1, -1, -1)
+    assert torch.equal(c(candidates, z_soft), c(candidates, z_identity))
+    (z_soft.values * weights).sum().backward()
+    (z_identity.values * weights).sum().backward()
+    assert torch.equal(identity.head.bias.grad, 2 * weights.flatten())
+    assert torch.count_nonzero(soft.head.bias.grad) == 0
+    with pytest.raises(ValueError, match="Unknown"):
+        SelectionProducer(estimator="typo")
+
+
+def test_gradient_probe_does_not_change_updates_and_retains_validation(tmp_path):
+    import json
+
+    import numpy as np
+
+    from experiments.object_selection.continue_training import train_more
+    from experiments.object_selection.estimator_comparison import GradientProbe, validate
+    from language_regularisation.training.core import concatenate_records
+
+    _, data = tiny_data()
+    pool = concatenate_records(data["train_fit"], data["train_outer_query"], partition="train_fit")
+    p, c = SelectionProducer(estimator="identity"), SelectionConsumer()
+    reference_p, reference_c = copy.deepcopy(p), copy.deepcopy(c)
+    cfg = {"batch_size": 2, "learning_rate": 0.001}
+    settings = {
+        "additional_updates": 2,
+        "seed": 11,
+        "save_interval": 1,
+        "diagnostic_interval": 1,
+        "optimiser_initialisation": "fresh Adam",
+    }
+    first, second = tmp_path / "probed", tmp_path / "plain"
+    first.mkdir()
+    second.mkdir()
+    train_more(
+        p,
+        c,
+        pool,
+        cfg,
+        settings,
+        "cpu",
+        first,
+        {},
+        {"updates": 0},
+        diagnostic_callback=GradientProbe(pool.batch([0, 1])),
+    )
+    train_more(reference_p, reference_c, pool, cfg, settings, "cpu", second, {}, {"updates": 0})
+    for actual, expected in ((p, reference_p), (c, reference_c)):
+        assert all(torch.equal(v, expected.state_dict()[k]) for k, v in actual.state_dict().items())
+    trace = json.loads((first / "training-code-usage.json").read_text())
+    for row in trace:
+        diagnostic = row["gradient_diagnostic"]
+        assert diagnostic["chain_rule_max_abs_error"] == 0
+        assert diagnostic["all_gradients_finite"]
+        assert diagnostic["logit_gradient_l2"] == diagnostic["upstream_code_gradient_l2"]
+    report = validate(p, c, data["val_id"], first, "cpu")
+    trials = np.load(first / "validation-trials.npz")
+    assert len(trials["target"]) == len(data["val_id"])
+    for name in ("identity", "no_code"):
+        assert np.array_equal(
+            trials[f"{name}_correct"], trials[f"{name}_predicted"] == trials["target"]
+        )
+        assert report[name]["correct"] == int(trials[f"{name}_correct"].sum())
+    with pytest.raises(ValueError, match="ID validation only"):
+        validate(p, c, data["test_ood"], first, "cpu")

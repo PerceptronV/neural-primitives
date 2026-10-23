@@ -1,4 +1,6 @@
-# language_regularisation
+# language-regularisation
+
+Repository: [`PerceptronV/language-regularisation`](https://github.com/PerceptronV/language-regularisation). The Python package is `language_regularisation`; the command is `language-regularisation`.
 
 **Kind: experiment.** This project tests whether a learned interface can make independently initialised consumers learn useful behaviour faster. It implements the three programmes in Vincent's 22 October proposal: Seq-v1/DeepCoder NLI and NEO extensions, and visual-exemplar-conditioned YAM manipulation in MuJoCo. The full proposal is preserved at the start of [SPEC.md](SPEC.md), followed by a separately labelled implementation registration. [PLAN.md](PLAN.md) records implementation decisions and [logs/](logs/) preserves the work, including failures.
 

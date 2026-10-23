@@ -1,4 +1,4 @@
-# NEO source audit for language_regularisation
+# NEO source audit for language-regularisation
 
 Inspected 2026-10-22. This is implementation research, not a training result. The official repository is cloned at `/private/tmp/language_regularisation_references/neo`, detached at `a3bf1bc7fcea498f3edc5dcc5b812b537a2b6a10`, and clean.
 

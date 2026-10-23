@@ -1233,7 +1233,7 @@ These are distinct claims, not a strict implication chain: acquisition, discrete
 # Implementation pre-registration: 22 October 2026
 
 **Kind:** experiment. **Status:** registered before implementation and model data.
-**Project:** `language_regularisation`. Sections 1–12 above are a byte-preserved copy of Vincent's source proposal; the additions below make the implementation contract explicit. The proposal's optional and later extensions remain optional/later, not silently asserted as implemented.
+**Project:** `language-regularisation` (Python package: `language_regularisation`). Sections 1–12 above are a byte-preserved copy of Vincent's source proposal; the additions below make the implementation contract explicit. The proposal's optional and later extensions remain optional/later, not silently asserted as implemented.
 
 ## Positioning
 

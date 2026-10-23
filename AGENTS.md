@@ -1,6 +1,8 @@
-# AGENTS.md: language_regularisation
+# AGENTS.md: language-regularisation
 
 ## Orientation
+
+The repository and vault directory are `language-regularisation`; Python imports remain `language_regularisation`.
 
 This is an experiment testing whether optimising a learned interface improves acquisition by independently initialised consumers. The data/model/training/evaluation procedures are implemented and G0 implementation verification passed with 151 integrated tests. No scientific acquisition result exists. Read SPEC.md, PLAN.md, RESULTS.md, docs/verification.md and recent logs before working. SPEC preserves the complete 22 October proposal and a pre-implementation addendum; change choices in PLAN and append dated amendments before confirmatory data.
 
@@ -79,3 +81,4 @@ copies drift and neither is then the source of truth.
 
 - 2026-10-22: created before model implementation; three domain modules delegated with shared API.
 - 2026-10-22: updated to the implemented pipelines, adversarial boundary repairs, exact meta-training resource constraints, finite expert outcomes and package verification. Scientific gates remain separate from implementation checks.
+- 2026-10-22: renamed the GitHub repository and vault directory to `language-regularisation`, retaining the Python package name `language_regularisation`.

@@ -125,3 +125,9 @@ missing-gradient implementation bug. It is one development run, not a replicated
 causal explanation or a validated fix. Details, limitations and retained artifacts:
 `logs/2026-10-23-selection-gradient-diagnosis.md`. No new training or later stage
 was launched by this diagnosis.
+
+## 23 October 2026 — direct identity-gradient selection trial failed
+
+Six fresh development runs compared softmax and identity backward estimators on the same deterministic hard channel, architecture, task loss and6,000-update Adam budget. Paired seeds0/1/2 share initial weights and minibatch order. ID-validation correct counts are244/639/255 for softmax and243/274/267 for identity, each out of1,120. Means:33.87% versus23.33%; seed ranges21.79–57.05% versus21.70–24.46%. All six fail competence; the mean paired difference−10.54points is exploratory with only three seeds.
+
+Identity passes the gradient directly as intended, but final score margins grow to approximately1e11–1e13 with extreme probe-implied global clipping. Stronger score gradients did not improve competence. The default estimator remains softmax; no new corrective run or later stage is launched. Final tests remain sealed. CPU update equivalence does not imply bitwise CUDA equivalence: a real-data check differed, strict determinism rejected adaptive-average-pooling backward, and repeated identical-batch CUDA gradients differed at about1e-10. This does not uniquely explain the historical seed0 discrepancy. Complete outcomes, retained diagnostic failure and limitations: `logs/2026-10-23-selection-identity-ste.md`; artefacts: `runs/object-selection-20261023-identity-ste-v1/`.

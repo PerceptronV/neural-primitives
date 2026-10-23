@@ -126,3 +126,9 @@ zero-effect and loss-increasing outcomes. Every plotted result was exported via
 audit execution, not a repair, new competence gate or causal training comparison.
 
 Prelaunch verification: all203 integrated tests passed in21.16s; Ruff and whitespace checks passed. Focused selection tests passed14/14. These checks establish implementation behaviour, not a competence improvement.
+
+### Identity-estimator execution and outcome audit — 23 October 2026
+
+All six registered runs completed6,000 updates; all1,120 validation trials per run were recounted, paired initialisation/order/diagnostic identities matched, model and recovery states agreed, all26 Adam states reached6,000, and all78 recorded gradient probes were finite with correct analytic derivatives. All six scientific gates failed. PDFs and CSVs use the standard exporter. This confirms estimator execution, not a successful repair.
+
+The CPU guards remain passed, but an additional real-data CUDA10-update equivalence check was non-bitwise. Strict determinism failed at adaptive-average-pooling backward, and fixed-weight/batch repeated backward differences around1e-10 were measured. This limitation and the failed diagnostic are retained in `logs/2026-10-23-selection-identity-ste.md`; no comparison source or recipe changed during its queue.

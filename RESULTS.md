@@ -42,3 +42,10 @@ The full-default manipulation resource check completed with finite meta-gradient
 The full declared validation collection completed with 720/721 successful attempts across 560 scene families. Independent loader verification checked all record identities, retained success/failure trajectories and checksums. All 16 shape-size strata exceeded the empirical 90% gate; the minimum was 55/56 (98.2%) for 35 mm cubes. Seed 11000418 remains a retained lift IK failure. Aggregate success was 99.86%, with a descriptive whole-family bootstrap 95% percentile interval of 99.58–100% (10,000 replicates, seed 221739332); a single observed failure does not characterise unseen failure modes.
 
 This completes only the validation expert collection check. Training collection and all student/control competence checks remain pending. Evidence: cluster `runs/cube-20261023/stage1-validation-verification.json` and [the continuation log](logs/2026-10-23-stage1-continuation.md).
+
+
+### Completed Stage 1 training expert collection
+
+The full training collection completed with 6,928/6,944 successes across 5,600 scene families; all 16 failed attempts remain retained. The queued runner independently verified both complete corpora before launching policy jobs. Every shape-size cell passed the empirical 90% expert threshold, with a minimum training rate of 498/501 (99.4%) for 35 mm octahedra. Aggregate success was 99.77%, with a descriptive whole-family bootstrap 95% percentile interval of 99.65–99.87% (10,000 replicates, seed 221739333). These finite collection outcomes do not establish universal feasibility or student competence.
+
+Full-budget seed-0 oracle/direct control jobs have launched. Training completion and all student gates remain pending; this is ID development, not the confirmatory acquisition comparison. Evidence: cluster `runs/cube-20261023/stage1-training-verification.json`, `stage1-seed0/expert-gates.json` and [the continuation log](logs/2026-10-23-stage1-continuation.md).

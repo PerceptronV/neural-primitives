@@ -94,6 +94,8 @@ Both recovered controls completed 62,500 updates and one final demonstration val
 
 An isolated compact diagnostic on the first failed ID scene reproduced both physical outcomes with exact initial RGB/state agreement. Both controllers move through approach/descent/close/lift at the wrong horizontal location and stay at least 6.8 cm from the target in XY, despite low error on recorded expert states. Swapping between the scene's two goal categories changes predictions, so do not claim complete goal invariance. This is one failure-selected case, not a general causal conclusion or competence estimate. Artifact/script/checkpoint/source hashes are retained in `runs/cube-20261023/compact-control-diagnosis/audit.json`; the running evaluator is unchanged. The 20:32 prefix (oracle 1/85, direct 0/84) remains incomplete; finish and retain all physical outcomes before stage progression.
 
+ViT proposal (23 October): the user requested considering a ViT backbone. Recommended as an unlaunched scene-encoder control: pretrained DINOv2 ViT-S/14 with spatial tokens, optionally compared with a pretrained CNN to separate architecture from pretraining. Current ACT already has a Transformer decoder. No backbone/dependency/training change has been made. Pretrained consumer vision would change the primary independent complete-consumer initialisation rule; declare and match such inheritance before later acquisition experiments rather than silently copying weights. See the compact restart log for primary-source evidence and limitations.
+
 ## Keeping this file true (binding; do not delete this section)
 
 **This file must describe the repository as it actually is.** It is a contract,

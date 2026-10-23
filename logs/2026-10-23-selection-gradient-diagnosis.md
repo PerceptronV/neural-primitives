@@ -60,3 +60,17 @@ At 30,000 updates, changing only the backward softmax temperature from 1 to 10 i
 Backpropagation is implemented and active. The present hard-interface optimisation is ineffective late in this run: stronger logit saturation, weaker producer gradients, poor local guidance for finite symbol changes, and a stable ambiguous code partition coexist with an actively updating consumer. More unchanged training worsened held-out ID competence. This is stronger evidence than the raw count of six codes, which is not itself inadequate for the single-factor-negative task (four properly organised codes suffice mathematically).
 
 Before another full run, test a prospectively labelled discrete-interface recipe that controls logit scale/temperature and producer step size, with matched task-only controls. Keep this diagnosis distinct from a validated repair: no new training condition has been adopted, no checkpoint has been replaced, and no later stage or final test was opened. A causal decomposition of restart effects, logit saturation, surrogate bias and decoder co-adaptation still requires controlled training comparisons.
+
+## Follow-up: initial exploration and Slot Attention paper review
+
+The user asked whether to encourage initial exploration, then requested reading Slot Attention and clarified that sampling is acceptable to consider. Reviewed Locatello et al., NeurIPS 2020, Section 2.1/Algorithm 1 and Section 4.1, supplementary ablations, and the official implementation:
+
+- https://papers.nips.cc/paper/2020/file/8511df98c02ab60aea1b2356c013bc0f-Paper.pdf
+- https://papers.nips.cc/paper_files/paper/2020/file/8511df98c02ab60aea1b2356c013bc0f-Supplemental.pdf
+- https://github.com/google-research/google-research/blob/master/slot_attention/model.py
+
+The method samples continuous initial slots from a shared learned Gaussian on each call, including inference in the official implementation. It then uses soft competitive attention, weighted means and recurrent refinement; its slot vectors are continuous, unlike our categorical message positions. It does not use a discrete straight-through estimator for this routing. The paper explicitly motivates learning-rate warmup by avoiding early attention saturation; supplementary ablations find its benefit mainly in object discovery, so this is not evidence that warmup will repair our selection task.
+
+Proposed, untried next comparison: matched fresh-seed deterministic baseline, learning-rate warmup/decay control, and that same schedule with stochastic hard-message sampling. Monitor gradients, logit margins, candidate collisions and deterministic ID validation; retain task-only supervision and all failed seeds. This separates schedule effects from sampling effects. Gaussian slot initialisation is not evidence for a particular categorical estimator. The current dataset already supplies individual candidate images, so scene decomposition is not the demonstrated bottleneck. No new recipe was adopted or launched in this review; expected prevention of premature commitment remains a hypothesis with no observed effect. A prospective method/budget amendment must precede corrective training.
+
+Technical distinction for any future implementation: dividing all noisy logits by a positive relaxation temperature does not change their hard argmax. Exploration requires actual stochastic choices and control of logit-to-noise scale, separately from the backward relaxation. Full codebook occupancy is not a task requirement.

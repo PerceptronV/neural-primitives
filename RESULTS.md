@@ -90,3 +90,18 @@ These are development results for the new selection task only; the learned hard
 interface and independent-consumer acquisition remain unestablished at this
 observation. Complete evidence: `campaign/pilot/{oracle,direct}/training.json`
 under the selection run namespace; final tests remain unevaluated.
+
+### Selection learned interface: Stage 1 gate failed
+
+The seed-0 hard \(V=4,L=3\) interface completed6,000 updates and scored
+**625/1,120(55.80%)** on ID validation, retaining495 incorrect selections.
+No-code scored240/1,120(21.43%): the34.38-point code-use gap passes, but the
+80% competence gate fails. Development evidence shows only6 of64 possible codes
+used across56 target categories. This is code underuse, not a demonstrated unique
+cause of failure. Oracle/direct remain100% on this finite ID set.
+
+The separately named v1 queue stopped at the failed gate. Continuous pilot,
+full-budget exact-meta resource check and stages2–5 remain unrun; final tests
+remain unevaluated. The development intervention report is diagnostic and is not
+a completed Stage5 comparison. All checkpoints, costs, failures and stopped-state
+records are retained under `runs/object-selection-20261023-v1/`.

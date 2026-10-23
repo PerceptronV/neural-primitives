@@ -64,3 +64,7 @@ E6 is implemented as `inheritance: reference_io_embeddings` in the acquisition c
 ### 2026-10-23 — hardware verification and Stage 1 stop rule
 
 Run the cube series as the current four-shape manipulation protocol at V=4, L=3. On the cluster, first verify the declared environment, integrated suite, actual EGL rendering and a full-default ACT CUDA update on both H100s. Recheck the frozen expert on the previously logged separated/clutter seeds and complete each fixed budget while retaining all failures. The user requested a report and pause on bad results before later stages. A failed expert check therefore holds corpus collection and policy training pending that report; it cannot be bypassed by aggregate success or a smaller/easier scene distribution. No scientific hyperparameters, physics or acceptance thresholds are changed by hardware verification.
+
+### 2026-10-23 — authorised grasp-feasibility repair
+
+The user requested feasible grasp scenes or less restrictive IK orientations after the failed expert gate. The retained scene's contact pose is reachable; the original expert demanded an abrupt wrist rotation at the first approach waypoint. Amend the expert to interpolate orientation during approach and check candidate approach/descent paths rather than only the final grasp pose. Keep the original scene sampler, physical constants and collision/lift/retention thresholds. Reused seeds are development regressions; independently seeded fixed expert checks follow a frozen repair. Failed attempts and rejected planning candidates remain auditable.

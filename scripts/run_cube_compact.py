@@ -45,11 +45,41 @@ def merge_shards(directories, expected_ids, checkpoint_sha256):
     return [by_id[i] for i in expected_ids], {**score, **reference}
 
 
+def recovery_configs(previous, sources, manifest_sha256):
+    """Recover the original total budget; never treat latest weights as a warm start."""
+    import torch
+
+    previous = Path(previous).resolve()
+    request = read_json(previous / "request.json")
+    if request["sources"] != sources or request["scene_manifest_sha256"] != manifest_sha256:
+        raise ValueError("Recovery source or scene binding differs")
+    configs, records = {}, {}
+    for condition in ("privileged_oracle", "direct_exemplar"):
+        config = {k: v for k, v in request["configs"][condition].items() if k != "resume_from"}
+        path = previous / condition / "training-state.pt"
+        state = torch.load(path, map_location="cpu", weights_only=False)
+        if state.get("kind") != "manipulation_training_state":
+            raise ValueError("Recovery requires full training state")
+        if state["binding"]["sources"] != sources or state["binding"]["config"] != config:
+            raise ValueError("Recovery state configuration or source differs")
+        if not 0 < state["update"] < config["training"]["updates"] or state["pending"] is None:
+            raise ValueError("Recovery requires an incomplete update boundary")
+        configs[condition] = {**config, "resume_from": str(path)}
+        records[condition] = {
+            "path": str(path),
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "update": state["update"],
+            "elapsed_seconds": state["elapsed_seconds"],
+        }
+    return configs, records
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--evaluation-workers", type=int, default=4)
+    parser.add_argument("--resume-from", type=Path, help="Stopped compact run; use a new output")
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[1]
     os.chdir(repo)
@@ -72,8 +102,11 @@ def main():
     shutil.copy2(repo / "scripts/run_cube_stage1.py", output / "run_cube_stage1.py")
     configs = {}
     devices = {"privileged_oracle": "cuda:0", "direct_exemplar": "cuda:1"}
+    recovery = None
+    if args.resume_from is not None:
+        configs, recovery = recovery_configs(args.resume_from, sources, declaration["sha256"])
     for condition, device in devices.items():
-        config = {
+        config = configs.get(condition) or {
             **base,
             "condition": condition,
             "training": {**base["training"], "device": device},
@@ -83,7 +116,7 @@ def main():
     write_json(
         output / "request.json",
         {
-            "scope": "seed-0 scratch development controls; final checkpoint; full val_id afterwards",
+            "scope": "seed-0 development controls; fixed total budget; final checkpoint; full val_id afterwards",
             "configs": configs,
             "sources": sources,
             "scene_manifest_sha256": declaration["sha256"],
@@ -91,6 +124,8 @@ def main():
                 ["git", "rev-parse", "HEAD"], text=True
             ).strip(),
             "evaluation_workers_per_control": args.evaluation_workers,
+            "recovery": recovery,
+            "recovered_from": str(args.resume_from.resolve()) if args.resume_from else None,
             "physical_gate": 0.8,
             "failed_and_censored_predecessors": str(root / "stage1-continuation-cache-v1"),
         },

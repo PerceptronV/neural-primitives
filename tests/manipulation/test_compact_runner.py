@@ -69,3 +69,43 @@ def test_merge_rejects_missing_duplicate_foreign_or_mixed_provenance(tmp_path, d
         (path / "trials.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     with pytest.raises(ValueError):
         runner.merge_shards(paths, ids, "checkpoint")
+
+
+@pytest.mark.parametrize("defect", [None, "source", "budget", "complete"])
+def test_recovery_preserves_total_budget_and_rejects_incompatible_state(tmp_path, defect):
+    import torch
+
+    sources = {"model.py": "fixed"}
+    configs = {
+        name: {"training": {"updates": 20}, "condition": name}
+        for name in ("privileged_oracle", "direct_exemplar")
+    }
+    (tmp_path / "request.json").write_text(
+        json.dumps({"sources": sources, "scene_manifest_sha256": "scenes", "configs": configs})
+    )
+    for name, config in configs.items():
+        folder = tmp_path / name
+        folder.mkdir()
+        state = {
+            "kind": "manipulation_training_state",
+            "binding": {"sources": sources, "config": config},
+            "update": 10,
+            "pending": torch.tensor([1]),
+            "elapsed_seconds": 5,
+        }
+        if defect == "source":
+            state["binding"]["sources"] = {"model.py": "changed"}
+        elif defect == "budget":
+            state["binding"]["config"] = {**config, "training": {"updates": 30}}
+        elif defect == "complete":
+            state.update(update=20, pending=None)
+        torch.save(state, folder / "training-state.pt")
+    if defect:
+        with pytest.raises(ValueError):
+            runner.recovery_configs(tmp_path, sources, "scenes")
+    else:
+        recovered, records = runner.recovery_configs(tmp_path, sources, "scenes")
+        for name, config in configs.items():
+            assert {k: v for k, v in recovered[name].items() if k != "resume_from"} == config
+            assert records[name]["update"] == 10
+            assert Path(recovered[name]["resume_from"]).is_file()

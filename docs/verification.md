@@ -65,3 +65,8 @@ Training manifest SHA-256 is `19f4db8547105a8d39c98755742ef0a86b789da5ba690e38ef
 ### 23 October 2026: control training completed
 
 On 23 October 2026, both seed-0 control jobs completed all 10,000 updates and saved checkpoints. The runner reaped both training jobs successfully and launched concurrent full 721-goal ID evaluations (oracle PID 340628, direct-exemplar PID 340629). Selected updates are 10,000 and 6,528 respectively; selected action-L1 values are 0.029323 and 0.039497. These cloning metrics do not establish physical competence. Evaluation is incomplete; retain all failures and wait for the complete control gates before progression. Evidence: `runs/cube-20261023/stage1-control-training-verification.json`. All 103 bound source/configuration files still match; no scientific source changed.
+
+
+### Original control physical gate: failed
+
+The original seed-0 physical control evaluations are complete and failed the 80% gate: oracle 7/721 successes (0.97%), direct-exemplar 0/721. Oracle recorded 26 wrong-object pickups and four grasp failures after correct selection; direct recorded four wrong-object pickups and zero correct-selection grasp failures. Every declared ID record appears exactly once and both evaluated checkpoint hashes match the saved training checkpoints. The original runner stopped at `task_controls`; no learned-interface training or Stage 2 was launched by it. Source evidence is `runs/cube-20261023/stage1-seed0/{control-gates.json,status.json}` and both `*-id/summary.json` files. Separate cached warm-start continuations remain live at 6,200/10,000 additional updates each; their physical competence is not measured.

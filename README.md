@@ -87,6 +87,8 @@ Set `condition` to `learned_exemplar` (default), `direct_exemplar`, `privileged_
 
 Finite independent expert confirmations reached 80/80 separated grasps and 112/112 clutter grasps across the declared shape/size cells. A small planned collection, all four policy controls, a one-step exact ACT meta-update and closed-loop checkpoint evaluation have run. The one-update learned-policy check achieved 0/1 lift, so student competence remains unestablished. These are implementation and finite expert checks, with failed attempts preserved; they do not establish real-robot performance or an acquisition advantage.
 
+The current Linux/H100 host passed the integrated 151-test suite and full-default ACT CUDA updates on both GPUs on 23 October 2026. `MUJOCO_GL=egl` renders real RGB through Mesa llvmpipe here; rendering is CPU-based even when policy training uses CUDA. The current Stage 1 expert recheck has a retained clutter planning failure, so later stages are on hold; see [the hardware and stage log](logs/2026-10-23-hardware-and-cube-stages.md).
+
 On headless Linux, configure a working MuJoCo OpenGL backend such as EGL before rendering. macOS rendering requires access to its window server; physics-only tests do not. The CPU calibration settings and known failures are documented in [YAM references](docs/references/yam.md) and the experiment logs. The original ACT details and deliberate changes are in [the ACT audit](docs/references/act.md).
 
 ## Package organisation

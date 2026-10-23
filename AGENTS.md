@@ -41,6 +41,8 @@ DeepCoder uses the pinned ExeDec sampler, including whole-search-batch rejection
 
 MuJoCo 3.3.7 and the frozen physical settings are pinned. The expert passed finite 80/80 separated and 112/112 clutter confirmations; student competence remains unestablished. Training loads checksum-verified successful attempts only, retaining failed attempts in the ledger. Complete scene families stay together and normalisation uses inner-fit demonstrations. Rendering requires a functioning platform graphics backend; do not substitute a fake renderer.
 
+On 23 October 2026 the Linux H100 host passed all 151 tests and a full-default ACT forward/backward/Adam update on each of two GPUs. Use `MUJOCO_GL=egl` here: real RGB rendering works through Mesa llvmpipe (software OpenGL); NVIDIA EGL libraries are absent and DRM device permissions produce warnings. CUDA training works independently. This verifies execution, not full-budget meta-training capacity. The current Stage 1 expert recheck completed 80/80 separated and 111/112 clutter attempts; the size-2 cube clutter cell scored 6/7 (85.7%), below the 90% per-cell gate, with a retained unreachable-grasp failure at seed 922200; do not advance to policy training or stages 2–4 before reporting and resolving the gate decision with the user. See `logs/2026-10-23-hardware-and-cube-stages.md` and cluster artefacts under `runs/cube-20261023/`.
+
 Use British English, LaTeX maths in documentation, full-path vault links where relevant. Record seeds and uncertainty; never drop censored or failed runs. Route figures through analysis.figures.save_figure with two PDFs and data CSV.
 
 ## Keeping this file true (binding; do not delete this section)
@@ -82,3 +84,4 @@ copies drift and neither is then the source of truth.
 - 2026-10-22: created before model implementation; three domain modules delegated with shared API.
 - 2026-10-22: updated to the implemented pipelines, adversarial boundary repairs, exact meta-training resource constraints, finite expert outcomes and package verification. Scientific gates remain separate from implementation checks.
 - 2026-10-22: renamed the GitHub repository and vault directory to `language-regularisation`, retaining the Python package name `language_regularisation`.
+- 2026-10-23: verified Linux/H100 installation, integrated tests, CUDA updates and real EGL rendering; current Stage 1 clutter recheck found a physical-expert failure and later stages are on hold.

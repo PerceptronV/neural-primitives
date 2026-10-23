@@ -4,7 +4,7 @@
 
 The repository and vault directory are `language-regularisation`; Python imports remain `language_regularisation`.
 
-This is an experiment testing whether optimising a learned interface improves acquisition by independently initialised consumers. The data/model/training/evaluation procedures are implemented and G0 implementation verification passed; the current suite has 155 passing integrated tests after the grasp-feasibility regression guards. No scientific acquisition result exists. Read SPEC.md, PLAN.md, RESULTS.md, docs/verification.md and recent logs before working. SPEC preserves the complete 22 October proposal and a pre-implementation addendum; change choices in PLAN and append dated amendments before confirmatory data.
+This is an experiment testing whether optimising a learned interface improves acquisition by independently initialised consumers. The data/model/training/evaluation procedures are implemented and G0 implementation verification passed; the current suite has 161 passing integrated tests after grasp-feasibility and collection-migration guards. No scientific acquisition result exists. Read SPEC.md, PLAN.md, RESULTS.md, docs/verification.md and recent logs before working. SPEC preserves the complete 22 October proposal and a pre-implementation addendum; change choices in PLAN and append dated amendments before confirmatory data.
 
 ## Research chronology (binding)
 
@@ -18,7 +18,7 @@ Maintain version-controlled `logs/` entries for ideas, changes, failures, outcom
 - environments/manipulation: pinned YAM/linear-gripper assets, MuJoCo dynamics, rendering and collision-aware physical expert.
 - training: lazy/materialised record API, domain adapters, fresh acquisition, joint/reset snapshots, exact functional meta-updates and inherited-cost accounting.
 - experiments: CLI/configuration, immutable runs, source/scene bindings, representation pretraining and bounded resource preflight.
-- evaluation: typed task execution, support-only code search/parameter adaptation, competence checks, physical collection/replay and closed-loop rollouts.
+- evaluation: typed task execution, support-only code search/parameter adaptation, competence checks, physical collection/replay and closed-loop rollouts; bounded parallel collection can reuse a checksum-verified stopped serial prefix without dropping failures.
 - analysis: finite code interventions, development-fitted factor probes, hierarchical uncertainty and PDF/CSV figures.
 
 ## Invariants and guards
@@ -44,6 +44,8 @@ MuJoCo 3.3.7 and the frozen physical settings are pinned. The expert passed fini
 On 23 October 2026 the Linux H100 host passed all 151 tests and a full-default ACT forward/backward/Adam update on each of two GPUs. Use `MUJOCO_GL=egl` here: real RGB rendering works through Mesa llvmpipe (software OpenGL); NVIDIA EGL libraries are absent and DRM device permissions produce warnings. CUDA training works independently. This verifies execution, not full-budget meta-training capacity. The original Stage 1 recheck scored 80/80 separated and 111/112 clutter; the retained failure at seed 922200 exposed an abrupt first-waypoint wrist rotation. The user authorised the repair. Revision v4 interpolates measured wrist orientation and checks candidate approach/descent paths with commanded jaw openings, retaining rejected candidates. It passed 80/80 separated and 112/112 clutter on both the original and independent new seeds (384/384 total); the finite expert gate is restored. Tests cover the failed scene, live-state immutability, candidate rejection and collision enforcement. Full Stage 1 train/validation collection was launched under `runs/cube-20261023/` (execution handles and outputs are in the repair log); verify live jobs and their terminal manifests before restarting or training; no student competence or acquisition finding exists. See `logs/2026-10-23-grasp-feasibility.md`.
 
 The v4 path precheck covers approach/descent, not the dynamically realised lift. Full collection retained a lift-phase IK failure at seed 10000107 (blue 35 mm octahedron, step 127 after correct selection). Diagnose it without changing a running collection's frozen method or treating the 384/384 finite checks as universal scene feasibility.
+
+`python -m language_regularisation.evaluation.manipulation collect-parallel` adds bounded spawned workers and `--render-threads` for Mesa. `--resume-from` accepts a stopped serial collection only, verifies every complete attempt (including failures), scene/source identities and episode bytes, and copies the original source snapshot. Parallel per-attempt sidecars preserve out-of-order completed outcomes; do not resume a parallel partial run as a serial prefix without reconciliation. This scheduler changes no expert/scene/model semantics. Serial/two-worker collection produced identical attempt ledgers, arrays and NPZ checksums. The campaign is migrating to eight train/two validation workers with four Mesa threads each; inspect the continuation log and current processes before any restart.
 
 Use British English, LaTeX maths in documentation, full-path vault links where relevant. Record seeds and uncertainty; never drop censored or failed runs. Route figures through analysis.figures.save_figure with two PDFs and data CSV.
 
@@ -91,3 +93,5 @@ copies drift and neither is then the source of truth.
 - 2026-10-23: user authorised grasp-feasibility repair; v4 checks candidate approach paths and interpolates wrist orientation, preserving scene sampling and physical success checks.
 
 - 2026-10-23: frozen v4 restored the finite expert gate with 384/384 development/independent grasps; full Stage 1 scenes declared for resumed collection.
+
+- 2026-10-23: added bounded parallel collection and strict serial-prefix inheritance; 161 tests and exact physical serial/parallel equivalence passed before campaign migration.

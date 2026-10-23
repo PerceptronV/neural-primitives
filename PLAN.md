@@ -68,3 +68,7 @@ Run the cube series as the current four-shape manipulation protocol at V=4, L=3.
 ### 2026-10-23 — authorised grasp-feasibility repair
 
 The user requested feasible grasp scenes or less restrictive IK orientations after the failed expert gate. The retained scene's contact pose is reachable; the original expert demanded an abrupt wrist rotation at the first approach waypoint. Amend the expert to interpolate orientation during approach and check candidate approach/descent paths rather than only the final grasp pose. Keep the original scene sampler, physical constants and collision/lift/retention thresholds. Reused seeds are development regressions; independently seeded fixed expert checks follow a frozen repair. Failed attempts and rejected planning candidates remain auditable.
+
+### 2026-10-23 — collection scheduling amendment
+
+The full declared corpus is retained. Serial CPU rendering was taking approximately 14 seconds per goal, so collection may use bounded spawned workers after serial/parallel physical equivalence verification. Every completed serial attempt, including failures, is copied with verified scene/source identities and checksums; interrupted in-flight work remains explicitly censored in the original run. No expert, sampler, physics, model budget or success threshold changes. New parallel runs retain original source snapshots and provenance rather than overwriting an earlier run.

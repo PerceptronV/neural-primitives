@@ -46,6 +46,15 @@ def main():
     p.add_argument("--seed", type=int)
     p.add_argument("--count", type=int)
     p.add_argument("--manifest")
+    p = sub.add_parser("collect-parallel")
+    p.add_argument("--output", required=True)
+    p.add_argument("--manifest", required=True)
+    p.add_argument(
+        "--split", choices=["train", "val_id", "test_id", "test_ood", "ood_hard"], required=True
+    )
+    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--render-threads", type=int, default=4)
+    p.add_argument("--resume-from")
     p = sub.add_parser("evaluate")
     p.add_argument("--checkpoint", required=True)
     p.add_argument("--manifest", required=True)
@@ -73,6 +82,10 @@ def main():
         result = calibrate_clutter(**kw)
     elif command == "replay":
         result = replay_episode(kw["path"], render=not kw["no_render"])
+    elif command == "collect-parallel":
+        from .parallel_collection import collect_parallel
+
+        result = collect_parallel(**kw)
     elif command == "evaluate":
         result = evaluate_checkpoint(**kw)
     elif kw["manifest"] is not None:

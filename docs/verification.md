@@ -86,3 +86,18 @@ The full suite passed **189 tests in 18.74 s**. Four additional orchestration ch
 ### 23 October 2026: compact full-budget execution and evaluation launch
 
 Both compact controls finished 62,500 updates and end-only demonstration validation with exit code 0. Independent checkpoint loading verified selected update 62,500, configuration and producer/consumer hashes; all package source hashes match the queued request. Eight physical workers were verified alive, with four disjoint assignments per control covering all 721 declared ID goals. Completed trial records confirm real MuJoCo/EGL rollout execution despite the known DRM warning. Initial 0/16 outcomes per policy do not pass the physical gate; full outcomes remain pending. Evidence is in the recovery namespace's `control-training-and-evaluation-launch-verification.json` and checkpoint verification files.
+
+### 23 October 2026: separate object-selection implementation
+
+The integrated suite passed196 tests in20.68s, including seven new selection guards:
+partition/role isolation, unique hard-negative matching and balanced positions,
+non-oracle label/target exclusion, permutation equivariance, complete fresh-consumer
+replacement, nonzero finite exact higher-order visual-producer gradients, and
+canonical distinct-example accounting. This verifies implementation boundaries,
+not dataset completion, selection competence or an acquisition result. The new
+experiment lives outside the unchanged source-bound robotics package.
+
+Final selection prelaunch suite: **197 passed in22.00s**, Ruff passed. The additional
+runner-level test verifies all per-trial acquisition outcomes and their agreement
+with aggregate accuracy. Full dataset declaration validates6,400 render identities
+and16,800 records; rendering and training are subsequent execution, not test results.

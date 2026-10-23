@@ -138,3 +138,21 @@ The dedicated command uses AdamW irrespective of the shared acquisition `optimis
 The authorised two-control runner is `python scripts/run_cube_compact.py --root runs/cube-20261023 --output runs/NEW-compact-controls`; it reserves two GPUs, trains each control once, then evaluates all 721 ID goals with four physical workers per control. It freezes source/configuration, preserves failures and stops before learned-interface training or Stage 2. Do not duplicate an already live run. Individual physical evaluation accepts `--shard-index I --shard-count N`; a shard is incomplete evidence until the full declared partition is merged and verified.
 
 For an interrupted two-control compact run with intact incomplete recovery states, use `python scripts/run_cube_compact.py --root runs/cube-20261023 --resume-from runs/STOPPED-compact-controls --output runs/NEW-recovery-output`. This restores the original total update budget and queues the same full ID assessment after both finish. Preserve the stopped directory and any work lost after the last atomic recovery checkpoint. Both old workers must be stopped before recovery; verify live command identities first.
+
+### Separate object-selection experiment
+
+This is an additional visual matching task on main; it does not overwrite robotics.
+The independent exemplar specifies a colour/size/shape, and the consumer selects
+among four independently rendered object candidates. See the dated SPEC amendment
+and `configs/object_selection/v1.json` for all five stages and replication budgets.
+Run explicitly from the repository root, using a fresh output directory each time:
+
+```bash
+MUJOCO_GL=egl LP_NUM_THREADS=2 OMP_NUM_THREADS=1 uv run python -m experiments.object_selection.run generate --output runs/object-selection-20261023-v1/dataset --workers 8
+MUJOCO_GL=egl OMP_NUM_THREADS=1 uv run python -m experiments.object_selection.run campaign --dataset runs/object-selection-20261023-v1/dataset --output runs/object-selection-20261023-v1/campaign
+```
+
+The campaign checks an ID-only pilot before the five-generator/ten-consumer
+comparison and records every stage in `status.json`. A failed pilot stops the
+queue. Selection accuracy is not physical grasp competence. Frozen run sources
+must not change while this queue executes; all old robotics records remain intact.

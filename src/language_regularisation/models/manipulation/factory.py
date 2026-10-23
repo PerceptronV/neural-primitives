@@ -8,6 +8,7 @@ import torch
 from language_regularisation.common.interfaces import Consumer, Producer
 from language_regularisation.training.core import ManipulationAdapter
 
+from .compact import CompactACTConsumer, CompactDirectProducer, CompactExemplarProducer
 from .consumer import ACTConsumer
 from .producer import DirectExemplarProducer, ExemplarProducer, OracleFactorProducer
 from .vq import frozen_from_checkpoint
@@ -50,21 +51,25 @@ def build_manipulation_pair(
             "Acquisition producer training requires a learnable producer; frozen/oracle controls use consumer training"
         )
     model = dict(config.get("model", {}))
+    architecture = model.get("architecture", "act")
+    if architecture not in {"act", "compact_cvae"}:
+        raise ValueError("Unknown manipulation architecture")
+    compact = architecture == "compact_cvae"
     temperature = model.pop("temperature", 1.0)
     model.setdefault("alphabet", 4)
     model.setdefault("slots", 3)
     model.setdefault("channel", "discrete")
     representation = None
     if condition == "learned_exemplar":
-        producer = ExemplarProducer(
+        producer = (CompactExemplarProducer if compact else ExemplarProducer)(
             alphabet=model["alphabet"],
             slots=model["slots"],
             channel=model["channel"],
             temperature=temperature,
         )
     elif condition == "direct_exemplar":
-        model.update(alphabet=256, slots=64, channel="continuous")
-        producer = DirectExemplarProducer()
+        model.update(alphabet=64 if compact else 256, slots=64, channel="continuous")
+        producer = CompactDirectProducer() if compact else DirectExemplarProducer()
     elif condition == "privileged_oracle":
         model.update(alphabet=4, slots=3, channel="discrete")
         producer = OracleFactorProducer()
@@ -95,12 +100,23 @@ def build_manipulation_pair(
             "discrete",
         ):
             raise ValueError("Frozen representation and declared policy channel dimensions differ")
-    factory = lambda: ACTConsumer(**model).to(device)
+    constructor = CompactACTConsumer if compact else ACTConsumer
+    parameters = {key: value for key, value in model.items() if key != "architecture"}
+
+    def factory():
+        consumer = constructor(**parameters).to(device)
+        consumer.execution = dict(config.get("execution", {}))
+        return consumer
+
     return ManipulationPair(
         producer.to(device),
         factory(),
         factory,
-        ManipulationAdapter(privileged_oracle=condition == "privileged_oracle"),
+        ManipulationAdapter(
+            privileged_oracle=condition == "privileged_oracle",
+            cvae=compact and model.get("use_cvae", True),
+            kl_weight=config.get("kl_weight", 10.0),
+        ),
         condition,
         model,
         representation,

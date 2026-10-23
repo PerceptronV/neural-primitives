@@ -101,6 +101,7 @@ def ordinary_training(
     selection_interval=128,
     snapshot_interval=None,
     snapshot_callback=None,
+    progress_callback=None,
 ):
     """Validation selects resident performance; acquisition never selects a joint producer."""
     if regime not in {"joint", "reset"}:
@@ -202,6 +203,8 @@ def ordinary_training(
                     unique_parameters(producer, consumer), config.gradient_clip
                 )
             optimiser.step()
+            if progress_callback is not None:
+                progress_callback(step + 1, loss.detach())
             age = (step % reset_period) + 1 if regime == "reset" else step + 1
             # Reset checkpoints compare identical consumer ages only.
             select = (step + 1) % selection_interval == 0 and (

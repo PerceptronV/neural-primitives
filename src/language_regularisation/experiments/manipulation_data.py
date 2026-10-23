@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections import OrderedDict
 from functools import lru_cache
 from pathlib import Path
 
@@ -60,10 +61,50 @@ def normalisation_from_paths(paths):
     )
 
 
+class EpisodeCache:
+    """LRU cache bounded by NumPy payload bytes; shared by one corpus's partitions.
+
+    Metadata/Python overhead is additional. Keys keep normalisation and horizon
+    distinct, and datasets retain their normalisation objects while cached.
+    """
+
+    def __init__(self, max_bytes):
+        if type(max_bytes) is not int or max_bytes < 1:
+            raise ValueError("Episode cache requires a positive integer byte budget")
+        self.max_bytes = max_bytes
+        self.bytes_used = 0
+        self.hits = 0
+        self.misses = 0
+        self.entries = OrderedDict()
+
+    def dataset(self, path, normalisation, horizon):
+        key = (Path(path).resolve(), id(normalisation), horizon)
+        if key in self.entries:
+            self.hits += 1
+            self.entries.move_to_end(key)
+            return self.entries[key][0]
+        self.misses += 1
+        episode = DemonstrationEpisode.load(path)
+        dataset = ManipulationDataset([episode], horizon=horizon, normalisation=normalisation)
+        size = sum(
+            getattr(episode, field).nbytes for field in ("exemplar", "scenes", "states", "actions")
+        )
+        if size <= self.max_bytes:
+            while self.bytes_used + size > self.max_bytes:
+                _, (_, old_size) = self.entries.popitem(last=False)
+                self.bytes_used -= old_size
+            self.entries[key] = (dataset, size)
+            self.bytes_used += size
+        return dataset
+
+
 class DemonstrationRecords:
     """Reads selected frames through a small episode cache; never stacks a corpus of images."""
 
-    def __init__(self, paths, normalisation, partition, horizon=20, selection=None):
+    def __init__(
+        self, paths, normalisation, partition, horizon=20, selection=None, *, episode_cache=None
+    ):
+        self.episode_cache = episode_cache
         self.paths = tuple(map(Path, paths))
         self.normalisation = normalisation
         self.partition = partition
@@ -109,12 +150,17 @@ class DemonstrationRecords:
             raise ValueError("Acquisition requires multiple goal categories")
 
     @lru_cache(maxsize=2)  # noqa: B019 - at most two episode datasets are retained across all instances.
-    def _dataset(self, index):
+    def _small_dataset(self, index):
         return ManipulationDataset(
             [DemonstrationEpisode.load(self.paths[index])],
             horizon=self.horizon,
             normalisation=self.normalisation,
         )
+
+    def _dataset(self, index):
+        if self.episode_cache is None:
+            return self._small_dataset(index)
+        return self.episode_cache.dataset(self.paths[index], self.normalisation, self.horizon)
 
     def batch(self, indices, device="cpu"):
         if isinstance(indices, slice):
@@ -134,7 +180,11 @@ class DemonstrationRecords:
         return result
 
 
-def load_corpora(training_directory, validation_directory, *, horizon=20, split_seed=4101):
+def load_corpora(
+    training_directory, validation_directory, *, horizon=20, split_seed=4101, episode_cache_bytes=0
+):
+    if type(episode_cache_bytes) is not int or episode_cache_bytes < 0:
+        raise ValueError("Episode cache bytes must be a nonnegative integer")
     training_manifest = verify_collection(training_directory, "train")
     validation_manifest = verify_collection(validation_directory, "val_id")
     if training_manifest["scene_manifest_sha256"] != validation_manifest["scene_manifest_sha256"]:
@@ -168,10 +218,11 @@ def load_corpora(training_directory, validation_directory, *, horizon=20, split_
             "Collect more independent training families for 90/10 fit/outer allocation"
         )
     norm = normalisation_from_paths(fit)
+    cache = EpisodeCache(episode_cache_bytes) if episode_cache_bytes else None
     return (
-        DemonstrationRecords(fit, norm, "train_fit", horizon),
-        DemonstrationRecords(outer, norm, "train_outer_query", horizon),
-        DemonstrationRecords(val_paths, norm, "val_id", horizon),
+        DemonstrationRecords(fit, norm, "train_fit", horizon, episode_cache=cache),
+        DemonstrationRecords(outer, norm, "train_outer_query", horizon, episode_cache=cache),
+        DemonstrationRecords(val_paths, norm, "val_id", horizon, episode_cache=cache),
         norm,
     )
 

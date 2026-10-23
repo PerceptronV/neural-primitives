@@ -29,15 +29,21 @@ def _batch_loss(producer, consumer, parameters, buffers, adapter, batch, recompu
 
     def calculate(*values):
         previous = consumer.training
+        fastpath = torch.backends.mha.get_fastpath_enabled()
+        torch.backends.mha.set_fastpath_enabled(False)
         consumer.train(training)
         try:
-            call = partial(_functional_consumer, consumer, dict(zip(names, values)), buffers)
-            program = adapter.produce(producer, batch).validate(hard=True)
-            return adapter.loss(
-                adapter.predict(call, batch, program), batch
-            ) + adapter.auxiliary_loss(producer, program)
+            # Recompute may run after meta_objective has restored global backends.
+            # Keep the identical differentiable attention implementation locally.
+            with sdpa_kernel(SDPBackend.MATH):
+                call = partial(_functional_consumer, consumer, dict(zip(names, values)), buffers)
+                program = adapter.produce(producer, batch).validate(hard=True)
+                return adapter.loss(
+                    adapter.predict(call, batch, program), batch
+                ) + adapter.auxiliary_loss(producer, program)
         finally:
             consumer.train(previous)
+            torch.backends.mha.set_fastpath_enabled(fastpath)
 
     if recompute:
         return checkpoint(calculate, *parameters.values(), use_reentrant=False)

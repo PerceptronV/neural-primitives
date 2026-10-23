@@ -1,0 +1,37 @@
+# Development recipe v1: fixed final weights, physical validation afterwards.
+regime: joint
+condition: privileged_oracle
+seed: 0
+split_seed: 4101
+cpu_threads: 1
+episode_cache_bytes: 103079215104
+model:
+  architecture: compact_cvae
+  alphabet: 4
+  slots: 3
+  channel: discrete
+  width: 128
+  layers: 2
+  heads: 4
+  horizon: 8
+  dropout: 0.0
+  use_cvae: true
+  latent_dim: 16
+kl_weight: 10.0
+execution:
+  execution_steps: 1
+  temporal_decay: 0.1
+training:
+  updates: 62500
+  batch_size: 128
+  learning_rate: 0.0003
+  checkpoints: [8, 32, 128]
+  gradient_clip: 1.0
+  query_batch_size: 256
+  device: cuda:0
+competence_recipe:
+  warmup_updates: 1000
+  final_lr_ratio: 0.1
+  weight_decay: 0.0001
+  checkpoint_interval: 1000
+  progress_interval: 100

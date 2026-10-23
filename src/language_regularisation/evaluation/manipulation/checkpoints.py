@@ -18,15 +18,30 @@ from language_regularisation.environments.manipulation import (
 from language_regularisation.models.manipulation.factory import build_manipulation_pair
 
 from .provenance import freeze_sources
-from .rollouts import evaluate_policy
+from .rollouts import evaluate_policy, execution_settings
 
 
 def evaluate_checkpoint(
-    checkpoint, manifest, split, output, device="cpu", consumer_checkpoint=None, execution_steps=5
+    checkpoint,
+    manifest,
+    split,
+    output,
+    device="cpu",
+    consumer_checkpoint=None,
+    execution_steps=None,
+    temporal_decay=None,
+    shard_index=0,
+    shard_count=1,
 ):
     declaration = load_manifest(manifest)
     if split not in declaration["splits"]:
         raise ValueError("Unknown declared split")
+    if not 0 <= shard_index < shard_count:
+        raise ValueError("Invalid evaluation shard")
+    rows = declaration["splits"][split][shard_index::shard_count]
+    if not rows:
+        raise ValueError("Empty evaluation shard")
+    torch.set_float32_matmul_precision("highest")
     checkpoint = Path(checkpoint)
     saved = torch.load(checkpoint, map_location=device, weights_only=False)
     if saved.get("kind") != "manipulation":
@@ -54,6 +69,7 @@ def evaluate_checkpoint(
             "Saved manipulation condition or effective model differs from its configuration"
         )
     producer, consumer = pair.producer, pair.consumer
+    execution_steps, temporal_decay = execution_settings(consumer, execution_steps, temporal_decay)
     producer.load_state_dict(saved["producer"])
     if saved.get("producer_hash") != module_hash(producer):
         raise ValueError("Producer hash mismatch")
@@ -107,11 +123,15 @@ def evaluate_checkpoint(
         "split": split,
         "device": device,
         "execution_steps": execution_steps,
+        "temporal_decay": temporal_decay,
+        "shard_index": shard_index,
+        "shard_count": shard_count,
+        "record_ids": [row["record_id"] for row in rows],
     }
     (output / "freeze.json").write_text(json.dumps(freeze, indent=2) + "\n")
     config = PhysicsConfig(**declaration["physics"])
     records = []
-    for row in declaration["splits"][split]:
+    for row in rows:
         scene = SceneSpec.from_dict(row["scene"])
         exemplar = render_exemplar(scene.target, row["exemplar_seed"], config.diameters)
         with YAMEnvironment(scene, config) as world:
@@ -123,6 +143,7 @@ def evaluate_checkpoint(
                 exemplar,
                 execution_steps,
                 device,
+                temporal_decay=temporal_decay,
                 oracle_factors=scene.target.tuple
                 if pair.condition == "privileged_oracle"
                 else None,

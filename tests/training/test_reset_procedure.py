@@ -108,3 +108,34 @@ def test_acquisition_selection_compute_is_included_once():
         == row["flops_before_outer_backward"] + row["flops_outer_optimiser"] + 17
     )
     assert row["selection_diagnostics"]["costs"]["elapsed_seconds"] == 0.25
+
+
+def test_progress_observation_preserves_updates_and_selection():
+    calls = []
+
+    def observe(update, loss):
+        assert not loss.requires_grad
+        calls.append((update, float(loss)))
+
+    results = []
+    for callback in (None, observe):
+        torch.manual_seed(481)
+        producer = TinyProducer()
+        consumer, result = ordinary_training(
+            producer,
+            TinyConsumer(),
+            TinyConsumer,
+            SymbolicAdapter(strict=False),
+            records(),
+            records("train_outer_query"),
+            records("val_id"),
+            TrainConfig(updates=4, batch_size=2, checkpoints=(1, 2, 4)),
+            selection_interval=2,
+            progress_callback=callback,
+        )
+        results.append((producer.state_dict(), consumer.state_dict(), result))
+    assert [step for step, _ in calls] == [1, 2, 3, 4]
+    for a, b in zip(results[0][:2], results[1][:2]):
+        assert all(torch.equal(a[key], b[key]) for key in a)
+    assert results[0][2]["selected_update"] == results[1][2]["selected_update"]
+    assert results[0][2]["selected_metrics"] == results[1][2]["selected_metrics"]

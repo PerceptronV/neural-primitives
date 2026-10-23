@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import time
 from pathlib import Path
 
 import torch
@@ -32,6 +33,7 @@ def _corpora(
         validation_directory,
         horizon=config.get("model", {}).get("horizon", 20),
         split_seed=config.get("split_seed", 4101),
+        episode_cache_bytes=config.get("episode_cache_bytes", 0),
     )
     scene_hash = verify_collection(training_directory, "train")["scene_manifest_sha256"]
     pair = build_manipulation_pair(
@@ -139,6 +141,29 @@ def train_manipulation(config, training_directory, validation_directory, output)
                 "training_sha256": hashlib.sha256(source_record.read_bytes()).hexdigest(),
                 "costs": prior["costs"],
             }
+        progress_interval = config.get("progress_interval", 0)
+        if type(progress_interval) is not int or progress_interval < 0:
+            raise ValueError("Progress interval must be a nonnegative integer")
+        progress_start = time.perf_counter()
+
+        def progress(update, loss):
+            if update % progress_interval and update != settings.updates:
+                return
+            cache = fit.episode_cache
+            write_json(
+                out / "progress.json",
+                {
+                    "update": update,
+                    "requested_updates": settings.updates,
+                    "training_loss": float(loss),
+                    "elapsed_seconds": time.perf_counter() - progress_start,
+                    "episode_cache_payload_bytes": cache.bytes_used if cache else 0,
+                    "episode_cache_hits": cache.hits if cache else 0,
+                    "episode_cache_misses": cache.misses if cache else 0,
+                    "status": "training; checkpoint selection/completion still pending",
+                },
+            )
+
         best = None
         best_loss = float("inf")
         selection = []
@@ -207,6 +232,7 @@ def train_manipulation(config, training_directory, validation_directory, output)
                 probe_task_ids=val.task_ids[: len(probe["state"])],
                 snapshot_interval=config.get("snapshot_interval"),
                 snapshot_callback=snapshot if regime == "reset" else None,
+                progress_callback=progress if progress_interval else None,
             )
         elif regime == "acquisition":
             iterations = config.get("outer_iterations", 2000)

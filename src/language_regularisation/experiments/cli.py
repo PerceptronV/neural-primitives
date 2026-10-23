@@ -72,6 +72,13 @@ def main(argv=None):
     p.add_argument("--validation-data", required=True)
     p.add_argument("--output", required=True)
     p = sub.add_parser(
+        "train-manipulation-competence", help="Scheduled compact ACT; validate once at the end"
+    )
+    p.add_argument("--config", required=True)
+    p.add_argument("--train-data", required=True)
+    p.add_argument("--validation-data", required=True)
+    p.add_argument("--output", required=True)
+    p = sub.add_parser(
         "acquire-manipulation",
         help="Fresh ACT policies with action-loss and physical learning curves",
     )
@@ -219,6 +226,17 @@ def main(argv=None):
         print(
             json.dumps(
                 train_manipulation(
+                    _config(args.config), args.train_data, args.validation_data, args.output
+                ),
+                indent=2,
+            )
+        )
+    elif args.command == "train-manipulation-competence":
+        from .competence import train_competence
+
+        print(
+            json.dumps(
+                train_competence(
                     _config(args.config), args.train_data, args.validation_data, args.output
                 ),
                 indent=2,

@@ -120,3 +120,19 @@ uv run python scripts/run_cube_stage1.py --root runs/cube-20261023   --train-pid
 ```
 
 Omitting `--validate-only` explicitly queues training and complete ID rollouts. It stops on collection/control/student failures and never launches Stage 2 or final tests. See [the continuation log](logs/2026-10-23-stage1-continuation.md) for the authorised run, full budgets and resource evidence.
+
+### Compact ACT development restart
+
+The separately labelled compact CVAE recipe uses scheduled AdamW and a fixed final checkpoint, followed by validation. Its prospective architecture/budget and training-only latent are declared in the 23 October SPEC amendment. Existing `act` recipes retain their old defaults.
+
+```bash
+uv run language-regularisation train-manipulation-competence \
+  --config configs/manipulation/compact_competence.yaml \
+  --train-data runs/cube-20261023/stage1-train-parallel \
+  --validation-data runs/cube-20261023/stage1-val-id-parallel \
+  --output runs/NEW-competence-run
+```
+
+The dedicated command uses AdamW irrespective of the shared acquisition `optimiser` setting. It emits `progress.json`, `training-state.pt` (model, optimiser, scheduler, order and RNG), `latest.pt` and a final `checkpoint.pt`. For recovery, add `resume_from: /absolute/path/to/training-state.pt` to an otherwise identical config and use a new output directory. Source and corpus bindings must match. Completed training states cannot restart another budget under the guise of recovery.
+
+The authorised two-control runner is `python scripts/run_cube_compact.py --root runs/cube-20261023 --output runs/NEW-compact-controls`; it reserves two GPUs, trains each control once, then evaluates all 721 ID goals with four physical workers per control. It freezes source/configuration, preserves failures and stops before learned-interface training or Stage 2. Do not duplicate an already live run. Individual physical evaluation accepts `--shard-index I --shard-count N`; a shard is incomplete evidence until the full declared partition is merged and verified.

@@ -1271,3 +1271,17 @@ G0: invariant and deliberate-break tests pass; exact evaluators and split audits
 ## Source preservation
 
 Source SHA-256: `ce526fc97421aaafbf696697489618dce37f2e0a58edea8e093a2acbecc9ebe5`. The preservation test checks the complete source prefix against this digest. New implementation decisions belong in PLAN.md and dated logs.
+
+## Dated development amendment — 23 October 2026: compact CVAE-ACT competence restart
+
+After the complete original control failure (oracle 7/721; direct exemplar 0/721), the user explicitly requested stopping the continuation jobs, adopting useful architecture/training changes from the sibling `policy-surprise`, and restarting training. This amendment precedes the new full-budget development runs. It supersedes the deterministic/no-ensemble choice only for the separately labelled `compact_cvae` development recipe; historical `act` configurations retain their original behaviour.
+
+The new goal-conditioned consumer uses a 24/48/64-channel CNN, 64 spatial scene tokens, width 128, two decoder layers, four attention heads, feed-forward width 512, zero dropout and an eight-command horizon. The exemplar encoder is independent of the scene encoder. Oracle factors remain privileged; learned/direct conditions still obtain goal evidence only from the exemplar. The training-only CVAE has two posterior layers and a 16-dimensional latent, with a masked action posterior and loss
+\[
+\mathcal L=\mathcal L_{\mathrm{masked\ L1}}+10\,\mathbb E_b\!\left[\sum_j D_{\mathrm{KL}}(q(z_j\mid a, o)\,\|\,\mathcal N(0,1))\right].
+\]
+Inference always uses \(z=0\), without actions or posterior sampling. Action-conditioned training can introduce a shortcut around the goal; this is a declared development trade-off. Goal dependence must still pass the original resident/no-code physical gate before acquisition claims. No evaluator labels enter non-oracle models, and MuJoCo, observations, action units, scene families and physical success criteria remain fixed.
+
+The predeclared seed-0 scratch budget is 62,500 updates of 128 examples: 8,000,000 frame-start visits, approximately 5.77 passes over 1,385,600 successful training starts. This matches the approximate example-visit budget of the sibling's 400-epoch/20,000-frame recipe, not 400 epochs over this larger corpus. AdamW uses peak learning rate \(3\times10^{-4}\), 1,000 warmup updates, cosine decay to \(3\times10^{-5}\), weight decay \(10^{-4}\), and gradient clipping at 1. The final update is selected prospectively. There is no intermediate validation or best-checkpoint search; one demonstration validation and complete physical ID validation follow training. This differs deliberately from the sibling's physical checkpoint selection, following the user's request to train first and validate later.
+
+Execution replans every 20 Hz command and averages predictions for the same current endpoint with weights \(\exp(-0.1\,\mathrm{age})\), retaining at most eight chunks and resetting history per episode. Physical assessment covers every one of the 721 declared ID goals exactly once, including failed-expert goals, using disjoint parallel shards. The unchanged 80% control gate governs progression; this restart does not establish acquisition evidence or open sealed final tests.

@@ -292,8 +292,12 @@ class SymbolicAdapter(TaskAdapter):
 
 
 class ManipulationAdapter(TaskAdapter):
-    def __init__(self, *, privileged_oracle=False):
+    def __init__(self, *, privileged_oracle=False, cvae=False, kl_weight=10.0):
         self.privileged_oracle = privileged_oracle
+        self.cvae = cvae
+        if kl_weight < 0:
+            raise ValueError("KL weight must be nonnegative")
+        self.kl_weight = kl_weight
 
     def produce(self, producer, batch):
         # Category factors enter only the explicitly privileged oracle condition.
@@ -307,9 +311,18 @@ class ManipulationAdapter(TaskAdapter):
         return program.validate(hard=True)
 
     def predict(self, consumer, batch, program):
-        return consumer(batch["scene"], batch["state"], program)
+        inputs = (batch["scene"], batch["state"], program)
+        if self.cvae:
+            return consumer(*inputs, batch["actions"], batch["valid_mask"])
+        return consumer(*inputs)
 
     def loss(self, prediction, batch):
+        if isinstance(prediction, tuple):
+            if not self.cvae:
+                raise ValueError("Posterior supplied to a deterministic adapter")
+            actions, mu, logvar = prediction
+            kl = (-0.5 * (1 + logvar - mu.square() - logvar.exp())).sum(-1).mean()
+            return self.loss(actions, batch) + self.kl_weight * kl
         mask = batch["valid_mask"].to(prediction.dtype)
         if mask.ndim != 2 or not (mask.sum(-1) > 0).all():
             raise ValueError("Every chunk requires at least one valid action")

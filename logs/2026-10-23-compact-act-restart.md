@@ -27,3 +27,7 @@ One real MuJoCo val_id rollout per diagnostic checkpoint exercised checkpoint lo
 ## Next steps and interpretation
 
 Launch the source-frozen seed 0 controls in `runs/cube-20261023/stage1-compact-cvae-v1/`, one per H100. After both train, the runner uses four disjoint physical workers per control, each with four Mesa threads, and verifies every721 declared goal exactly once with matching checkpoint/source/scene bindings. It retains all failures and writes the unchanged 80% control gates, then stops for review; it does not automatically launch learned-interface training or Stage 2. Until complete, no improvement in physical competence is established. SPEC/PLAN contain the dated prospective amendment; AGENTS describes the new modules and current state.
+
+## Launch observation
+
+At approximately 18:24 UTC on 23 October, committed source `25465e8` launched supervisor PID 512437, oracle PID 512668 on CUDA 0 and direct-exemplar PID 512675 on CUDA 1. `stage1-compact-cvae-v1/launch-verification.json` verifies live command identities, all package source hashes and absence of both stopped predecessor PIDs. Both jobs are in full-corpus verification/loading; no optimiser progress has been reported at this observation. This is a successful launch, not completed training or evidence of competence. The supervisor will run the full physical assessment after both final checkpoints complete, retaining all outcomes. Source/configuration snapshots and requests are durable in the new namespace.

@@ -33,6 +33,8 @@ class GradientProbe:
     def __call__(self, step, p, c):
         captured = []
         handle = p.head.register_forward_hook(lambda _m, _x, y: captured.append(y))
+        was_training = p.training
+        p.eval()  # Deterministic reference gradients; never consume exploration RNG.
         try:
             z = p(self.batch["goal"]).validate(hard=True)
             prediction = c(self.batch["candidates"], z)
@@ -42,6 +44,7 @@ class GradientProbe:
             gradients = torch.autograd.grad(loss, [captured[0], z.values, *[v for _, v in named]])
         finally:
             handle.remove()
+            p.train(was_training)
         score = captured[0].detach().reshape_as(z.values)
         score_grad, code_grad = gradients[0].reshape_as(z.values), gradients[1]
         probabilities = score.softmax(-1)
@@ -66,6 +69,8 @@ class GradientProbe:
         top = score.topk(2, dim=-1).values
         return {
             "update": step,
+            "scope": "deterministic hard channel; no exploration noise",
+            "training_exploration_scale": p.exploration_scale,
             "records": len(ids),
             "loss": float(loss.detach()),
             "accuracy": float((prediction.argmax(-1) == self.batch["target"]).float().mean()),
@@ -142,7 +147,7 @@ def main():
     )
     try:
         status(args.output, "verifying_dataset")
-        data = load(args.dataset, args.device)
+        data = load(args.dataset, args.device, final=False)
         p = producer("learned", cfg, args.seed, args.device)
         c = fresh_consumer(
             factory("learned", cfg), seed_for("selection-resident", args.seed), args.device

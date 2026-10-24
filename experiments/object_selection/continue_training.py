@@ -61,6 +61,28 @@ def update_learning_rate(cfg, step, total):
     return peak * (final_ratio + (1 - final_ratio) * (1 + math.cos(math.pi * progress)) / 2)
 
 
+def exploration_scale(cfg, step, total):
+    """Cosine noise annealing, then explicitly deterministic consolidation."""
+    spec = cfg.get("exploration")
+    if spec is None:
+        return 0.0
+    end, scale = spec.get("anneal_updates"), spec.get("initial_scale")
+    if (
+        spec.get("name") != "annealed_gumbel"
+        or spec.get("relaxation_temperature", 1.0) != 1.0
+        or not isinstance(end, int)
+        or not 1 < end < total
+        or not isinstance(scale, (int, float))
+        or not math.isfinite(scale)
+        or scale <= 0
+        or not 1 <= step <= total
+    ):
+        raise ValueError("Invalid Gumbel exploration schedule")
+    if step >= end:
+        return 0.0
+    return scale * (1 + math.cos(math.pi * (step - 1) / (end - 1))) / 2
+
+
 def train_more(
     p, c, pool, cfg, settings, device, output, binding, inherited, *, diagnostic_callback=None
 ):
@@ -75,6 +97,13 @@ def train_more(
     parameters = unique_parameters(p, c)
     total = settings["additional_updates"]
     optimiser = torch.optim.Adam(parameters, lr=update_learning_rate(cfg, 1, total))
+    exploration_scale(cfg, 1, total)  # Validate before any optimiser update.
+    if cfg.get("exploration") is not None:
+        if p.condition != "learned" or p.estimator != "softmax":
+            raise ValueError("Exploration requires the learned softmax estimator")
+        p.exploration_generator = torch.Generator(device=device).manual_seed(
+            seed_for("selection-exploration", settings["seed"])
+        )
     schedule = BatchSchedule(len(pool), cfg["batch_size"], seed_for("task-order", settings["seed"]))
     seen = set()
     started = time.perf_counter()
@@ -102,6 +131,7 @@ def train_more(
         c.train(consumer_training)
         z = Program(torch.cat([z.values for z in programs]), torch.cat([z.mask for z in programs]))
         row = {
+            "exploration_scale": p.exploration_scale,
             "learning_rate": optimiser.param_groups[0]["lr"],
             "additional_update": step,
             "total_update": inherited["updates"] + step,
@@ -124,6 +154,7 @@ def train_more(
         for step in range(1, settings["additional_updates"] + 1):
             for group in optimiser.param_groups:
                 group["lr"] = update_learning_rate(cfg, step, total)
+            p.exploration_scale = exploration_scale(cfg, step, total)
             p.train()
             c.train()
             indices = schedule.next()
@@ -147,6 +178,7 @@ def train_more(
                     total_update=inherited["updates"] + step,
                     loss=float(loss.detach()),
                     learning_rate=optimiser.param_groups[0]["lr"],
+                    exploration_scale=p.exploration_scale,
                     requested_additional_updates=settings["additional_updates"],
                 )
             if step % settings["save_interval"] == 0 or step == settings["additional_updates"]:
@@ -159,6 +191,14 @@ def train_more(
                     "binding": binding,
                     "settings": settings,
                     "model_config": cfg,
+                    "exploration": {
+                        "configuration": cfg.get("exploration"),
+                        "scale": p.exploration_scale,
+                        "completed_updates": step,
+                        "rng_state": p.exploration_generator.get_state()
+                        if p.exploration_generator is not None
+                        else None,
+                    },
                     "learning_rate_schedule": {
                         "configuration": cfg.get("lr_schedule", {"name": "constant"}),
                         "completed_updates": step,

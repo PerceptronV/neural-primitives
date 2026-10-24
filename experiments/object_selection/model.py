@@ -39,6 +39,10 @@ class SelectionProducer(nn.Module):
             raise ValueError("Unknown selection gradient estimator")
         if condition != "learned" and estimator != "softmax":
             raise ValueError("Identity estimator requires the learned discrete condition")
+        # Opt-in training noise is configured by the dedicated development runner.
+        # It is absent from inference and from all historical/default recipes.
+        self.exploration_scale = 0.0
+        self.exploration_generator = None
         self.estimator = estimator
         self.condition, self.slots, self.alphabet = condition, slots, alphabet
         if condition != "oracle":
@@ -64,6 +68,16 @@ class SelectionProducer(nn.Module):
                     # The derivative is identity; this is not normalised VQ or sampling.
                     values = hard + (logits - logits.detach())
                 else:
+                    if self.training and self.exploration_scale > 0:
+                        if self.exploration_generator is None:
+                            raise RuntimeError("Exploration requires an explicit isolated RNG")
+                        uniform = torch.rand(
+                            logits.shape,
+                            device=logits.device,
+                            dtype=logits.dtype,
+                            generator=self.exploration_generator,
+                        ).clamp(torch.finfo(logits.dtype).eps, 1 - torch.finfo(logits.dtype).eps)
+                        logits = logits + self.exploration_scale * (-uniform.log()).log().neg()
                     values = straight_through(logits)
         channel = "discrete" if self.condition in {"learned", "oracle"} else "continuous"
         return Program(

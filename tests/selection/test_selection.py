@@ -386,3 +386,117 @@ def test_scheduled_training_applies_and_recovers_actual_rates(tmp_path):
     assert recovery["learning_rate_schedule"]["completed_updates"] == 4
     assert recovery["learning_rate_schedule"]["next_learning_rate"] is None
     assert recovery["learning_rate_schedule"]["configuration"] == cfg["lr_schedule"]
+
+
+def test_gumbel_hard_messages_gradients_rng_and_deterministic_evaluation():
+    from torch import nn
+
+    p = SelectionProducer()
+    p.vision, p.head = nn.Identity(), nn.Identity()
+    p.exploration_scale = 1.0
+    p.exploration_generator = torch.Generator().manual_seed(123)
+    scores = torch.zeros(128, 12, requires_grad=True)
+    reference_rng = torch.Generator().manual_seed(123)
+    uniform = torch.rand((128, 3, 4), generator=reference_rng).clamp(
+        torch.finfo(torch.float32).eps, 1 - torch.finfo(torch.float32).eps
+    )
+    probabilities = (-(-uniform.log()).log()).softmax(-1)
+    weights = torch.arange(4, dtype=torch.float32).expand(128, 3, 4)
+    z = p(scores).validate(hard=True)
+    assert torch.equal(z.ids, probabilities.argmax(-1))
+    assert z.ids.unique().numel() == 4
+    (z.values * weights).sum().backward()
+    expected = probabilities * (weights - (weights * probabilities).sum(-1, keepdim=True))
+    torch.testing.assert_close(scores.grad.reshape_as(expected), expected)
+    rng_after = p.exploration_generator.get_state().clone()
+    p.eval()
+    assert torch.count_nonzero(p(scores).ids) == 0
+    assert torch.equal(rng_after, p.exploration_generator.get_state())
+    p.train()
+    p.exploration_scale = 0
+    assert torch.count_nonzero(p(scores).ids) == 0
+    assert torch.equal(rng_after, p.exploration_generator.get_state())
+
+
+def test_gumbel_schedule_consolidates_and_rejects_invalid_bounds():
+    from experiments.object_selection.continue_training import exploration_scale
+
+    cfg = {"exploration": {"name": "annealed_gumbel", "initial_scale": 1.0, "anneal_updates": 9000}}
+    assert exploration_scale(cfg, 1, 12000) == 1
+    assert 0 < exploration_scale(cfg, 4500, 12000) < 1
+    assert exploration_scale(cfg, 9000, 12000) == exploration_scale(cfg, 12000, 12000) == 0
+    assert exploration_scale({}, 1, 12000) == 0
+    with pytest.raises(ValueError, match="schedule"):
+        exploration_scale(cfg, 1, 9000)
+
+
+def test_exploration_recovery_and_probes_do_not_change_sampling_updates(tmp_path):
+    from experiments.object_selection.continue_training import train_more
+    from experiments.object_selection.estimator_comparison import GradientProbe
+    from language_regularisation.training.core import concatenate_records
+
+    _, data = tiny_data()
+    pool = concatenate_records(data["train_fit"], data["train_outer_query"], partition="train_fit")
+    p, c = SelectionProducer(), SelectionConsumer()
+    reference_p, reference_c = copy.deepcopy(p), copy.deepcopy(c)
+    cfg = {
+        "batch_size": 2,
+        "learning_rate": 0.001,
+        "exploration": {"name": "annealed_gumbel", "initial_scale": 1.0, "anneal_updates": 3},
+    }
+    settings = {
+        "additional_updates": 4,
+        "seed": 11,
+        "save_interval": 1,
+        "diagnostic_interval": 1,
+        "optimiser_initialisation": "fresh Adam",
+    }
+    for name, prod, cons, callback in (
+        ("probed", p, c, GradientProbe(pool.batch([0, 1]))),
+        ("plain", reference_p, reference_c, None),
+    ):
+        out = tmp_path / name
+        out.mkdir()
+        train_more(
+            prod,
+            cons,
+            pool,
+            cfg,
+            settings,
+            "cpu",
+            out,
+            {},
+            {"updates": 0},
+            diagnostic_callback=callback,
+        )
+    for actual, expected in ((p, reference_p), (c, reference_c)):
+        assert all(torch.equal(v, expected.state_dict()[k]) for k, v in actual.state_dict().items())
+    recovery = torch.load(tmp_path / "probed" / "recovery.pt", weights_only=False)
+    assert recovery["exploration"]["completed_updates"] == 4
+    assert recovery["exploration"]["scale"] == 0
+    assert torch.equal(recovery["exploration"]["rng_state"], p.exploration_generator.get_state())
+    clone = torch.Generator()
+    clone.set_state(recovery["exploration"]["rng_state"])
+    assert torch.equal(
+        torch.rand(10, generator=clone), torch.rand(10, generator=p.exploration_generator)
+    )
+    assert torch.equal(
+        reference_p.exploration_generator.get_state(), recovery["exploration"]["rng_state"]
+    )
+
+
+def test_exploration_queue_requires_all_three_longer_runs_perfect_to_skip():
+    from scripts.run_selection_exploration import should_explore
+
+    rows = [
+        {"condition": c, "seed": s, "records": 1120, "correct": 1120}
+        for s in range(3)
+        for c in ("schedule_6k", "schedule_12k")
+    ]
+    assert not should_explore(rows)
+    rows[-1]["correct"] = 1119
+    assert should_explore(rows)
+    with pytest.raises(ValueError, match="Incomplete"):
+        should_explore(rows[:-1])
+    with pytest.raises(ValueError, match="duplicate"):
+        should_explore(rows + [rows[0]])

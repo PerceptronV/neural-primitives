@@ -476,3 +476,10 @@ No OOD inference has run for either the24k or48k checkpoint; earlier70.8008% dis
 
 
 Learning acceleration advice after48k (24 October2026): `logs/2026-10-24-selection-learning-acceleration.md` records finite late gradients, remaining shared codes, and unlaunched proposals for balanced high-loss training-board sampling, differentiable within-update candidate-feature reuse, exact enumeration of all64 hard messages under a separately labelled categorical expected-loss objective, and teacher distillation. No runtime speedup or learning benefit is established, and no new run is launched. Never cache changing CNN features across updates or let priority sampling silently defeat target balance. The24k/48k OOD results remain unmeasured.
+
+
+## 24 October2026 — authorised longer-checkpoint OOD followed by sampling experiment
+
+The user requests OOD results, then informative sampling (proposal1). First evaluate the frozen24k and48k discrete seed0 checkpoints on all1024 balanced test-OOD records, with no adaptation, no-code controls and every outcome retained. Use scripts/evaluate_selection_longer_ood.py and a new runs/object-selection-20261024-longer-ood-v1 namespace. Verify each original source snapshot and unchanged inference/model/data sources; record the24k-to-current continue_training.py recovery-support difference explicitly as a non-inference change. This does not waive model/data provenance. No test-ID inference. OOD has already been exposed and subsequent method development is exploratory.
+
+After these outcomes, implement a separately labelled balanced50% uniform/50% high-loss training-board/view sampler with shared differentiable candidate features within each update, and compare against matched uniform grouped-board sampling from the same48k model/Adam state. Pin the training budget and sampling details before either arm launches. Mine training records only, never validation/OOD. Preserve all earlier datasets/results. No64-code enumeration or teacher objective is authorised.

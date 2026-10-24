@@ -16,3 +16,5 @@ Joint training uses fit plus outer-query records, as previous resident sweeps. S
 Implementation and prelaunch checks pending; no optimiser run launched at registration.
 
 Prelaunch verification: all257 integrated tests passed in41.05s, including51 focused selection checks in21.93s. Ruff, whitespace and supervisor CLI checks passed. CUDA0/1 retain unrelated processes584643/587652; the new jobs are bounded to one perGPU and use the existing small CNN architecture. Continuous probe tests establish actual finite gradient propagation and unchanged optimiser updates; no competence result exists before launch.
+
+Launch: source commit3e6d1d5 started supervisor1086617/session65795, discrete worker1086810 onCUDA0 and continuous worker1086811 onCUDA1. Initial queue status is training, without a completed optimiser run. Inspect durable status before any restart; both use the new balanced corpus.

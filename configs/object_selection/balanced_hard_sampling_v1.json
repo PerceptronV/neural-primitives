@@ -1,0 +1,22 @@
+{
+  "experiment": "object-selection-balanced-hard-sampling-v1",
+  "updates": 6240,
+  "inherited_updates": 48000,
+  "boards_per_update": 18,
+  "candidate_count": 7,
+  "learning_rate": 0.0001,
+  "sampling_seed": 231044,
+  "refresh_interval": 1000,
+  "diagnostic_interval": 500,
+  "save_interval": 1000,
+  "parent_checkpoint_sha256": "7e45ac3cb8a1e4c1582a1df8f28dfe28da8591032840249f3a2645ab39a7ef55",
+  "parent_recovery_sha256": "cf2c8a70752ade6409a9862b0192e0cac34b7412916bfae6c0e1caa4cb04815f",
+  "conditions": [
+    "uniform",
+    "priority"
+  ],
+  "mixture": "per board:50% uniform board and views;50% loss-proportional board and views within scheduled class block",
+  "target_balance": "identical class sequence in both arms; complete balanced covers;14040 queries per each56 targets",
+  "priority_smoothing": 0.001,
+  "final_ood": "fixed final checkpoints only; already exposed exploratory split"
+}

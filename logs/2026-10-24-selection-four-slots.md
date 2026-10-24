@@ -1,0 +1,10 @@
+# Four-slot capacity experiment —24 October2026
+
+
+## 24 October 2026 — four-slot capacity experiment, prospective
+
+The user requests four slots instead of three to test whether extra degrees of freedom improve performance, with possible later compression. Run one fresh learned seed0 model for24000 updates using configs/object_selection/balanced_discrete_slots4_24k_v1.json and the unchanged balanced k7 corpus. New namespace: runs/object-selection-20261024-balanced-discrete-slots4-24k-v1/learned-seed0. Preserve every existing run and stay on main.
+
+Change only slot count3→4 and descriptive configuration fields relative to balanced_discrete_24k_v1.json: alphabet4, hard softmax STE, fixed slot LayerNorm epsilon1e-4/no affine, score scale1, no exploration, independent CNNs, task CE, Adam/clip1, uniform128-record batches, warmup600 to1e-3 and cosine decay to1e-4 at24000. Fit plus outer-query remain the only training pool. Same initialisation/sampler seeds, but changed producer-head and consumer-input shapes mean complete parameter initialisation cannot be identical. The channel grows from64 messages/6bits to256 messages/8bits; this is additional capacity, not demonstrated compression. Existing model/diagnostic/evaluator code supports the parameterised slot count; no training implementation change is planned.
+
+Select the final update only, evaluate all5824 ID-validation records and then all1024 already exposed OOD records with identity/no-code controls. Compare against the retained three-slot24k model (ID5554/5824=95.3640%, OOD716/1024=69.9219%). No intermediate OOD selection, final test-ID inference, replacement-consumer acquisition, extra seed, or compression is included. This is a single-seed exploratory capacity comparison; correlated records do not establish cross-seed uncertainty. Check a real-RGB four-slot forward/backward and the gradient estimator before launch. Verify final Adam steps, finite probes, actual targets and record order, source/corpus/checkpoint bindings and four-slot hard channel outputs. Keep previous failures. Training/evaluation results remain pending.

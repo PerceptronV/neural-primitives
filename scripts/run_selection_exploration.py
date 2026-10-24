@@ -25,6 +25,7 @@ CONDITIONS = ("schedule_6k", "schedule_12k", "gumbel_12k")
 NOISE_CONDITIONS = ("noise_none", "noise_gumbel", "noise_gaussian")
 CONSTANT_CONDITIONS = ("normalised_constant",)
 SCALE_CONDITIONS = ("score_scale_01", "score_scale_05", "score_scale_10")
+PAIR_COVER_CONDITIONS = ("pair_cover_resident",)
 
 
 def should_explore(rows):
@@ -79,8 +80,7 @@ def audit_run(output, condition, seed, expected_ids, bound):
         assert row["gradient_diagnostic"]["all_gradients_finite"]
         if saved["config"].get("score_normalisation") == "slot_layernorm":
             assert row["gradient_diagnostic"]["logit_abs_max"] <= (
-                (saved["config"]["alphabet"] - 1) ** 0.5
-                * saved["config"].get("score_scale", 1.0)
+                (saved["config"]["alphabet"] - 1) ** 0.5 * saved["config"].get("score_scale", 1.0)
                 + 1e-5
             )
         if row["additional_update"] >= 9000:
@@ -122,14 +122,28 @@ def main():
         action="store_true",
         help="Run normalised score scales 0.1, 0.5 and 1 at constant learning rate",
     )
+    mode.add_argument(
+        "--pair-cover-resident",
+        action="store_true",
+        help="Run three fresh seeds of the selected scheduled recipe on the pair-cover corpus",
+    )
     args = ap.parse_args()
-    unconditional = args.noise_sweep or args.constant_lr_ablation or args.score_scale_sweep
+    unconditional = (
+        args.noise_sweep
+        or args.constant_lr_ablation
+        or args.score_scale_sweep
+        or args.pair_cover_resident
+    )
     conditions = (
-        SCALE_CONDITIONS
+        PAIR_COVER_CONDITIONS
+        if args.pair_cover_resident
+        else SCALE_CONDITIONS
         if args.score_scale_sweep
         else CONSTANT_CONDITIONS
         if args.constant_lr_ablation
-        else NOISE_CONDITIONS if args.noise_sweep else CONDITIONS
+        else NOISE_CONDITIONS
+        if args.noise_sweep
+        else CONDITIONS
     )
     torch.set_num_threads(1)
     args.output.mkdir(parents=True, exist_ok=False)
@@ -141,6 +155,8 @@ def main():
         bound[relative] = digest(ROOT / relative)
     complete_hash = digest(args.dataset / "complete.json")
     manifest = json.loads((args.dataset / "manifest.json").read_text())
+    if args.pair_cover_resident and manifest["schema"] != "object-selection-pair-cover-v1":
+        raise ValueError("Pair-cover resident training requires the verified pair-cover dataset")
     expected_ids = [r["id"] for r in manifest["splits"]["val_id"]]
     started = time.perf_counter()
     write_json(
@@ -153,6 +169,7 @@ def main():
             "noise_sweep": args.noise_sweep,
             "constant_lr_ablation": args.constant_lr_ablation,
             "score_scale_sweep": args.score_scale_sweep,
+            "pair_cover_resident": args.pair_cover_resident,
             "seeds": [0, 1, 2],
             "conditional_rule": "none; run every registered arm"
             if unconditional
@@ -235,7 +252,9 @@ def main():
                     )
                     active[device] = (proc, condition, seed, output, log, time.perf_counter())
             progress(
-                "score_scale_sweep"
+                "pair_cover_resident"
+                if args.pair_cover_resident
+                else "score_scale_sweep"
                 if args.score_scale_sweep
                 else "constant_lr_ablation"
                 if args.constant_lr_ablation
@@ -338,7 +357,9 @@ def main():
         save_figure(
             fig,
             args.output / "id-comparison.pdf",
-            title="Normalised score scale comparison, three seeds"
+            title="Pair-cover resident training, three seeds"
+            if args.pair_cover_resident
+            else "Normalised score scale comparison, three seeds"
             if args.score_scale_sweep
             else "Normalised-score constant learning rate, three seeds"
             if args.constant_lr_ablation

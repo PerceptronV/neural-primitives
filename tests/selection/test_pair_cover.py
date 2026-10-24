@@ -140,3 +140,60 @@ def test_ood_covers_targets_against_every_distractor(declaration):
     assert len(targets) == 8 and len(pool) == 64
     assert len(required_pairs(pool, targets)) == 476
     assert required_pairs(pool, targets) <= witnessed
+
+
+@pytest.mark.parametrize("k", [2, 7])
+def test_training_and_collision_diagnostics_use_actual_candidate_count(tmp_path, k):
+    import json
+
+    import torch
+
+    from experiments.object_selection.continue_training import train_more
+    from experiments.object_selection.data import SelectionRecords
+    from experiments.object_selection.estimator_comparison import GradientProbe
+    from experiments.object_selection.model import SelectionConsumer, SelectionProducer
+
+    m = declare(22, (1,) * 5, candidate_count=k, min_fit_labels=0)
+    bank = torch.randint(0, 256, (len(m["images"]), 3, 32, 32), dtype=torch.uint8)
+    pool = SelectionRecords(bank, m["splits"]["train_fit"][:8], "train_fit")
+    p, c = SelectionProducer(score_normalisation="slot_layernorm"), SelectionConsumer()
+    cfg = {
+        "batch_size": 2,
+        "learning_rate": 0.001,
+        "lr_schedule": {"name": "warmup_cosine", "warmup_updates": 1, "final_ratio": 0.1},
+    }
+    settings = {
+        "additional_updates": 2,
+        "seed": 0,
+        "save_interval": 1,
+        "diagnostic_interval": 1,
+        "optimiser_initialisation": "fresh Adam",
+    }
+    costs = train_more(
+        p,
+        c,
+        pool,
+        cfg,
+        settings,
+        "cpu",
+        tmp_path,
+        {},
+        {"updates": 0},
+        diagnostic_callback=GradientProbe(pool.batch([0, 1])),
+    )
+    assert costs["updates"] == 2
+    trace = json.loads((tmp_path / "training-code-usage.json").read_text())
+    assert len(trace) == 3
+    assert all(r["gradient_diagnostic"]["all_gradients_finite"] for r in trace)
+    p.eval()
+    batch = pool.batch(range(8))
+    with torch.no_grad():
+        goal = p(batch["goal"]).ids
+        candidates = p(batch["candidates"].flatten(0, 1)).ids.reshape(8, k, -1)
+    matches = (candidates == goal[:, None]).all(-1)
+    expected_target = float(matches.gather(1, batch["target"][:, None]).float().mean())
+    matches.scatter_(1, batch["target"][:, None], False)
+    assert trace[-1]["target_render_code_agreement"] == expected_target
+    assert trace[-1]["any_distractor_code_collision"] == float(matches.any(-1).float().mean())
+    saved = torch.load(tmp_path / "recovery.pt", weights_only=False)
+    assert all(int(s["step"]) == 2 for s in saved["optimiser"]["state"].values())

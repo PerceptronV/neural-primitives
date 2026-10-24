@@ -123,7 +123,7 @@ def train_more(
                 programs.append(goal)
                 correct += int(adapter.exact_matches(adapter.predict(c, batch, goal), batch).sum())
                 candidate_codes = p(batch["candidates"].flatten(0, 1)).ids.reshape(
-                    len(goal.values), 4, -1
+                    len(goal.values), batch["candidates"].shape[1], -1
                 )
                 matches = (candidate_codes == goal.ids[:, None]).all(-1)
                 target_agreements += int(matches.gather(1, batch["target"][:, None]).sum())

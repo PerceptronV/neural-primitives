@@ -166,3 +166,21 @@ uv run python -m experiments.object_selection.continue_training --checkpoint run
 This adds24,000 updates to the6,000-update weights with newly initialised Adam
 (the predecessor lacks optimiser state), preserving the old run. It saves full
 optimiser/sampler/RNG payloads every1,000 updates and evaluates ID only at the end.
+
+
+### Selected object-selection resident recipe (24 October 2026)
+
+`configs/object_selection/selected_resident_v1.json` adopts score scale1, fixed slot
+LayerNorm, no noise and600-step warmup/cosine decay over12,000 updates. Its source
+recipe achieved98.54% mean ID development accuracy across three seeds. Use the
+tested development runner with a new output directory:
+
+```bash
+PYTHONPATH=. OMP_NUM_THREADS=1 uv run python -m experiments.object_selection.estimator_comparison --dataset runs/object-selection-20261023-v1/dataset --output runs/selection-selected-resident-new-seed0 --config configs/object_selection/selected_resident_v1.json --estimator softmax --seed 0 --device cuda:0
+```
+
+This is a resident training recipe, not a completed Stage2 acquisition comparison.
+The original `campaign` joint-training path does not read `lr_schedule`; do not
+pass this config to it expecting the tested schedule. Campaign integration and
+remaining gates must be verified before restarting that separate comparison.
+See `logs/2026-10-24-selection-recipe-adoption.md`.

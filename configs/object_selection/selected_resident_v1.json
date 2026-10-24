@@ -1,0 +1,34 @@
+{
+  "experiment": "object-selection-selected-resident-v1",
+  "estimators": [
+    "softmax"
+  ],
+  "generator_seeds": [
+    0,
+    1,
+    2
+  ],
+  "joint_updates": 12000,
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "slots": 3,
+  "alphabet": 4,
+  "competence_gate": 0.8,
+  "code_gap_gate": 0.1,
+  "diagnostic_interval": 500,
+  "save_interval": 1000,
+  "diagnostic_seed": 231031,
+  "diagnostic_records": 128,
+  "selection": "fixed final update; ID validation only; no intermediate validation",
+  "objective": "task cross entropy only",
+  "optimiser": "Adam; global gradient clip 1; linear warmup then cosine decay",
+  "initialisation": "fresh paired producer, consumer and Adam; identical minibatch order",
+  "lr_schedule": {
+    "name": "warmup_cosine",
+    "warmup_updates": 600,
+    "final_ratio": 0.1
+  },
+  "condition_label": "selected_resident",
+  "score_normalisation": "slot_layernorm",
+  "score_scale": 1.0
+}

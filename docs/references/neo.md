@@ -57,3 +57,7 @@ The October 15 correspondence with Simon additionally motivates language as comm
 ## Implementation decision in this repository
 
 The implemented symbolic NEO is an independently written typed-workspace adaptation. It uses the shared benchmark Transformer dimensions and a categorical hard-forward head, rather than copying the original vector quantizer, EMA schedule or original-domain modules. The gradient through reference states is enabled by default because the replacement-acquisition objective must influence interleaved induction. Source-style detachment remains configurable. These changes, selected-prefix grounding reduction and the explicit retained-input workspace are recorded in `docs/symbolic-models.md`. No source weights, observation checkpoints or original-domain results are imported. No third-party source files were copied into the model package.
+
+## 24 October 2026 clarification
+
+Re-read v4 AppendixF: it labels the setting sampling temperature, whereas v1 uses Gumbel-Softmax in some tables. This supports keeping paper-version and code-estimator claims distinct. GitHub/raw access to the pinned quantizer failed again; the source audit above is retained evidence, not a newly re-fetched checkout. Remaining selection mechanisms and the Gaussian/Gumbel comparison are recorded in `logs/2026-10-24-neo-and-noise-review.md`; no selection implementation or training result changed.

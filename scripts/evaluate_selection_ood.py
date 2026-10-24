@@ -1,0 +1,190 @@
+"""Explicitly authorised OOD evaluation of the frozen balanced channel comparison."""
+
+import argparse
+import json
+import shutil
+import time
+import traceback
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from experiments.object_selection.data import digest, load
+from experiments.object_selection.run import ROOT, factory, producer
+from language_regularisation.analysis.figures import save_figure, use_headless
+from language_regularisation.analysis.interventions import code_statistics, remove_code
+from language_regularisation.common.interfaces import Program
+from language_regularisation.common.provenance import module_hash, write_json
+from language_regularisation.data.manipulation.categories import categories
+
+
+def main():
+    parser = argparse.ArgumentParser(__doc__)
+    parser.add_argument("--dataset", type=Path, required=True)
+    parser.add_argument("--training", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    torch.set_num_threads(1)
+    if json.loads((args.training / "status.json").read_text())["stage"] != "complete":
+        raise ValueError("Training comparison must be complete")
+    summary = json.loads((args.training / "summary.json").read_text())
+    dataset_hash = digest(args.dataset / "complete.json")
+    saved_models, checkpoints = {}, {}
+    for condition in ("learned", "continuous"):
+        path = args.training / f"{condition}-seed0/checkpoint.pt"
+        expected = next(r for r in summary["runs"] if r["condition"] == condition)
+        checkpoints[condition] = digest(path)
+        assert checkpoints[condition] == expected["checkpoint_sha256"]
+        saved = torch.load(path, map_location="cpu", weights_only=False)
+        assert saved["condition"] == condition and saved["config"]["seed"] == 0
+        assert saved["training"]["selected_update"] == 12000
+        assert saved["binding"]["dataset_complete_sha256"] == dataset_hash
+        for relative, expected_hash in saved["binding"]["sources"].items():
+            assert digest(ROOT / relative) == expected_hash
+        saved_models[condition] = saved
+    args.output.mkdir(parents=True, exist_ok=False)
+    write_json(
+        args.output / "request.json",
+        {
+            "partition": "test_ood",
+            "seed": 0,
+            "checkpoint_sha256": checkpoints,
+            "dataset_complete_sha256": dataset_hash,
+            "training": str(args.training.resolve()),
+            "script_sha256": digest(__file__),
+            "source_hashes": saved_models["learned"]["binding"]["sources"],
+            "authorisation": "User: Validate on OOD",
+            "optimiser_updates": 0,
+            "selection": "Previously selected fixed final update 12000; no reselection",
+        },
+    )
+    shutil.copyfile(__file__, args.output / "evaluate_selection_ood.py")
+    started = time.perf_counter()
+    try:
+        # Only this explicit evaluator opens final records; training validation stays ID-only.
+        records = load(args.dataset, final=True)["test_ood"]
+        assert records.partition == "test_ood" and len(records) == 1024
+        assert len(set(records.record_ids)) == len(records)
+        counts = Counter(records.task_ids)
+        assert set(counts) == {c.identifier for c in categories("ood")}
+        assert set(counts.values()) == {128}
+        expected_targets = np.asarray([r["target"] for r in records.rows])
+        reports = {}
+        for gpu, (condition, saved) in enumerate(saved_models.items()):
+            device = f"cuda:{gpu}"
+            model_started = time.perf_counter()
+            p = producer(condition, saved["config"], 0, device)
+            c = factory(condition, saved["config"])().to(device)
+            p.load_state_dict(saved["producer"])
+            c.load_state_dict(saved["consumer"])
+            p.eval()
+            c.eval()
+            assert module_hash(p) == saved["producer_hash"]
+            assert module_hash(c) == saved["consumer_hash"]
+            output = args.output / condition
+            output.mkdir()
+            predictions = {"identity": [], "no_code": []}
+            targets, programs = [], []
+            with torch.inference_mode():
+                for start in range(0, len(records), 128):
+                    batch = records.batch(slice(start, start + 128), device)
+                    z = p(batch["goal"]).validate(hard=True)
+                    programs.append(Program(z.values.cpu(), z.mask.cpu(), z.channel))
+                    targets.extend(batch["target"].cpu().tolist())
+                    for name, code in (("identity", z), ("no_code", remove_code(z))):
+                        scores = c(batch["candidates"], code)
+                        assert torch.isfinite(scores).all()
+                        predictions[name].extend(scores.argmax(-1).cpu().tolist())
+            targets = np.asarray(targets)
+            assert np.array_equal(targets, expected_targets)
+            arrays, report = {"target": targets}, {}
+            for name, predicted in predictions.items():
+                predicted = np.asarray(predicted)
+                correct = predicted == targets
+                arrays[f"{name}_predicted"] = predicted
+                arrays[f"{name}_correct"] = correct
+                report[name] = {
+                    "correct": int(correct.sum()),
+                    "records": len(targets),
+                    "accuracy": float(correct.mean()),
+                }
+            z = Program(
+                torch.cat([z.values for z in programs]),
+                torch.cat([z.mask for z in programs]),
+                programs[0].channel,
+            )
+            arrays["channel_values"] = z.values.numpy()
+            by_class = defaultdict(lambda: {"correct": 0, "records": 0})
+            for task, correct in zip(records.task_ids, arrays["identity_correct"]):
+                by_class[task]["records"] += 1
+                by_class[task]["correct"] += int(correct)
+            report.update(
+                channel=z.channel,
+                by_class=dict(by_class),
+                seed=0,
+                code_usage=code_statistics(z) if z.channel == "discrete" else None,
+                seconds=time.perf_counter() - model_started,
+                checkpoint_sha256=checkpoints[condition],
+            )
+            np.savez_compressed(output / "trials.npz", **arrays)
+            write_json(output / "record-ids.json", list(records.record_ids))
+            write_json(output / "report.json", report)
+            assert module_hash(p) == saved["producer_hash"]
+            assert module_hash(c) == saved["consumer_hash"]
+            reports[condition] = report
+            del p, c
+        assert digest(args.dataset / "complete.json") == dataset_hash
+        for condition, saved in saved_models.items():
+            assert (
+                digest(args.training / f"{condition}-seed0/checkpoint.pt") == checkpoints[condition]
+            )
+            for relative, expected_hash in saved["binding"]["sources"].items():
+                assert digest(ROOT / relative) == expected_hash
+        write_json(
+            args.output / "summary.json",
+            {
+                "partition": "test_ood",
+                "reports": reports,
+                "seed": 0,
+                "records": len(records),
+                "targets": dict(counts),
+                "optimiser_updates": 0,
+                "test_id_evaluated": False,
+                "checkpoint_and_sources_unchanged": True,
+                "seconds": time.perf_counter() - started,
+            },
+        )
+        plt = use_headless()
+        fig, ax = plt.subplots(figsize=(6, 4))
+        plot_rows = [
+            {"condition": name, "seed": 0, **report["identity"]} for name, report in reports.items()
+        ]
+        ax.bar(list(reports), [100 * r["identity"]["accuracy"] for r in reports.values()])
+        ax.set_ylim(0, 100)
+        ax.set_ylabel("OOD test accuracy (%)")
+        fig.tight_layout()
+        save_figure(
+            fig,
+            args.output / "ood-comparison.pdf",
+            title="Balanced held-out combinations, seed 0",
+            data=plot_rows,
+            close=True,
+        )
+        write_json(args.output / "status.json", {"stage": "complete"})
+        print(json.dumps(reports, indent=2))
+    except BaseException as exc:
+        write_json(
+            args.output / "status.json",
+            {
+                "stage": "failed_or_interrupted",
+                "error": repr(exc),
+                "traceback": traceback.format_exc(),
+            },
+        )
+        raise
+
+
+if __name__ == "__main__":
+    main()

@@ -103,7 +103,10 @@ def declare(seed=231026, views=(24, 8, 8, 8, 8), episodes=(200, 40, 20, 20, 140)
 def validate_declaration(manifest):
     images = manifest["images"]
     full_choice = manifest["schema"] == "object-selection-full-choice-v1"
-    pair_cover = manifest["schema"] == "object-selection-pair-cover-v1"
+    pair_cover = manifest["schema"] in {
+        "object-selection-pair-cover-v1",
+        "object-selection-pair-cover-balanced-v1",
+    }
     if len({r["id"] for r in images}) != len(images):
         raise ValueError("Duplicate image identities")
     if len({r["seed"] for r in images}) != len(images):

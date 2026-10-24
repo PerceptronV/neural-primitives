@@ -65,6 +65,8 @@ def declare(
     candidate_count=7,
     min_fit_labels=8192,
     sample_budgets=None,
+    balance_targets=False,
+    greedy_restarts=16,
 ):
     """Pair each fixed candidate board with every goal view of each allowed target on it."""
     if type(candidate_count) is not int or not 2 <= candidate_count <= len(categories("train")):
@@ -90,12 +92,32 @@ def declare(
         cover_repeats={},
         records_per_category={},
     )
+    if balance_targets:
+        manifest.update(
+            schema="object-selection-pair-cover-balanced-v1",
+            algorithm="repeated greedy cover; exact target balancing; least concentrated pair counts",
+            max_target_count_difference=1,
+            greedy_restarts=greedy_restarts,
+            cover_blocks={},
+            balance_search={},
+        )
     images = manifest["images"]
     for index in (3, 4, 0, 1, 2):
         split = SPLITS[index]
         pool = tuple(c.tuple for c in categories("all" if split == "test_ood" else "train"))
         targets = {c.tuple for c in categories("ood" if split == "test_ood" else "train")}
-        blocks = greedy_cover(pool, targets, candidate_count, seed_for("pair-cover", seed, split))
+        if balance_targets:
+            from .balanced_cover import repeated_balanced_cover
+
+            blocks, search = repeated_balanced_cover(
+                pool, targets, candidate_count, seed_for("pair-cover", seed, split), greedy_restarts
+            )
+            manifest["cover_blocks"][split] = blocks
+            manifest["balance_search"][split] = search
+        else:
+            blocks = greedy_cover(
+                pool, targets, candidate_count, seed_for("pair-cover", seed, split)
+            )
         labels_per_cover = sum(len(set(block) & targets) for block in blocks)
         repeats = (
             max(1, math.ceil(min_fit_labels / labels_per_cover)) if split == "train_fit" else 1
@@ -115,7 +137,7 @@ def declare(
         manifest["minimum_coverage_records"][split] = minimum
         manifest["planned_records"][split] = planned
         context_space = views[index] ** candidate_count
-        if repeats > context_space:
+        if max(Counter(blocks).values()) * repeats > context_space:
             raise ValueError(
                 "Insufficient unique candidate views for the requested fit label budget"
             )
@@ -126,16 +148,23 @@ def declare(
             if image["id"].startswith(split + "/goal/"):
                 goals[tuple(image["category"])].append(i)
         rows, board = [], 0
+        occurrences = Counter()
         for block_index, block in enumerate(blocks):
             # A seeded permutation of all joint candidate-view assignments prevents
             # duplicate canonical labels, even for k=2 or near-exhausted view pools.
-            rng = random.Random(seed_for("pair-cover-views", seed, split, block_index))
+            rng = random.Random(
+                seed_for("pair-cover-balanced-views", seed, split, block)
+                if balance_targets
+                else seed_for("pair-cover-views", seed, split, block_index)
+            )
+            repeat_offset = occurrences[block] * repeats if balance_targets else 0
+            occurrences[block] += 1
             offset = rng.randrange(context_space)
             stride = rng.randrange(1, context_space + 1)
             while math.gcd(stride, context_space) != 1:
                 stride = rng.randrange(1, context_space + 1)
             for repeat in range(repeats):
-                assignment = (offset + repeat * stride) % context_space
+                assignment = (offset + (repeat_offset + repeat) * stride) % context_space
                 candidate_ids = []
                 for category in block:
                     candidate_ids.append(candidates[category][assignment % views[index]])
@@ -178,6 +207,9 @@ def validate_pair_cover(manifest):
         raise ValueError("Invalid pair-cover candidate count")
     if type(manifest["min_fit_labels"]) is not int or manifest["min_fit_labels"] < 0:
         raise ValueError("Invalid fit label budget")
+    balanced = manifest["schema"] == "object-selection-pair-cover-balanced-v1"
+    if balanced and manifest["max_target_count_difference"] != 1:
+        raise ValueError("Target balance bound must be at most one")
     images = manifest["images"]
     for index, split in enumerate(SPLITS):
         pool = {c.tuple for c in categories("all" if split == "test_ood" else "train")}
@@ -201,7 +233,11 @@ def validate_pair_cover(manifest):
             raise ValueError("Cover budget mismatch")
         if dict(Counter(r["task"] for r in rows)) != manifest["records_per_category"][split]:
             raise ValueError("Category record counts disagree")
+        counts = Counter(r["task"] for r in rows)
+        if balanced and max(counts.values()) - min(counts.values()) > 1:
+            raise ValueError("Final target frequencies differ by more than one")
         class_blocks, covered, canonical = set(), set(), set()
+        block_counts = Counter()
         for group in grouped.values():
             reference = group[0]["candidates"]
             actual = {tuple(images[i]["category"]) for i in reference}
@@ -222,6 +258,7 @@ def validate_pair_cover(manifest):
                 if r["task"] != images[r["goal"]]["id"].split("/")[2]:
                     raise ValueError("Goal task identity mismatch")
             class_blocks.add(tuple(sorted(actual)))
+            block_counts[tuple(sorted(actual))] += 1
             covered.update(combinations(sorted(actual), 2))
             for i in reference:
                 if tuple(images[i]["category"]) in targets:
@@ -229,11 +266,23 @@ def validate_pair_cover(manifest):
                     if key in canonical:
                         raise ValueError("Repeated canonical labelled board")
                     canonical.add(key)
-        minimum = sum(len(set(b) & targets) for b in class_blocks) * manifest["views"][index]
-        if (
-            len(class_blocks) != manifest["cover_block_count"][split]
-            or minimum != manifest["minimum_coverage_records"][split]
-        ):
+        if balanced:
+            declared = [tuple(tuple(c) for c in b) for b in manifest["cover_blocks"][split]]
+            expected_counts = Counter(declared)
+            expected_counts = Counter(
+                {b: n * manifest["cover_repeats"][split] for b, n in expected_counts.items()}
+            )
+            if (
+                block_counts != expected_counts
+                or len(declared) != manifest["cover_block_count"][split]
+            ):
+                raise ValueError("Balanced block allocation disagrees with actual records")
+            minimum = sum(len(set(b) & targets) for b in declared) * manifest["views"][index]
+        else:
+            minimum = sum(len(set(b) & targets) for b in class_blocks) * manifest["views"][index]
+            if len(class_blocks) != manifest["cover_block_count"][split]:
+                raise ValueError("Coverage minimum disagrees with actual class blocks")
+        if minimum != manifest["minimum_coverage_records"][split]:
             raise ValueError("Coverage minimum disagrees with actual class blocks")
         budget = manifest["sample_budgets"][split]
         if type(budget) is not int or not minimum <= len(rows) <= budget:
@@ -249,7 +298,16 @@ def validate_pair_cover(manifest):
             raise ValueError("Insufficient distinct fit labels")
 
 
-def generate(output, source, *, candidate_count=7, min_fit_labels=8192, sample_budgets=None):
+def generate(
+    output,
+    source,
+    *,
+    candidate_count=7,
+    min_fit_labels=8192,
+    sample_budgets=None,
+    balance_targets=False,
+    greedy_restarts=16,
+):
     return materialise_from_bank(
         output,
         source,
@@ -259,6 +317,8 @@ def generate(output, source, *, candidate_count=7, min_fit_labels=8192, sample_b
             candidate_count=candidate_count,
             min_fit_labels=min_fit_labels,
             sample_budgets=sample_budgets,
+            balance_targets=balance_targets,
+            greedy_restarts=greedy_restarts,
         ),
     )
 
@@ -285,6 +345,17 @@ def main():
         nargs=5,
         help="Optional upper limits on records in train-fit/outer/val-ID/test-ID/test-OOD order; reject insufficient budgets, do not pad complete covers.",
     )
+    parser.add_argument(
+        "--balance-targets",
+        action="store_true",
+        help="Require final target frequencies to differ by at most one; emit a new balanced schema.",
+    )
+    parser.add_argument(
+        "--greedy-restarts",
+        type=int,
+        default=16,
+        help="Number of seeded greedy covers compared when balancing targets.",
+    )
     args = parser.parse_args()
     generate(
         args.output,
@@ -292,6 +363,8 @@ def main():
         candidate_count=args.candidate_count,
         min_fit_labels=args.min_fit_labels,
         sample_budgets=args.sample_budgets,
+        balance_targets=args.balance_targets,
+        greedy_restarts=args.greedy_restarts,
     )
 
 

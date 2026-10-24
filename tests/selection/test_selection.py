@@ -564,3 +564,52 @@ def test_gaussian_normalised_hard_channel_and_full_surrogate_gradient():
     p.eval()
     assert torch.equal(p(scores).ids, scores.reshape(4, 3, 4).argmax(-1))
     assert torch.equal(rng_after, p.exploration_generator.get_state())
+
+
+@pytest.mark.parametrize("scale", [0.1, 0.5, 1.0])
+def test_normalised_score_scale_hard_values_and_full_gradient(scale):
+    from torch import nn
+    from torch.nn import functional as F
+
+    from experiments.object_selection.estimator_comparison import GradientProbe
+    from experiments.object_selection.run import producer
+
+    cfg = {"slots": 3, "alphabet": 4, "score_normalisation": "slot_layernorm"}
+    p = producer("learned", {**cfg, "score_scale": scale}, 9, "cpu")
+    reference = producer("learned", cfg, 9, "cpu")
+    assert all(torch.equal(t, reference.state_dict()[k]) for k, t in p.state_dict().items())
+    _, data = tiny_data()
+    batch = data["train_fit"].batch([0, 1])
+    assert torch.equal(p(batch["goal"]).ids, reference(batch["goal"]).ids)
+    result = GradientProbe(batch)(0, p, SelectionConsumer())
+    assert result["score_scale"] == scale
+    assert result["chain_rule_max_abs_error"] < 1e-6
+    assert result["raw_logit_gradient_l2"] > 0
+    assert result["logit_abs_max"] <= scale * 3**0.5 + 1e-6
+    assert 0.25 <= result["softmax_mean_max_probability"] <= 1
+    assert 0 <= result["softmax_mean_entropy_bits"] <= 2.000001
+
+    p = p.double()
+    p.vision, p.head = nn.Identity(), nn.Identity()
+    scores = torch.tensor(
+        [[-4, 0, 1, 3, 2, 2, 2, 2, 0, -2, 5, 1]], dtype=torch.float64, requires_grad=True
+    )
+    target = scores.detach().clone().requires_grad_()
+    normalised = F.layer_norm(target.reshape(1, 3, 4), (4,), eps=1e-4)
+    scaled = normalised * scale
+    torch.testing.assert_close(p.score_transform(target.reshape(1, 3, 4)), scaled, rtol=0, atol=0)
+    probabilities = scaled.softmax(-1)
+    weights = torch.tensor([1.3, -0.8, 0.1, 2.2], dtype=torch.float64).expand(1, 3, 4)
+    expected = torch.autograd.grad((probabilities * weights).sum(), target)[0]
+    program = p(scores).validate(hard=True)
+    assert torch.equal(program.ids, scores.reshape(1, 3, 4).argmax(-1))
+    actual = torch.autograd.grad((program.values * weights).sum(), scores)[0]
+    torch.testing.assert_close(actual, expected, rtol=1e-10, atol=1e-12)
+
+
+def test_score_scale_rejects_invalid_values():
+    for scale in [0, -0.5, float("nan"), float("inf"), "0.5"]:
+        with pytest.raises(ValueError, match="scale"):
+            SelectionProducer(score_normalisation="slot_layernorm", score_scale=scale)
+    with pytest.raises(ValueError, match="normalisation"):
+        SelectionProducer(score_scale=0.5)

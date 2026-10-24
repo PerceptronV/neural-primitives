@@ -59,6 +59,7 @@ def main():
             slots=cfg["slots"],
             alphabet=cfg["alphabet"],
             score_normalisation=cfg.get("score_normalisation"),
+            score_scale=cfg.get("score_scale", 1.0),
         )
         .to(args.device)
         .eval()

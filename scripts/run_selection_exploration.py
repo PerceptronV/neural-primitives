@@ -24,6 +24,7 @@ from language_regularisation.common.provenance import write_json
 CONDITIONS = ("schedule_6k", "schedule_12k", "gumbel_12k")
 NOISE_CONDITIONS = ("noise_none", "noise_gumbel", "noise_gaussian")
 CONSTANT_CONDITIONS = ("normalised_constant",)
+SCALE_CONDITIONS = ("score_scale_01", "score_scale_05", "score_scale_10")
 
 
 def should_explore(rows):
@@ -77,7 +78,11 @@ def audit_run(output, condition, seed, expected_ids, bound):
     for row in trace:
         assert row["gradient_diagnostic"]["all_gradients_finite"]
         if saved["config"].get("score_normalisation") == "slot_layernorm":
-            assert row["gradient_diagnostic"]["logit_abs_max"] <= 2.00001
+            assert row["gradient_diagnostic"]["logit_abs_max"] <= (
+                (saved["config"]["alphabet"] - 1) ** 0.5
+                * saved["config"].get("score_scale", 1.0)
+                + 1e-5
+            )
         if row["additional_update"] >= 9000:
             assert row["exploration_scale"] == 0
     return {
@@ -112,10 +117,17 @@ def main():
         action="store_true",
         help="Run three normalised no-noise seeds at constant learning rate",
     )
+    mode.add_argument(
+        "--score-scale-sweep",
+        action="store_true",
+        help="Run normalised score scales 0.1, 0.5 and 1 at constant learning rate",
+    )
     args = ap.parse_args()
-    unconditional = args.noise_sweep or args.constant_lr_ablation
+    unconditional = args.noise_sweep or args.constant_lr_ablation or args.score_scale_sweep
     conditions = (
-        CONSTANT_CONDITIONS
+        SCALE_CONDITIONS
+        if args.score_scale_sweep
+        else CONSTANT_CONDITIONS
         if args.constant_lr_ablation
         else NOISE_CONDITIONS if args.noise_sweep else CONDITIONS
     )
@@ -140,6 +152,7 @@ def main():
             "conditions": conditions,
             "noise_sweep": args.noise_sweep,
             "constant_lr_ablation": args.constant_lr_ablation,
+            "score_scale_sweep": args.score_scale_sweep,
             "seeds": [0, 1, 2],
             "conditional_rule": "none; run every registered arm"
             if unconditional
@@ -222,7 +235,9 @@ def main():
                     )
                     active[device] = (proc, condition, seed, output, log, time.perf_counter())
             progress(
-                "constant_lr_ablation"
+                "score_scale_sweep"
+                if args.score_scale_sweep
+                else "constant_lr_ablation"
                 if args.constant_lr_ablation
                 else "noise_sweep"
                 if args.noise_sweep
@@ -323,7 +338,9 @@ def main():
         save_figure(
             fig,
             args.output / "id-comparison.pdf",
-            title="Normalised-score constant learning rate, three seeds"
+            title="Normalised score scale comparison, three seeds"
+            if args.score_scale_sweep
+            else "Normalised-score constant learning rate, three seeds"
             if args.constant_lr_ablation
             else "Normalised-score noise comparison, three seeds"
             if args.noise_sweep

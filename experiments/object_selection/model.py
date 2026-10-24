@@ -32,6 +32,18 @@ class Vision(nn.Module):
         return self.net(rgb * 2 - 1)
 
 
+class ScaledSlotLayerNorm(nn.LayerNorm):
+    """Fixed per-slot score normalisation followed by a positive fixed scale."""
+
+    def __init__(self, alphabet, scale):
+        super().__init__(alphabet, eps=1e-4, elementwise_affine=False)
+        self.scale = scale
+
+    def forward(self, scores):
+        normalised = super().forward(scores)
+        return normalised if self.scale == 1.0 else normalised * self.scale
+
+
 class SelectionProducer(nn.Module):
     def __init__(
         self,
@@ -40,6 +52,7 @@ class SelectionProducer(nn.Module):
         alphabet=4,
         estimator="softmax",
         score_normalisation=None,
+        score_scale=1.0,
     ):
         super().__init__()
         if condition not in {"learned", "continuous", "direct", "oracle"}:
@@ -52,9 +65,14 @@ class SelectionProducer(nn.Module):
             raise ValueError("Unknown score normalisation")
         if score_normalisation is not None and (condition != "learned" or estimator != "softmax"):
             raise ValueError("Score normalisation requires learned softmax")
+        if not isinstance(score_scale, (int, float)) or not math.isfinite(score_scale) or score_scale <= 0:
+            raise ValueError("Score scale must be finite and positive")
+        if score_scale != 1.0 and score_normalisation != "slot_layernorm":
+            raise ValueError("Non-unit score scale requires slot normalisation")
+        self.score_scale = float(score_scale)
         self.score_normalisation = score_normalisation
         self.score_transform = (
-            nn.LayerNorm(alphabet, eps=1e-4, elementwise_affine=False)
+            ScaledSlotLayerNorm(alphabet, self.score_scale)
             if score_normalisation == "slot_layernorm"
             else nn.Identity()
         )

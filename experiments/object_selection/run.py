@@ -95,6 +95,7 @@ def producer(condition, cfg, seed, device):
             cfg["alphabet"],
             estimator=cfg.get("estimator", "softmax") if condition == "learned" else "softmax",
             score_normalisation=cfg.get("score_normalisation") if condition == "learned" else None,
+            score_scale=cfg.get("score_scale", 1.0) if condition == "learned" else 1.0,
         ),
         seed_for("selection-producer", seed),
         device,

@@ -82,6 +82,11 @@ class GradientProbe:
             "chain_rule_max_abs_error": error,
             "logit_gradient_l2": float(score_grad.double().norm()),
             "score_normalisation": p.score_normalisation,
+            "score_scale": p.score_scale,
+            "softmax_mean_max_probability": float(probabilities.max(-1).values.mean()),
+            "softmax_mean_entropy_bits": float(
+                -(probabilities * probabilities.clamp_min(1e-30).log2()).sum(-1).mean()
+            ),
             "raw_logit_gradient_l2": float(gradients[2].double().norm()),
             "raw_logit_abs_max": float(raw[0].detach().abs().max()),
             "upstream_code_gradient_l2": float(code_grad.double().norm()),

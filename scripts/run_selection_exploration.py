@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from experiments.object_selection.continue_training import update_learning_rate
 from experiments.object_selection.data import digest
 from experiments.object_selection.run import ROOT, sources
 from language_regularisation.analysis.figures import save_figure, use_headless
@@ -22,6 +23,7 @@ from language_regularisation.common.provenance import write_json
 
 CONDITIONS = ("schedule_6k", "schedule_12k", "gumbel_12k")
 NOISE_CONDITIONS = ("noise_none", "noise_gumbel", "noise_gaussian")
+CONSTANT_CONDITIONS = ("normalised_constant",)
 
 
 def should_explore(rows):
@@ -60,7 +62,13 @@ def audit_run(output, condition, seed, expected_ids, bound):
     assert all(int(s["step"]) == steps for s in recovery["optimiser"]["state"].values())
     for name in ("producer", "consumer"):
         assert all(torch.equal(t, recovery[name][k]) for k, t in saved[name].items())
-    assert recovery["learning_rate_schedule"]["applied_learning_rate"] == 0.0001
+    assert recovery["learning_rate_schedule"]["applied_learning_rate"] == update_learning_rate(
+        saved["config"], steps, steps
+    )
+    assert all(
+        group["lr"] == update_learning_rate(saved["config"], steps, steps)
+        for group in recovery["optimiser"]["param_groups"]
+    )
     assert recovery["exploration"]["scale"] == 0
     if saved["config"].get("exploration") is not None:
         assert recovery["exploration"]["rng_state"] is not None
@@ -93,13 +101,24 @@ def main():
     ap = argparse.ArgumentParser(__doc__)
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--dataset", type=Path, required=True)
-    ap.add_argument(
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument(
         "--noise-sweep",
         action="store_true",
         help="Run all three normalised noise arms, without conditional staging",
     )
+    mode.add_argument(
+        "--constant-lr-ablation",
+        action="store_true",
+        help="Run three normalised no-noise seeds at constant learning rate",
+    )
     args = ap.parse_args()
-    conditions = NOISE_CONDITIONS if args.noise_sweep else CONDITIONS
+    unconditional = args.noise_sweep or args.constant_lr_ablation
+    conditions = (
+        CONSTANT_CONDITIONS
+        if args.constant_lr_ablation
+        else NOISE_CONDITIONS if args.noise_sweep else CONDITIONS
+    )
     torch.set_num_threads(1)
     args.output.mkdir(parents=True, exist_ok=False)
     bound = sources()
@@ -120,9 +139,10 @@ def main():
             "pid": os.getpid(),
             "conditions": conditions,
             "noise_sweep": args.noise_sweep,
+            "constant_lr_ablation": args.constant_lr_ablation,
             "seeds": [0, 1, 2],
-            "conditional_rule": "none; run every registered noise arm"
-            if args.noise_sweep
+            "conditional_rule": "none; run every registered arm"
+            if unconditional
             else "run exploration unless all three 12k schedule runs are 100% ID",
             "source_commit": subprocess.check_output(
                 ["git", "rev-parse", "HEAD"], text=True
@@ -202,7 +222,9 @@ def main():
                     )
                     active[device] = (proc, condition, seed, output, log, time.perf_counter())
             progress(
-                "noise_sweep"
+                "constant_lr_ablation"
+                if args.constant_lr_ablation
+                else "noise_sweep"
                 if args.noise_sweep
                 else (
                     "schedule_comparison"
@@ -230,9 +252,9 @@ def main():
                     write_json(args.output / "audited-results.json", rows)
 
     try:
-        if args.noise_sweep:
+        if unconditional:
             phase(conditions)
-            explore = True
+            explore = args.noise_sweep
         else:
             phase(CONDITIONS[:2])
             explore = should_explore(rows)
@@ -301,7 +323,9 @@ def main():
         save_figure(
             fig,
             args.output / "id-comparison.pdf",
-            title="Normalised-score noise comparison, three seeds"
+            title="Normalised-score constant learning rate, three seeds"
+            if args.constant_lr_ablation
+            else "Normalised-score noise comparison, three seeds"
             if args.noise_sweep
             else "Scheduled duration and conditional exploration, three seeds",
             data=plot_rows,

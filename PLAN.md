@@ -119,3 +119,8 @@ Implement optional training-only Gumbel perturbations in `SelectionProducer`, wi
 ### 24 October 2026 — authorised matched noise sweep
 
 `SelectionProducer(score_normalisation="slot_layernorm")` applies fixed per-slot LayerNorm with epsilon1e-4, no affine parameters; defaults remain unchanged. The factory reads this saved option. Gaussian exploration uses standard deviation pi/sqrt(6), matching standard Gumbel variance, and the existing schedule/RNG recovery mechanism. `GradientProbe` hooks the transformed score boundary for the analytic softmax derivative and separately records raw-head gradient/norm, preventing hidden attenuation by normalisation. The frozen failure audit respects this configuration. `run_selection_exploration.py --noise-sweep` runs all three new noise configs for seeds0/1/2, verifies paired initialisations and complete outputs, and bounds transformed diagnostic scores. The prospective SPEC amendment fixes the design. This is not full NEO VQ and launches no final tests or later stages.
+
+
+### 24 October 2026 — constant-rate normalisation ablation
+
+Use the existing constant-rate training path with `normalised_constant_v1.json`; no model or optimiser algorithm changes. `run_selection_exploration.py --constant-lr-ablation` queues three seeds, mutually exclusive with `--noise-sweep`. Its recovery audit derives the expected final rate from the saved configuration instead of assuming1e-4, and checks all optimiser groups. No historical output changes. Compare against the completed normalised no-noise scheduled runs after verifying paired initialisations/order and common training-source identities. Prospective method/limits are in SPEC and `logs/2026-10-24-selection-normalised-constant.md`.

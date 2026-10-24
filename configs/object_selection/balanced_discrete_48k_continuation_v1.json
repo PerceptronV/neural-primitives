@@ -1,0 +1,18 @@
+{
+  "experiment": "object-selection-balanced-discrete-48k-continuation-v1",
+  "additional_updates": 24000,
+  "inherited_updates": 24000,
+  "seed": 0,
+  "learning_rate": 0.0001,
+  "save_interval": 1000,
+  "diagnostic_interval": 500,
+  "optimiser_initialisation": "restored parent Adam moments and step counts",
+  "parent_checkpoint_sha256": "be7fffb3b74079150cac5a93b36fd4dbe944b66fd8f0a53a94aaccbb766a2772",
+  "parent_recovery_sha256": "d539c5d2065de24f4b3359fe477d2ba4a5f7c5e1092624a15782f6e1f6392e06",
+  "source_transition": {
+    "experiments/object_selection/continue_training.py": {
+      "from": "bd0a5ef86c2ecab11774b0938ce074b0909199f0c18ee678150a72358588ec76",
+      "to": "2180192c28549299ab2bf908d9885722fb4a1ae77ae2b546ae6b09f09e9b67f4"
+    }
+  }
+}

@@ -84,7 +84,18 @@ def exploration_scale(cfg, step, total):
 
 
 def train_more(
-    p, c, pool, cfg, settings, device, output, binding, inherited, *, diagnostic_callback=None
+    p,
+    c,
+    pool,
+    cfg,
+    settings,
+    device,
+    output,
+    binding,
+    inherited,
+    *,
+    diagnostic_callback=None,
+    recovery=None,
 ):
     """Task-only Adam/clip, optional explicit LR schedule, durable optimiser state."""
     if (
@@ -107,6 +118,32 @@ def train_more(
         )
     schedule = BatchSchedule(len(pool), cfg["batch_size"], seed_for("task-order", settings["seed"]))
     seen = set()
+    if recovery is not None:
+        if cfg.get("exploration") or recovery["exploration"]["configuration"]:
+            raise ValueError("Recovery continuation currently requires no exploration")
+        if recovery["total_update"] != inherited["updates"]:
+            raise ValueError("Recovery inherited update count differs")
+        state = recovery["schedule"]
+        if state["size"] != len(pool) or state["batch_size"] != cfg["batch_size"]:
+            raise ValueError("Recovery sampler dimensions differ")
+        if recovery["settings"]["seed"] != settings["seed"]:
+            raise ValueError("Recovery sampler seed differs")
+        for name, model in (("producer", p), ("consumer", c)):
+            actual, expected = model.state_dict(), recovery[name]
+            if actual.keys() != expected.keys() or any(
+                not torch.equal(t.detach().cpu(), expected[k].cpu()) for k, t in actual.items()
+            ):
+                raise ValueError("Models differ from recovery parameters")
+        optimiser.load_state_dict(recovery["optimiser"])
+        for group in optimiser.param_groups:
+            group["lr"] = update_learning_rate(cfg, 1, total)
+        schedule.order = state["order"].clone().cpu()
+        schedule.offset = state["offset"]
+        schedule.rng.set_state(state["rng"].cpu())
+        seen = set(recovery["seen_examples"])
+        torch.set_rng_state(recovery["torch_rng"].cpu())
+        if device.startswith("cuda"):
+            torch.cuda.set_rng_state_all([s.cpu() for s in recovery["cuda_rng"]])
     started = time.perf_counter()
     trace = []
 

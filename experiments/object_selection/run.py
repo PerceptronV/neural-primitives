@@ -94,6 +94,7 @@ def producer(condition, cfg, seed, device):
             cfg["slots"],
             cfg["alphabet"],
             estimator=cfg.get("estimator", "softmax") if condition == "learned" else "softmax",
+            score_normalisation=cfg.get("score_normalisation") if condition == "learned" else None,
         ),
         seed_for("selection-producer", seed),
         device,

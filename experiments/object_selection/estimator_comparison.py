@@ -31,8 +31,9 @@ class GradientProbe:
         self.previous = None
 
     def __call__(self, step, p, c):
-        captured = []
-        handle = p.head.register_forward_hook(lambda _m, _x, y: captured.append(y))
+        captured, raw = [], []
+        handle = p.score_transform.register_forward_hook(lambda _m, _x, y: captured.append(y))
+        raw_handle = p.head.register_forward_hook(lambda _m, _x, y: raw.append(y))
         was_training = p.training
         p.eval()  # Deterministic reference gradients; never consume exploration RNG.
         try:
@@ -41,9 +42,12 @@ class GradientProbe:
             loss = SelectionAdapter().loss(prediction, self.batch)
             named = [(f"producer.{n}", v) for n, v in p.named_parameters()]
             named += [(f"consumer.{n}", v) for n, v in c.named_parameters()]
-            gradients = torch.autograd.grad(loss, [captured[0], z.values, *[v for _, v in named]])
+            gradients = torch.autograd.grad(
+                loss, [captured[0], z.values, raw[0], *[v for _, v in named]]
+            )
         finally:
             handle.remove()
+            raw_handle.remove()
             p.train(was_training)
         score = captured[0].detach().reshape_as(z.values)
         score_grad, code_grad = gradients[0].reshape_as(z.values), gradients[1]
@@ -62,9 +66,9 @@ class GradientProbe:
             None if self.previous is None else float((ids != self.previous).any(-1).float().mean())
         )
         self.previous = ids.clone()
-        parameter_norms = {n: float(g.double().norm()) for (n, _), g in zip(named, gradients[2:])}
+        parameter_norms = {n: float(g.double().norm()) for (n, _), g in zip(named, gradients[3:])}
         global_norm = float(
-            torch.stack([g.double().square().sum() for g in gradients[2:]]).sum().sqrt()
+            torch.stack([g.double().square().sum() for g in gradients[3:]]).sum().sqrt()
         )
         top = score.topk(2, dim=-1).values
         return {
@@ -77,6 +81,9 @@ class GradientProbe:
             "all_gradients_finite": finite,
             "chain_rule_max_abs_error": error,
             "logit_gradient_l2": float(score_grad.double().norm()),
+            "score_normalisation": p.score_normalisation,
+            "raw_logit_gradient_l2": float(gradients[2].double().norm()),
+            "raw_logit_abs_max": float(raw[0].detach().abs().max()),
             "upstream_code_gradient_l2": float(code_grad.double().norm()),
             "parameter_gradient_l2": parameter_norms,
             "unclipped_parameter_gradient_l2": global_norm,

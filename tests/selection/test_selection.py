@@ -430,19 +430,25 @@ def test_gumbel_schedule_consolidates_and_rejects_invalid_bounds():
         exploration_scale(cfg, 1, 9000)
 
 
-def test_exploration_recovery_and_probes_do_not_change_sampling_updates(tmp_path):
+@pytest.mark.parametrize(
+    "family,normalisation",
+    [("gumbel", None), ("gumbel", "slot_layernorm"), ("gaussian", "slot_layernorm")],
+)
+def test_exploration_recovery_and_probes_do_not_change_sampling_updates(
+    tmp_path, family, normalisation
+):
     from experiments.object_selection.continue_training import train_more
     from experiments.object_selection.estimator_comparison import GradientProbe
     from language_regularisation.training.core import concatenate_records
 
     _, data = tiny_data()
     pool = concatenate_records(data["train_fit"], data["train_outer_query"], partition="train_fit")
-    p, c = SelectionProducer(), SelectionConsumer()
+    p, c = SelectionProducer(score_normalisation=normalisation), SelectionConsumer()
     reference_p, reference_c = copy.deepcopy(p), copy.deepcopy(c)
     cfg = {
         "batch_size": 2,
         "learning_rate": 0.001,
-        "exploration": {"name": "annealed_gumbel", "initial_scale": 1.0, "anneal_updates": 3},
+        "exploration": {"name": f"annealed_{family}", "initial_scale": 1.0, "anneal_updates": 3},
     }
     settings = {
         "additional_updates": 4,
@@ -474,6 +480,7 @@ def test_exploration_recovery_and_probes_do_not_change_sampling_updates(tmp_path
     recovery = torch.load(tmp_path / "probed" / "recovery.pt", weights_only=False)
     assert recovery["exploration"]["completed_updates"] == 4
     assert recovery["exploration"]["scale"] == 0
+    assert recovery["exploration"]["family"] == family
     assert torch.equal(recovery["exploration"]["rng_state"], p.exploration_generator.get_state())
     clone = torch.Generator()
     clone.set_state(recovery["exploration"]["rng_state"])
@@ -500,3 +507,60 @@ def test_exploration_queue_requires_all_three_longer_runs_perfect_to_skip():
         should_explore(rows[:-1])
     with pytest.raises(ValueError, match="duplicate"):
         should_explore(rows + [rows[0]])
+
+
+def test_normalised_scores_preserve_winners_and_probe_raw_gradients():
+    from experiments.object_selection.estimator_comparison import GradientProbe
+    from experiments.object_selection.run import producer
+
+    cfg = {"slots": 3, "alphabet": 4, "score_normalisation": "slot_layernorm"}
+    p = producer("learned", cfg, 9, "cpu")
+    reference = producer("learned", {"slots": 3, "alphabet": 4}, 9, "cpu")
+    assert all(torch.equal(t, reference.state_dict()[k]) for k, t in p.state_dict().items())
+    scores = torch.tensor([[-1e6, 0, 1, 1e6], [0, 0, 0, 0]], dtype=torch.float32)
+    transformed = p.score_transform(scores)
+    assert torch.isfinite(transformed).all()
+    assert transformed.abs().max() <= 3**0.5 + 1e-6
+    assert torch.equal(transformed.argmax(-1), scores.argmax(-1))
+    _, data = tiny_data()
+    batch = data["train_fit"].batch([0, 1])
+    assert torch.equal(p(batch["goal"]).ids, reference(batch["goal"]).ids)
+    result = GradientProbe(batch)(0, p, SelectionConsumer())
+    assert result["all_gradients_finite"]
+    assert result["chain_rule_max_abs_error"] < 1e-6
+    assert result["raw_logit_gradient_l2"] > 0
+    assert result["logit_gradient_l2"] > 0
+    assert result["score_normalisation"] == "slot_layernorm"
+    with pytest.raises(ValueError, match="normalisation"):
+        SelectionProducer(score_normalisation="unknown")
+
+
+def test_gaussian_normalised_hard_channel_and_full_surrogate_gradient():
+    import math
+
+    from torch import nn
+    from torch.nn import functional as F
+
+    p = SelectionProducer(score_normalisation="slot_layernorm").double()
+    p.vision, p.head = nn.Identity(), nn.Identity()
+    p.exploration_family, p.exploration_scale = "gaussian", 0.7
+    p.exploration_generator = torch.Generator().manual_seed(1234)
+    reference_rng = torch.Generator().manual_seed(1234)
+    scores = torch.linspace(-2, 3, 48, dtype=torch.float64).reshape(4, 12).requires_grad_()
+    reference = scores.detach().clone().requires_grad_()
+    noise = torch.randn((4, 3, 4), generator=reference_rng, dtype=torch.float64) * (
+        math.pi / math.sqrt(6)
+    )
+    probabilities = (
+        F.layer_norm(reference.reshape(4, 3, 4), (4,), eps=1e-4) + 0.7 * noise
+    ).softmax(-1)
+    weights = torch.arange(4, dtype=torch.float64).expand(4, 3, 4)
+    expected = torch.autograd.grad((probabilities * weights).sum(), reference)[0]
+    program = p(scores).validate(hard=True)
+    assert torch.equal(program.ids, probabilities.argmax(-1))
+    actual = torch.autograd.grad((program.values * weights).sum(), scores)[0]
+    torch.testing.assert_close(actual, expected)
+    rng_after = p.exploration_generator.get_state().clone()
+    p.eval()
+    assert torch.equal(p(scores).ids, scores.reshape(4, 3, 4).argmax(-1))
+    assert torch.equal(rng_after, p.exploration_generator.get_state())

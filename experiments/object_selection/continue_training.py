@@ -68,7 +68,7 @@ def exploration_scale(cfg, step, total):
         return 0.0
     end, scale = spec.get("anneal_updates"), spec.get("initial_scale")
     if (
-        spec.get("name") != "annealed_gumbel"
+        spec.get("name") not in ("annealed_gumbel", "annealed_gaussian")
         or spec.get("relaxation_temperature", 1.0) != 1.0
         or not isinstance(end, int)
         or not 1 < end < total
@@ -77,7 +77,7 @@ def exploration_scale(cfg, step, total):
         or scale <= 0
         or not 1 <= step <= total
     ):
-        raise ValueError("Invalid Gumbel exploration schedule")
+        raise ValueError("Invalid exploration schedule")
     if step >= end:
         return 0.0
     return scale * (1 + math.cos(math.pi * (step - 1) / (end - 1))) / 2
@@ -101,6 +101,7 @@ def train_more(
     if cfg.get("exploration") is not None:
         if p.condition != "learned" or p.estimator != "softmax":
             raise ValueError("Exploration requires the learned softmax estimator")
+        p.exploration_family = cfg["exploration"]["name"].removeprefix("annealed_")
         p.exploration_generator = torch.Generator(device=device).manual_seed(
             seed_for("selection-exploration", settings["seed"])
         )
@@ -194,6 +195,8 @@ def train_more(
                     "exploration": {
                         "configuration": cfg.get("exploration"),
                         "scale": p.exploration_scale,
+                        "family": p.exploration_family,
+                        "noise_variance_at_unit_scale": math.pi**2 / 6,
                         "completed_updates": step,
                         "rng_state": p.exploration_generator.get_state()
                         if p.exploration_generator is not None

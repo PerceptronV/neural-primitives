@@ -1,5 +1,7 @@
 """Independent visual evidence encoder and permutation-equivariant candidate scorer."""
 
+import math
+
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -31,7 +33,14 @@ class Vision(nn.Module):
 
 
 class SelectionProducer(nn.Module):
-    def __init__(self, condition="learned", slots=3, alphabet=4, estimator="softmax"):
+    def __init__(
+        self,
+        condition="learned",
+        slots=3,
+        alphabet=4,
+        estimator="softmax",
+        score_normalisation=None,
+    ):
         super().__init__()
         if condition not in {"learned", "continuous", "direct", "oracle"}:
             raise ValueError("Unknown selection condition")
@@ -39,9 +48,20 @@ class SelectionProducer(nn.Module):
             raise ValueError("Unknown selection gradient estimator")
         if condition != "learned" and estimator != "softmax":
             raise ValueError("Identity estimator requires the learned discrete condition")
+        if score_normalisation not in (None, "slot_layernorm"):
+            raise ValueError("Unknown score normalisation")
+        if score_normalisation is not None and (condition != "learned" or estimator != "softmax"):
+            raise ValueError("Score normalisation requires learned softmax")
+        self.score_normalisation = score_normalisation
+        self.score_transform = (
+            nn.LayerNorm(alphabet, eps=1e-4, elementwise_affine=False)
+            if score_normalisation == "slot_layernorm"
+            else nn.Identity()
+        )
         # Opt-in training noise is configured by the dedicated development runner.
         # It is absent from inference and from all historical/default recipes.
         self.exploration_scale = 0.0
+        self.exploration_family = "gumbel"
         self.exploration_generator = None
         self.estimator = estimator
         self.condition, self.slots, self.alphabet = condition, slots, alphabet
@@ -59,7 +79,7 @@ class SelectionProducer(nn.Module):
             if self.condition == "direct":
                 values = features[:, None]
             else:
-                logits = features.reshape(-1, self.slots, self.alphabet)
+                logits = self.score_transform(features.reshape(-1, self.slots, self.alphabet))
                 if self.condition != "learned":
                     values = logits
                 elif self.estimator == "identity":
@@ -71,13 +91,26 @@ class SelectionProducer(nn.Module):
                     if self.training and self.exploration_scale > 0:
                         if self.exploration_generator is None:
                             raise RuntimeError("Exploration requires an explicit isolated RNG")
-                        uniform = torch.rand(
-                            logits.shape,
-                            device=logits.device,
-                            dtype=logits.dtype,
-                            generator=self.exploration_generator,
-                        ).clamp(torch.finfo(logits.dtype).eps, 1 - torch.finfo(logits.dtype).eps)
-                        logits = logits + self.exploration_scale * (-uniform.log()).log().neg()
+                        if self.exploration_family == "gaussian":
+                            noise = torch.randn(
+                                logits.shape,
+                                device=logits.device,
+                                dtype=logits.dtype,
+                                generator=self.exploration_generator,
+                            ) * (math.pi / math.sqrt(6))
+                        elif self.exploration_family == "gumbel":
+                            uniform = torch.rand(
+                                logits.shape,
+                                device=logits.device,
+                                dtype=logits.dtype,
+                                generator=self.exploration_generator,
+                            ).clamp(
+                                torch.finfo(logits.dtype).eps, 1 - torch.finfo(logits.dtype).eps
+                            )
+                            noise = (-uniform.log()).log().neg()
+                        else:
+                            raise ValueError("Unknown exploration noise family")
+                        logits = logits + self.exploration_scale * noise
                     values = straight_through(logits)
         channel = "discrete" if self.condition in {"learned", "oracle"} else "continuous"
         return Program(

@@ -1,4 +1,4 @@
-"""Bounded, source-bound schedule comparison followed conditionally by exploration."""
+"""Bounded, source-bound schedule development and matched noise sweeps."""
 
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ from language_regularisation.analysis.figures import save_figure, use_headless
 from language_regularisation.common.provenance import write_json
 
 CONDITIONS = ("schedule_6k", "schedule_12k", "gumbel_12k")
+NOISE_CONDITIONS = ("noise_none", "noise_gumbel", "noise_gaussian")
 
 
 def should_explore(rows):
@@ -61,12 +62,14 @@ def audit_run(output, condition, seed, expected_ids, bound):
         assert all(torch.equal(t, recovery[name][k]) for k, t in saved[name].items())
     assert recovery["learning_rate_schedule"]["applied_learning_rate"] == 0.0001
     assert recovery["exploration"]["scale"] == 0
-    if condition == "gumbel_12k":
+    if saved["config"].get("exploration") is not None:
         assert recovery["exploration"]["rng_state"] is not None
     trace = json.loads((output / "training-code-usage.json").read_text())
     assert len(trace) == steps // 500 + 1
     for row in trace:
         assert row["gradient_diagnostic"]["all_gradients_finite"]
+        if saved["config"].get("score_normalisation") == "slot_layernorm":
+            assert row["gradient_diagnostic"]["logit_abs_max"] <= 2.00001
         if row["additional_update"] >= 9000:
             assert row["exploration_scale"] == 0
     return {
@@ -90,13 +93,19 @@ def main():
     ap = argparse.ArgumentParser(__doc__)
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--dataset", type=Path, required=True)
+    ap.add_argument(
+        "--noise-sweep",
+        action="store_true",
+        help="Run all three normalised noise arms, without conditional staging",
+    )
     args = ap.parse_args()
+    conditions = NOISE_CONDITIONS if args.noise_sweep else CONDITIONS
     torch.set_num_threads(1)
     args.output.mkdir(parents=True, exist_ok=False)
     bound = sources()
     for relative in [
         "scripts/run_selection_exploration.py",
-        *[f"configs/object_selection/{c}_v1.json" for c in CONDITIONS],
+        *[f"configs/object_selection/{c}_v1.json" for c in conditions],
     ]:
         bound[relative] = digest(ROOT / relative)
     complete_hash = digest(args.dataset / "complete.json")
@@ -109,9 +118,12 @@ def main():
             "sources": bound,
             "dataset_complete_sha256": complete_hash,
             "pid": os.getpid(),
-            "conditions": CONDITIONS,
+            "conditions": conditions,
+            "noise_sweep": args.noise_sweep,
             "seeds": [0, 1, 2],
-            "conditional_rule": "run exploration unless all three 12k schedule runs are 100% ID",
+            "conditional_rule": "none; run every registered noise arm"
+            if args.noise_sweep
+            else "run exploration unless all three 12k schedule runs are 100% ID",
             "source_commit": subprocess.check_output(
                 ["git", "rev-parse", "HEAD"], text=True
             ).strip(),
@@ -190,7 +202,13 @@ def main():
                     )
                     active[device] = (proc, condition, seed, output, log, time.perf_counter())
             progress(
-                "schedule_comparison" if "schedule_6k" in conditions else "exploration_comparison"
+                "noise_sweep"
+                if args.noise_sweep
+                else (
+                    "schedule_comparison"
+                    if "schedule_6k" in conditions
+                    else "exploration_comparison"
+                )
             )
             time.sleep(1)
             for device, item in list(active.items()):
@@ -212,25 +230,29 @@ def main():
                     write_json(args.output / "audited-results.json", rows)
 
     try:
-        phase(CONDITIONS[:2])
-        explore = should_explore(rows)
-        write_json(
-            args.output / "phase-decision.json",
-            {
-                "run_exploration": explore,
-                "schedule_results": [
-                    {
-                        "condition": r["condition"],
-                        "seed": r["seed"],
-                        "correct": r["correct"],
-                        "records": r["records"],
-                    }
-                    for r in rows
-                ],
-            },
-        )
-        if explore:
-            phase(CONDITIONS[2:])
+        if args.noise_sweep:
+            phase(conditions)
+            explore = True
+        else:
+            phase(CONDITIONS[:2])
+            explore = should_explore(rows)
+            write_json(
+                args.output / "phase-decision.json",
+                {
+                    "run_exploration": explore,
+                    "schedule_results": [
+                        {
+                            "condition": r["condition"],
+                            "seed": r["seed"],
+                            "correct": r["correct"],
+                            "records": r["records"],
+                        }
+                        for r in rows
+                    ],
+                },
+            )
+            if explore:
+                phase(CONDITIONS[2:])
         verify_sources()
         summary = {
             "runs": rows,
@@ -239,7 +261,7 @@ def main():
             "elapsed_seconds": time.perf_counter() - started,
             "conditions": {},
         }
-        for condition in CONDITIONS:
+        for condition in conditions:
             subset = sorted(
                 [r for r in rows if r["condition"] == condition], key=lambda r: r["seed"]
             )
@@ -279,7 +301,9 @@ def main():
         save_figure(
             fig,
             args.output / "id-comparison.pdf",
-            title="Scheduled duration and conditional exploration, three seeds",
+            title="Normalised-score noise comparison, three seeds"
+            if args.noise_sweep
+            else "Scheduled duration and conditional exploration, three seeds",
             data=plot_rows,
             close=True,
         )

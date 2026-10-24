@@ -54,7 +54,15 @@ def main():
     manifest = json.loads((args.dataset / "manifest.json").read_text())
     image_factors = np.asarray([r["category"] for r in manifest["images"]])
     cfg = saved["config"]
-    p = SelectionProducer(slots=cfg["slots"], alphabet=cfg["alphabet"]).to(args.device).eval()
+    p = (
+        SelectionProducer(
+            slots=cfg["slots"],
+            alphabet=cfg["alphabet"],
+            score_normalisation=cfg.get("score_normalisation"),
+        )
+        .to(args.device)
+        .eval()
+    )
     c = SelectionConsumer(slots=cfg["slots"], alphabet=cfg["alphabet"]).to(args.device).eval()
     p.load_state_dict(saved["producer"])
     c.load_state_dict(saved["consumer"])
@@ -82,7 +90,7 @@ def main():
         }
     )
     captured = {}
-    hook = p.head.register_forward_hook(
+    hook = p.score_transform.register_forward_hook(
         lambda module, inputs, output: captured.update(scores=output)
     )
     encoded = {}
@@ -91,7 +99,7 @@ def main():
         bank = data["train_fit"].bank
         for start in range(0, len(allowed_ids), 128):
             ids = allowed_ids[start : start + 128]
-            logits = p.head(p.vision(bank[ids])).reshape(-1, 3, 4)
+            logits = p.score_transform(p.head(p.vision(bank[ids])).reshape(-1, 3, 4))
             numbers = code_number(logits.argmax(-1)).cpu().tolist()
             for i, number, score in zip(ids, numbers, logits.cpu().numpy()):
                 encoded[i] = number

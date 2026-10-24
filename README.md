@@ -184,3 +184,25 @@ The original `campaign` joint-training path does not read `lr_schedule`; do not
 pass this config to it expecting the tested schedule. Campaign integration and
 remaining gates must be verified before restarting that separate comparison.
 See `logs/2026-10-24-selection-recipe-adoption.md`.
+
+### Full-choice object selection (separate development experiment)
+
+The original four-way corpus remains unchanged. The full-choice variant presents
+all 56 ID categories on each board (64 candidates for the eight held-out OOD target
+categories). Each fixed board is paired with every available target goal view:
+perfect ID selection requires distinct category code supports and at least 56 codes.
+
+```bash
+PYTHONPATH=. uv run python -m experiments.object_selection.full_choice \
+  --source-dataset runs/object-selection-20261023-v1/dataset \
+  --output runs/object-selection-20261024-full-choice-v1/dataset
+```
+
+The destination must be new; the recorded dataset at this path is already complete.
+The command verifies and copies the real rendered image bank and records its origin.
+It does not train or evaluate a model. The selected numerical training recipe is
+prepared under `configs/object_selection/full_choice_resident_v1.json`; benchmark
+resources before training with 56 candidates. Use the schedule-aware development
+runner, not the original campaign path that ignores `lr_schedule`. Full protocol,
+canonical sample counts and limitations are in
+[the full-choice log](logs/2026-10-24-selection-full-choice.md).

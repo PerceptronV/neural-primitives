@@ -102,6 +102,7 @@ def declare(seed=231026, views=(24, 8, 8, 8, 8), episodes=(200, 40, 20, 20, 140)
 
 def validate_declaration(manifest):
     images = manifest["images"]
+    full_choice = manifest["schema"] == "object-selection-full-choice-v1"
     if len({r["id"] for r in images}) != len(images):
         raise ValueError("Duplicate image identities")
     if len({r["seed"] for r in images}) != len(images):
@@ -110,18 +111,27 @@ def validate_declaration(manifest):
     train_categories = {c.tuple for c in categories("train")}
     for split in SPLITS:
         used = set()
+        count = manifest["candidate_count"][split] if full_choice else 4
         for row in manifest["splits"][split]:
             if row["id"] in seen_records:
                 raise ValueError("Repeated record")
             seen_records.add(row["id"])
             ids = [row["goal"], *row["candidates"]]
-            if len(set(ids)) != 5 or not 0 <= row["target"] < 4:
+            if (
+                len(row["candidates"]) != count
+                or len(set(ids)) != count + 1
+                or not 0 <= row["target"] < count
+            ):
                 raise ValueError("Goal and candidates must have distinct image identities")
             if any(not images[i]["id"].startswith(split + "/") for i in ids):
                 raise ValueError("Image crosses partition")
             goal = tuple(images[row["goal"]]["category"])
             actual = [tuple(images[i]["category"]) for i in row["candidates"]]
-            if len(set(actual)) != 4 or actual.count(goal) != 1 or actual[row["target"]] != goal:
+            if (
+                len(set(actual)) != count
+                or actual.count(goal) != 1
+                or actual[row["target"]] != goal
+            ):
                 raise ValueError("Target must be the unique exact match")
             if tuple(row["factors"]) != goal:
                 raise ValueError("Oracle sidecar disagrees")
@@ -135,6 +145,10 @@ def validate_declaration(manifest):
         if used & split_images:
             raise ValueError("Image family crosses partitions")
         split_images.update(used)
+    if full_choice:
+        from .full_choice import validate_full_choice
+
+        validate_full_choice(manifest)
 
 
 def _render(row):

@@ -9,3 +9,38 @@ Code/config references: `experiments/object_selection/{model,run,continue_traini
 Prelaunch guards cover finite bounded normalised scores, unchanged noise-free winners, fixed-state parameter identity, Gaussian hard-forward selections and full surrogate gradient through normalisation, deterministic evaluation, and exact CPU diagnostic non-interference/RNG recovery for both noise families. A test-file import-order lint finding was corrected before final verification. No full run has launched at registration. All old results, including96.52% ID and the failed Gumbel trials, remain preserved. Final tests and later stages are sealed.
 
 Prelaunch verification:24 focused selection tests passed in12.01s, and all213 integrated tests passed in27.55s. Ruff and whitespace checks passed after correcting the test import order. The new guards verify normalised winners/bounds, Gaussian hard-forward/full surrogate gradients, deterministic evaluation and exact CPU probe/RNG non-interference for both noise families. These are implementation checks, not a training outcome.
+
+## Launch and first completed runs
+
+Committed source `a7567c2` launched supervisor867762/session78071, initially no-noise seed0 PID867820/CUDA0 and Gumbel seed0 PID867821/CUDA1. The source-bound queue runs every arm/seed with no conditional stopping. First four audited ID outcomes: no-noise seed0 1,113/1,120; Gumbel seed0 1,119/1,120; no-noise seed1 1,120/1,120; Gaussian seed0 1,120/1,120. Gumbel/Gaussian seed1 are running at this observation, with all seed2 arms queued. These partial development results do not yet establish the complete comparison or OOD competence. All213 prelaunch tests remain passed; no source/config changed during the queue.
+
+
+## Terminal outcomes and interpretation — 24 October 2026
+
+All nine runs completed from source `a7567c2`; supervisor867762/session78071 exited0. The queue took1,367.15s (22min47.15s), with individual training loops255.92–270.72s and subprocesses266.20–280.29s. These timings include concurrent use of two GPUs alongside unrelated jobs, not an isolated throughput benchmark. Nothing should be restarted.
+
+All figures below are ID development validation over the same1,120 records. Final ID/OOD tests remain unopened.
+
+| Normalised-score arm | Seed0 correct | Seed1 correct | Seed2 correct | Mean accuracy |
+| --- | ---: | ---: | ---: | ---: |
+| No noise | 1,113 | 1,120 | 1,078 | 98.54% |
+| Gumbel | 1,119 | 1,113 | 1,001 | 96.22% |
+| Gaussian | 1,120 | 1,118 | 906 | 93.57% |
+
+All nine individually pass the existing80% resident competence and ten-percentage-point code-gap checks. Only no noise exceeds90% in all three seeds (range96.25–100%). This is our first three-seed selection recipe above90% throughout; it establishes neither OOD competence nor acquisition by replacement consumers. The historical failed pilot remains retained, and no later stage automatically opens. `noise_none_v1.json` is the preferred development candidate; defaults are not silently changed.
+
+Paired changes against no noise are +0.54/−0.63/−6.88points for Gumbel (mean−2.32), and +0.63/−0.18/−15.36 for Gaussian (mean−4.97). Gaussian beats Gumbel by one and five examples in seeds0/1 but loses95 in seed2. Three seeds support preferring the no-noise candidate here, not a general superiority claim about either noise family. Historical unnormalised12k means were71.55% without noise and36.82% with Gumbel; the new results are consistent with score-scale control being useful, but are not a bitwise replay or a unique causal attribution. CUDA nondeterminism and development selection remain limitations.
+
+The main residual failure mode is delayed learning on noisy seed2. At6,000 updates Gumbel/Gaussian deterministic training probes remained24.55%/27.50%, each with one code; no noise was94.46% with11 codes. Both noisy arms subsequently recovered, reaching90.71%/81.61% training-probe accuracy at12k, so neither finishes in permanent one-code collapse. Their ID errors comprise Gumbel74 shape/30 size/15 colour and Gaussian76 shape/83 size/55 colour. No-noise seed2 has19 shape/12 size/11 colour errors. Producer-code collisions with candidate distractors are associated diagnostics, not proof of the consumer's visual failure cause.
+
+All225 gradient probes were finite. Normalised absolute scores stayed below1.73204, consistent with the four-score bound $\sqrt{3}$, and none of the diagnostic slots exceeded99% softmax confidence. However, raw logits still grew: at6k noisy seed2 raw maxima were71.94/89.34 and raw-head gradient norms were $5.64\times10^{-8}$/$1.59\times10^{-6}$. Normalisation prevents unlimited score scale at the categorical softmax but cannot guarantee a useful upstream task gradient; its own Jacobian may attenuate gradients. Small final gradients in solved100% runs are not alone evidence of saturation. Final raw gradients recover in the weaker seed2 runs (0.224/0.220/0.158 for none/Gumbel/Gaussian).
+
+Terminal audit checks all113 bound files, complete ordered validation identities/targets/predictions and retained failures; each checkpoint equals its recovery model, all26 Adam states reach12k, final LR is1e-4 and final noise is0. Noise RNG states and paired initialisation/order/probe identities are retained. `terminal-verification.json` records unchanged checkpoint hashes, nine verified outcomes,225 probes and analysis hashes. `outcome-analysis.json` retains factor errors and paired repairs/regressions. `id-comparison{,.titled}.pdf`/CSV and `training-comparison{,.titled}.pdf`/CSV were produced through `analysis.figures.save_figure`. All artefacts and the postprocessing script are under `runs/object-selection-20261024-normalised-noise-v1/`. The213-test prelaunch verification remains applicable; subsequent work only analysed and documented outcomes.
+
+### What NEO normalisation adds
+
+The prior pinned official-code audit in `docs/references/neo.md` normalises both a continuous proposal $z$ and learned codebook vectors $e_k$: $u=z/\lVert z\rVert$, $v_k=e_k/\lVert e_k\rVert$. Selection uses squared distances $d_k=\lVert u-v_k\rVert^2=2-2u^\top v_k\in[0,4]$ for unit vectors. Thus selection depends on direction rather than magnitude: $[3,4]$ and $[30,40]$ become the same proposal. Increasing raw vector norm cannot arbitrarily sharpen the categorical distribution at fixed temperature. This is the geometric scale control provided by normalisation itself.
+
+NEO's accompanying VQ estimator additionally sends a hard selected embedding forward and uses an identity straight-through path through the normalised proposal. That avoids the categorical softmax Jacobian on the task-gradient path; it is a distinct feature from normalisation. The normalisation Jacobian $(I-uu^\top)/\lVert z\rVert$ can still attenuate gradients, so neither mechanism guarantees non-vanishing gradients or meaningful codes. Commitment/codebook losses or EMA updates are additional VQ mechanisms, not consequences of normalisation.
+
+Our sweep instead normalises four categorical scores per slot with fixed LayerNorm and retains the softmax straight-through estimator. It borrows scale control, without a learned vector codebook, VQ identity path, commitment loss or EMA. Full normalised VQ, slower producer learning rate, weight decay and representation pretraining remain untried selection controls. The paper https://arxiv.org/html/2605.03413v4 was revisited; implementation specifics rely on the recorded pinned-source audit because previous upstream-code retrieval failed. No further experiment is launched by this outcome report.

@@ -121,6 +121,7 @@ def validate(p, c, records, output, device):
 
 
 def main():
+    run_started = time.perf_counter()
     parser = argparse.ArgumentParser(__doc__)
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
@@ -169,6 +170,7 @@ def main():
             "diagnostic_interval": cfg["diagnostic_interval"],
             "optimiser_initialisation": "fresh Adam from scratch",
         }
+        setup_seconds = time.perf_counter() - run_started
         costs = train_more(
             p,
             c,
@@ -186,6 +188,7 @@ def main():
         report = validate(p, c, data["val_id"], args.output, args.device)
         report.update(
             costs=costs,
+            setup_seconds=setup_seconds,
             selected_update=cfg["joint_updates"],
             selection=cfg["selection"],
             validation_seconds=time.perf_counter() - started,
@@ -195,7 +198,13 @@ def main():
         )
         checkpoint(args.output / "checkpoint.pt", p, c, cfg, "learned", report, binding)
         write_json(args.output / "training.json", report)
-        status(args.output, "complete", passed=report["passed"], total_updates=cfg["joint_updates"])
+        status(
+            args.output,
+            "complete",
+            passed=report["passed"],
+            total_updates=cfg["joint_updates"],
+            run_seconds_excluding_imports=time.perf_counter() - run_started,
+        )
     except BaseException as exc:
         status(
             args.output, "failed_or_interrupted", error=repr(exc), traceback=traceback.format_exc()

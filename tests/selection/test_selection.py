@@ -320,3 +320,69 @@ def test_gradient_probe_does_not_change_updates_and_retains_validation(tmp_path)
         assert report[name]["correct"] == int(trials[f"{name}_correct"].sum())
     with pytest.raises(ValueError, match="ID validation only"):
         validate(p, c, data["test_ood"], first, "cpu")
+
+
+def test_warmup_cosine_update_boundaries_and_constant_compatibility():
+    from itertools import pairwise
+
+    from experiments.object_selection.continue_training import update_learning_rate
+
+    cfg = {
+        "learning_rate": 0.001,
+        "lr_schedule": {"name": "warmup_cosine", "warmup_updates": 600, "final_ratio": 0.1},
+    }
+    rates = [update_learning_rate(cfg, step, 6000) for step in range(1, 6001)]
+    assert rates[0] == pytest.approx(0.001 / 600)
+    assert rates[599] == 0.001
+    assert rates[-1] == pytest.approx(0.0001)
+    assert all(a < b for a, b in pairwise(rates[:600]))
+    assert all(a > b for a, b in pairwise(rates[599:]))
+    assert update_learning_rate({"learning_rate": 0.001}, 6000, 6000) == 0.001
+    with pytest.raises(ValueError, match="inside"):
+        update_learning_rate(cfg, 0, 6000)
+    with pytest.raises(ValueError, match="bounds"):
+        update_learning_rate(cfg, 1, 600)
+    with pytest.raises(ValueError, match="Unknown"):
+        update_learning_rate({**cfg, "lr_schedule": {"name": "typo"}}, 1, 6000)
+
+
+def test_scheduled_training_applies_and_recovers_actual_rates(tmp_path):
+    import json
+
+    from experiments.object_selection.continue_training import train_more, update_learning_rate
+    from language_regularisation.training.core import concatenate_records
+
+    _, data = tiny_data()
+    pool = concatenate_records(data["train_fit"], data["train_outer_query"], partition="train_fit")
+    cfg = {
+        "batch_size": 2,
+        "learning_rate": 0.001,
+        "lr_schedule": {"name": "warmup_cosine", "warmup_updates": 2, "final_ratio": 0.1},
+    }
+    settings = {
+        "additional_updates": 4,
+        "seed": 11,
+        "save_interval": 1,
+        "diagnostic_interval": 1,
+        "optimiser_initialisation": "fresh Adam",
+    }
+    train_more(
+        SelectionProducer(),
+        SelectionConsumer(),
+        pool,
+        cfg,
+        settings,
+        "cpu",
+        tmp_path,
+        {},
+        {"updates": 0},
+    )
+    trace = json.loads((tmp_path / "training-code-usage.json").read_text())
+    assert [r["learning_rate"] for r in trace[1:]] == [
+        update_learning_rate(cfg, i, 4) for i in range(1, 5)
+    ]
+    recovery = torch.load(tmp_path / "recovery.pt", weights_only=False)
+    assert recovery["optimiser"]["param_groups"][0]["lr"] == pytest.approx(0.0001)
+    assert recovery["learning_rate_schedule"]["completed_updates"] == 4
+    assert recovery["learning_rate_schedule"]["next_learning_rate"] is None
+    assert recovery["learning_rate_schedule"]["configuration"] == cfg["lr_schedule"]

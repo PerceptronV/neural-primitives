@@ -1,0 +1,9 @@
+# 24 October 2026 — warmup and cosine decay for selection
+
+The user requested warmup plus decay for both gradient estimators,6,000 steps each, one GPU per run, and asked how long training takes. The previous six6,000-update loops took123.88–134.18s each including diagnostics (roughly2.1–2.2minutes); concurrent GPU workloads mean this is not an isolated throughput benchmark.
+
+Prospectively use seed0 for both, matching initial parameters/data order, softmax on CUDA0 and identity on CUDA1. Warm up linearly for600 updates to1e-3 and cosine-decay over the remaining5,400 to1e-4. Motivation: a gentler start may reduce premature commitment or excessive score growth, while decay may stabilise later updates. These are expectations, not observed improvements. Keep hard-forward messages, CNNs, Adam, task-only loss, batch128 and clipping1 unchanged. The exact one-based rate formula and boundaries are registered in SPEC. Final-only ID validation, full failure retention and sealed final tests remain binding.
+
+Implementation/config references: `experiments/object_selection/continue_training.py`, `estimator_comparison.py`, `configs/object_selection/warmup_decay_v1.json`, `tests/selection/test_selection.py`. Constant-rate defaults remain unchanged. Recovery/progress includes the schedule and applied rates. A new output namespace preserves old failures: `runs/object-selection-20261024-warmup-decay-v1/`. Runtime will be recorded for setup, training, validation and full subprocess lifetime. At this initial entry training has not launched. Two unrelated GPU jobs, PIDs584643/587652, remain running and will not be altered.
+
+Prelaunch verification: all205 integrated tests passed in21.69s. Ruff and whitespace checks passed. Schedule guards verify peak/final boundaries, monotonic warmup/decay, applied rates and recovery metadata; constant-rate equivalence guards remain passed. These are implementation checks, not task competence.

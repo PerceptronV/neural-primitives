@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import time
 import traceback
 from pathlib import Path
@@ -41,10 +42,29 @@ def verify_parent(saved, dataset):
         raise ValueError("Expected the predecessor's final selected joint checkpoint")
 
 
+def update_learning_rate(cfg, step, total):
+    """Rate applied BEFORE the one-based update; no implicit scheduler off-by-one."""
+    if not 1 <= step <= total:
+        raise ValueError("Learning-rate update must be inside the declared budget")
+    peak = cfg["learning_rate"]
+    spec = cfg.get("lr_schedule")
+    if spec is None:
+        return peak
+    if spec.get("name") != "warmup_cosine":
+        raise ValueError("Unknown selection learning-rate schedule")
+    warmup, final_ratio = spec["warmup_updates"], spec["final_ratio"]
+    if not isinstance(warmup, int) or not 1 <= warmup < total or not 0 <= final_ratio <= 1:
+        raise ValueError("Invalid warmup/cosine schedule bounds")
+    if step <= warmup:
+        return peak * step / warmup
+    progress = (step - warmup) / (total - warmup)
+    return peak * (final_ratio + (1 - final_ratio) * (1 + math.cos(math.pi * progress)) / 2)
+
+
 def train_more(
     p, c, pool, cfg, settings, device, output, binding, inherited, *, diagnostic_callback=None
 ):
-    """Same task loss/Adam/clip as ordinary_training, with durable optimiser state."""
+    """Task-only Adam/clip, optional explicit LR schedule, durable optimiser state."""
     if (
         settings["additional_updates"] < 1
         or min(settings["save_interval"], settings["diagnostic_interval"]) < 1
@@ -53,7 +73,8 @@ def train_more(
     pool.assert_inner()
     adapter = SelectionAdapter()
     parameters = unique_parameters(p, c)
-    optimiser = torch.optim.Adam(parameters, lr=cfg["learning_rate"])
+    total = settings["additional_updates"]
+    optimiser = torch.optim.Adam(parameters, lr=update_learning_rate(cfg, 1, total))
     schedule = BatchSchedule(len(pool), cfg["batch_size"], seed_for("task-order", settings["seed"]))
     seen = set()
     started = time.perf_counter()
@@ -81,6 +102,7 @@ def train_more(
         c.train(consumer_training)
         z = Program(torch.cat([z.values for z in programs]), torch.cat([z.mask for z in programs]))
         row = {
+            "learning_rate": optimiser.param_groups[0]["lr"],
             "additional_update": step,
             "total_update": inherited["updates"] + step,
             "probe_partition": "training_pool",
@@ -100,6 +122,8 @@ def train_more(
     probe(0)
     with FlopCounterMode(display=False) as counter:
         for step in range(1, settings["additional_updates"] + 1):
+            for group in optimiser.param_groups:
+                group["lr"] = update_learning_rate(cfg, step, total)
             p.train()
             c.train()
             indices = schedule.next()
@@ -122,6 +146,7 @@ def train_more(
                     additional_update=step,
                     total_update=inherited["updates"] + step,
                     loss=float(loss.detach()),
+                    learning_rate=optimiser.param_groups[0]["lr"],
                     requested_additional_updates=settings["additional_updates"],
                 )
             if step % settings["save_interval"] == 0 or step == settings["additional_updates"]:
@@ -134,6 +159,15 @@ def train_more(
                     "binding": binding,
                     "settings": settings,
                     "model_config": cfg,
+                    "learning_rate_schedule": {
+                        "configuration": cfg.get("lr_schedule", {"name": "constant"}),
+                        "completed_updates": step,
+                        "total_updates": total,
+                        "applied_learning_rate": optimiser.param_groups[0]["lr"],
+                        "next_learning_rate": update_learning_rate(cfg, step + 1, total)
+                        if step < total
+                        else None,
+                    },
                     "schedule": {
                         "order": schedule.order,
                         "offset": schedule.offset,
@@ -162,6 +196,9 @@ def train_more(
             "flops": int(counter.get_total_flops()),
             "flops_basis": "Supported PyTorch operators; unsupported operators uncounted",
             "optimiser_initialisation": settings["optimiser_initialisation"],
+            "learning_rate_schedule": cfg.get("lr_schedule", {"name": "constant"}),
+            "first_learning_rate": update_learning_rate(cfg, 1, total),
+            "last_learning_rate": optimiser.param_groups[0]["lr"],
         }
 
 

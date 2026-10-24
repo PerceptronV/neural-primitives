@@ -103,6 +103,7 @@ def declare(seed=231026, views=(24, 8, 8, 8, 8), episodes=(200, 40, 20, 20, 140)
 def validate_declaration(manifest):
     images = manifest["images"]
     full_choice = manifest["schema"] == "object-selection-full-choice-v1"
+    pair_cover = manifest["schema"] == "object-selection-pair-cover-v1"
     if len({r["id"] for r in images}) != len(images):
         raise ValueError("Duplicate image identities")
     if len({r["seed"] for r in images}) != len(images):
@@ -111,7 +112,11 @@ def validate_declaration(manifest):
     train_categories = {c.tuple for c in categories("train")}
     for split in SPLITS:
         used = set()
-        count = manifest["candidate_count"][split] if full_choice else 4
+        count = (
+            manifest["candidate_count"][split]
+            if full_choice
+            else (manifest["candidate_count"] if pair_cover else 4)
+        )
         for row in manifest["splits"][split]:
             if row["id"] in seen_records:
                 raise ValueError("Repeated record")
@@ -149,6 +154,10 @@ def validate_declaration(manifest):
         from .full_choice import validate_full_choice
 
         validate_full_choice(manifest)
+    if pair_cover:
+        from .pair_cover import validate_pair_cover
+
+        validate_pair_cover(manifest)
 
 
 def _render(row):

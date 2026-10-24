@@ -110,7 +110,14 @@ def validate_full_choice(manifest):
 
 
 def generate(output, source, *, boards=DEFAULT_BOARDS):
-    """Copy a verified real-rendered bank; retain original rendering provenance."""
+    """Materialise the historical full-choice declaration from verified images."""
+    return materialise_from_bank(
+        output, source, lambda original: declare(original["seed"], tuple(original["views"]), boards)
+    )
+
+
+def materialise_from_bank(output, source, declaration_factory):
+    """Shared immutable bank copier; retain rendering and declaration provenance."""
     from .run import sources
 
     output, source = Path(output), Path(source)
@@ -120,7 +127,8 @@ def generate(output, source, *, boards=DEFAULT_BOARDS):
             raise ValueError("Source dataset checksum mismatch")
     original = json.loads((source / "manifest.json").read_text())
     validate_declaration(original)
-    manifest = declare(original["seed"], tuple(original["views"]), boards)
+    manifest = declaration_factory(original)
+    validate_declaration(manifest)
     if json.dumps(manifest["images"], sort_keys=True) != json.dumps(
         original["images"], sort_keys=True
     ):
@@ -157,7 +165,7 @@ def generate(output, source, *, boards=DEFAULT_BOARDS):
                 "images_sha256": complete["images_sha256"],
                 "images": len(bank),
                 "records": {s: len(rows) for s, rows in manifest["splits"].items()},
-                "schema": SCHEMA,
+                "schema": manifest["schema"],
             },
         )
     except BaseException as exc:

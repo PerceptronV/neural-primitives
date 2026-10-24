@@ -206,3 +206,26 @@ resources before training with 56 candidates. Use the schedule-aware development
 runner, not the original campaign path that ignores `lr_schedule`. Full protocol,
 canonical sample counts and limitations are in
 [the full-choice log](logs/2026-10-24-selection-full-choice.md).
+
+### Configurable pair-cover selection (current dataset design)
+
+This supersedes the full-choice task for future development and preserves both old
+corpora. Each example has `--candidate-count` objects, including one correct object.
+The default is7; any integer from2 to56 is supported by the present category pool.
+Greedy blocks cover every pair, and each fixed board is paired with every included
+target's goal views, ruling out cross-class code aliases in a perfect ID solution.
+
+```bash
+PYTHONPATH=. uv run python -m experiments.object_selection.pair_cover \
+  --source-dataset runs/object-selection-20261023-v1/dataset \
+  --output runs/object-selection-20261024-pair-cover-k7-v1/dataset \
+  --candidate-count 7
+```
+
+Always use a fresh destination. Optional `--sample-budgets FIT OUTER VAL_ID TEST_ID
+TEST_OOD` sets upper limits, checked against the complete greedy cover and every
+required goal view before writing. Insufficient limits fail with required counts;
+extra budget is not filled with padding. With no limits, budgets equal planned
+counts. `--min-fit-labels` defaults to8192 distinct labelled candidate sets; repeated
+goal views do not increase that count. This generates data only. See the
+[pair-cover protocol](logs/2026-10-24-selection-pair-cover.md).

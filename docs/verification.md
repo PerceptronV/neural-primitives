@@ -134,3 +134,7 @@ All six registered runs completed6,000 updates; all1,120 validation trials per r
 The CPU guards remain passed, but an additional real-data CUDA10-update equivalence check was non-bitwise. Strict determinism failed at adaptive-average-pooling backward, and fixed-weight/batch repeated backward differences around1e-10 were measured. This limitation and the failed diagnostic are retained in `logs/2026-10-23-selection-identity-ste.md`; no comparison source or recipe changed during its queue.
 
 Prelaunch verification: all205 integrated tests passed in21.69s. Ruff and whitespace checks passed. Schedule guards verify peak/final boundaries, monotonic warmup/decay, applied rates and recovery metadata; constant-rate equivalence guards remain passed. These are implementation checks, not task competence.
+
+### Scheduled estimator pair verification — 24 October 2026
+
+Both6,000-update commands completed with unchanged source/config bindings. Audits matched initial producer/consumer hashes, order seeds and probe identities between runs and historical seed0; recounted every1,120-record validation outcome; checked26 Adam states at6,000, model/recovery equality, final LR1e-4 and schedule position; verified all26 finite gradient probes and13 scheduled-rate records per run. The standard exporter produced both PDF variants and CSVs for accuracy and training diagnostics. Both competence gates fail; verification does not establish a scientific schedule benefit or bitwise CUDA replay. Details are in the dated warmup/decay log.

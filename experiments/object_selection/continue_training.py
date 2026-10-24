@@ -122,15 +122,21 @@ def train_more(
                 goal = adapter.produce(p, batch).detached()
                 programs.append(goal)
                 correct += int(adapter.exact_matches(adapter.predict(c, batch, goal), batch).sum())
-                candidate_codes = p(batch["candidates"].flatten(0, 1)).ids.reshape(
-                    len(goal.values), batch["candidates"].shape[1], -1
-                )
-                matches = (candidate_codes == goal.ids[:, None]).all(-1)
-                target_agreements += int(matches.gather(1, batch["target"][:, None]).sum())
-                matches.scatter_(1, batch["target"][:, None], False)
-                distractor_collisions += int(matches.any(-1).sum())
+                if goal.channel == "discrete":
+                    candidate_codes = p(batch["candidates"].flatten(0, 1)).ids.reshape(
+                        len(goal.values), batch["candidates"].shape[1], -1
+                    )
+                    matches = (candidate_codes == goal.ids[:, None]).all(-1)
+                    target_agreements += int(matches.gather(1, batch["target"][:, None]).sum())
+                    matches.scatter_(1, batch["target"][:, None], False)
+                    distractor_collisions += int(matches.any(-1).sum())
         c.train(consumer_training)
-        z = Program(torch.cat([z.values for z in programs]), torch.cat([z.mask for z in programs]))
+        z = Program(
+            torch.cat([z.values for z in programs]),
+            torch.cat([z.mask for z in programs]),
+            programs[0].channel,
+        )
+        discrete = z.channel == "discrete"
         row = {
             "exploration_scale": p.exploration_scale,
             "learning_rate": optimiser.param_groups[0]["lr"],
@@ -139,11 +145,14 @@ def train_more(
             "probe_partition": "training_pool",
             "record_count": count,
             "task_count": len(set(pool.task_ids[:count])),
-            "usage": code_statistics(z),
+            "usage": code_statistics(z) if discrete else None,
+            "channel": z.channel,
             "training_probe_accuracy": correct / count,
-            "target_render_code_agreement": target_agreements / count,
-            "any_distractor_code_collision": distractor_collisions / count,
-            "collision_definition": "same producer applied independently to goal/candidate images",
+            "target_render_code_agreement": target_agreements / count if discrete else None,
+            "any_distractor_code_collision": distractor_collisions / count if discrete else None,
+            "collision_definition": "same producer applied independently to goal/candidate images"
+            if discrete
+            else "not applicable to continuous channels",
         }
         if diagnostic_callback is not None:
             row["gradient_diagnostic"] = diagnostic_callback(step, p, c)

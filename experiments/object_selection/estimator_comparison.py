@@ -103,6 +103,44 @@ class GradientProbe:
         }
 
 
+class ContinuousGradientProbe:
+    """Check real-valued communication gradients without inventing symbol IDs."""
+
+    def __init__(self, batch):
+        self.batch = batch
+
+    def __call__(self, step, p, c):
+        was_training = p.training
+        p.eval()
+        try:
+            z = p(self.batch["goal"]).validate()
+            if z.channel != "continuous":
+                raise ValueError("Continuous probe requires continuous communication")
+            prediction = c(self.batch["candidates"], z)
+            loss = SelectionAdapter().loss(prediction, self.batch)
+            named = [(f"producer.{n}", v) for n, v in p.named_parameters()]
+            named += [(f"consumer.{n}", v) for n, v in c.named_parameters()]
+            gradients = torch.autograd.grad(loss, [z.values, *[v for _, v in named]])
+        finally:
+            p.train(was_training)
+        finite = all(bool(torch.isfinite(g).all()) for g in gradients)
+        if not finite:
+            raise RuntimeError("Non-finite continuous gradient")
+        return {
+            "update": step,
+            "scope": "continuous real-valued channel; no quantisation",
+            "records": len(z.values),
+            "loss": float(loss.detach()),
+            "accuracy": float((prediction.argmax(-1) == self.batch["target"]).float().mean()),
+            "all_gradients_finite": finite,
+            "upstream_code_gradient_l2": float(gradients[0].double().norm()),
+            "parameter_gradient_l2": {
+                n: float(g.double().norm()) for (n, _), g in zip(named, gradients[1:])
+            },
+            "channel_abs_max": float(z.values.detach().abs().max()),
+        }
+
+
 def validate(p, c, records, output, device):
     if records.partition != "val_id":
         raise ValueError("Estimator development evaluates ID validation only")
@@ -132,8 +170,13 @@ def validate(p, c, records, output, device):
         }
     np.savez_compressed(output / "validation-trials.npz", **arrays)
     write_json(output / "validation-records.json", list(records.record_ids))
-    z = Program(torch.cat([z.values for z in programs]), torch.cat([z.mask for z in programs]))
-    result["code_usage"] = code_statistics(z)
+    z = Program(
+        torch.cat([z.values for z in programs]),
+        torch.cat([z.mask for z in programs]),
+        programs[0].channel,
+    )
+    result["channel"] = z.channel
+    result["code_usage"] = code_statistics(z) if z.channel == "discrete" else None
     return result
 
 
@@ -147,22 +190,33 @@ def main():
     )
     parser.add_argument("--estimator", choices=("softmax", "identity"), required=True)
     parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--condition", choices=("learned", "continuous"), default="learned")
     parser.add_argument("--device", default="cuda:0")
     args = parser.parse_args()
     torch.set_num_threads(1)
     cfg = json.loads(args.config.read_text())
     if args.seed not in cfg["generator_seeds"] or args.estimator not in cfg["estimators"]:
         raise ValueError("Unregistered seed/estimator")
-    cfg = {**cfg, "estimator": args.estimator, "seed": args.seed}
+    if args.condition not in cfg.get("conditions", ["learned"]):
+        raise ValueError("Unregistered channel condition")
+    if args.condition == "continuous" and (args.estimator != "softmax" or cfg.get("exploration")):
+        raise ValueError("Continuous control has no discrete estimator or exploration")
+    cfg = {**cfg, "estimator": args.estimator, "seed": args.seed, "condition": args.condition}
+    if args.condition == "continuous":
+        cfg.update(score_normalisation=None, score_scale=1.0)
+
     binding = request(
-        args.output, cfg, args.dataset, "matched estimator development; final tests sealed"
+        args.output,
+        cfg,
+        args.dataset,
+        "matched resident channel/estimator development; final tests sealed",
     )
     try:
         status(args.output, "verifying_dataset")
         data = load(args.dataset, args.device, final=False)
-        p = producer("learned", cfg, args.seed, args.device)
+        p = producer(args.condition, cfg, args.seed, args.device)
         c = fresh_consumer(
-            factory("learned", cfg), seed_for("selection-resident", args.seed), args.device
+            factory(args.condition, cfg), seed_for("selection-resident", args.seed), args.device
         )
         pool = concatenate_records(
             data["train_fit"], data["train_outer_query"], partition="train_fit"
@@ -198,7 +252,9 @@ def main():
             args.output,
             binding,
             {"updates": 0},
-            diagnostic_callback=GradientProbe(pool.batch(indices, args.device)),
+            diagnostic_callback=(
+                GradientProbe if args.condition == "learned" else ContinuousGradientProbe
+            )(pool.batch(indices, args.device)),
         )
         status(args.output, "end_only_validation")
         started = time.perf_counter()
@@ -213,7 +269,7 @@ def main():
             and report["identity"]["exact_accuracy"] - report["no_code"]["exact_accuracy"]
             >= cfg["code_gap_gate"],
         )
-        checkpoint(args.output / "checkpoint.pt", p, c, cfg, "learned", report, binding)
+        checkpoint(args.output / "checkpoint.pt", p, c, cfg, args.condition, report, binding)
         write_json(args.output / "training.json", report)
         status(
             args.output,

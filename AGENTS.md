@@ -588,3 +588,6 @@ Tests: tests/selection/test_stage3.py verifies bit-identical producer/consumer u
 
 
 Prelaunch verification —25 October2026: all265 integrated tests passed in43.19s, including eight focused Stage3/reset tests. Ruff and whitespace checks pass. No shared training/model source changed. The resolved checkpoint configuration explicitly records16384 added constant-rate updates and24000 inherited joint updates, with no inherited cosine schedule. Launch persistent onCUDA0 and reset onCUDA1; GPUs were idle at preflight. No Stage3 outcome is yet established.
+
+
+Launch verification —25 October2026: source commit52aefd0 launched persistent worker2903599 onCUDA0 and reset worker2903600 onCUDA1. Both exceeded3200 joint updates with finite sampled encoder gradients. Initial producer hashes and task-order seeds match exactly; persistent inherits the resident decoder and reset starts independently as declared. All worker source/config snapshots match current bindings. Evidence: runs/object-selection-20261025-stage3-slots4-v1/{launch.json,launch-verification.json}, per-arm status/gradient-progress and resident checkpoint directories. Training remains active; no selected final acquisition comparison exists yet. Check live PIDs and durable status before any restart.

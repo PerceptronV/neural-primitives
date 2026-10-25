@@ -1,0 +1,40 @@
+{
+  "parent_run": "runs/object-selection-20261024-balanced-discrete-slots4-24k-v1/learned-seed0",
+  "parent_checkpoint_sha256": "70a7df283e5ea8115651808303adb7043605c11d48ee1c03dbda321c68be94fd",
+  "dataset": "runs/object-selection-20261024-pair-cover-balanced-k7-v1/dataset",
+  "generator_seed": 0,
+  "acquisition_updates": 2048,
+  "acquisition_checkpoints": [
+    0,
+    1,
+    8,
+    32,
+    128,
+    512,
+    1024,
+    2048
+  ],
+  "development_consumer_seeds": [
+    2000,
+    2001
+  ],
+  "slots": 4,
+  "alphabet": 4,
+  "experiment": "object-selection-stage4-final-loss-slots4-v1",
+  "meta_iterations": 128,
+  "meta_learners": 4,
+  "meta_updates": 32,
+  "meta_batch_size": 16,
+  "meta_query_records": 64,
+  "meta_checkpoints": [
+    32
+  ],
+  "inner_lr": 0.001,
+  "producer_lr": 0.0002,
+  "objective": "Mean final32-step training-outer-query CE across four fresh decoders; full higher-order Adam unroll; no decoder-age ensemble",
+  "selection": "Fixed final128th encoder update; no validation/acquisition selection",
+  "preflight_output": "runs/object-selection-20261025-stage4-final-loss-slots4-preflight-v1",
+  "preflight_host_memory_mib": 16384,
+  "preflight_wall_seconds": 300,
+  "scope": "One warm-started producer seed0 and two independent assessment decoders; ID development only"
+}

@@ -342,3 +342,10 @@ The 128-step inner-horizon run completed all 128 outer updates and final paired 
 
 
 Prelaunch verification — 25 October 2026: all 267 integrated tests passed in 46.18 seconds. The new continuous regression exercises baseline decoder training with frozen producer, continuous full meta-gradient/preflight/update, correctly labelled producer-only checkpoint and paired post-meta decoder initialisations. Ruff and whitespace checks pass. No existing scientific source was modified. The full real-data resource measurement is queued after competent continuous parent training; these tests alone do not establish that resource gate or an acquisition benefit.
+
+
+## 25 October 2026 — continuous Stage 4 terminal audit
+
+Continuous parent training, the bounded four-by-128 resource preflight, all 128 meta-updates and both paired before/after acquisition evaluations completed without OOM or numerical failures. The independent terminal audit passed queue/worker source/config/corpus/parent bindings, exact update/seed counts, finite encoder gradients/updates, continuous checkpoint labelling, paired consumer initialisations, frozen assessment producers and all 38 ordered resident/acquisition/control trial sets. Evidence: runs/object-selection-20261025-stage4-continuous-h128-d16-v1/{audit.py,verification.json,comparison-summary.json}.
+
+Mean final trained-decoder ID accuracy is 99.2531% before and 99.4248% after meta-training; curves cross and normalised linear-update AUC falls from 0.961494 to 0.960229. No clear overall meta-learning benefit is established. No OOD/test-ID inference or Stage5 ran. This queue is complete; all prior runs remain retained. See RESULTS.md and the continuous Stage4 log for individual outcomes, costs and limitations.

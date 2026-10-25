@@ -1,0 +1,42 @@
+{
+  "experiment": "object-selection-stage2-slots4-v1",
+  "parent_run": "runs/object-selection-20261024-balanced-discrete-slots4-24k-v1/learned-seed0",
+  "parent_checkpoint_sha256": "70a7df283e5ea8115651808303adb7043605c11d48ee1c03dbda321c68be94fd",
+  "dataset": "runs/object-selection-20261024-pair-cover-balanced-k7-v1/dataset",
+  "generator_seed": 0,
+  "consumer_seeds": [
+    2000,
+    2001
+  ],
+  "acquisition_updates": 2048,
+  "acquisition_checkpoints": [
+    0,
+    1,
+    8,
+    32,
+    128,
+    512,
+    1024,
+    2048
+  ],
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "optimiser": "Fresh Adam, constant1e-3, clip1; original Stage2 development recipe",
+  "training_partition": "train_fit only",
+  "evaluation_partition": "val_id only",
+  "snapshot_percentages": [
+    0,
+    10,
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80,
+    90,
+    100
+  ],
+  "selection": "All checkpoints retained; no producer update or checkpoint selection",
+  "scope": "Two development consumers, one existing generator; not the replicated final campaign"
+}

@@ -1,0 +1,47 @@
+{
+  "parent_run": "runs/object-selection-20261024-balanced-discrete-slots4-24k-v1/learned-seed0",
+  "parent_checkpoint_sha256": "70a7df283e5ea8115651808303adb7043605c11d48ee1c03dbda321c68be94fd",
+  "dataset": "runs/object-selection-20261024-pair-cover-balanced-k7-v1/dataset",
+  "generator_seed": 0,
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "acquisition_updates": 2048,
+  "acquisition_checkpoints": [
+    0,
+    1,
+    8,
+    32,
+    128,
+    512,
+    1024,
+    2048
+  ],
+  "experiment": "object-selection-stage3-slots4-v1",
+  "continuation_updates": 16384,
+  "reset_period": 1024,
+  "regimes": [
+    "persistent",
+    "reset"
+  ],
+  "development_consumer_seeds": [
+    2000,
+    2001
+  ],
+  "snapshot_interval": 4096,
+  "snapshot_updates": 512,
+  "snapshot_checkpoints": [
+    32,
+    128,
+    512
+  ],
+  "snapshot_consumers": [
+    3000,
+    3001
+  ],
+  "optimiser": "Fresh Adam both arms, constant1e-3, clip1; preserve producer moments across resets; fresh decoder moments",
+  "selection": "Persistent final16384; reset best resident ID at age1024, earliest tie; acquisition diagnostic only",
+  "objective": "Ordinary task cross entropy only; no multi-age decoder objective and no meta-gradients",
+  "scope": "Single producer seed0 development, no test inference or Stage4",
+  "slots": 4,
+  "alphabet": 4
+}

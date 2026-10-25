@@ -139,3 +139,41 @@ def test_progress_observation_preserves_updates_and_selection():
         assert all(torch.equal(a[key], b[key]) for key in a)
     assert results[0][2]["selected_update"] == results[1][2]["selected_update"]
     assert results[0][2]["selected_metrics"] == results[1][2]["selected_metrics"]
+
+
+def test_resets_preserve_producer_adam_moments_and_restart_consumer_adam(monkeypatch):
+    producer = TinyProducer()
+    original_adam = torch.optim.Adam
+    steps = []
+    previous_moment = []
+
+    class ObservedAdam(original_adam):
+        def step(self, closure=None):
+            state = self.state.get(producer.weight, {})
+            if previous_moment:
+                assert torch.equal(state["exp_avg"], previous_moment[-1])
+            result = super().step(closure)
+            consumer = next(
+                p for g in self.param_groups for p in g["params"] if p is not producer.weight
+            )
+            steps.append(
+                (int(self.state[producer.weight]["step"]), int(self.state[consumer]["step"]))
+            )
+            previous_moment.append(self.state[producer.weight]["exp_avg"].clone())
+            return result
+
+    monkeypatch.setattr(torch.optim, "Adam", ObservedAdam)
+    ordinary_training(
+        producer,
+        TinyConsumer(),
+        TinyConsumer,
+        SymbolicAdapter(strict=False),
+        records(),
+        records("train_outer_query"),
+        records("val_id"),
+        TrainConfig(updates=6, batch_size=2, checkpoints=(2, 4, 6)),
+        regime="reset",
+        reset_period=2,
+        selection_interval=2,
+    )
+    assert steps == [(1, 1), (2, 2), (3, 1), (4, 2), (5, 1), (6, 2)]

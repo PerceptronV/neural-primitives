@@ -99,3 +99,19 @@ def test_geometry_report_is_strict_json_serialisable():
     report, _ = geometry(z[fit], f[fit], z, f)
     restored = json.loads(json.dumps(report, allow_nan=False))
     assert len(restored["alignment_rows"]) == 288
+
+
+def test_colour_conditioned_size_recovers_rotating_size_directions():
+    from scripts.analyse_selection_continuous_geometry_controls import conditional_size_directions
+
+    _, f, fit = synthetic()
+    z = np.column_stack(
+        [np.eye(4)[f[:, 0]], np.eye(4)[f[:, 0]] * f[:, 1, None], np.eye(4)[f[:, 2]]]
+    )
+    shared, transitions = conditional_size_directions(centroids(z[fit], f[fit]))
+    for colour in range(4):
+        expected = np.zeros(12)
+        expected[4 + colour] = 1
+        assert np.allclose(shared[colour], expected)
+        assert np.allclose(transitions[colour, 0, 3], 3 * expected)
+    assert np.dot(shared[0], shared[1]) == 0

@@ -791,3 +791,26 @@ Before inspecting any new OOD outcomes, fix evaluation at the final8,192-step de
 
 
 26 October 2026 — within-run budget control: both8,192-update runs completed; their ID values at update2,048 differ from the historical2,048 runs despite paired initial states, reproducing the known non-bitwise trajectory limitation. Before attributing OOD changes to training length, additionally evaluate the fixed2,048 checkpoint from each new8,192 trajectory using configs/object_selection/stage2_slots4_8192_ood_at2048_v1.json, output root/ood-at2048. This diagnostic introduces no training or checkpoint selection; both declared ages and all outcomes are reported. Comparing historical2,048 directly with new8,192 alone would confound training budget with realised trajectory differences.
+
+
+## 26 October 2026 — longer Stage 2 decoders complete; small mixed OOD change
+
+Both original-encoder Stage2 diagnostic workers (1549739/1549740) completed all8,192 decoder updates normally. The original four-slot discrete producer stayed frozen with unchanged hash; no producer/meta update occurred. Namespace runs/object-selection-20261026-stage2-slots4-8192-v1. The user's corrected priority is OOD accuracy, superseding the brief ID-perfection selection.
+
+Final ID scores are5,800/5,824=99.5879% and5,805/5,824=99.6738%, mean99.6308%. In these same trajectories, update2,048 meanID is99.3647%, versus historical2,048 mean99.0900%. Initial producer/decoder states and sampler namespaces match the historical baseline, but realised trajectories are not bitwise identical; preserve this known reproducibility limitation rather than treating the difference as a budget effect.
+
+Frozen OOD outcomes, all1,024 records per decoder:
+
+| Assessment | Decoder2000 | Decoder2001 | Mean |
+| --- | ---: | ---: | ---: |
+| Historical replacement decoders,2,048 updates | 485 (47.3633%) | 485 (47.3633%) | 47.3633% |
+| New trajectories at2,048 updates | 540 (52.7344%) | 550 (53.7109%) | 53.2227% |
+| Same new trajectories at8,192 updates | 577 (56.3477%) | 537 (52.4414%) | 54.3945% |
+
+The within-trajectory mean OOD gain from2,048 to8,192 is only1.1719 percentage points: decoder2000 gains3.6133 points, decoder2001 loses1.2695. The larger7.0313-point contrast with the historical47.3633% is confounded by realised trajectory variation and must not be described as the causal effect of fourfold training. Longer decoder training improves lateID but does not restore the original resident decoder's728/1,024=71.0938% OOD, nor establish a robust replacement-decoder OOD gain. The resident and replacement scores share a frozen producer but evaluate different trained decoders. A fixed budget is not an asymptotic ceiling, and these observations do not prove the representation alone is responsible.
+
+No-code OOD counts at2,048 are208/248, and at8,192 are336/344 (decoder2000/2001), all out of1,024. These are retained observed controls, not the uniform-random1/7 expectation. All failures and per-category reports remain saved. Neither intermediateID nor OOD selected the endpoint. No test-ID inference occurred.
+
+Each decoder used1,048,576 inner-fit record visits covering all8,736 canonical fit examples, versus262,144 visits for the historical2,048 budget. Training/evaluation costs were122.43/121.14 seconds and127,484,885,549,056 supported-operation FLOPs per decoder; worker times129.46/127.52 seconds. Inherited24,000-update producer training remains separate. The additional within-run2,048 OOD control was registered after observingID trajectory differences and before its OOD inference; it is a diagnostic control, not a new selection rule.
+
+Terminal audit passed all36 complete ID trial sets and decoder-snapshot hashes, all eight OOD identity/no-code arrays across the two ages, actual ordered targets, initialisation pairing, frozen producer and unchanged parent/source hashes. Evidence: root audit.py, verification.json, summary.json; consumer acquisition.json/snapshots; ood and ood-at2048 request/report/summary files. OOD figures for both ages have plain/titled PDFs and CSV via analysis.figures.save_figure. Ruff/whitespace checks passed; no training/model code changed, and the latest full integrated suite remains267 passing tests. The OOD evaluator's only extension is an explicit expected decoder age with backward-compatible2,048 default. All requested diagnostic work is complete; no task-related training remains active. OOD/code-consistency diagnosis and separately labelled decoder schedules are potential next experiments, not established fixes; no further meta-learning is planned under the user's current direction.

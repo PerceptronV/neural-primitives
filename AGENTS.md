@@ -1305,3 +1305,29 @@ Prelaunch verification:278 integrated tests passed in47.68s, including the new f
 
 
 Launch verified: commit a109f15 started supervisor2468063. First children4×16 PID2468110/CUDA0 and4×32 PID2468111/CUDA1 are alive and passed2,900 updates with finite loss; early immutable snapshots are retained. Remaining eight cells are queued. Source-bound request/process logs and adjacent launch JSON are saved. Do not restart or modify bound scripts/configs/model/data source while this queue runs. The separately prepared report_grid.py artifact will audit120 snapshots/480 complete control arrays and merge the nine original endpoints with ten new endpoints after completion.
+
+
+## 26 October 2026 — remaining joint grid complete
+
+Supervisor 2468063 completed all ten authorised new cells normally in `runs/object-selection-20261026-complete-grid-v1`; every training/evaluation child and the supervisor have exited. Each fresh seed-0 model completed 24,000 joint updates and evaluations at all twelve 2,000-update ages. There were no failed, censored or replacement runs. The complete grid now contains 19 cells; 4×2 remains excluded at the user's request because its 16 messages cannot distinguish all 64 goals. The nine original endpoints are preserved; the separate 16×8 and 32×16 curve reruns do not overwrite them. Stay on main.
+
+Every grid entry below is **ID / OOD with the jointly trained decoder at the fixed 24,000-update endpoint**. ID has 5,824 records and OOD has 1,024. No checkpoint was selected by OOD, and there were no OOD updates, test-ID inference, replacement-decoder training or meta-learning.
+
+| Slots / alphabet | 2 | 4 | 8 | 16 | 32 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4 | Excluded | 99.76% / 71.09% | 100.00% / 59.28% | 100.00% / 72.75% | 97.87% / 66.21% |
+| 8 | 95.35% / 72.27% | 100.00% / 81.74% | 100.00% / 76.27% | 99.90% / 83.01% | 99.95% / 78.32% |
+| 16 | 97.05% / 59.57% | 100.00% / 70.80% | 100.00% / 92.58% | 100.00% / 88.38% | 100.00% / 70.41% |
+| 32 | 100.00% / 78.22% | 99.73% / 77.34% | 100.00% / 76.76% | 100.00% / 88.38% | 100.00% / 90.14% |
+
+The original 16×8 remains the highest final OOD result at 948/1,024 = 92.5781%. The strongest addition is 32×32 at 923/1,024 = 90.1367%, with 100% ID. Increasing either interface dimension does not produce monotonic OOD improvement in these observed runs. Each configuration has only one original seed-0 run, and earlier same-seed GPU reruns were not bitwise reproducible. Between-run uncertainty is unestimated; these are exposed development results and cannot establish a robust capacity ranking or causal explanation.
+
+The retained curves reveal late deterioration that the final grid hides. For 32×4, OOD falls from 948/1,024 = 92.5781% at 12,000 to 792/1,024 = 77.3438% at 24,000 (15.2344 points), while ID rises from 97.9396% to 99.7253%. There are 175 correct-to-wrong and 19 wrong-to-correct transitions, net 156 additional errors; OOD cross-entropy rises 0.281770 → 2.329179. This is evidence of late OOD deterioration in this run, not a cross-seed mechanism claim. For 32×32 the measured peak is 943/1,024 = 92.0898% at 18,000, followed by 90.1367% at 24,000 (20 additional errors). For 16×16 the peak is 91.9922% at 14,000, followed by 88.3789%. These posthoc peaks are diagnostic only and do not replace fixed endpoints.
+
+Verification: 278 integrated tests passed in 47.68 s before launch; Ruff and whitespace checks passed. All ten real-RGB CUDA preflights produced valid hard messages and finite nonzero producer-head gradients. The new test exercises first-run archived evaluation without a historical reference and rejects a corrupted copied source. Bound model/data/training source was unchanged throughout the queue. The production evaluator checks source/config/corpus bindings, saved Adam ages and scheduled learning rates, finite values, hard messages, no parameter mutation and final-checkpoint/final-ID agreement.
+
+The independent `report_grid.py` audit passed all 120 snapshot hashes, 240 complete split trial files and 480 identity/no-code control arrays against the declared ordered record identities, exact targets, predictions, correctness and cross-entropies. All ten source snapshots match, final recovery files match their 24,000-update archives, and all 490 fixed training-batch gradient diagnostics are finite. `terminal-verification.json` records exited processes and peak-to-final transitions. The 19-cell set exactly matches the requested grid minus 4×2. No records or failures were omitted.
+
+Costs: the complete two-GPU queue took 56.13 minutes. Each model used 3,072,000 training record visits over 9,464 canonical fit+outer examples, fresh Adam and zero inherited updates; the ten new models total 240,000 updates and 30,720,000 visits. Whole-worker times range 511.37–627.25 s; checkpoint evaluation adds 34.43–41.35 s per model. Supported-operation training FLOPs total 3,945,740,358,254,592; unsupported operations and separate evaluation overhead are not included. Shared unrelated GPU workloads preclude a controlled speed comparison.
+
+Evidence: root `summary.json`, `completed-cells.json`, `grid.json`, `terminal-verification.json`, source bindings and child logs; per-cell checkpoints, recoveries, `training-code-usage.json`, curve summaries and ordered trial arrays. `complete-grid.pdf`, `complete-grid.titled.pdf`, `complete-grid.csv` and `complete-grid.png`, plus `new-cell-curves.pdf`, `new-cell-curves.titled.pdf` and `new-cell-curves.csv`, were exported through `analysis.figures.save_figure`. The PNG grid was visually checked. All artifacts remain local; no uploads. Original endpoints remain separately bound by their report hashes. No further training has launched.

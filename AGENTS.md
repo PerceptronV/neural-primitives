@@ -1209,3 +1209,6 @@ The existing scripts/run_selection_joint_grid.py now accepts --cells (e.g.32x16)
 
 
 Prelaunch verification:275 tests passed in48.53s; Ruff and whitespace checks pass. CUDA0 real-image forward/backward produced hard shape(16,32,16), finite loss1.946032 and producer-head gradient6.59676e-5. Producer/consumer parameter counts81,216/97,345. No optimiser update or final-test inference; hashes and evidence in runs/object-selection-20261026-slots32-alphabet16-preflight.json. Earlier grid workers are complete.
+
+
+Launch verified: commit f84a911 started supervisor2430538 and worker2430751 on CUDA0. At inspection, 2,400/24,000 updates completed with finite batch loss0.170978. Initial parameter hashes match preflight. Source-bound request, adjacent launch record, child command/status and logs are retained. Joint ID/OOD and terminal audits are queued; no decoder replacement. Do not restart or edit bound sources.

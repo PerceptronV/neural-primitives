@@ -1344,3 +1344,5 @@ Preflight passed on CUDA 0 with 128 real training records: hard message shape (1
 The initial bare `uv run pytest -q` failed during collection with 16 import errors (`experiments.object_selection`/`scripts` not found), before tests ran. The integrated selection suite requires the repository root on PYTHONPATH; rerun with `PYTHONPATH=. MUJOCO_GL=egl OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run pytest -q`. This is an invocation correction, not a model/source fix. Ruff passes. The failed collection remains recorded here; the corrected result follows.
 
 Corrected integrated verification: 278 tests passed in 48.05 s; Ruff and whitespace checks pass. Single-config launch is ready on CUDA 0 with unchanged scientific model/data/training code.
+
+Launch verified: source commit ceb130f started supervisor 2508566 and the sole training child 2508637 on CUDA 0. It passed 1,200 updates with finite reported loss. Namespace `runs/object-selection-20261026-joint-slots32-alphabet64-v1`; adjacent launch JSON and supervisor log are durable. No other grid cells were launched. Do not change the bound runner, configuration or scientific source while this job runs.

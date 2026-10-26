@@ -482,3 +482,37 @@ Audit passed26 Adam states at24,000, final LR1e-4, exact finite checkpoint/recov
 Costs:81,216 producer/97,345 consumer parameters,3,072,000 record visits over9,464 canonical fit+outer examples;503.65s training/diagnostic/recovery,513.92s whole worker,8.89minutes full queue. Supported-operation FLOPs395,132,973,809,664; unsupported operations uncounted. Fresh training has zero inherited updates. Unrelated GPU workloads mean timings are not a controlled speed benchmark.
 
 Evidence: root summary.json, comparison.json, report.py, source bindings, checkpoint/recovery and full prediction arrays. comparison.json binds the reference16×8 summary, new summary and reporting script hashes, with counts, gradient diagnostics, costs and class results. capacity-comparison.pdf/.titled.pdf/.csv use analysis.figures.save_figure. All artifacts are local; no uploads. The requested32×16 experiment is complete, no further training launched.
+
+
+## 26 October 2026 — both2,000-step OOD curves complete
+
+Supervisor2448880 completed both24,000-update reruns and evaluations of12 archived checkpoints per model. Training workers32×16=2448966 and16×8=2448990 finished normally. Namespace runs/object-selection-20261026-ood-learning-curves-v1. All24 recovery snapshots,48 complete ID/OOD trial files and96 identity/no-code control arrays are retained. No failed/censored/replaced model runs, omitted records or early stopping. The requested32×{2,4,8,32} sweep remains on hold and unlaunched.
+
+Both fresh runs share original initial weights, sampler/diagnostic identities and training settings, but neither exactly reproduces original final parameters or OOD predictions. Tiny convolution-weight gradient-norm differences were observed before the first update, followed by diverging trajectories. The exact GPU/backend cause is unconfirmed; do not present GPU reduction nondeterminism as proven. Original results remain16×8=92.5781% and32×16=88.3789% OOD; these reruns finish91.3086% and85.0586% respectively. Because original intermediate weights were not retained, these curves cannot retrospectively establish where either original peaked. Snapshot copying is CPU-tested as non-interfering; same seed does not guarantee bitwise GPU replay.
+
+Joint-decoder validation curves, full5,824 ID and1,024 OOD records at every age:
+
+| Updates | 16×8 ID | 16×8 OOD | 32×16 ID | 32×16 OOD |
+| --- | ---: | ---: | ---: | ---: |
+| 2,000 | 87.6889% | 82.1289% | 90.9856% | 82.3242% |
+| 4,000 | 95.4499% | 77.0508% | 95.3812% | 68.4570% |
+| 6,000 | 97.9396% | 72.6562% | 99.4162% | 82.9102% |
+| 8,000 | 98.7637% | 88.6719% | 99.5192% | 74.9023% |
+| 10,000 | 99.9828% | 82.8125% | 100.0000% | 88.3789% |
+| 12,000 | 99.4162% | 73.0469% | 99.9828% | 80.6641% |
+| 14,000 | 99.7596% | 72.4609% | 99.9657% | 79.0039% |
+| 16,000 | 100.0000% | 90.0391% | 99.5364% | 88.4766% |
+| 18,000 | 99.9485% | 83.9844% | 100.0000% | 87.9883% |
+| 20,000 | 100.0000% | 84.7656% | 100.0000% | 86.7188% |
+| 22,000 | 100.0000% | 90.1367% | 100.0000% | 84.9609% |
+| 24,000 | 100.0000% | 91.3086% | 100.0000% | 85.0586% |
+
+For the32×16 rerun, the highest measured OOD accuracy is906/1,024=88.4766% at16,000 updates versus871/1,024=85.0586% at24,000: a3.4180-point decline while ID rises99.5364%→100%.87 records correct at the peak become wrong and52 wrong become correct, net35 extra errors. OOD cross-entropy rises0.94930→1.50581 across that interval. This supports late OOD deterioration/overfitting in this rerun, although accuracy is not monotonic and no cross-seed causal claim follows. Minimum OOD cross-entropy is0.46959 at2,000, where accuracy is82.3242%; minimum loss and maximum accuracy are different endpoints.
+
+For16×8, maximum measured OOD accuracy is935/1,024=91.3086% at the final24,000 updates, so this rerun provides no accuracy-based reason to stop earlier among the measured ages. OOD cross-entropy is lowest0.33270 at2,000 and ends0.45433; its large middle-training fluctuations and late loss increases show that improved classification accuracy does not imply monotonically improved predictive probabilities. Both models finish100% ID. These descriptive peaks are not selected/replaced checkpoints; the fixed24,000 endpoint remains primary for this diagnostic. No OOD gradients, adaptation, test-ID inference, replacement decoders or meta-learning.
+
+Verification:277 integrated tests passed in48.29s before launch. New guards establish CPU parameter/optimiser/sampler/RNG equality with archival retention, correct distinct ages, invalid interval rejection, complete evaluation trials/no parameter mutation and sealed test-ID rejection. Production evaluation verifies every snapshot's binding/config/source hashes, Adam step and scheduled LR, finite parameters/scores, hard messages and no parameter mutation. Final snapshot parameters equal the ordinary final checkpoint; final ID predictions match that run's original end-only evaluation. Independent audit verifies all24 snapshot hashes and all96 control arrays against ordered declared targets, stored predictions and per-record cross-entropies; all source snapshots remain unchanged. Evidence: terminal-verification.json and audit_curves.py.
+
+Costs: each model uses3,072,000 training visits across9,464 canonical examples and fresh optimiser state. Training/diagnostic/recovery times32×16=503.58s,16×8=634.67s; whole workers513.87/645.04s. Archived-checkpoint evaluation35.77/41.78s. Full parallel queue11.77minutes. Supported training FLOPs395,132,973,809,664 and394,201,410,502,656 respectively; unsupported operations and separate evaluation overhead are not silently included. Unrelated GPU workloads limit timing comparisons.
+
+Evidence: root summary.json, terminal-verification.json, replay-difference-diagnostic.json, sources and child logs; per-model curve.json/summary.json, ordered record sidecars and step-age split trials contain every accuracy/loss/control result and snapshot hash. learning-curves.pdf/.titled.pdf/.csv/.png were generated via save_figure and visually checked; all artifacts remain local. No uploads. This request is complete and no further training has launched. Future interpretation should keep original runs and reruns separate, avoid assuming same-seed GPU reproducibility, and establish repeatability before treating small capacity rankings as robust.

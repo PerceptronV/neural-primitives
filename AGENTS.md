@@ -27,7 +27,7 @@ SPEC I1–I12 are binding. Deliberate-break tests live under tests/guards; domai
 
 ## Running things
 
-Use `uv sync --python 3.12 --extra dev --extra sim` to install and `uv run pytest -q` to verify. CLI entry is `language-regularisation`; README records data, training, acquisition, original/direct controls, representation pretraining and preflight commands. `python -m language_regularisation.evaluation.manipulation` provides scene preparation, expert calibration, collection, replay and resident evaluation. Never launch a full campaign as an installation/test side effect.
+Use `uv sync --python 3.12 --extra dev --extra sim` to install and `PYTHONPATH=. uv run pytest -q` to verify. CLI entry is `language-regularisation`; README records data, training, acquisition, original/direct controls, representation pretraining and preflight commands. `python -m language_regularisation.evaluation.manipulation` provides scene preparation, expert calibration, collection, replay and resident evaluation. Never launch a full campaign as an installation/test side effect.
 
 ## Gotchas
 
@@ -1331,3 +1331,16 @@ The independent `report_grid.py` audit passed all 120 snapshot hashes, 240 compl
 Costs: the complete two-GPU queue took 56.13 minutes. Each model used 3,072,000 training record visits over 9,464 canonical fit+outer examples, fresh Adam and zero inherited updates; the ten new models total 240,000 updates and 30,720,000 visits. Whole-worker times range 511.37–627.25 s; checkpoint evaluation adds 34.43–41.35 s per model. Supported-operation training FLOPs total 3,945,740,358,254,592; unsupported operations and separate evaluation overhead are not included. Shared unrelated GPU workloads preclude a controlled speed comparison.
 
 Evidence: root `summary.json`, `completed-cells.json`, `grid.json`, `terminal-verification.json`, source bindings and child logs; per-cell checkpoints, recoveries, `training-code-usage.json`, curve summaries and ordered trial arrays. `complete-grid.pdf`, `complete-grid.titled.pdf`, `complete-grid.csv` and `complete-grid.png`, plus `new-cell-curves.pdf`, `new-cell-curves.titled.pdf` and `new-cell-curves.csv`, were exported through `analysis.figures.save_figure`. The PNG grid was visually checked. All artifacts remain local; no uploads. Original endpoints remain separately bound by their report hashes. No further training has launched.
+
+
+## 26 October 2026 — 32×64 joint-decoder extension, prospective
+
+The user requests 32 slots × 64 symbols. Run one fresh seed-0 producer/resident decoder for 24,000 updates, preserving the completed 19-cell grid and all prior reruns. Config `configs/object_selection/slots32_alphabet64_24k_curve_v1.json` keeps the balanced k7 corpus, batch 128, deterministic softmax STE, per-slot LayerNorm with scale 1, Adam, clip 1, warmup 600/peak LR 1e-3/cosine final 1e-4. Only alphabet size and descriptive fields differ from 32×32. Retain checkpoints every 2,000 updates and evaluate complete ID/OOD identity/no-code curves after training. The fixed 24,000 endpoint remains primary; posthoc peaks cannot replace it. No OOD gradients, test-ID inference, replacement decoders or meta-learning.
+
+Namespace `runs/object-selection-20261026-joint-slots32-alphabet64-v1`, GPU 0. `scripts/run_selection_complete_grid.py` now supports `--single-config PATH --gpu {0,1}` for this one-cell use; its default ten-cell/two-GPU queue remains unchanged. Source/config/corpus bindings, immutable outputs, failure retention and full curve auditing are preserved. Model/data/training implementation is unchanged. Motivation: test whether doubling the 32×32 alphabet improves its 90.1367% final OOD result or its late deterioration; improvement is a hypothesis. One seed and exposed OOD limit inference, and same-seed GPU replay is not assumed bitwise reproducible. Tests, preflight and launch evidence follow. Stay on main; no uploads.
+
+Preflight passed on CUDA 0 with 128 real training records: hard message shape (128, 32, 64), finite loss 1.94592893, finite gradients and nonzero producer-head gradient norm 2.74410e-5. Producer/consumer parameter counts are 181,056/195,649. No optimiser updates or test inference occurred. Evidence: `runs/object-selection-20261026-slots32-alphabet64-preflight.json`. Exact config comparison finds only alphabet and three descriptive fields differ from 32×32.
+
+The initial bare `uv run pytest -q` failed during collection with 16 import errors (`experiments.object_selection`/`scripts` not found), before tests ran. The integrated selection suite requires the repository root on PYTHONPATH; rerun with `PYTHONPATH=. MUJOCO_GL=egl OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run pytest -q`. This is an invocation correction, not a model/source fix. Ruff passes. The failed collection remains recorded here; the corrected result follows.
+
+Corrected integrated verification: 278 tests passed in 48.05 s; Ruff and whitespace checks pass. Single-config launch is ready on CUDA 0 with unchanged scientific model/data/training code.

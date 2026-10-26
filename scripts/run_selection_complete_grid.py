@@ -1,4 +1,4 @@
-"""Complete the ten untested joint-decoder grid cells with retained learning curves."""
+"""Run joint-decoder grid cells or one declared config with retained learning curves."""
 
 import argparse
 import json
@@ -38,15 +38,27 @@ def read(path):
 def main():
     parser = argparse.ArgumentParser(__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    root = parser.parse_args().output
-    root.mkdir(parents=True, exist_ok=False)
-    (root / "logs").mkdir()
+    parser.add_argument("--single-config", type=Path)
+    parser.add_argument("--gpu", type=int, choices=(0, 1), default=0)
+    args = parser.parse_args()
+    root = args.output
+    cells = CELLS
     configs = {
         cell: Path(
             f"configs/object_selection/slots{cell[0]}_alphabet{cell[1]}_grid_complete_v1.json"
         )
-        for cell in CELLS
+        for cell in cells
     }
+    if args.single_config is not None:
+        cfg = read(args.single_config)
+        assert cfg["joint_updates"] == 24000 and cfg["snapshot_interval"] == 2000
+        assert cfg["slots"] >= 2 and cfg["alphabet"] >= 2
+        cells = ((cfg["slots"], cfg["alphabet"]),)
+        configs = {cells[0]: args.single_config}
+    for config in configs.values():
+        assert config.is_file(), config
+    root.mkdir(parents=True, exist_ok=False)
+    (root / "logs").mkdir()
     paths = [
         Path(__file__).resolve().relative_to(ROOT.resolve()),
         Path("scripts/run_selection_ood_curves.py"),
@@ -63,15 +75,15 @@ def main():
         {
             "sources": hashes,
             "dataset_complete_sha256": dataset_hash,
-            "cells": CELLS,
+            "cells": cells,
             "ages": list(range(2000, 24001, 2000)),
-            "authorisation": "User: Finish exploring the rest of the grid; retain4x2 exclusion",
-            "scope": "Ten fresh seed0 cells;24000 updates;ID/OOD every2000;fixed final grid;no replacement decoders",
+            "authorisation": "User requested these joint-decoder configurations; retain4x2 exclusion",
+            "scope": "Fresh seed0 cells;24000 updates;ID/OOD every2000;fixed final endpoint;no replacement decoders",
             "excluded": {"4x2": "User excluded insufficient capacity"},
         },
     )
     pending = queue.Queue()
-    for cell in CELLS:
+    for cell in cells:
         pending.put(cell)
     lock = threading.Lock()
     reports = {}
@@ -141,15 +153,16 @@ def main():
             with lock:
                 reports[label] = report
                 write_json(root / "completed-cells.json", reports)
-                status(root, "training_and_curves", completed=list(reports), total=len(CELLS))
+                status(root, "training_and_curves", completed=list(reports), total=len(cells))
 
     try:
-        status(root, "training_and_curves", completed=[], total=len(CELLS))
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            futures = [pool.submit(worker, gpu) for gpu in range(2)]
+        status(root, "training_and_curves", completed=[], total=len(cells))
+        devices = [args.gpu] if args.single_config is not None else [0, 1]
+        with ThreadPoolExecutor(max_workers=len(devices)) as pool:
+            futures = [pool.submit(worker, gpu) for gpu in devices]
             for future in futures:
                 future.result()
-        assert len(reports) == len(CELLS)
+        assert len(reports) == len(cells)
         verify()
         write_json(
             root / "summary.json",
@@ -160,7 +173,7 @@ def main():
                 "excluded": ["4x2"],
             },
         )
-        status(root, "complete", completed=list(reports), total=len(CELLS))
+        status(root, "complete", completed=list(reports), total=len(cells))
     except BaseException:
         status(root, "failed_or_interrupted", traceback=traceback.format_exc())
         raise

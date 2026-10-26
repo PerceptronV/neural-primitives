@@ -1,0 +1,13 @@
+# 32×64 joint-decoder extension
+
+## 26 October 2026 — 32×64 joint-decoder extension, prospective
+
+The user requests 32 slots × 64 symbols. Run one fresh seed-0 producer/resident decoder for 24,000 updates, preserving the completed 19-cell grid and all prior reruns. Config `configs/object_selection/slots32_alphabet64_24k_curve_v1.json` keeps the balanced k7 corpus, batch 128, deterministic softmax STE, per-slot LayerNorm with scale 1, Adam, clip 1, warmup 600/peak LR 1e-3/cosine final 1e-4. Only alphabet size and descriptive fields differ from 32×32. Retain checkpoints every 2,000 updates and evaluate complete ID/OOD identity/no-code curves after training. The fixed 24,000 endpoint remains primary; posthoc peaks cannot replace it. No OOD gradients, test-ID inference, replacement decoders or meta-learning.
+
+Namespace `runs/object-selection-20261026-joint-slots32-alphabet64-v1`, GPU 0. `scripts/run_selection_complete_grid.py` now supports `--single-config PATH --gpu {0,1}` for this one-cell use; its default ten-cell/two-GPU queue remains unchanged. Source/config/corpus bindings, immutable outputs, failure retention and full curve auditing are preserved. Model/data/training implementation is unchanged. Motivation: test whether doubling the 32×32 alphabet improves its 90.1367% final OOD result or its late deterioration; improvement is a hypothesis. One seed and exposed OOD limit inference, and same-seed GPU replay is not assumed bitwise reproducible. Tests, preflight and launch evidence follow. Stay on main; no uploads.
+
+Preflight passed on CUDA 0 with 128 real training records: hard message shape (128, 32, 64), finite loss 1.94592893, finite gradients and nonzero producer-head gradient norm 2.74410e-5. Producer/consumer parameter counts are 181,056/195,649. No optimiser updates or test inference occurred. Evidence: `runs/object-selection-20261026-slots32-alphabet64-preflight.json`. Exact config comparison finds only alphabet and three descriptive fields differ from 32×32.
+
+The initial bare `uv run pytest -q` failed during collection with 16 import errors (`experiments.object_selection`/`scripts` not found), before tests ran. The integrated selection suite requires the repository root on PYTHONPATH; rerun with `PYTHONPATH=. MUJOCO_GL=egl OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run pytest -q`. This is an invocation correction, not a model/source fix. Ruff passes. The failed collection remains recorded here; the corrected result follows.
+
+Corrected integrated verification: 278 tests passed in 48.05 s; Ruff and whitespace checks pass. Single-config launch is ready on CUDA 0 with unchanged scientific model/data/training code.

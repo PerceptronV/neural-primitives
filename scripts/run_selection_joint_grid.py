@@ -1,4 +1,4 @@
-"""Fill the three authorised joint-decoder grid cells at fixed training budgets."""
+"""Run declared joint-decoder capacity cells at fixed training budgets."""
 
 import argparse
 import json
@@ -36,14 +36,24 @@ def main():
     torch.set_num_threads(1)
     parser = argparse.ArgumentParser(__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    root = parser.parse_args().output
+    parser.add_argument("--cells", nargs="+", help="Requested slots x alphabet, e.g.32x16")
+    parser.add_argument("--devices", nargs="+", type=int, default=[0, 1])
+    args = parser.parse_args()
+    cells = tuple(tuple(map(int, cell.split("x"))) for cell in args.cells) if args.cells else CELLS
+    if not cells or any(len(cell) != 2 or min(cell) < 2 for cell in cells):
+        parser.error("Each cell requires slots>=2 and alphabet>=2")
+    if len(set(cells)) != len(cells):
+        parser.error("Duplicate cells are not permitted")
+    if not args.devices or min(args.devices) < 0 or len(set(args.devices)) != len(args.devices):
+        parser.error("GPU indices must be nonnegative and unique")
+    root = args.output
     root.mkdir(parents=True, exist_ok=False)
     (root / "logs").mkdir()
     extra = [
         Path(__file__).resolve().relative_to(ROOT.resolve()),
         Path("scripts/evaluate_selection_longer_ood.py"),
     ]
-    extra += [config_path(*cell) for cell in CELLS]
+    extra += [config_path(*cell) for cell in cells]
     hashes = sources() | {str(p): digest(p) for p in extra}
     dataset_hash = digest(DATASET / "complete.json")
     for name in hashes:
@@ -55,9 +65,9 @@ def main():
         {
             "sources": hashes,
             "dataset_complete_sha256": dataset_hash,
-            "cells": CELLS,
-            "skipped": {"4x2": "User excludes insufficient 16-message capacity"},
-            "authorisation": "User: fill joint-decoder ID/OOD grid; skip4x2",
+            "cells": cells,
+            "devices": args.devices,
+            "authorisation": "User requested these joint-decoder capacity cells",
             "scope": "Fresh seed0 per cell;24000 updates; fixed-final ID/OOD; no decoder replacement",
         },
     )
@@ -80,7 +90,7 @@ def main():
         verify()
 
     pending = queue.Queue()
-    for cell in CELLS:
+    for cell in cells:
         pending.put(cell)
 
     def worker(gpu):
@@ -114,12 +124,12 @@ def main():
             assert read(root / label / "status.json")["stage"] == "complete"
 
     try:
-        status(root, "joint_training", cells=CELLS)
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            futures = [pool.submit(worker, gpu) for gpu in range(2)]
+        status(root, "joint_training", cells=cells)
+        with ThreadPoolExecutor(max_workers=len(args.devices)) as pool:
+            futures = [pool.submit(worker, gpu) for gpu in args.devices]
             for future in futures:
                 future.result()
-        labels = [f"slots{s}_alphabet{a}" for s, a in CELLS]
+        labels = [f"slots{s}_alphabet{a}" for s, a in cells]
         status(root, "resident_ood")
         run(
             "resident-ood",
@@ -138,7 +148,7 @@ def main():
         manifest = read(DATASET / "manifest.json")
         ood = read(root / "resident-ood" / "summary.json")
         summaries = {}
-        for (slots, alphabet), label in zip(CELLS, labels):
+        for (slots, alphabet), label in zip(cells, labels):
             parent = root / label
             ck = torch.load(parent / "checkpoint.pt", map_location="cpu", weights_only=False)
             recovery = torch.load(parent / "recovery.pt", map_location="cpu", weights_only=False)
@@ -189,7 +199,7 @@ def main():
             {
                 "cells": summaries,
                 "source_corpus_unchanged": True,
-                "complete_control_arrays": 12,
+                "complete_control_arrays": 4 * len(cells),
                 "test_id_evaluated": False,
             },
         )

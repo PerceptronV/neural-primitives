@@ -384,3 +384,6 @@ Prelaunch verification, 26 October 2026: all 271 integrated tests passed in 46.9
 ## 26 October 2026 — ten-seed decoder replication verified
 
 All sixteen new workers and both queue lanes completed normally, bringing oracle and continuous to ten decoder seeds each. The terminal audit verified 360 ordered ID checkpoint trials/snapshots, 120 ID/OOD identity/no-code arrays, exact factor codes, distinct initialisations, all declared seeds and ages, and unchanged source/corpus/producer bindings. Evidence: runs/object-selection-20261026-stage2-oracle-continuous-seeds10-v1/{status.json,summary.json,verification.json}. Final mean OOD is 96.8750% oracle (sample SD 2.4978 points) and 97.5293% continuous (SD 1.5122 points). All failures are retained in predictions; no job failed or was censored. Prelaunch full suite passed 271 tests in 46.91s. No test-ID inference, encoder update or meta-learning occurred. Full per-seed results, costs and conditional-uncertainty limitations are in RESULTS.md and the replication log.
+
+
+Integrated verification,26 October2026: all273 tests passed in47.22s, including the two new disentanglement/probe guards. No scientific source changed during the running eight-slot queue; analysis code is separate and checkpoint hashes remained unchanged.

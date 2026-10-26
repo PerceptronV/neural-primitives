@@ -362,3 +362,10 @@ Both frozen-original-discrete-encoder decoders completed8,192 updates. Root runs
 
 
 Prelaunch checks —26 October2026: all269 integrated tests passed in46.98s, including the two new oracle controls. Ruff and whitespace checks pass. The oracle-to-decoder path is parameter-free hard one-hot shape/colour/size; tests exercise real decoder updates and ID/OOD record retention. No pre-existing model/data/training source changed. This establishes implementation checks, not OOD competence.
+
+
+## 26 October 2026 — exact factor-oracle terminal verification
+
+The parameter-free shape/colour/size oracle and two decoder-only runs completed8,192 updates. All269 integrated tests passed before launch. The terminal audit verified36 ID trial sets and decoder-snapshot hashes,16 ID/OOD identity/no-code control sets, exact per-record oracle codes, seeds, zero oracle parameters and unchanged source/corpus bindings. Evidence: runs/object-selection-20261026-stage2-shape-colour-size-oracle-v1/{audit.py,verification.json,summary.json}.
+
+At2,048 updates meanID/OOD is98.9011%/85.9375%; at8,192 it is100%/97.6563%. Final individualOOD is95.3125% and100%. This establishes high finite decoder competence with privileged disentangled goal factors, not a learned-language or universal generalisation result. All failures and controls are retained; no test-ID inference, encoder optimisation or meta-learning occurred. The requested control is complete; full interpretation/costs are in RESULTS.md and the oracle log.

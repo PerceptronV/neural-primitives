@@ -89,9 +89,14 @@ def evaluate_curve(run, output, device):
         for name, sha in binding["sources"].items()
     )
     label = f"slots{cfg['slots']}_alphabet{cfg['alphabet']}"
-    reference = REFERENCES[label]
-    assert read(run / "initial-verification.json") == read(reference / "initial-verification.json")
-    expected_ages = list(range(2000, 24001, 2000))
+    reference = REFERENCES.get(label)
+    if reference is not None:
+        assert read(run / "initial-verification.json") == read(
+            reference / "initial-verification.json"
+        )
+    interval, total = cfg["snapshot_interval"], cfg["joint_updates"]
+    assert interval > 0 and total > 0 and total % interval == 0
+    expected_ages = list(range(interval, total + 1, interval))
     assert (
         sorted(int(p.stem.split("-")[-1]) for p in run.glob("recovery-step-*.pt")) == expected_ages
     )
@@ -111,7 +116,7 @@ def evaluate_curve(run, output, device):
         assert saved["binding"]["dataset_complete_sha256"] == digest(DATASET / "complete.json")
         assert {int(s["step"]) for s in saved["optimiser"]["state"].values()} == {age}
         assert (
-            abs(saved["optimiser"]["param_groups"][0]["lr"] - update_learning_rate(cfg, age, 24000))
+            abs(saved["optimiser"]["param_groups"][0]["lr"] - update_learning_rate(cfg, age, total))
             < 1e-12
         )
         for name, model in [("producer", p), ("consumer", c)]:
@@ -128,34 +133,44 @@ def evaluate_curve(run, output, device):
             output,
             "evaluating",
             update=age,
-            total=24000,
+            total=total,
             id_accuracy=result["val_id"]["identity"]["accuracy"],
             ood_accuracy=result["test_ood"]["identity"]["accuracy"],
         )
     final = torch.load(run / "checkpoint.pt", map_location="cpu", weights_only=False)
-    original = torch.load(reference / "checkpoint.pt", map_location="cpu", weights_only=False)
+    original = (
+        torch.load(reference / "checkpoint.pt", map_location="cpu", weights_only=False)
+        if reference is not None
+        else None
+    )
     assert all(
         torch.equal(v, saved[name][k])
         for name in ["producer", "consumer"]
         for k, v in final[name].items()
     )
-    same = all(
-        torch.equal(v, original[name][k])
-        for name in ["producer", "consumer"]
-        for k, v in final[name].items()
+    same = (
+        all(
+            torch.equal(v, original[name][k])
+            for name in ["producer", "consumer"]
+            for k, v in final[name].items()
+        )
+        if original is not None
+        else None
     )
     own_trials = np.load(run / "validation-trials.npz")
-    final_trials = np.load(output / "step-24000-val_id-trials.npz")
+    final_trials = np.load(output / f"step-{total}-val_id-trials.npz")
     assert np.array_equal(own_trials["identity_predicted"], final_trials["identity_predicted"])
     report = {
         "curve": rows,
         "original_parameters_exactly_reproduced": same,
-        "original_checkpoint_sha256": digest(reference / "checkpoint.pt"),
+        "original_checkpoint_sha256": digest(reference / "checkpoint.pt")
+        if reference is not None
+        else None,
         "replay_checkpoint_sha256": digest(run / "checkpoint.pt"),
-        "original_training": original["training"],
+        "original_training": original["training"] if original is not None else None,
         "replay_training": final["training"],
-        "initial_verification_equal": True,
-        "fixed_endpoint": 24000,
+        "initial_verification_equal": True if reference is not None else None,
+        "fixed_endpoint": total,
         "test_id_evaluated": False,
         "evaluation_seconds": time.perf_counter() - started,
         "scope": "ID and OOD diagnostics at prespecified ages; no OOD updates or checkpoint selection",

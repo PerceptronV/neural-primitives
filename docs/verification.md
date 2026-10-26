@@ -369,3 +369,10 @@ Prelaunch checks —26 October2026: all269 integrated tests passed in46.98s, inc
 The parameter-free shape/colour/size oracle and two decoder-only runs completed8,192 updates. All269 integrated tests passed before launch. The terminal audit verified36 ID trial sets and decoder-snapshot hashes,16 ID/OOD identity/no-code control sets, exact per-record oracle codes, seeds, zero oracle parameters and unchanged source/corpus bindings. Evidence: runs/object-selection-20261026-stage2-shape-colour-size-oracle-v1/{audit.py,verification.json,summary.json}.
 
 At2,048 updates meanID/OOD is98.9011%/85.9375%; at8,192 it is100%/97.6563%. Final individualOOD is95.3125% and100%. This establishes high finite decoder competence with privileged disentangled goal factors, not a learned-language or universal generalisation result. All failures and controls are retained; no test-ID inference, encoder optimisation or meta-learning occurred. The requested control is complete; full interpretation/costs are in RESULTS.md and the oracle log.
+
+
+## 26 October 2026 — continuous8,192-step acquisition audit
+
+Both continuous decoder-only workers completed8,192 updates with the original pre-meta producer frozen. Audit verified36 complete ID trial sets/checkpoint hashes, eight OOD identity/no-code arrays at2,048/8,192, paired initialisations and unchanged source/corpus/parent/producer bindings. Evidence: runs/object-selection-20261026-stage2-continuous-d16-8192-v1/{audit.py,verification.json,summary.json}.
+
+Continuous meanOOD is94.3848% at2,048 and97.3633% at8,192; the latter is close to the exact oracle97.6563%, with overlapping two-decoder ranges. Mean finalID is99.8970%. New focused frozen-continuous test passed in3.87s; last full integrated suite remains269 passing tests. Oracle retained errors were classified read-only into six board/goal decisions repeated over eight goal views; correct oracle codes do not imply an exact image/scoring model. Full outcomes/costs/limitations are recorded in RESULTS.md and the continuous longer-run log. No new meta-learning or test-ID inference occurred.

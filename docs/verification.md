@@ -376,3 +376,6 @@ At2,048 updates meanID/OOD is98.9011%/85.9375%; at8,192 it is100%/97.6563%. Fina
 Both continuous decoder-only workers completed8,192 updates with the original pre-meta producer frozen. Audit verified36 complete ID trial sets/checkpoint hashes, eight OOD identity/no-code arrays at2,048/8,192, paired initialisations and unchanged source/corpus/parent/producer bindings. Evidence: runs/object-selection-20261026-stage2-continuous-d16-8192-v1/{audit.py,verification.json,summary.json}.
 
 Continuous meanOOD is94.3848% at2,048 and97.3633% at8,192; the latter is close to the exact oracle97.6563%, with overlapping two-decoder ranges. Mean finalID is99.8970%. New focused frozen-continuous test passed in3.87s; last full integrated suite remains269 passing tests. Oracle retained errors were classified read-only into six board/goal decisions repeated over eight goal views; correct oracle codes do not imply an exact image/scoring model. Full outcomes/costs/limitations are recorded in RESULTS.md and the continuous longer-run log. No new meta-learning or test-ID inference occurred.
+
+
+Prelaunch verification, 26 October 2026: all 271 integrated tests passed in 46.91s, including frozen-continuous acquisition and explicit decoder-seed validation. Ruff passes. Both GPUs were idle; no pre-existing training is displaced. No run has launched at this check.

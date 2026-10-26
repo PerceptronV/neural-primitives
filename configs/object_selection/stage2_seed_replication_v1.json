@@ -1,0 +1,43 @@
+{
+  "experiment": "object-selection-stage2-oracle-continuous-seeds10-v1",
+  "new_seeds": [
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009
+  ],
+  "all_seeds": [
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009
+  ],
+  "evaluation_updates": [
+    2048,
+    8192
+  ],
+  "dataset": "runs/object-selection-20261024-pair-cover-balanced-k7-v1/dataset",
+  "conditions": {
+    "oracle": {
+      "config": "configs/object_selection/stage2_oracle_seeds10_v1.json",
+      "script": "scripts/run_selection_factor_oracle.py",
+      "existing_root": "runs/object-selection-20261026-stage2-shape-colour-size-oracle-v1"
+    },
+    "continuous": {
+      "config": "configs/object_selection/stage2_continuous_seeds10_v1.json",
+      "script": "scripts/run_selection_stage2_continuous.py",
+      "existing_root": "runs/object-selection-20261026-stage2-continuous-d16-8192-v1"
+    }
+  },
+  "scope": "Ten decoder seeds per fixed interface, eight new plus two retained; no encoder/meta updates; previously exposed OOD"
+}

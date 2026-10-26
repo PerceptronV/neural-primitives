@@ -1,0 +1,14 @@
+
+
+## 26 October 2026 — oracle and continuous decoder-seed replication, prospective
+
+The user requests more seeds for both the perfect factor oracle and continuous interface. Add decoder labels 2002–2009 to each condition, retaining the completed 2000/2001 outcomes unchanged: ten decoder seeds per fixed interface. The oracle remains exact shape/colour/size (three four-way slots); continuous remains the original frozen pre-meta 16-value producer. This measures decoder-initialisation/training variability conditional on one corpus and one continuous encoder, not encoder-seed or dataset uncertainty.
+
+Use configs/object_selection/stage2_seed_replication_v1.json and its two condition configs, with scripts/run_selection_seed_replication.py supervising two GPU lanes. Each condition has four new seeds per GPU; both conditions for each seed use the same GPU, and condition order alternates across seed pairs. All decoders receive 8,192 fresh Adam updates, batch 128, constant LR 1e-3, clip 1, train_fit only. Fixed ID/OOD comparisons at 2,048 and 8,192; no endpoint selection, producer update, meta-learning or OOD adaptation. Report every seed, mean, sample standard deviation, range and number of perfect OOD decoders. The earlier two-seed means of 97.6563% oracle and 97.3633% continuous motivate replication, not a predicted ranking. OOD is already exposed development data; test-ID stays unevaluated.
+
+New namespace: runs/object-selection-20261026-stage2-oracle-continuous-seeds10-v1. Preserve old runs and every new failure. The queue verifies source/config/corpus and historical checkpoint bindings, retains per-command logs and lane status, stops new launches on failure and does not silently resume or replace seeds. scripts/evaluate_selection_seed_ood.py is a separate evaluator with explicit seed declarations (including singleton evaluation), preserving the historical evaluator and its audit hashes. Its regression rejects duplicate, empty or malformed seed declarations. The queue's terminal audit requires all twenty complete acquisitions, distinct initial decoder hashes within each condition, all ID snapshots, exact factor codes and ordered OOD identity/no-code predictions before aggregation. Figures use analysis.figures.save_figure (plain/titled PDFs and CSV).
+
+Additional budget: sixteen new decoders, 131,072 updates and 16,777,216 training record visits. Retained decoder costs and the continuous parent's 24,000-update inherited cost remain separate; oracle has privileged semantic supervision and a 12-input projection, continuous has 16 inputs. No scientific source or existing runner changes. Full checks precede launch; jobs have not yet launched at this amendment.
+
+
+Prelaunch verification, 26 October 2026: all 271 integrated tests passed in 46.91s, including frozen-continuous acquisition and explicit decoder-seed validation. Ruff passes. Both GPUs were idle; no pre-existing training is displaced. No run has launched at this check.

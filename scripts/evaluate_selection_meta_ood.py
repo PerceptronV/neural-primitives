@@ -27,6 +27,9 @@ def main():
     args = ap.parse_args()
     torch.set_num_threads(1)
     cfg = json.loads(args.config.read_text())
+    decoder_updates = cfg.get("decoder_updates", 2048)
+    if not isinstance(decoder_updates, int) or decoder_updates < 1:
+        raise ValueError("Expected decoder training budget must be a positive integer")
     args.output.mkdir(parents=True, exist_ok=False)
     hashes = {
         str(args.config): digest(args.config),
@@ -52,7 +55,7 @@ def main():
                 hashes[decoder_path] = digest(decoder_path)
                 decoder = torch.load(decoder_path, map_location="cpu", weights_only=False)
                 assert decoder["producer_hash"] == saved["producer_hash"]
-                assert decoder["updates"] == 2048
+                assert decoder["updates"] == decoder_updates
                 assert decoder["actual_consumer_seed"] == seed_for(
                     "selection-evaluation-consumer", 0, seed
                 )
@@ -65,7 +68,7 @@ def main():
                 "partition": "test_ood",
                 "authorisation": "User: Check OOD",
                 "optimiser_updates": 0,
-                "selection": "Fixed previously trained 2048-update decoders",
+                "selection": f"Fixed previously trained {decoder_updates}-update decoders",
                 "device": args.device,
             },
         )
@@ -187,7 +190,7 @@ def main():
         save_figure(
             fig,
             args.output / "ood-comparison.pdf",
-            title="Frozen 2048-update decoders; range across two decoder seeds",
+            title=f"Frozen {decoder_updates}-update decoders; range across two decoder seeds",
             data=plot_rows,
             close=True,
         )

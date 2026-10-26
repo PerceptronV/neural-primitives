@@ -12,3 +12,6 @@ Namespace runs/object-selection-20261026-balanced-discrete-slots8-alphabet8-24k-
 
 
 Prelaunch verification,26 October2026: all274 integrated tests passed in47.19s; Ruff/whitespace checks pass. New guard verifies that eight-valued latent symbols, including4–7, correctly feed fit-only probes with four-valued physical factors. Real-RGB forward/backward on CUDA1 produced hard shape(16,8,8), finite loss1.945872 and nonzero producer-head gradient9.9971e-5; no optimiser update or final-test inference. Producer/consumer parameters are52,096/68,673. Only alphabet and descriptive config fields differ from8×4. Evidence:runs/object-selection-20261026-slots8-alphabet8-preflight.json. The supervisor also queues the same CPU disentanglement analysis after fixed OOD evaluations and binds its script. No source-bound jobs from the previous experiment remain active.
+
+
+Launch verified,26 October2026: implementation40fb8fc started supervisor2338163 and joint worker2338230 on CUDA1. Actual progress reached2,000/24,000 updates with finite loss0.472062. Source-bound request, command/PID records, adjacent launch JSON, supervisor log and durable training status are saved under the declared namespace. Replacement decoders, fixed OOD evaluations and disentanglement analysis are queued after successful training. Do not restart or edit bound source; no16-slot run exists.

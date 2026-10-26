@@ -31,7 +31,7 @@ def main():
     args = ap.parse_args()
     root = args.output
     dataset = Path("runs/object-selection-20261024-pair-cover-balanced-k7-v1/dataset")
-    config = args.config
+    config = args.config.resolve().relative_to(ROOT.resolve())
     declared = read(config)
     slots, alphabet = declared["slots"], declared["alphabet"]
     assert slots >= 2 and alphabet >= 2
@@ -59,7 +59,7 @@ def main():
             "sources": hashes,
             "config": read(config),
             "dataset_complete_sha256": digest(dataset / "complete.json"),
-            "authorisation": "User: try8 slots with alphabet size8; preserve prior experiments",
+            "authorisation": f"User requested {slots} slots with alphabet size {alphabet}; preserve prior experiments",
             "scope": "One fresh encoder seed0, resident ID/OOD, two fresh decoders2000/2001 at8192; no meta-learning or test-ID inference",
         },
     )

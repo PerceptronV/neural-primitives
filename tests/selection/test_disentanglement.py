@@ -2,7 +2,13 @@ import itertools
 
 import numpy as np
 
-from scripts.analyse_selection_disentanglement import apply_probes, describe, fit_probes
+from scripts.analyse_selection_disentanglement import (
+    apply_probes,
+    binary_pair_alignment,
+    binary_pair_probes,
+    describe,
+    fit_probes,
+)
 
 
 def test_exact_and_invertibly_entangled_codes_are_distinguished():
@@ -45,3 +51,20 @@ def test_eight_symbol_latents_keep_four_valued_object_factor_targets():
     report, prediction = apply_probes(codes[~train], factors[~train], 8, fitted)
     assert report["linear_all_factors_accuracy"] == 1
     np.testing.assert_array_equal(prediction, factors[~train])
+
+
+def test_binary_disentanglement_uses_disjoint_bit_pairs_and_fit_only_mappings():
+    factors = np.array(list(itertools.product(range(4), repeat=3)))
+    codes = np.c_[
+        np.stack([factors // 2, factors % 2], axis=2).reshape(64, 6), np.zeros((64, 2), dtype=int)
+    ]
+    measured = binary_pair_alignment(codes, factors)
+    assert measured["mean_factor_entropy_fraction"] == 1
+    assert [r["slots"] for r in measured["best_disjoint_assignment"]] == [[1, 2], [3, 4], [5, 6]]
+    train = np.any(factors < 2, axis=1)
+    probes = binary_pair_probes(
+        codes[train], factors[train], {"ood": (codes[~train], factors[~train])}
+    )
+    assert probes["evaluations"]["ood"]["all_factors_accuracy"] == 1
+    collapsed = binary_pair_alignment(np.zeros_like(codes), factors)
+    assert collapsed["mean_factor_entropy_fraction"] == 0

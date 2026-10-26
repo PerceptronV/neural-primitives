@@ -156,6 +156,64 @@ def apply_probes(codes, factors, alphabet, fitted):
     }, linear
 
 
+def binary_pair_alignment(codes, factors):
+    """Posthoc best assignment of disjoint bit pairs to the three four-valued factors."""
+    assert codes.shape[1] >= 6 and np.all((codes == 0) | (codes == 1))
+    pairs = list(itertools.combinations(range(codes.shape[1]), 2))
+    rows = [
+        {
+            "slots": [i + 1 for i in pair],
+            "factor": name,
+            **association(codes[:, pair], factors[:, f]),
+        }
+        for pair in pairs
+        for f, name in enumerate(FACTORS)
+    ]
+    scores = np.array([r["fraction_factor_entropy"] for r in rows]).reshape(len(pairs), 3)
+    best, best_score = None, -1
+    for selected in itertools.product(range(len(pairs)), repeat=3):
+        if len({slot for j in selected for slot in pairs[j]}) != 6:
+            continue
+        score = sum(scores[j, f] for f, j in enumerate(selected))
+        if score > best_score:
+            best, best_score = selected, score
+    assignment = [rows[3 * j + f] for f, j in enumerate(best)]
+    return {
+        "all_pair_associations": rows,
+        "best_disjoint_assignment": assignment,
+        "mean_factor_entropy_fraction": float(best_score / 3),
+    }
+
+
+def binary_pair_probes(fit_codes, fit_factors, evaluation):
+    """Select pairs and majority decodings only on fit; never fit on evaluation labels."""
+    fit = binary_pair_alignment(fit_codes, fit_factors)
+    tables, pairs = [], []
+    for f, row in enumerate(fit["best_disjoint_assignment"]):
+        pair = [s - 1 for s in row["slots"]]
+        key = fit_codes[:, pair[0]] * 2 + fit_codes[:, pair[1]]
+        counts = np.zeros((4, 4), dtype=int)
+        np.add.at(counts, (key, fit_factors[:, f]), 1)
+        mapping = counts.argmax(1)
+        mapping[counts.sum(1) == 0] = -1
+        tables.append(mapping)
+        pairs.append(pair)
+    reports = {}
+    for split, (codes, factors) in evaluation.items():
+        prediction = np.stack(
+            [tables[f][codes[:, p[0]] * 2 + codes[:, p[1]]] for f, p in enumerate(pairs)], axis=1
+        )
+        reports[split] = {
+            "accuracy": dict(zip(FACTORS, (prediction == factors).mean(0).tolist())),
+            "all_factors_accuracy": float((prediction == factors).all(1).mean()),
+        }
+    return {
+        "fit_assignment": fit["best_disjoint_assignment"],
+        "fit_mapping_tables": [a.tolist() for a in tables],
+        "evaluations": reports,
+    }
+
+
 def main():
     ap = argparse.ArgumentParser(__doc__)
     ap.add_argument("--run", type=Path, required=True)
@@ -272,6 +330,16 @@ def main():
         "test_id_evaluated": False,
         "caveats": "Associations and ceilings are descriptive empirical statistics; fit-only linear probes test recoverability, not disentanglement. Category-modal differences are not nuisance-matched causal interventions. OOD has only8 categories/64 distinct goal images; combined64 uses ID views for56 categories and OOD views for8.",
     }
+    if alphabet == 2:
+        report["binary_pair_alignment_all64_posthoc"] = binary_pair_alignment(
+            combined[0], combined[1]
+        )
+        report["binary_fit_pair_probes"] = binary_pair_probes(
+            *samples["train_fit"][:2], {k: v[:2] for k, v in samples.items()}
+        )
+        report["binary_interpretation"] = (
+            "One bit carries at most half of a balanced four-valued factor entropy; assess disjoint pairs. All64 pair selection is descriptive; probe pair selection and mapping use fit only."
+        )
     write_json(args.output / "summary.json", report)
     plt = use_headless()
     fig, ax = plt.subplots(figsize=(6, 2 + 0.42 * saved["config"]["slots"]))

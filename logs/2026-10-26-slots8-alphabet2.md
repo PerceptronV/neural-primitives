@@ -1,0 +1,17 @@
+
+
+## 26 October 2026 — eight binary slots, prospective
+
+The user requests8 slots×2 symbols. Run a fresh seed0 experiment with configs/object_selection/balanced_discrete_slots8_alphabet2_24k_v1.json and the existing capacity queue. Preserve all earlier runs on main. Only alphabet4→2 and descriptive config fields differ from8×4. Capacity is2^8=256 messages/8bits, equal to4×4; flattened input16 and producer/consumer parameter shapes also match4×4. Logit grouping and slot LayerNorm dimensions differ, so learning dynamics are not identical.
+
+Retain the balanced k7 corpus, deterministic hard softmax STE, slot LayerNorm eps1e-4/no affine/scale1, no noise, batch128,24,000 fresh Adam updates on fit+outer, clip1,600-update warmup/peak1e-3/cosine final1e-4. Binary LayerNorm can make score magnitudes nearly constant when score gaps exceed epsilon's scale; gradient conditioning is a possible confound. Do not silently alter normalisation. Check finite nonzero real-image gradients and retain all gradient probes.
+
+Evaluate fixed-final resident ID/OOD, then freeze the encoder and train replacement decoders2000/2001 for8,192 updates, fresh Adam1e-3/batch128/clip1, fit only. Retain fixed OOD ages2,048/8,192 and the same factor/collision analysis. No checkpoint selection, OOD adaptation, test-ID inference, meta-learning or compression. One encoder seed/two decoder seeds are exploratory. Reference final replacement OOD:4×4 54.3945%,8×4 71.5332%,8×8 66.7969%.
+
+Namespace runs/object-selection-20261026-balanced-discrete-slots8-alphabet2-24k-v1. Joint training uses idle CUDA1; decoders use both GPUs. Other workloads are retained. The queue now records actual requested dimensions in its authorisation string and resolves config paths relative to the repository before source copying, supporting absolute in-repository paths. Prior runs retain original script snapshots. No scientific model/data/training source changes. Preflight and launch evidence follow.
+
+
+Binary analysis amendment before launch: a single binary slot can explain at most1 of a balanced factor's2 bits, so100% single-slot alignment is impossible. The analysis now measures all28 bit-pair associations and the best three disjoint pairs assigned to colour/size/shape. Balanced-all64 pair selection is explicitly posthoc descriptive. Separately, pair selection and majority mappings fitted only on train-fit are evaluated unchanged on ID/OOD, with unknown bit patterns counted as errors. Added guard uses six perfectly disentangled factor bits plus two redundant bits to verify disjoint pairing, held-out transfer and collapse detection. This extra descriptive analysis changes no task training or labels supplied to models.
+
+
+Prelaunch verification,26 October2026:275 integrated tests passed in47.02s, including the new binary-pair guard; Ruff/whitespace checks pass. Real-image preflight produced hard shape(16,8,2), finite loss1.945939 and nonzero producer-head gradient1.9982e-4; no optimiser update or final-test inference. Producer/consumer parameters48,976/65,601 and initial parameter hashes exactly match freshly initialised4×4 models under the same producer/resident seed namespaces. Grouping/normalisation differ despite identical initial parameters. Only alphabet and descriptive fields differ from8×4. Evidence:runs/object-selection-20261026-slots8-alphabet2-preflight.json. The prior experiment workers have exited. An initial setup shell call did not execute because automatic review timed out; its permitted retry succeeded, with no partial experiment or altered data.

@@ -395,3 +395,8 @@ All273 integrated tests passed. The eight-slot queue and both fixed-model semant
 
 
 Prelaunch verification,26 October2026: all274 integrated tests passed in47.19s; Ruff/whitespace checks pass. New guard verifies that eight-valued latent symbols, including4–7, correctly feed fit-only probes with four-valued physical factors. Real-RGB forward/backward on CUDA1 produced hard shape(16,8,8), finite loss1.945872 and nonzero producer-head gradient9.9971e-5; no optimiser update or final-test inference. Producer/consumer parameters are52,096/68,673. Only alphabet and descriptive config fields differ from8×4. Evidence:runs/object-selection-20261026-slots8-alphabet8-preflight.json. The supervisor also queues the same CPU disentanglement analysis after fixed OOD evaluations and binds its script. No source-bound jobs from the previous experiment remain active.
+
+
+## 26 October 2026 — alphabet-eight terminal verification
+
+The8-slot/alphabet8 queue and semantic analysis completed. All26 Adam states reached24,000, checkpoint/recovery matched, sources/corpus stayed bound,36 ID acquisition snapshots and12 control arrays passed audit, and CPU analysis exactly reproduced every GPU OOD message of shape(1,024,8,8). Full suite274 passed in47.19s before launch. Final resident OOD76.2695%; two8,192-update replacement decoders averaged66.7969%, below the retained8×4 results. This negative result and both seeds are preserved; no selection, test-ID inference or further training. Evidence:runs/object-selection-20261026-balanced-discrete-slots8-alphabet8-24k-v1/{summary.json,comparison.json,terminal-verification.json}. Full costs/limits in RESULTS.md and the alphabet-eight log.

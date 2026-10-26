@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import shutil
 import time
 import traceback
 from pathlib import Path
@@ -103,6 +104,13 @@ def train_more(
         or min(settings["save_interval"], settings["diagnostic_interval"]) < 1
     ):
         raise ValueError("Positive continuation and recording budgets required")
+    snapshot_interval = cfg.get("snapshot_interval")
+    if snapshot_interval is not None and (
+        type(snapshot_interval) is not int
+        or snapshot_interval < 1
+        or snapshot_interval % settings["save_interval"] != 0
+    ):
+        raise ValueError("snapshot_interval must be a positive multiple of save_interval")
     pool.assert_inner()
     adapter = SelectionAdapter()
     parameters = unique_parameters(p, c)
@@ -275,6 +283,13 @@ def train_more(
                 temporary = output / "recovery.tmp"
                 torch.save(state, temporary)
                 temporary.replace(output / "recovery.pt")
+                if snapshot_interval is not None and step % snapshot_interval == 0:
+                    archive = output / f"recovery-step-{inherited['updates'] + step}.pt"
+                    if archive.exists():
+                        raise FileExistsError(archive)
+                    archive_tmp = archive.with_suffix(".tmp")
+                    shutil.copyfile(output / "recovery.pt", archive_tmp)
+                    archive_tmp.replace(archive)
         return {
             "updates": settings["additional_updates"],
             "total_updates": inherited["updates"] + settings["additional_updates"],

@@ -359,3 +359,6 @@ Authorised frozen evaluation of eight encoder/2,048-update-decoder pairs complet
 ## 26 October 2026 — returned Stage 2 budget diagnostic verified
 
 Both frozen-original-discrete-encoder decoders completed8,192 updates. Root runs/object-selection-20261026-stage2-slots4-8192-v1/audit.py verified all36 ordered ID trial sets and snapshot hashes, paired initialisations, frozen producer/source/parent bindings and eight OOD identity/no-code arrays at fixed ages2,048/8,192. Mean finalID is99.6308%; within-trajectory OOD means are53.2227% at2,048 and54.3945% at8,192, with one decoder improving and one worsening. Historical47.3633% at2,048 is a different realised trajectory, so its larger contrast with54.3945% is not attributable solely to training length. No meta-learning, encoder update or test-ID inference occurred. The user clarified OOD is the priority. Full counts/costs/limitations are in RESULTS.md and logs/2026-10-26-discrete-stage2-return.md.
+
+
+Prelaunch checks —26 October2026: all269 integrated tests passed in46.98s, including the two new oracle controls. Ruff and whitespace checks pass. The oracle-to-decoder path is parameter-free hard one-hot shape/colour/size; tests exercise real decoder updates and ID/OOD record retention. No pre-existing model/data/training source changed. This establishes implementation checks, not OOD competence.

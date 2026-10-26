@@ -1,0 +1,58 @@
+{
+  "experiment": "object-selection-stage2-shape-colour-size-oracle-v1",
+  "dataset": "runs/object-selection-20261024-pair-cover-balanced-k7-v1/dataset",
+  "generator_seed": 0,
+  "consumer_seeds": [
+    2000,
+    2001
+  ],
+  "acquisition_updates": 8192,
+  "acquisition_checkpoints": [
+    0,
+    1,
+    8,
+    32,
+    128,
+    512,
+    1024,
+    2048,
+    4096,
+    8192
+  ],
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "optimiser": "Fresh Adam, constant1e-3, clip1; original Stage2 development recipe",
+  "training_partition": "train_fit only",
+  "snapshot_percentages": [
+    0,
+    10,
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80,
+    90,
+    100
+  ],
+  "selection": "Fixed declared2048/8192 assessment; no checkpoint selection",
+  "scope": "Privileged disentangled goal-factor oracle; train only decoder on fit; evaluate ID and OOD after training; no meta-learning",
+  "slots": 3,
+  "alphabet": 4,
+  "condition": "oracle",
+  "slot_order": [
+    "shape",
+    "colour",
+    "size"
+  ],
+  "evaluation_updates": [
+    2048,
+    8192
+  ],
+  "acquisition_evaluation_partition": "val_id",
+  "final_evaluation_partitions": [
+    "val_id",
+    "test_ood"
+  ]
+}

@@ -100,9 +100,9 @@ def alignment_rows(fit_means, evaluation_means):
                         "factor": FACTORS[factor],
                         "low": low,
                         "high": high,
-                        "left": list(left),
-                        "right": list(right),
-                        "context": list(context),
+                        "left": list(map(int, left)),
+                        "right": list(map(int, right)),
+                        "context": list(map(int, context)),
                         "partition": "ID"
                         if left in fit_means and right in fit_means
                         else "touches_OOD",

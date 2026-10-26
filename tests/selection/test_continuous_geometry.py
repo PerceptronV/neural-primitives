@@ -1,6 +1,7 @@
 """Distinguish linear factor directions, axis alignment and nonlinear interactions."""
 
 import itertools
+import json
 
 import numpy as np
 import pytest
@@ -91,3 +92,10 @@ def test_factorial_partition_closes_with_three_way_interaction():
     parts, _ = factorial_decomposition(centroids(z, f))
     assert parts["colour+size+shape"] > 0
     assert sum(parts.values()) == pytest.approx(1)
+
+
+def test_geometry_report_is_strict_json_serialisable():
+    z, f, fit = synthetic()
+    report, _ = geometry(z[fit], f[fit], z, f)
+    restored = json.loads(json.dumps(report, allow_nan=False))
+    assert len(restored["alignment_rows"]) == 288

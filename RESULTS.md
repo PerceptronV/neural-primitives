@@ -497,3 +497,29 @@ New oracle acquisition/evaluation worker time: mean 157.53s, range 124.81–174.
 New continuous acquisition/evaluation worker time: mean 144.80s, range 128.84–161.86s; additional post-training controls/startup are included in the queue wall time.
 
 Evidence: runs/object-selection-20261026-stage2-oracle-continuous-seeds10-v1/{request.json,status.json,summary.json,verification.json}, each consumer acquisition/checkpoints/evaluation arrays and per-command logs. seed-comparison.pdf, seed-comparison.titled.pdf and seed-comparison.csv were generated through analysis.figures.save_figure. The ten-seed comparison includes two retained historical seeds per condition; a future agent must not rerun those selectively. The requested replication is complete; no further training or architectural intervention has been launched.
+
+
+## 26 October 2026 — four-slot disentanglement analysis complete
+
+The original pre-meta four-slot producer was analysed without weight updates. Unique goal sample sizes are1,344 train-fit,448 ID (56×8) and64 OOD (8×8). The balanced all64-category association table uses512 images, with eight views/category; this prevents repeated candidate boards from inflating the goal-code sample. No test-ID model inference occurred. Checkpoint/source/corpus identities and unchanged producer hashes passed.
+
+The learned representation is strongly distributed/mixed across slots rather than aligned as one factor per slot. On the balanced64-category grid, the fraction of each factor's entropy explained by a single slot (normalised mutual information, not classification accuracy) is:
+
+| Slot | Colour | Size | Shape |
+| --- | ---: | ---: | ---: |
+| 1 | 7.60% | 23.11% | 8.35% |
+| 2 | 31.07% | 5.83% | 4.36% |
+| 3 | 18.13% | 15.21% | 5.43% |
+| 4 | 12.65% | 19.31% | 5.58% |
+
+A perfectly aligned oracle would have one100% entry for each factor and zero dependence on unrelated factors in this balanced factorial grid. The ID-only table agrees qualitatively: best single-slot fractions are30.41% colour,24.65% size,7.41% shape. Thus the mixing is not exclusively caused by adding OOD categories. Full hard messages can still be informative even though individual slots are poorly aligned.
+
+Comparing category-modal codes for pairs differing in exactly one factor (96 pairs/factor across64 categories), colour changes2.6563 slots on average, size2.4583 and shape2.3333. These are descriptive category comparisons, not nuisance-matched causal interventions. ID category modal agreement is95.0893%, with46/56 categories using exactly one code across all eight views; OOD agreement is90.625%, with4/8 single-code categories. Across the balanced64 categories,50 have one code and modal agreement is94.5313%. Therefore viewpoint instability is present but does not explain away the pervasive cross-factor mixing.
+
+Fit-only probes distinguish recoverability from factor alignment. A whole-code lookup fitted to train-fit goals recovers ID colour/size/shape at99.7768%/97.0982%/99.5536% (99.7768% code coverage). A fixed ridge linear probe of concatenated one-hot slots reaches only77.6786%/61.1607%/56.9196%, and17.8571% for all three factors jointly. On OOD its accuracies are3.125%/75%/26.5625%, with0% jointly. No OOD labels fitted either probe. The full-code lookup covers51.5625% of OOD images; counting unknown codes as errors its colour/size/shape accuracies are3.125%/14.0625%/12.5%. Low probe scores are diagnostics, not proof that arbitrary nonlinear recovery is impossible. Within OOD alone colour is recoverable from the code, so the poor transfer of the ID-fitted colour mapping shows changed code semantics across combinations rather than total loss of all colour information.
+
+There is nevertheless actual information loss: OOD uses only7 messages over8 categories. Using all observed OOD labels posthoc, the best message-only category classifier can recover at most62.5% of the64 goal images; factor-specific empirical ceilings are100% colour,87.5% size and70.3125% shape. These are descriptive finite-set upper bounds, not trained/held-out accuracy. The real selection decoder also sees candidate boards, so62.5% is not its selection ceiling. Grouping identical ordered candidate-image boards and identical messages gives137 unavoidable conflicting-target errors out of1,024 OOD records, a selection ceiling of86.6211% for any deterministic decoder using these fixed inputs. ID has12 unavoidable conflicts out of5,824 (ceiling99.7940%). This independently reproduces the earlier137-error floor. It does not explain all the observed54.3945% replacement-decoder accuracy: decoding/generalisation still contributes additional error.
+
+Concrete aliases: green65mm cubes and green65mm octahedra both produce0010 in8/8 OOD views; that code is also used by ID blue55mm spheres. Yellow55mm cubes produce0301 in8/8 views; yellow55mm and65mm octahedra use0301 in6/8 and7/8. Yellow65mm cubes predominantly use0302, also observed for ID red65mm cubes. Such collisions and changes in factor meaning make the learned language unlike the exact shape/colour/size oracle. The result supports investigating how the encoder learns a compositional message, rather than treating all OOD errors as inadequate decoder training. Eight slots may help capacity but do not by themselves enforce factor alignment.
+
+Evidence: runs/object-selection-20261026-disentanglement-slots4-v1/{summary.json,request.json,status.json}, unique-image code arrays and train-fit probe weights/predictions. Local class-code-grid.html includes all64 combinations, every observed code, per-view counts and OOD shading; no upload. slot-factor-information.pdf/.titled.pdf/.csv were generated via analysis.figures.save_figure, with a PNG preview. The two synthetic regression tests passed in1.10s. The eight-slot training queue remains active; this completed analysis does not establish its outcome.

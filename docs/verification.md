@@ -379,3 +379,8 @@ Continuous meanOOD is94.3848% at2,048 and97.3633% at8,192; the latter is close t
 
 
 Prelaunch verification, 26 October 2026: all 271 integrated tests passed in 46.91s, including frozen-continuous acquisition and explicit decoder-seed validation. Ruff passes. Both GPUs were idle; no pre-existing training is displaced. No run has launched at this check.
+
+
+## 26 October 2026 — ten-seed decoder replication verified
+
+All sixteen new workers and both queue lanes completed normally, bringing oracle and continuous to ten decoder seeds each. The terminal audit verified 360 ordered ID checkpoint trials/snapshots, 120 ID/OOD identity/no-code arrays, exact factor codes, distinct initialisations, all declared seeds and ages, and unchanged source/corpus/producer bindings. Evidence: runs/object-selection-20261026-stage2-oracle-continuous-seeds10-v1/{status.json,summary.json,verification.json}. Final mean OOD is 96.8750% oracle (sample SD 2.4978 points) and 97.5293% continuous (SD 1.5122 points). All failures are retained in predictions; no job failed or was censored. Prelaunch full suite passed 271 tests in 46.91s. No test-ID inference, encoder update or meta-learning occurred. Full per-seed results, costs and conditional-uncertainty limitations are in RESULTS.md and the replication log.

@@ -12,3 +12,6 @@ Additional budget: sixteen new decoders, 131,072 updates and 16,777,216 training
 
 
 Prelaunch verification, 26 October 2026: all 271 integrated tests passed in 46.91s, including frozen-continuous acquisition and explicit decoder-seed validation. Ruff passes. Both GPUs were idle; no pre-existing training is displaced. No run has launched at this check.
+
+
+Launch verified, 26 October 2026: committed implementation 2c32d81 started supervisor PID 1589770. Continuous labels 2002/2003 started first on CUDA 0/1 as PIDs 1589840/1589864; both reached 3,277/8,192 updates with finite ID reports. This verifies actual training progress, not final OOD performance. Queue request/status, lane status, per-command logs and adjacent launch JSON are durable under the declared namespace. Sixteen new runs remain queued/running; do not start duplicate workers or change bound source. Terminal aggregation will require all twenty completed decoders, including the four retained outcomes.

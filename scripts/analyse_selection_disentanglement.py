@@ -300,7 +300,18 @@ def main():
     )
     fig.savefig(args.output / "slot-factor-information.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
-    palette = ["#7c3aed", "#0891b2", "#d97706", "#475569"]
+    palette = [
+        "#7c3aed",
+        "#0891b2",
+        "#d97706",
+        "#475569",
+        "#dc2626",
+        "#16a34a",
+        "#db2777",
+        "#4f46e5",
+    ]
+    if alphabet > len(palette):
+        raise ValueError("HTML palette supports at most eight symbols")
     html = [
         '<!doctype html><meta charset="utf-8"><title>Discrete code factor map</title><style>body{font:15px system-ui;padding:24px;background:#f8fafc}table{border-collapse:collapse;background:white}td,th{padding:10px;border:1px solid #ddd}b{display:inline-block;padding:5px;margin:1px;color:white;border-radius:3px}.ood{background:#fff2cc}small{display:block;color:#555}</style>',
         f"<h1>{saved['config']['slots']}-slot discrete code: all64 categories</h1><p>Eight unique goal views/category. Coloured symbols are arbitrary code IDs. Shading marks OOD categories. All observed codes and view counts are shown.</p>",

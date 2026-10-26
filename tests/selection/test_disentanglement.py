@@ -34,3 +34,14 @@ def test_factor_probes_fit_on_training_only_and_count_unknown_codes_as_errors():
     np.testing.assert_array_equal(pred, test)
     assert result["whole_code_lookup_coverage"] == 0
     assert all(x == 0 for x in result["whole_code_lookup_accuracy_unknown_is_error"].values())
+
+
+def test_eight_symbol_latents_keep_four_valued_object_factor_targets():
+    factors = np.array(list(itertools.product(range(4), repeat=3)))
+    codes = np.c_[factors + 4, factors, np.full((len(factors), 2), 7)]
+    assert codes.shape == (64, 8) and codes.max() == 7
+    train = np.any(factors < 2, axis=1)
+    fitted = fit_probes(codes[train], factors[train], 8)
+    report, prediction = apply_probes(codes[~train], factors[~train], 8, fitted)
+    assert report["linear_all_factors_accuracy"] == 1
+    np.testing.assert_array_equal(prediction, factors[~train])

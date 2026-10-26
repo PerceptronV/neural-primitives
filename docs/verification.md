@@ -387,3 +387,8 @@ All sixteen new workers and both queue lanes completed normally, bringing oracle
 
 
 Integrated verification,26 October2026: all273 tests passed in47.22s, including the two new disentanglement/probe guards. No scientific source changed during the running eight-slot queue; analysis code is separate and checkpoint hashes remained unchanged.
+
+
+## 26 October 2026 — eight-slot and factor-analysis terminal checks
+
+All273 integrated tests passed. The eight-slot queue and both fixed-model semantic analyses completed normally. Independent audit verified26 Adam states at24,000, recovery/checkpoint equality, source/corpus/producer bindings,36 ID acquisition snapshots and12 resident/replacement ID/OOD control arrays. Independent CPU analysis reproduced every retained OOD hard message. No test-ID inference or meta-learning occurred. Final resident OOD81.7383%; replacement OOD71.5332% mean over two8,192-update decoders. Eight slots remove observed within-OOD category-code collisions but remain factor-mixed, with poor transfer of ID-fit factor probes. Full limitations, per-seed outcomes and costs are in RESULTS.md and logs/2026-10-26-discrete-disentanglement-slots8.md.

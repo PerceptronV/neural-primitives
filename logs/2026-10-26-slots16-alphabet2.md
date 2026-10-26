@@ -11,3 +11,6 @@ Motivation: test whether additional binary slots reduce8×2 collisions/ID underf
 
 
 Prelaunch verification:275 integrated tests passed in47.24s with PYTHONPATH=. and MUJOCO_GL=egl. Real-image forward/backward on CUDA1 has hard shape(16,16,2), finite loss1.945918 and nonzero producer-head gradient2.3699e-5; no optimiser updates or final-test inference. Producer/consumer parameters50,016/66,625 and both initial hashes exactly match the actual8×4 initial record. Evidence:runs/object-selection-20261026-slots16-alphabet2-preflight.json. Retained setup failures: initial pytest without PYTHONPATH failed collection; initial preflight used an incorrect seed-helper import and failed before model construction. Both corrected without experiment updates.
+
+
+Launch verified: implementation c24b9e9 started supervisor2380897 and joint worker2381008 on CUDA1. Progress reached1,100/24,000 updates with finite loss0.516293. Actual initial-verification record exactly matches8×4, including both model hashes, order seed and diagnostic records. Source-bound request, process records and adjacent launch JSON remain under the declared namespace. Replacement decoders, fixed OOD evaluations and16-bit pair analysis are queued. Do not restart or edit bound sources.

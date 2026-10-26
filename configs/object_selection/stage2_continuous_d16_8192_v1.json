@@ -1,0 +1,44 @@
+{
+  "experiment": "object-selection-stage2-continuous-d16-8192-v1",
+  "parent_run": "runs/object-selection-20261025-stage4-continuous-h128-d16-v1/resident-seed0",
+  "parent_checkpoint_sha256": "57db236779571e8681ff6d933bd61ac9863e0481b95850b19db0b23f84a89bb7",
+  "dataset": "runs/object-selection-20261024-pair-cover-balanced-k7-v1/dataset",
+  "generator_seed": 0,
+  "consumer_seeds": [
+    2000,
+    2001
+  ],
+  "acquisition_updates": 8192,
+  "acquisition_checkpoints": [
+    0,
+    1,
+    8,
+    32,
+    128,
+    512,
+    1024,
+    2048,
+    4096,
+    8192
+  ],
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "optimiser": "Fresh Adam, constant1e-3, clip1; original Stage2 development recipe",
+  "training_partition": "train_fit only",
+  "evaluation_partition": "val_id only",
+  "snapshot_percentages": [
+    0,
+    10,
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80,
+    90,
+    100
+  ],
+  "selection": "Fixed final8192 assessment; all checkpoints retained; no producer update or checkpoint selection",
+  "scope": "Frozen original pre-meta continuous16-value producer; compare2048/8192 decoder training; no producer update or meta-learning"
+}

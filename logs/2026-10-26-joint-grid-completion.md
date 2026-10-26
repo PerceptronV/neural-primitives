@@ -11,3 +11,6 @@ Scope is joint-decoder ID/OOD only; no replacement-decoder training, meta-learni
 
 
 Prelaunch checks:275 integrated tests passed in46.89s; Ruff and whitespace checks pass. Real-image forward/backward checks on CUDA1 passed for all three cells with finite nonzero producer-head gradients:4×8=1.00882e-4,16×4=5.16812e-4,16×8=1.11270e-4. Shapes are(16,4,8),(16,16,4),(16,16,8). Parameter counts producer/consumer:50,016/66,625;52,096/68,673;56,256/72,769 respectively.4×8 initial hashes exactly match actual8×4, and16×4 match actual8×8. No optimiser update or final-test inference in preflight. Evidence:runs/object-selection-20261026-joint-grid-preflight.json. The interrupted inspection call before the user's4×2 exclusion was read-only; no4×2 work was created.
+
+
+Launch verified: commit06c5065 started supervisor2404564.16×4 worker2404617 uses CUDA1 and16×8 worker2404639 uses CUDA0; both exceeded1,000 updates with finite losses.4×8 remains queued for the first free GPU. Actual16×4 initial-verification record exactly matches8×8, including sampler/diagnostic identities. Durable statuses, commands, source snapshots and launch JSON are retained. No4×2 job exists. Do not edit bound source or restart the queue.

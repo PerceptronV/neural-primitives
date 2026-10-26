@@ -460,3 +460,25 @@ Verification:275 integrated tests passed in46.89s before launch; Ruff and whites
 Checkpoint SHA256s:4×8 dace1987ffe8806a42c4f27862926e72362af23e90d02ca2a96eda072110842e;16×4 05502ee92af24397a19b3153fe0fdfcdcade717f61129325f65c3fc6bb202f97;16×8 e233f9b5cfe5058e48976beffb3545f8d60bf7fb8b6dcd10ecb4bdf0ed68af9d. Root summary.json and terminal-verification.json retain detailed costs/counts/hashes. Each run made3,072,000 visits over9,464 canonical fit+outer examples. Training/probe/recovery times4×8=506.31s,16×4=625.61s,16×8=496.95s; whole workers516.69/636.43/506.86s. Full two-GPU queue17.53minutes. Shared unrelated GPU work precludes controlled runtime comparisons. Supported FLOPs and inherited costs remain explicit; unsupported operations uncounted.
 
 The complete grid is grid.json with prior-comparison and new-summary hashes, plus joint-decoder-grid.pdf/.titled.pdf/.csv/.png generated via analysis.figures.save_figure and local report_grid.py. First figure export failed because new rows included a checkpoint column absent from old rows; failed export/script retained under failed-first-grid-export. Uniform CSV fields corrected the export without model/data changes. Visual check prompted wrapping excluded-cell text and extending the colourbar to100%. All figures are local; no uploads. No further training has been launched.
+
+
+## 26 October 2026 —32×16 joint-decoder experiment complete
+
+Supervisor2430538 and worker2430751 completed24,000 updates, fixed-final ID/OOD evaluation and all audits normally. Namespace runs/object-selection-20261026-joint-slots32-alphabet16-v1; checkpoint SHA256b40bc9a7e207d7bff8ad028fd83a3fac3e422e6adabca8a33e9b8ab4cff792fc. No failed/censored/replaced jobs, omitted examples or selected intermediate checkpoint. All prior experiments remain preserved on main.
+
+| Joint decoder | ID | OOD |
+| --- | ---: | ---: |
+| 16×8 | 100% (5,824/5,824) | 92.5781% (948/1,024) |
+| 32×16 | 100% (5,824/5,824) | 88.3789% (905/1,024) |
+
+The larger interface is4.1992 percentage points lower on OOD (43 additional errors) in this seed.16×8 remains the strongest observed joint-decoder discrete baseline. Both slot count and alphabet changed, alongside head/projection shapes and nominal48→128bits; this cannot isolate either factor or establish a universal effect of capacity. One encoder/resident seed per configuration and previously exposed OOD limit inference. No replacement decoders were trained for32×16; do not compare its joint score as a fresh-decoder acquisition result. No meta-learning, OOD adaptation or test-ID inference.
+
+32×16 retains all119 OOD errors. Per-category correct counts, each out of128, are112,128,120,107,128,110,89,111 for c2s2h2,c2s2h3,c2s3h2,c2s3h3,c3s2h2,c3s2h3,c3s3h2,c3s3h3. Some categories improve relative to16×8 while others worsen. No-code ID/OOD counts832/5,824 and8/1,024 are retained controls, not theoretical chance estimates.
+
+All49 fixed training-batch gradient diagnostics were finite. Final diagnostic cross-entropy4.71127e-6, fixed training accuracy100%, code changes from prior diagnostic14.8438%.33/49 diagnostics imply clipping, median clip scale0.398042 (16×8 had14/49); this observation does not establish the cause of poorer OOD. These diagnostics are fixed training batches, not separately fitted probing models. No factor probes/disentanglement analysis or causal normalisation ablation was run for this request.
+
+Audit passed26 Adam states at24,000, final LR1e-4, exact finite checkpoint/recovery equality, unchanged source/config/corpus and copied source snapshots, all4 complete ordered identity/no-code ID/OOD trial arrays and hard message shape(1,024,32,16). Independent report reproduces final counts and all49 finite diagnostics, confirms actual initial hashes match preflight, and verifies sampler/diagnostic identities match16×8. Complete model initial parameters differ because dimensions changed.275 integrated tests passed in48.53s before launch; Ruff/whitespace checks pass. No bound source changed during execution.
+
+Costs:81,216 producer/97,345 consumer parameters,3,072,000 record visits over9,464 canonical fit+outer examples;503.65s training/diagnostic/recovery,513.92s whole worker,8.89minutes full queue. Supported-operation FLOPs395,132,973,809,664; unsupported operations uncounted. Fresh training has zero inherited updates. Unrelated GPU workloads mean timings are not a controlled speed benchmark.
+
+Evidence: root summary.json, comparison.json, report.py, source bindings, checkpoint/recovery and full prediction arrays. comparison.json binds the reference16×8 summary, new summary and reporting script hashes, with counts, gradient diagnostics, costs and class results. capacity-comparison.pdf/.titled.pdf/.csv use analysis.figures.save_figure. All artifacts are local; no uploads. The requested32×16 experiment is complete, no further training launched.

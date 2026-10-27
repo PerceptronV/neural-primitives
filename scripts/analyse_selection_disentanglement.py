@@ -233,13 +233,20 @@ def main():
     )
     assert digest(args.dataset / "complete.json") == saved["binding"]["dataset_complete_sha256"]
     for name, sha in saved["binding"]["sources"].items():
-        assert digest(ROOT / name) == digest(args.run / "sources" / name) == sha
+        assert digest(args.run / "sources" / name) == sha
+    changed = [
+        name for name, sha in saved["binding"]["sources"].items() if digest(ROOT / name) != sha
+    ]
+    assert set(changed) <= {"experiments/object_selection/continue_training.py"}
+    current_sources = {name: digest(ROOT / name) for name in saved["binding"]["sources"]}
     write_json(
         args.output / "request.json",
         {
             "parent_run": str(args.run),
             "checkpoint_sha256": initial_hash,
-            "sources": saved["binding"]["sources"],
+            "sources": current_sources,
+            "historical_sources": saved["binding"]["sources"],
+            "historical_source_differences": changed,
             "script_sha256": digest(__file__),
             "dataset_complete_sha256": digest(args.dataset / "complete.json"),
             "probes_fit_partition": "train_fit",
@@ -412,7 +419,7 @@ def main():
     assert digest(checkpoint) == initial_hash and digest(__file__) == digest(
         args.output / "analysis_source.py"
     )
-    assert all(digest(ROOT / name) == sha for name, sha in saved["binding"]["sources"].items())
+    assert all(digest(ROOT / name) == sha for name, sha in current_sources.items())
     status(args.output, "complete", goal_images=sum(len(x[0]) for x in samples.values()))
     print(
         json.dumps(

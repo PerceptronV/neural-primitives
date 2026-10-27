@@ -1,0 +1,40 @@
+{
+  "experiment": "continuous-d16-independent-encoders-seeds1-5-v1",
+  "estimators": [
+    "softmax"
+  ],
+  "generator_seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "joint_updates": 24000,
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "slots": 4,
+  "alphabet": 4,
+  "competence_gate": 0.8,
+  "code_gap_gate": 0.1,
+  "diagnostic_interval": 500,
+  "save_interval": 1000,
+  "diagnostic_seed": 231031,
+  "diagnostic_records": 128,
+  "selection": "fixed final update; ID validation only; no intermediate validation",
+  "objective": "task cross entropy only",
+  "optimiser": "Adam; global gradient clip 1; linear warmup then cosine decay",
+  "initialisation": "Fresh producer, joint consumer, optimiser and sampler for each declared encoder seed",
+  "lr_schedule": {
+    "name": "warmup_cosine",
+    "warmup_updates": 600,
+    "final_ratio": 0.1
+  },
+  "condition_label": "continuous_d16_24k",
+  "score_normalisation": null,
+  "score_scale": 1.0,
+  "conditions": [
+    "continuous"
+  ],
+  "comparison": "Independent encoder replication of the best continuous recipe; fixed budgets; no meta-learning"
+}

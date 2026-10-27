@@ -28,6 +28,13 @@ def decoder_seeds(cfg):
     return seeds
 
 
+def actual_decoder_seed(cfg, seed):
+    generator_seed = cfg.get("generator_seed", 0)
+    if type(generator_seed) is not int:
+        raise ValueError("generator_seed must be an integer")
+    return seed_for("selection-evaluation-consumer", generator_seed, seed)
+
+
 def main():
     ap = argparse.ArgumentParser(__doc__)
     ap.add_argument("--config", type=Path, required=True)
@@ -66,9 +73,7 @@ def main():
                 decoder = torch.load(decoder_path, map_location="cpu", weights_only=False)
                 assert decoder["producer_hash"] == saved["producer_hash"]
                 assert decoder["updates"] == decoder_updates
-                assert decoder["actual_consumer_seed"] == seed_for(
-                    "selection-evaluation-consumer", 0, seed
-                )
+                assert decoder["actual_consumer_seed"] == actual_decoder_seed(cfg, seed)
         write_json(
             args.output / "request.json",
             {

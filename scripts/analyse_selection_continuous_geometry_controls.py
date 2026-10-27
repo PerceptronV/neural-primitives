@@ -44,6 +44,8 @@ def main():
     parser.add_argument("--analysis", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", default="cuda:0")
+    parser.add_argument("--parent", type=Path, default=PARENT)
+    parser.add_argument("--decoder", type=Path, default=DECODER)
     args = parser.parse_args()
     torch.set_num_threads(1)
     args.output.mkdir(parents=True, exist_ok=False)
@@ -79,8 +81,11 @@ def main():
         for label in ["all", "ID", "touches_OOD"]
     }
     matrix = [[cosine(shared[i], shared[j]) for j in range(4)] for i in range(4)]
-    parent = torch.load(PARENT / "checkpoint.pt", map_location="cpu", weights_only=False)
-    saved = torch.load(DECODER, map_location="cpu", weights_only=False)
+    parent = torch.load(args.parent / "checkpoint.pt", map_location="cpu", weights_only=False)
+    saved = torch.load(args.decoder, map_location="cpu", weights_only=False)
+    assert saved["producer_hash"] == parent["producer_hash"]
+    assert str(args.parent / "checkpoint.pt") in source["hashes"]
+    assert str(args.decoder) in source["hashes"]
     c = factory("continuous", parent["config"])().to(args.device)
     c.load_state_dict(saved["consumer"])
     c.eval()

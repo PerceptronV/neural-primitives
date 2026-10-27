@@ -245,7 +245,9 @@ def infer_latents(p, data, output, device):
     return samples
 
 
-def evaluate_edits(c, records, samples, directions, size_step, output, device):
+def evaluate_edits(
+    c, records, samples, directions, size_step, output, device, expected_correct=1020
+):
     if records.partition != "test_ood":
         raise ValueError("Latent edit evaluation requires the declared OOD partition")
     fit_means = centroids(*samples["train_fit"][:2])
@@ -270,7 +272,8 @@ def evaluate_edits(c, records, samples, directions, size_step, output, device):
         return np.array(result)
 
     real = predict(list(range(len(records))), np.stack([mapping[r["goal"]] for r in records.rows]))
-    assert int((real == targets).sum()) == 1020
+    if expected_correct is not None:
+        assert int((real == targets).sum()) == expected_correct
     np.savez_compressed(output / "real-target-control.npz", predicted=real, target=targets)
     write_json(output / "ood-record-ids.json", list(records.record_ids))
     results = {
@@ -438,34 +441,51 @@ def main():
     parser = argparse.ArgumentParser(__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", default="cuda:0")
+    parser.add_argument("--ood-trials", type=Path)
+    parser.add_argument("--parent", type=Path)
+    parser.add_argument("--decoder", type=Path)
     args = parser.parse_args()
+    if (args.parent is None) != (args.decoder is None):
+        parser.error("Supply both --parent and --decoder, or neither")
+    if args.parent is not None and args.ood_trials is None:
+        parser.error("Explicit models require --ood-trials for independent prediction verification")
+    parent_path = args.parent or PARENT
+    decoder_path = args.decoder or DECODER
     torch.set_num_threads(1)
     args.output.mkdir(parents=True, exist_ok=False)
     status(args.output, "verifying")
     started = time.perf_counter()
-    scores = [
-        row
-        for row in read(REPLICATION / "summary.json")["rows"]
-        if row["condition"] == "continuous" and row["updates"] == 8192
-    ]
-    best = max(scores, key=lambda row: row["ood_correct"])
-    assert best["consumer_seed"] == 2003 and best["ood_correct"] == 1020
-    saved = torch.load(PARENT / "checkpoint.pt", map_location="cpu", weights_only=False)
-    decoder = torch.load(DECODER, map_location="cpu", weights_only=False)
+    scores = []
+    best = None
+    if args.parent is None:
+        scores = [
+            row
+            for row in read(REPLICATION / "summary.json")["rows"]
+            if row["condition"] == "continuous" and row["updates"] == 8192
+        ]
+        best = max(scores, key=lambda row: row["ood_correct"])
+        assert best["consumer_seed"] == 2003 and best["ood_correct"] == 1020
+        assert (
+            digest(parent_path / "checkpoint.pt")
+            == "57db236779571e8681ff6d933bd61ac9863e0481b95850b19db0b23f84a89bb7"
+        )
+    assert read(parent_path / "status.json")["stage"] == "complete"
+    saved = torch.load(parent_path / "checkpoint.pt", map_location="cpu", weights_only=False)
+    decoder = torch.load(decoder_path, map_location="cpu", weights_only=False)
     assert saved["condition"] == "continuous" and decoder["producer_hash"] == saved["producer_hash"]
-    assert decoder["updates"] == 8192 and decoder["consumer_seed"] == 2003
-    assert (
-        digest(PARENT / "checkpoint.pt")
-        == "57db236779571e8681ff6d933bd61ac9863e0481b95850b19db0b23f84a89bb7"
-    )
+    assert decoder["updates"] == 8192
+    assert saved["config"]["slots"] == saved["config"]["alphabet"] == 4
     hashes = {
-        str(PARENT / "checkpoint.pt"): digest(PARENT / "checkpoint.pt"),
-        str(DECODER): digest(DECODER),
+        str(parent_path / "checkpoint.pt"): digest(parent_path / "checkpoint.pt"),
+        str(decoder_path): digest(decoder_path),
         str(Path(__file__).resolve()): digest(__file__),
-        str(REPLICATION / "summary.json"): digest(REPLICATION / "summary.json"),
     }
+    if best is not None:
+        hashes[str(REPLICATION / "summary.json")] = digest(REPLICATION / "summary.json")
+    if args.ood_trials is not None:
+        hashes[str(args.ood_trials)] = digest(args.ood_trials)
     for name, expected in saved["binding"]["sources"].items():
-        assert digest(PARENT / "sources" / name) == expected
+        assert digest(parent_path / "sources" / name) == expected
         # Historical training utilities may have acquired optional features since this model.
         # Executed model and data definitions must still match; report all other differences.
     changed = [
@@ -486,9 +506,13 @@ def main():
             "hashes": hashes,
             "dataset_complete_sha256": digest(DATASET / "complete.json"),
             "historical_source_differences": changed,
-            "scope": "Frozen 16-value encoder; fit-only probes/directions; all64 descriptive geometry; best frozen replacement decoder edits",
+            "scope": "Frozen 16-value encoder; fit-only probes/directions; all64 descriptive geometry; declared frozen replacement decoder edits",
             "ridge": 0.001,
             "seed": 2601026,
+            "encoder_seed": saved["config"].get("seed", 0),
+            "consumer_seed": decoder["consumer_seed"],
+            "parent": str(parent_path),
+            "decoder": str(decoder_path),
             "task_updates": 0,
             "test_id_evaluated": False,
         },
@@ -552,13 +576,28 @@ def main():
     )
     status(args.output, "latent_edits")
     edits = evaluate_edits(
-        c, data["test_ood"], samples, directions, size_step, args.output, args.device
+        c,
+        data["test_ood"],
+        samples,
+        directions,
+        size_step,
+        args.output,
+        args.device,
+        expected_correct=1020 if best else None,
     )
+    if args.ood_trials is not None:
+        prior = np.load(args.ood_trials)
+        actual = np.load(args.output / "real-target-control.npz")
+        assert np.array_equal(prior["target"], actual["target"])
+        assert np.array_equal(prior["identity_predicted"], actual["predicted"])
     report = {
         "model_selection": {
             "best_decoder": best,
-            "mean_ood": float(np.mean([row["ood_accuracy"] for row in scores])),
+            "mean_ood": float(np.mean([row["ood_accuracy"] for row in scores])) if scores else None,
             "shared_producer_across_decoders": True,
+            "decoder_selection": "historical OOD best"
+            if best
+            else "predeclared seed; no outcome selection",
         },
         "geometry": analysis,
         "fit_only_probes": probes,
@@ -568,7 +607,7 @@ def main():
         "weights_updated": False,
         "test_id_evaluated": False,
         "seconds": time.perf_counter() - started,
-        "caveats": "One encoder; OOD-selected decoder; context bootstrap is descriptive, not across-encoder uncertainty. ID/OOD goal views are not nuisance-matched causal interventions. Colour is categorical. Raw geometry is not invariant to arbitrary affine reparameterisation.",
+        "caveats": "One encoder per report; see model_selection for decoder rule; context bootstrap is descriptive, not across-encoder uncertainty. ID/OOD goal views are not nuisance-matched causal interventions. Colour is categorical. Raw geometry is not invariant to arbitrary affine reparameterisation.",
     }
     assert module_hash(p) == saved["producer_hash"] and module_hash(c) == decoder["consumer_hash"]
     assert all(digest(path) == sha for path, sha in hashes.items())

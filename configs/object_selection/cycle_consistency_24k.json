@@ -1,0 +1,42 @@
+{
+  "alphabet": 8,
+  "batch_size": 128,
+  "code_gap_gate": 0.1,
+  "comparison": "Same seed0 initial models, sampler and schedule; baseline versus expected or correct-candidate cycle",
+  "competence_gate": 0.8,
+  "condition": "learned",
+  "condition_label": "matched_cycle_consistency",
+  "conditions": [
+    "learned"
+  ],
+  "diagnostic_interval": 500,
+  "diagnostic_records": 128,
+  "diagnostic_seed": 231031,
+  "estimator": "softmax",
+  "estimators": [
+    "softmax"
+  ],
+  "experiment": "object-selection-cycle-consistency-24k",
+  "generator_seeds": [
+    0
+  ],
+  "initialisation": "Fresh seed0 producer, consumer and Adam; same sampler namespace; shapes depend on slots times alphabet",
+  "joint_updates": 24000,
+  "learning_rate": 0.001,
+  "lr_schedule": {
+    "final_ratio": 0.1,
+    "name": "warmup_cosine",
+    "warmup_updates": 600
+  },
+  "objective": "Selection CE plus 0.1 times mean-slot token CE; fixed detached hard goal targets; no entropy/collapse penalty",
+  "optimiser": "Adam; global gradient clip 1; linear warmup then cosine decay",
+  "save_interval": 1000,
+  "score_normalisation": "slot_layernorm",
+  "score_scale": 1.0,
+  "seed": 0,
+  "selection": "Fixed final 24000 update; endpoint ID and authorised OOD; no metric-based stopping",
+  "slots": 16,
+  "cycle_weight": 0.1,
+  "cycle_target": "Detached goal hard one-hot symbols; shared encoder candidate scores after slot LayerNorm, temperature1",
+  "cycle_reduction": "Mean across slots and batch; expected averages candidates by differentiable decoder softmax, correct uses known target only"
+}

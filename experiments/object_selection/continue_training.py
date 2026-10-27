@@ -97,8 +97,9 @@ def train_more(
     *,
     diagnostic_callback=None,
     recovery=None,
+    loss_function=None,
 ):
-    """Task-only Adam/clip, optional explicit LR schedule, durable optimiser state."""
+    """Adam/clip with optional declared loss callback; task-only by default."""
     if (
         settings["additional_updates"] < 1
         or min(settings["save_interval"], settings["diagnostic_interval"]) < 1
@@ -217,7 +218,12 @@ def train_more(
             batch = pool.batch(indices, device)
             optimiser.zero_grad(set_to_none=True)
             program = adapter.produce(p, batch).validate(hard=True)
-            loss = adapter.loss(adapter.predict(c, batch, program), batch)
+            prediction = adapter.predict(c, batch, program)
+            loss = (
+                adapter.loss(prediction, batch)
+                if loss_function is None
+                else loss_function(p, program, prediction, batch)
+            )
             if not torch.isfinite(loss):
                 raise FloatingPointError("Non-finite continuation loss")
             loss.backward()

@@ -1,0 +1,160 @@
+"""Bound two-GPU queue for the predeclared matched cycle-loss comparison."""
+
+import argparse
+import json
+import os
+import queue
+import shutil
+import subprocess
+import sys
+import time
+import traceback
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from experiments.object_selection.data import digest
+from experiments.object_selection.run import ROOT, sources, status
+from language_regularisation.common.provenance import write_json
+
+DATASET = Path("runs/object-selection-20261024-pair-cover-balanced-k7-v1/dataset")
+CONFIG = Path("configs/object_selection/cycle_consistency_24k.json")
+MODES = ["expected", "correct", "baseline"]
+
+
+def main():
+    ap = argparse.ArgumentParser(__doc__)
+    ap.add_argument("--output", type=Path, required=True)
+    args = ap.parse_args()
+    root = args.output
+    root.mkdir(parents=True, exist_ok=False)
+    (root / "logs").mkdir()
+    extra = [
+        Path(__file__).resolve().relative_to(ROOT.resolve()),
+        CONFIG,
+        Path("scripts/report_selection_cycle_consistency.py"),
+        Path("scripts/evaluate_selection_longer_ood.py"),
+        Path("scripts/analyse_selection_disentanglement.py"),
+    ]
+    hashes = sources() | {str(p): digest(p) for p in extra}
+    datahash = digest(DATASET / "complete.json")
+    for name in hashes:
+        dest = root / "sources" / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, dest)
+    write_json(
+        root / "request.json",
+        {
+            "sources": hashes,
+            "dataset_complete_sha256": datahash,
+            "modes": MODES,
+            "config": json.loads(CONFIG.read_text()),
+            "devices": [0, 1],
+            "authorisation": "User authorised cycle and correct-candidate control; matched task-only baseline",
+            "selection": "Fixed24000 updates, no OOD stopping or reselection",
+            "seed": 0,
+        },
+    )
+    env = dict(os.environ, PYTHONPATH=".", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
+
+    def verify():
+        assert all(digest(ROOT / k) == v for k, v in hashes.items())
+        assert digest(DATASET / "complete.json") == datahash
+
+    def run(label, arguments):
+        verify()
+        with (root / "logs" / f"{label}.log").open("x") as log:
+            process = subprocess.Popen(
+                [sys.executable, *arguments], stdout=log, stderr=subprocess.STDOUT, env=env
+            )
+            write_json(root / f"{label}-process.json", {"pid": process.pid, "args": arguments})
+            code = process.wait()
+        if code:
+            raise RuntimeError(f"{label} exited {code}; retained")
+        verify()
+
+    pending = queue.Queue()
+    for mode in MODES:
+        pending.put(mode)
+
+    def worker(gpu):
+        while True:
+            try:
+                mode = pending.get_nowait()
+            except queue.Empty:
+                return
+            run(
+                mode,
+                [
+                    "-m",
+                    "experiments.object_selection.cycle_experiment",
+                    "--dataset",
+                    str(DATASET),
+                    "--config",
+                    str(CONFIG),
+                    "--mode",
+                    mode,
+                    "--device",
+                    f"cuda:{gpu}",
+                    "--output",
+                    str(root / mode),
+                ],
+            )
+
+    started = time.perf_counter()
+    try:
+        status(root, "training", modes=MODES)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [pool.submit(worker, gpu) for gpu in [0, 1]]
+            for future in futures:
+                future.result()
+        status(root, "resident_ood")
+        run(
+            "resident-ood",
+            [
+                "scripts/evaluate_selection_longer_ood.py",
+                "--dataset",
+                str(DATASET),
+                "--runs",
+                *[str(root / m) for m in MODES],
+                "--labels",
+                *MODES,
+                "--output",
+                str(root / "resident-ood"),
+            ],
+        )
+        status(root, "code_analysis")
+        for mode in MODES:
+            run(
+                f"codes-{mode}",
+                [
+                    "scripts/analyse_selection_disentanglement.py",
+                    "--run",
+                    str(root / mode),
+                    "--dataset",
+                    str(DATASET),
+                    "--output",
+                    str(root / "code-analysis" / mode),
+                    "--device",
+                    "cuda:0",
+                ],
+            )
+        status(root, "auditing")
+        run(
+            "report",
+            [
+                "scripts/report_selection_cycle_consistency.py",
+                "--root",
+                str(root),
+                "--dataset",
+                str(DATASET),
+            ],
+        )
+        verify()
+        status(root, "complete", wall_seconds=time.perf_counter() - started)
+    except BaseException:
+        status(root, "failed_or_interrupted", traceback=traceback.format_exc())
+        raise
+
+
+if __name__ == "__main__":
+    main()

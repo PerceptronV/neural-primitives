@@ -356,7 +356,7 @@ def main():
 
 def plots(output, rows):
     plt = use_headless()
-    fig, axes = plt.subplots(2, 3, figsize=(11, 7))
+    fig, axes = plt.subplots(2, 3, figsize=(12, 7), layout="constrained")
     pair_rows = []
     for ax, row in zip(axes.flat, rows):
         matrix = np.eye(4)

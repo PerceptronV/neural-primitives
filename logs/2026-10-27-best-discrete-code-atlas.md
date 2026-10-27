@@ -51,3 +51,8 @@ Browser verification passed for all64 open cards,63 varying/961 stable main-row 
 ## 27 October 2026 — full-colour main code
 
 Per user correction, main code symbols now use full opacity; grey overlapping variable slots and faded separate observed-code rows remain. Current local HTML: runs/object-selection-20261027-best-discrete-code-atlas-v1/atlas-main-colour-v4/index.html. The change is one CSS opacity rule in scripts/selection_discrete_atlas.html. Browser checks verify full-opacity stable main symbols, faded variants, all64 cards/512 views and exact unchanged data; example visually inspected. Previous exports remain preserved; no inference, training or upload.
+
+
+## 27 October 2026 — stable atlas presentation path
+
+The user requests no further version suffixes for atlas presentation updates. The current page has moved from atlas-main-colour-v4/index.html to runs/object-selection-20261027-best-discrete-code-atlas-v1/atlas-main-colour/index.html. Use and update this stable HTML path directly for future presentation edits; do not create more versioned presentation directories or links. The surrounding scientific run namespace and original evidence remain unchanged. Rename verified by identical HTML SHA256 and retained request hash; no content or scientific changes.

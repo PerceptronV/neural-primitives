@@ -1503,3 +1503,8 @@ Browser checks verified all64 expanded cards,63 variable and961 stable slot cell
 The user clarified the intended layout: put grey overlapping alternatives in the main code position and retain separate complete observed codes below. scripts/selection_discrete_atlas.html now does this. “All observed codes” stays expanded; each faded variant shows its percentage and count out of eight views. Clicking thumbnails changes the image while preserving the merged overview. The current local deliverable is runs/object-selection-20261027-best-discrete-code-atlas-v1/atlas-grey-main-v3/index.html; earlier presentations remain preserved. The combined overview is explicitly labelled as a summary, not an emitted message.
 
 Browser verification passed for all64 open cards,63 varying/961 stable main-row dimensions, every separate variant and percentage/count,512 thumbnail selections without overwriting the overview, identical original payload, desktop/mobile layout and no JavaScript errors. Example screenshot visually checked. Request hashes, check.py and verification.json are retained beside the HTML. No new inference, training or uploads; scientific results unchanged.
+
+
+## 27 October 2026 — full-colour main code
+
+Per user correction, main code symbols now use full opacity; grey overlapping variable slots and faded separate observed-code rows remain. Current local HTML: runs/object-selection-20261027-best-discrete-code-atlas-v1/atlas-main-colour-v4/index.html. The change is one CSS opacity rule in scripts/selection_discrete_atlas.html. Browser checks verify full-opacity stable main symbols, faded variants, all64 cards/512 views and exact unchanged data; example visually inspected. Previous exports remain preserved; no inference, training or upload.

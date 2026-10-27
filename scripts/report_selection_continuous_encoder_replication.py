@@ -3,7 +3,9 @@
 import argparse
 import itertools
 import json
+import os
 import shutil
+import time
 from pathlib import Path
 
 import numpy as np
@@ -13,7 +15,13 @@ from experiments.object_selection.data import digest, load
 from experiments.object_selection.run import ROOT, status
 from language_regularisation.analysis.figures import save_figure, use_headless
 from language_regularisation.common.provenance import seed_for, write_json
-from scripts.analyse_selection_continuous_geometry import centroids, geometry
+from scripts.analyse_selection_continuous_geometry import (
+    FACTORS,
+    centroids,
+    geometry,
+    ridge_fit,
+    ridge_predict,
+)
 from scripts.analyse_selection_continuous_geometry_controls import conditional_size_directions
 from scripts.run_selection_stage2 import checkpoint_steps
 
@@ -62,11 +70,24 @@ def checked_trials(path, targets, prediction_key, accuracy):
 
 def main():
     ap = argparse.ArgumentParser(__doc__)
+    ap.add_argument("--wait-for-queue", action="store_true")
     ap.add_argument("--root", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
     args = ap.parse_args()
     torch.set_num_threads(1)
     root = args.root
+    if args.wait_for_queue:
+        while True:
+            state = read(root / "status.json")
+            if state["stage"] == "complete":
+                break
+            if state["stage"] != "replicating":
+                raise RuntimeError(f"Queue stopped: {state}")
+            os.kill(state["pid"], 0)
+            cmdline = Path(f"/proc/{state['pid']}/cmdline").read_bytes()
+            assert b"run_selection_continuous_encoder_replication.py" in cmdline
+            print(f"Waiting on verified live queue PID {state['pid']}", flush=True)
+            time.sleep(30)
     assert read(root / "status.json")["stage"] == "complete"
     request = read(root / "request.json")
     assert request["encoder_seeds"] == [1, 2, 3, 4, 5]
@@ -78,15 +99,25 @@ def main():
     data = load(dataset, final=True)
     target = {s: np.array([r["target"] for r in data[s].rows]) for s in ["val_id", "test_ood"]}
     rows = [extract(0, read(REFERENCE / "summary.json"), read(REFERENCE_CONTROLS / "summary.json"))]
+    historical = read(
+        "runs/object-selection-20261026-stage2-oracle-continuous-seeds10-v1/summary.json"
+    )
+    reference_scores = {
+        r["consumer_seed"]: r
+        for r in historical["rows"]
+        if r["condition"] == "continuous" and r["updates"] == 8192
+    }
+    assert set(reference_scores) == set(range(2000, 2010))
     rows[0].update(
-        replacement_ood_mean=0.97529296875,
+        replacement_ood_mean=float(np.mean([r["ood_accuracy"] for r in reference_scores.values()])),
         replacement_id_mean=None,
-        decoder_2000_ood=979 / 1024,
-        decoder_2001_ood=1015 / 1024,
+        decoder_2000_ood=reference_scores[2000]["ood_accuracy"],
+        decoder_2001_ood=reference_scores[2001]["ood_accuracy"],
     )
     initial, final, initial_decoders = [], [], []
     evidence = {}
     distances = []
+    costs = {"joint_updates": 0, "decoder_updates": 0, "record_visits": 0, "worker_seconds": 0.0}
     for seed in [0, 1, 2, 3, 4, 5]:
         base = root / f"encoder-{seed}"
         analysis_dir = REFERENCE if seed == 0 else base / "geometry"
@@ -117,6 +148,11 @@ def main():
         assert parent["condition"] == "continuous" and parent["config"]["seed"] == seed
         assert parent["training"]["selected_update"] == parent["config"]["joint_updates"] == 24000
         assert parent["config"]["score_normalisation"] is None
+        cost = parent["training"]["costs"]
+        assert cost["updates"] == 24000 and cost["examples_seen"] == 24000 * 128
+        costs["joint_updates"] += cost["updates"]
+        costs["record_visits"] += cost["examples_seen"]
+        costs["worker_seconds"] += read(base / "joint/status.json")["run_seconds_excluding_imports"]
         init = read(base / "joint/initial-verification.json")
         initial.append(init["producer_hash"])
         final.append(parent["producer_hash"])
@@ -147,6 +183,71 @@ def main():
         assert [len(samples[s]["values"]) for s in samples] == [1344, 448, 64]
         recomputed, _ = geometry(fit["values"], fit["factors"], values, factors)
         assert recomputed == a["geometry"]
+        fitted = ridge_fit(
+            fit["values"],
+            np.column_stack(
+                [
+                    np.eye(4)[fit["factors"]].reshape(len(fit["values"]), 12),
+                    35 + 10 * fit["factors"][:, 1],
+                ]
+            ),
+        )
+        for split, arr in samples.items():
+            predicted = ridge_predict(arr["values"], fitted)[:, :12].reshape(-1, 3, 4).argmax(-1)
+            recorded = np.load(analysis_dir / f"{split}-probe.npz")
+            assert np.array_equal(predicted, recorded["predicted"])
+            for i, factor in enumerate(FACTORS):
+                assert (
+                    float((predicted[:, i] == arr["factors"][:, i]).mean())
+                    == a["fit_only_probes"][split]["accuracy"][factor]
+                )
+        for name, sha in read(analysis_dir / "request.json")["hashes"].items():
+            assert digest(name) == sha
+        assert (
+            digest(analysis_dir / "summary.json")
+            == read(controls_dir / "request.json")["parent_analysis_summary_sha256"]
+        )
+        assert (
+            digest(controls_dir / "analysis_source.py")
+            == read(controls_dir / "request.json")["source_sha256"]
+        )
+        real = checked_trials(
+            analysis_dir / "real-target-control.npz",
+            target["test_ood"],
+            "predicted",
+            a["decoder_edits"]["real_target"]["accuracy"],
+        )
+        prior = np.load(base / "ood/continuous/2000/trials.npz")
+        assert np.array_equal(real["predicted"], prior["identity_predicted"])
+        for factor in ["colour", "size"]:
+            trials = np.load(analysis_dir / f"{factor}-edit-trials.npz")
+            indices = trials["record_index"]
+            assert len(indices) == 2048 and np.array_equal(
+                np.bincount(indices, minlength=1024), np.full(1024, 2)
+            )
+            assert np.array_equal(trials["target"], target["test_ood"][indices])
+            fit_keys = set(centroids(fit["values"], fit["factors"]))
+            assert all(tuple(f) in fit_keys for f in trials["source_factors"])
+            for condition, record in a["decoder_edits"][factor].items():
+                assert (
+                    float((trials[condition + "_predicted"] == trials["target"]).mean())
+                    == record["accuracy"]
+                )
+        ctr = np.load(controls_dir / "control-trials.npz")
+        assert np.array_equal(ctr["target"], target["test_ood"])
+        assert (
+            float((ctr["centroid_predicted"] == ctr["target"]).mean())
+            == controls["decoder_controls"]["real_target_centroid"]["accuracy"]
+        )
+        for condition in ["colour_conditioned_step", "colour_conditioned_transition"]:
+            assert (
+                float(
+                    (
+                        ctr[condition + "_predicted"] == target["test_ood"][ctr["record_index"]]
+                    ).mean()
+                )
+                == controls["decoder_controls"][condition]["accuracy"]
+            )
         shared, _ = conditional_size_directions(centroids(fit["values"], fit["factors"]))
         stored = np.load(controls_dir / "fit-only-conditional-directions.npz")["shared"]
         assert np.array_equal(stored, np.stack(list(shared.values())))
@@ -164,6 +265,9 @@ def main():
             assert acq["producer_gradients_absent"]
             assert acq["costs"]["consumer_updates"] == 8192
             assert acq["costs"]["examples_seen"] == 8192 * 128
+            costs["decoder_updates"] += acq["costs"]["consumer_updates"]
+            costs["record_visits"] += acq["costs"]["examples_seen"]
+            costs["worker_seconds"] += read(out / "status.json")["elapsed_seconds"]
             assert acq["actual_consumer_seed"] == seed_for(
                 "selection-evaluation-consumer", seed, decoder_seed
             )
@@ -204,6 +308,8 @@ def main():
     assert len(set(initial)) == len(set(final)) == 5 and len(set(initial_decoders)) == 10
     reference_hash = read(REFERENCE / "summary.json")["producer_hash"]
     assert reference_hash not in final
+    assert costs["joint_updates"] == 120000 and costs["decoder_updates"] == 81920
+    assert costs["record_visits"] == 25845760
     args.output.mkdir(parents=True, exist_ok=False)
     shutil.copyfile(__file__, args.output / "report_source.py")
     metrics = [k for k in rows[1] if k != "encoder_seed"]
@@ -218,6 +324,7 @@ def main():
         }
     report = {
         "rows": rows,
+        "training_costs": costs,
         "new_seed_summary": aggregate,
         "verification": evidence,
         "distance_correlations": np.corrcoef(distances).tolist(),

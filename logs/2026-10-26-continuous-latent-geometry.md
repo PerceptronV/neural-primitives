@@ -19,3 +19,55 @@ The first frozen analysis completed encoding, fit-only diagnostics and decoder e
 Posthoc diagnostic amendment after v2: raw analysis completed and suggests mixed representations (shared-size cosine 0.3819; colour-transition cosine 0.7662; global latent edits much poorer than real-target control). Before interpreting this as failed compositional geometry, add two frozen controls: decode actual OOD category centroids to test whether averaging views alone causes the edit failure, and estimate colour-conditioned size directions using ID training categories only. Assess a common adjacent step and transition-specific size vectors within each colour, including transfer to OOD shapes. This is an explicitly posthoc follow-up, not a change to v2 metrics or a selected model. Preserve v1/v2 and write `runs/object-selection-20261026-continuous-latent-geometry-controls-v1`. No task weights or test-ID inference.
 
 All eight focused geometry/export/conditional-control tests pass in 1.07 s; primary integrated verification remains 284 tests. Conditional controls retain their own vectors, predictions and provenance.
+
+
+## 27 October 2026 — continuous latent geometry complete
+
+The best recorded learned interface uses the frozen pre-meta 16-value continuous producer (seed 0, 24,000 original joint updates), shared by all ten replacement decoders. Decoder seed 2003 at 8,192 updates scores 1,020/1,024 = 99.6094% OOD; the ten-decoder mean is 97.5293%. These are trained replacement-decoder scores, not the jointly trained decoder's score. The producer checkpoint remains `runs/object-selection-20261025-stage4-continuous-h128-d16-v1/resident-seed0/checkpoint.pt`, SHA256 57db236779571e8681ff6d933bd61ac9863e0481b95850b19db0b23f84a89bb7. No task-model weights changed.
+
+Primary analysis completed in `runs/object-selection-20261026-continuous-latent-geometry-v2`; the failed v1 JSON export remains retained. All eleven NPZ outputs from v1 and v2 are array-for-array identical. The explicitly posthoc centroid/conditional-size controls completed in `runs/object-selection-20261026-continuous-latent-geometry-controls-v1`. All analysis processes exited, no training is active, and prior experiments remain unchanged on main.
+
+The representation has useful but context-dependent structure, not a clean global factor decomposition. On the balanced 64-category evaluation grid, mean cosine alignment with ID-training-derived colour-transition vectors is 0.7662 overall and 0.9180 for pairs touching OOD; all 96 colour-pair cosines are positive. Colour is categorical: these are six separately directed transitions, not an ordinal colour axis. Vector lengths depend strongly on the other factors: the red→blue difference ranges from 20.98 to 253.14 in raw latent units across size/shape contexts. Orientation consistency does not establish a fixed translation.
+
+For equal +10 mm size increments, alignment with one shared ID-derived vector is only 0.3819 overall (0.5021 on OOD-touching pairs). Conditioning the training-derived size direction on colour raises alignment to 0.8387 overall and 0.9437 on OOD-touching pairs. Red/yellow size directions have cosine 0.997175; blue/green 0.997661; red/blue -0.557847, with other cross-group cosines between -0.553 and -0.541. Thus the same increase in physical size follows substantially different directions depending on colour. Stronger conditional alignment is evidence of structured entanglement, not independent global size/colour axes.
+
+Context-bootstrap 95% descriptive intervals (2,000 draws, seed 2601026) are colour overall [0.6561, 0.8625], shared size overall [0.2872, 0.4800], colour-conditioned size overall [0.7856, 0.8886], and colour-conditioned OOD-touching size [0.9240, 0.9614]. Overall size uses 16 colour/shape contexts and 48 adjacent transitions; OOD-touching size uses only four contexts/eight transitions. These intervals describe this finite context set, not uncertainty across independently trained encoders.
+
+Linear probes were fitted only to 1,344 unique train-fit goal images (fixed ridge 1e-3; input means/scales from fit only), then assessed on 448 ID and 64 OOD images. OOD has eight categories × eight views; repeated boards do not inflate the probe sample.
+
+| Factor | ID linear accuracy | OOD linear accuracy |
+| --- | ---: | ---: |
+| Colour | 98.4375% | 96.8750% |
+| Size | 75.2232% | 46.8750% |
+| Shape | 77.2321% | 31.2500% |
+| All three jointly | 57.3661% | 18.7500% |
+
+Scalar-size regression has ID MAE 4.4933 mm and R² 0.7445, versus OOD MAE 8.2787 mm and R² -2.3495. OOD sizes are only 55/65 mm, so its R² denominator is much narrower. These linear-probe failures do not prove loss of factor information or impossibility of nonlinear recovery. High selection accuracy can coexist with poor independent factor readout because the learned nonlinear consumer also sees the candidate objects.
+
+The balanced evaluation category-centroid factorial decomposition attributes 46.6111% of raw latent variance to colour alone, 3.4719% to size alone and 1.0038% to shape alone: 51.0868% total additive main effects. Interactions account for 48.9132% (colour×shape 29.4603%, colour×size 13.0036%, size×shape 0.7073%, three-way 5.7420%). This is an orthogonal descriptive variance partition, not a causal decomposition. The best single raw coordinate has at most 76.7861% colour main-effect variance, 21.4746% size or 12.1611% shape. There is no clean coordinate dedicated to size or shape. A train-ID-fitted additive model predicts held-out ID/OOD centroids with pooled R² 0.5002/0.6484. Within-category image variation is only 0.3446% of total ID variance and 0.4631% of total OOD variance, although the denominator is dominated by between-category colour variation.
+
+Frozen-decoder latent arithmetic corroborates the geometric limitation. Each edit starts from a train-fit ID source-category centroid, adds an ID-fitted factor vector and asks the best frozen decoder to pick the intended OOD target on its original seven-candidate board. Each factor has 2,048 edits (two ID source categories for each of 1,024 boards); these are repeated boards, not 2,048 independent OOD categories. Source colour labels choose the conditional direction only for analysis; this is not a newly trained or improved task model.
+
+| Frozen decoder input | Correct / cases | Target selection |
+| --- | ---: | ---: |
+| Actual OOD target-image code | 1,020 / 1,024 | 99.6094% |
+| Actual OOD target-category centroid, posthoc control | 1,024 / 1,024 | 100% |
+| Unedited source, colour-change cases | 704 / 2,048 | 34.3750% |
+| Global colour-transition edit | 888 / 2,048 | 43.3594% |
+| Unedited source, size-change cases | 408 / 2,048 | 19.9219% |
+| Single global +10 mm size vector, scaled by increment | 760 / 2,048 | 37.1094% |
+| Global transition-specific size vector | 832 / 2,048 | 40.6250% |
+| Colour-conditioned common size step, posthoc | 1,552 / 2,048 | 75.7813% |
+| Colour-conditioned size transition, posthoc | 1,560 / 2,048 | 76.1719% |
+
+The perfect true-centroid control rules out view averaging alone as the explanation for poor global edits on these boards. Colour-conditioned edits improve materially but remain below real-goal performance, consistent with additional shape/magnitude/context dependence. The controls use labels to define interventions, not to optimise task-model weights. They do not establish that every conditional vector edit stays on the learned manifold or causally explain all selection errors.
+
+Verification and provenance: primary integrated suite passed 284 tests in 48.21 s before analysis. Seven focused tests passed after the serialization fix, and all eight focused geometry/export/conditional tests passed in 1.07 s after the posthoc addition. Ruff and whitespace checks passed. No claim is made of a newly run 286-test integrated suite. Synthetic checks cover additive and rotated additive geometry, interactions, ID-only direction estimation, strict JSON export, colour-dependent size rotation and sealed test-ID rejection. Historical model/data definitions match exactly; the only allowed historical difference is optional checkpoint retention in continue_training.py, which the analysis does not execute. All current bound sources, frozen checkpoints and corpus hashes remain unchanged.
+
+Independent audit `v2/audit_and_plot.py` and `verification.json` verify all declared unique goal images, exact metadata labels, disjoint train/ID/OOD image IDs, no test-ID inference, complete real/edited predictions and targets, two source edits per OOD board, finite edited codes, source categories restricted to train-fit, the factorial variance partition and exited processes. The real-target control independently reproduces the best decoder's 1,020 successes. Every v1 NPZ is identical to v2, so correcting the export did not select or replace scientific outcomes. No failed/censored case was removed.
+
+Primary completed analysis reports 9.74 s excluding final figure generation. The initial failed-export attempt repeated the same inference once. Across both raw attempts and the posthoc controls, there were 3,712 unique-goal encoder forwards counted with repetition and 27,648 candidate-board decoder evaluations; no task optimiser updates. These are diagnostic costs, separate from inherited producer/decoder training; no FLOP estimate was made.
+
+Evidence: v2 `summary.json`, `request.json`, `verification.json`, `analysis_source.py`, `audit_and_plot.py`, unique-image latent/probe arrays, fit-only weights/directions and complete real/edit trial arrays; control namespace contains its separate amendment-bound source, summary, vectors and trial arrays. `latent-directions`, `coordinate-factor-variance` and `size-colour-controls` each have plain/titled PDFs, CSV and PNG via analysis.figures.save_figure. All previews were visually checked and artifacts remain local; no uploads. Results use one encoder and an OOD-selected best decoder on an already exposed corpus. Rendered views across classes are not nuisance-matched counterfactuals; raw Euclidean geometry is not invariant to arbitrary affine latent reparameterisations. Further normalisation, nonlinear factor probes, matched counterfactual rendering or training interventions remain untried and were not launched.
+
+Final record/audit crossed midnight UTC on 27 October; the analysis and output namespaces began on 26 October and retain their original dates. Final lint and whitespace checks pass.

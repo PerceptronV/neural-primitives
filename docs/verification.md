@@ -572,3 +572,8 @@ All287 integrated tests passed in48.92s;12 focused disentanglement/geometry test
 ## 27 October 2026 — cycle objective prelaunch verification
 
 Five objective tests pass (1.70s): analytic/autograd-checked expected-selection gradients, detached goal targets, slot averaging, correct-candidate gradient isolation, real model producer/consumer paths and invalid configuration rejection. All292 integrated tests pass48.39s. Both eight-update CUDA smokes complete with finite auxiliary/task gradients and identical initial model hashes; their low accuracy is retained, not a competence result. The optional training loss callback leaves the default task-only expression intact. Full outcomes pending; see logs/2026-10-27-cycle-consistency.md.
+
+
+## 27 October 2026 — cycle comparison completed and audited
+
+All three24k endpoints, complete ID/OOD trials and frozen code analyses completed. Expected/correct auxiliary models collapse to one message; results and failures retained. Baseline99.9828% ID/74.21875% OOD does not reproduce historical92.58% despite matching initial weights, sampler states and recipe; cause unestablished. Full report verifies Adam ages, recoveries/checkpoints, ordered outcomes, sources and finite gradients. completion-audit.json independently checks all candidate/goal messages and original predictions, collapse, unchanged historical checkpoint and exited processes. baseline-reproducibility-audit.json verifies full sampler state against all current conditions and historical run. All292 tests passed48.39s prelaunch; no bound code changed afterwards. Figure visually inspected. Queue18.86minutes; no further training queued. Full evidence/uncertainty and costs in logs/2026-10-27-cycle-consistency.md.

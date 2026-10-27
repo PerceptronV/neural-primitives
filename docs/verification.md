@@ -582,3 +582,8 @@ All three24k endpoints, complete ID/OOD trials and frozen code analyses complete
 ## 27 October 2026 — warm-cycle prelaunch verification
 
 All295 integrated tests pass47.05s;8 focused cycle/warm tests pass2.53s. New tests cover ramp boundaries, RMS/capped calibration and invalid inputs, parent model/recovery mismatch, Adam age and architecture guards. Training-only calibration selects lambda0.00031585894971274434. Both inherited eight-update CUDA smokes retain100% ID, Adam24008 and identical sampler state; unchanged parent OOD arrays reproduce exactly948/1,024. No production continuation result yet. Evidence: runs/object-selection-20261027-warm-cycle-preflight and logs/2026-10-27-warm-cycle.md.
+
+
+## 27 October 2026 — pretrained cycle completion verification
+
+All three6k continuations completed, with no collapse. ID all5,823/5,824; OOD baseline926, expected931, correct927 of1,024; parent948 remains better. Full source/corpus/checkpoint/recovery and ordered prediction/code audits pass. Independent completion audit replays parent sampler for6k updates, verifies every final sampler state and Adam age30k, every diagnostic ramp weight, unchanged parent checkpoint, complete controls and exited processes. All295 tests passed47.05s prelaunch; no bound source changed while queue ran. Parent OOD was exactly reproduced before launch. Figures via save_figure inspected. Evidence: runs/object-selection-20261027-warm-cycle/completion-audit.json and comparison/verification.json; full uncertainty/limits in logs/2026-10-27-warm-cycle.md. No further runs queued.

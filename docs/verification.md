@@ -577,3 +577,8 @@ Five objective tests pass (1.70s): analytic/autograd-checked expected-selection 
 ## 27 October 2026 — cycle comparison completed and audited
 
 All three24k endpoints, complete ID/OOD trials and frozen code analyses completed. Expected/correct auxiliary models collapse to one message; results and failures retained. Baseline99.9828% ID/74.21875% OOD does not reproduce historical92.58% despite matching initial weights, sampler states and recipe; cause unestablished. Full report verifies Adam ages, recoveries/checkpoints, ordered outcomes, sources and finite gradients. completion-audit.json independently checks all candidate/goal messages and original predictions, collapse, unchanged historical checkpoint and exited processes. baseline-reproducibility-audit.json verifies full sampler state against all current conditions and historical run. All292 tests passed48.39s prelaunch; no bound code changed afterwards. Figure visually inspected. Queue18.86minutes; no further training queued. Full evidence/uncertainty and costs in logs/2026-10-27-cycle-consistency.md.
+
+
+## 27 October 2026 — warm-cycle prelaunch verification
+
+All295 integrated tests pass47.05s;8 focused cycle/warm tests pass2.53s. New tests cover ramp boundaries, RMS/capped calibration and invalid inputs, parent model/recovery mismatch, Adam age and architecture guards. Training-only calibration selects lambda0.00031585894971274434. Both inherited eight-update CUDA smokes retain100% ID, Adam24008 and identical sampler state; unchanged parent OOD arrays reproduce exactly948/1,024. No production continuation result yet. Evidence: runs/object-selection-20261027-warm-cycle-preflight and logs/2026-10-27-warm-cycle.md.

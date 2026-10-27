@@ -29,6 +29,10 @@ def main():
     out = root / "comparison"
     out.mkdir(exist_ok=False)
     request = read(root / "request.json")
+    config = request["config"]
+    total_updates = config["joint_updates"]
+    additional_updates = config.get("additional_updates", total_updates)
+    inherited_updates = total_updates - additional_updates
     assert all(digest(ROOT / k) == v for k, v in request["sources"].items())
     assert digest(args.dataset / "complete.json") == request["dataset_complete_sha256"]
     data = load(args.dataset, final=True)
@@ -51,14 +55,11 @@ def main():
         )
         ck = torch.load(parent / "checkpoint.pt", map_location="cpu", weights_only=False)
         rec = torch.load(parent / "recovery.pt", map_location="cpu", weights_only=False)
-        assert (
-            ck["training"]["selected_update"]
-            == rec["total_update"]
-            == rec["additional_update"]
-            == 24000
-        )
-        assert all(int(s["step"]) == 24000 for s in rec["optimiser"]["state"].values())
-        assert abs(rec["optimiser"]["param_groups"][0]["lr"] - 1e-4) < 1e-12
+        assert ck["training"]["selected_update"] == rec["total_update"] == total_updates
+        assert rec["additional_update"] == additional_updates
+        assert all(int(s["step"]) == total_updates for s in rec["optimiser"]["state"].values())
+        final_lr = config["learning_rate"] * config["lr_schedule"]["final_ratio"]
+        assert abs(rec["optimiser"]["param_groups"][0]["lr"] - final_lr) < 1e-12
         for part in ["producer", "consumer"]:
             assert all(
                 torch.equal(v, rec[part][k]) and torch.isfinite(v).all()
@@ -75,7 +76,9 @@ def main():
         summary = read(root / "code-analysis" / mode / "summary.json")
         training = read(parent / "training.json")
         usage = read(parent / "training-code-usage.json")
-        assert [r["total_update"] for r in usage] == list(range(0, 24001, 500))
+        assert [r["total_update"] for r in usage] == list(
+            range(inherited_updates, total_updates + 1, config["diagnostic_interval"])
+        )
         assert all(r["gradient_diagnostic"]["all_gradients_finite"] for r in usage)
         result = {
             "checkpoint_sha256": digest(parent / "checkpoint.pt"),
@@ -167,11 +170,23 @@ def main():
             "runs/object-selection-20261026-joint-grid-missing-v1/slots16_alphabet8/initial-verification.json"
         )
     )
-    assert (
-        historical["producer_hash"],
-        historical["consumer_hash"],
-        historical["order_seed"],
-    ) == initials[0][:3]
+    if inherited_updates:
+        parent = torch.load(
+            config["predecessor_checkpoint"], map_location="cpu", weights_only=False
+        )
+        assert digest(config["predecessor_checkpoint"]) == config["predecessor_sha256"]
+        assert (parent["producer_hash"], parent["consumer_hash"]) == initials[0][:2]
+        assert all(
+            read(root / mode / "initial-verification.json")["inherited_adam_age"]
+            == inherited_updates
+            for mode in MODES
+        )
+    else:
+        assert (
+            historical["producer_hash"],
+            historical["consumer_hash"],
+            historical["order_seed"],
+        ) == initials[0][:3]
     tasks = np.array(data["test_ood"].task_ids)
     names = sorted(set(tasks))
     rng = np.random.default_rng(231027)
@@ -196,7 +211,12 @@ def main():
         "historical_16x8_ood_accuracy": 948 / 1024,
         "same_initial_models_and_sampler": True,
         "test_id_evaluated": False,
-        "selection": "All fixed24000 endpoints; exposed OOD development comparison",
+        "selection": config["selection"],
+        "inherited_updates_per_branch": inherited_updates,
+        "additional_updates_per_branch": additional_updates,
+        "inherited_training_costs_shared_parent": parent["training"]["costs"]
+        if inherited_updates
+        else None,
         "weights_updated_during_report": False,
     }
     write_json(out / "summary.json", output)
@@ -236,7 +256,7 @@ def main():
     save_figure(
         fig,
         out / "comparison.pdf",
-        title="Cycle consistency: seed0, fixed24000 updates",
+        title=f"Cycle consistency: seed0, {additional_updates} new updates, {total_updates} total",
         data=rows,
         close=False,
     )

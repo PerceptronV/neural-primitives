@@ -24,13 +24,18 @@ MODES = ["expected", "correct", "baseline"]
 def main():
     ap = argparse.ArgumentParser(__doc__)
     ap.add_argument("--output", type=Path, required=True)
+    ap.add_argument("--config", type=Path, default=CONFIG)
+    ap.add_argument("--warm-start", action="store_true")
     args = ap.parse_args()
+    config = args.config
+    declared = json.loads(config.read_text())
+    assert bool(declared.get("predecessor_checkpoint")) == args.warm_start
     root = args.output
     root.mkdir(parents=True, exist_ok=False)
     (root / "logs").mkdir()
     extra = [
         Path(__file__).resolve().relative_to(ROOT.resolve()),
-        CONFIG,
+        config,
         Path("scripts/report_selection_cycle_consistency.py"),
         Path("scripts/evaluate_selection_longer_ood.py"),
         Path("scripts/analyse_selection_disentanglement.py"),
@@ -47,10 +52,11 @@ def main():
             "sources": hashes,
             "dataset_complete_sha256": datahash,
             "modes": MODES,
-            "config": json.loads(CONFIG.read_text()),
+            "config": declared,
             "devices": [0, 1],
             "authorisation": "User authorised cycle and correct-candidate control; matched task-only baseline",
-            "selection": "Fixed24000 updates, no OOD stopping or reselection",
+            "selection": declared["selection"],
+            "warm_start": args.warm_start,
             "seed": 0,
         },
     )
@@ -86,11 +92,13 @@ def main():
                 mode,
                 [
                     "-m",
-                    "experiments.object_selection.cycle_experiment",
+                    "experiments.object_selection.warm_cycle"
+                    if args.warm_start
+                    else "experiments.object_selection.cycle_experiment",
                     "--dataset",
                     str(DATASET),
                     "--config",
-                    str(CONFIG),
+                    str(config),
                     "--mode",
                     mode,
                     "--device",

@@ -30,6 +30,7 @@ def main():
     out.mkdir(exist_ok=False)
     request = read(root / "request.json")
     config = request["config"]
+    modes = [m for m in MODES if m in request["modes"]]
     total_updates = config["joint_updates"]
     additional_updates = config.get("additional_updates", total_updates)
     inherited_updates = total_updates - additional_updates
@@ -41,7 +42,7 @@ def main():
     initials = []
     ood_trials = {}
     totals = {"updates": 0, "record_visits": 0, "training_seconds": 0.0, "supported_flops": 0}
-    for mode in MODES:
+    for mode in modes:
         parent = root / mode
         assert read(parent / "status.json")["stage"] == "complete"
         initial = read(parent / "initial-verification.json")
@@ -179,7 +180,7 @@ def main():
         assert all(
             read(root / mode / "initial-verification.json")["inherited_adam_age"]
             == inherited_updates
-            for mode in MODES
+            for mode in modes
         )
     else:
         assert (
@@ -192,7 +193,7 @@ def main():
     rng = np.random.default_rng(231027)
     draws = rng.integers(len(names), size=(5000, len(names)))
     differences = {}
-    for mode in ["expected", "correct"]:
+    for mode in [m for m in modes if m != "baseline"]:
         delta = ood_trials[mode] - ood_trials["baseline"]
         groups = np.array([delta[tasks == t].mean() for t in names])
         samples = groups[draws].mean(1)
@@ -222,10 +223,11 @@ def main():
     write_json(out / "summary.json", output)
     plt = use_headless()
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
-    x = np.arange(3)
-    labels = ["Task only", "Expected cycle", "Correct-target cycle"]
+    x = np.arange(len(modes))
+    labels = [{"baseline": "Task only", "expected": "Expected cycle",
+               "correct": "Correct-target cycle"}[m] for m in modes]
     rows = []
-    for i, mode in enumerate(MODES):
+    for i, mode in enumerate(modes):
         r = summaries[mode]
         rows.append(
             {

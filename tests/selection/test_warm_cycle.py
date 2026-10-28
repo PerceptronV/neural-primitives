@@ -71,3 +71,36 @@ def test_inherited_state_rejects_weights_age_and_architecture_changes():
         verify_parent_states(saved, bad, cfg)
     with pytest.raises(ValueError):
         verify_parent_states(saved, rec, {**cfg, "alphabet": 4})
+
+
+def test_mean_loss_calibration_is_ratio_of_means_without_cap():
+    from experiments.object_selection.warm_cycle import loss_calibrated_weight
+
+    assert loss_calibrated_weight([1, 3], [2, 6], 0.5) == 0.25
+    assert loss_calibrated_weight([100, 100], [1, 1], 0.5) == 50
+    for task, cycle, ratio in [([], [], 0.5), ([0], [1], 0.5),
+                               ([1], [0], 0.5), ([1], [1, 2], 0.5),
+                               ([float("nan")], [1], 0.5), ([1], [1], 0)]:
+        with pytest.raises(ValueError):
+            loss_calibrated_weight(task, cycle, ratio)
+
+
+def test_positive_ramp_never_clips_loss_and_preserves_gradients():
+    from experiments.object_selection.warm_cycle import RampedCycleObjective
+
+    objective = RampedCycleObjective("expected", 0.1, 3, initial_fraction=0.01)
+    task = torch.tensor(0.001, requires_grad=True)
+    cycle = torch.tensor(2.0, requires_grad=True)
+    objective.components = lambda *args: (task, cycle)
+    for expected in [0.001, 0.0505, 0.1, 0.1]:
+        loss = objective(None, None, None, None)
+        assert objective.weight == pytest.approx(expected)
+        assert float(loss.detach()) == pytest.approx(0.001 + 2 * expected)
+        gt, gc = torch.autograd.grad(loss, [task, cycle])
+        assert float(gt) == 1
+        assert float(gc) == pytest.approx(expected)
+    assert objective.history[-1]["weighted_cycle_to_task_ratio"] > 0.5
+    assert len(objective.history) == 4
+    for fraction in [-1, 1.1, float("nan")]:
+        with pytest.raises(ValueError):
+            RampedCycleObjective("expected", 0.1, 3, fraction)

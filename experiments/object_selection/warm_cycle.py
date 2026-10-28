@@ -49,18 +49,46 @@ def calibrated_weight(task_norms, auxiliary_norms, cap, ratio):
     return min(cap, ratio * task / aux)
 
 
+def loss_calibrated_weight(task_losses, cycle_losses, ratio):
+    """Fixed coefficient from mean losses; no clipping or online adaptation."""
+    if not task_losses or len(task_losses) != len(cycle_losses):
+        raise ValueError("Matched nonempty loss batches required")
+    if any(not math.isfinite(x) or x < 0 for x in [*task_losses, *cycle_losses]):
+        raise ValueError("Finite nonnegative losses required")
+    if not math.isfinite(ratio) or ratio <= 0:
+        raise ValueError("Positive finite loss ratio required")
+    task, cycle = sum(task_losses), sum(cycle_losses)
+    if task <= 0 or cycle <= 0:
+        raise ValueError("Positive mean losses required")
+    return ratio * task / cycle
+
+
 class RampedCycleObjective(CycleObjective):
-    def __init__(self, mode, maximum, ramp_updates):
+    def __init__(self, mode, maximum, ramp_updates, initial_fraction=0.0):
+        if not math.isfinite(initial_fraction) or not 0 <= initial_fraction <= 1:
+            raise ValueError("Initial fraction must be in [0, 1]")
+        self.initial_fraction = initial_fraction
+        self.history = []
         ramp_weight(1, maximum, ramp_updates)
         super().__init__(mode, maximum)
         self.maximum, self.ramp_updates, self.completed = maximum, ramp_updates, 0
-        self.weight = 0.0
+        self.weight = maximum * initial_fraction
 
     def __call__(self, p, program, prediction, batch):
         self.completed += 1
-        self.weight = ramp_weight(self.completed, self.maximum, self.ramp_updates)
+        self.weight = self.maximum * self.initial_fraction + ramp_weight(
+            self.completed, self.maximum, self.ramp_updates
+        ) * (1 - self.initial_fraction)
         loss = super().__call__(p, program, prediction, batch)
-        self.last.update(cycle_weight=self.weight, additional_update=self.completed)
+        self.last.update(
+            cycle_weight=self.weight,
+            additional_update=self.completed,
+            weighted_cycle_to_task_ratio=(
+                self.last["weighted_cycle_loss"] / self.last["task_loss"]
+                if self.last["task_loss"] > 0 else None
+            ),
+        )
+        self.history.append(dict(self.last))
         return loss
 
 
@@ -212,12 +240,19 @@ def main():
                         "encoder_gradient_l2": norms[-1],
                     }
                 rows.append(row)
-            maximum = calibrated_weight(
-                task_norms,
-                list(aux_norms.values()),
-                cfg["cycle_weight_cap"],
-                cfg["cycle_gradient_ratio_cap"],
-            )
+            if cfg.get("cycle_calibration_method") == "mean_loss_ratio":
+                maximum = loss_calibrated_weight(
+                    [row["task_loss"] for row in rows],
+                    [row["expected"]["cycle_loss"] for row in rows],
+                    cfg["cycle_target_loss_ratio"],
+                )
+            else:
+                maximum = calibrated_weight(
+                    task_norms,
+                    list(aux_norms.values()),
+                    cfg["cycle_weight_cap"],
+                    cfg["cycle_gradient_ratio_cap"],
+                )
             assert (
                 module_hash(p) == saved["producer_hash"]
                 and module_hash(c) == saved["consumer_hash"]
@@ -252,7 +287,10 @@ def main():
         objective = (
             None
             if args.mode == "baseline"
-            else RampedCycleObjective(args.mode, cfg["cycle_weight"], cfg["cycle_ramp_updates"])
+            else RampedCycleObjective(
+                args.mode, cfg["cycle_weight"], cfg["cycle_ramp_updates"],
+                cfg.get("cycle_initial_fraction", 0.0),
+            )
         )
         initial = {
             "producer_hash": module_hash(p),
@@ -297,6 +335,7 @@ def main():
         )
         if objective is not None:
             assert objective.completed == cfg["additional_updates"]
+            write_json(args.output / "cycle-batch-history.json", objective.history)
         status(args.output, "end_only_validation")
         report = validate(p, c, data["val_id"], args.output, args.device)
         report.update(

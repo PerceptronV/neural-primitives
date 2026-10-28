@@ -30,6 +30,8 @@ def main():
     config = args.config
     declared = json.loads(config.read_text())
     assert bool(declared.get("predecessor_checkpoint")) == args.warm_start
+    modes = declared.get("cycle_modes", MODES)
+    assert modes and len(set(modes)) == len(modes) and set(modes) <= set(MODES)
     root = args.output
     root.mkdir(parents=True, exist_ok=False)
     (root / "logs").mkdir()
@@ -51,10 +53,10 @@ def main():
         {
             "sources": hashes,
             "dataset_complete_sha256": datahash,
-            "modes": MODES,
+            "modes": modes,
             "config": declared,
             "devices": [0, 1],
-            "authorisation": "User authorised cycle and correct-candidate control; matched task-only baseline",
+            "authorisation": "User authorised cycle comparison with matched task-only baseline; modes explicitly declared",
             "selection": declared["selection"],
             "warm_start": args.warm_start,
             "seed": 0,
@@ -79,7 +81,7 @@ def main():
         verify()
 
     pending = queue.Queue()
-    for mode in MODES:
+    for mode in modes:
         pending.put(mode)
 
     def worker(gpu):
@@ -110,7 +112,7 @@ def main():
 
     started = time.perf_counter()
     try:
-        status(root, "training", modes=MODES)
+        status(root, "training", modes=modes)
         with ThreadPoolExecutor(max_workers=2) as pool:
             futures = [pool.submit(worker, gpu) for gpu in [0, 1]]
             for future in futures:
@@ -123,15 +125,15 @@ def main():
                 "--dataset",
                 str(DATASET),
                 "--runs",
-                *[str(root / m) for m in MODES],
+                *[str(root / m) for m in modes],
                 "--labels",
-                *MODES,
+                *modes,
                 "--output",
                 str(root / "resident-ood"),
             ],
         )
         status(root, "code_analysis")
-        for mode in MODES:
+        for mode in modes:
             run(
                 f"codes-{mode}",
                 [

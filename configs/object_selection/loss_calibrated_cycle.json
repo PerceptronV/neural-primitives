@@ -1,0 +1,56 @@
+{
+  "alphabet": 8,
+  "batch_size": 128,
+  "code_gap_gate": 0.1,
+  "comparison": "Matched original16x8 warm start: task-only versus positive full-horizon cycle ramp",
+  "competence_gate": 0.8,
+  "condition": "learned",
+  "condition_label": "loss_calibrated_cycle",
+  "conditions": [
+    "learned"
+  ],
+  "diagnostic_interval": 500,
+  "diagnostic_records": 128,
+  "diagnostic_seed": 231031,
+  "estimator": "softmax",
+  "estimators": [
+    "softmax"
+  ],
+  "experiment": "object-selection-loss-calibrated-cycle",
+  "generator_seeds": [
+    0
+  ],
+  "initialisation": "Load exact parent24000 producer/consumer and Adam/sampler/RNG recovery; all modes share starting state",
+  "joint_updates": 30000,
+  "learning_rate": 0.0001,
+  "lr_schedule": {
+    "name": "warmup_cosine",
+    "warmup_updates": 300,
+    "final_ratio": 0.1
+  },
+  "objective": "Selection CE plus expected mean-token cycle CE, fixed mean-loss-calibrated coefficient ramp; no clipping or online adjustment",
+  "optimiser": "Adam; global gradient clip 1; linear warmup then cosine decay",
+  "save_interval": 1000,
+  "score_normalisation": "slot_layernorm",
+  "score_scale": 1.0,
+  "seed": 0,
+  "selection": "Fixed30000 total update (6000 new); full ID and exposed OOD after endpoint; no reselection",
+  "slots": 16,
+  "cycle_target": "Detached goal hard one-hot symbols; shared encoder candidate scores after slot LayerNorm, temperature1",
+  "cycle_reduction": "Mean across slots and batch; expected averages candidates by differentiable decoder softmax, correct uses known target only",
+  "additional_updates": 6000,
+  "inherited_updates": 24000,
+  "cycle_calibration_batches": 16,
+  "cycle_calibration_seed": 231028,
+  "cycle_ramp_updates": 6000,
+  "predecessor_checkpoint": "runs/object-selection-20261026-joint-grid-missing-v1/slots16_alphabet8/checkpoint.pt",
+  "predecessor_recovery": "runs/object-selection-20261026-joint-grid-missing-v1/slots16_alphabet8/recovery.pt",
+  "predecessor_sha256": "e233f9b5cfe5058e48976beffb3545f8d60bf7fb8b6dcd10ecb4bdf0ed68af9d",
+  "cycle_modes": [
+    "expected",
+    "baseline"
+  ],
+  "cycle_calibration_method": "mean_loss_ratio",
+  "cycle_target_loss_ratio": 0.5,
+  "cycle_initial_fraction": 0.01
+}

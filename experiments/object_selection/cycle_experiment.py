@@ -187,6 +187,20 @@ def main():
                 cfg["cycle_ramp_updates"],
                 cfg["cycle_initial_fraction"],
             )
+        if objective is not None and cfg.get("cycle_gradient_clip_ratio") is not None:
+            from .cycle_gradient_clip import GradientClippedCycleObjective
+
+            if cfg.get("cycle_schedule") != "linear_ramp":
+                raise ValueError("Separate cycle-gradient clipping requires the declared ramp")
+            objective = GradientClippedCycleObjective(
+                args.mode,
+                cfg["cycle_weight"],
+                cfg["cycle_ramp_updates"],
+                cfg["cycle_initial_fraction"],
+                p,
+                c,
+                cfg["cycle_gradient_clip_ratio"],
+            )
         audit = auxiliary_probe(p, c, batch, objective)
         initial = {
             "initialisation": "random encoder and decoder from scratch",

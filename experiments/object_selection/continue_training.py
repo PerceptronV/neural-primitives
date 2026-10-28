@@ -226,7 +226,10 @@ def train_more(
             )
             if not torch.isfinite(loss):
                 raise FloatingPointError("Non-finite continuation loss")
-            loss.backward()
+            if loss_function is not None and callable(getattr(loss_function, "backward", None)):
+                loss_function.backward(loss)
+            else:
+                loss.backward()
             torch.nn.utils.clip_grad_norm_(parameters, 1)
             optimiser.step()
             if step % settings["diagnostic_interval"] == 0:

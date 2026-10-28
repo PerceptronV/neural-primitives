@@ -7,16 +7,25 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from experiments.object_selection.cycle_experiment import fresh_models
 from experiments.object_selection.data import digest, load
 from experiments.object_selection.run import ROOT, producer
 from language_regularisation.analysis.figures import save_figure, use_headless
-from language_regularisation.common.provenance import module_hash, write_json
+from language_regularisation.common.provenance import module_hash, seed_for, write_json
 
 MODES = ["baseline", "expected", "correct"]
 
 
 def read(p):
     return json.loads(Path(p).read_text())
+
+
+def verify_fresh_initials(config, initial_identity):
+    """Reconstruct this run's declared architecture rather than a historical shape."""
+    p, c = fresh_models(config, "cpu")
+    expected = (module_hash(p), module_hash(c), seed_for("task-order", config["seed"]))
+    if initial_identity != expected:
+        raise ValueError("Initial model hashes or sampler seed differ from the declared fresh recipe")
 
 
 def main():
@@ -167,11 +176,6 @@ def main():
         totals["supported_flops"] += cost["flops"]
         summaries[mode] = result
     assert all(x == initials[0] for x in initials)
-    historical = read(
-        Path(
-            "runs/object-selection-20261026-joint-grid-missing-v1/slots16_alphabet8/initial-verification.json"
-        )
-    )
     if inherited_updates:
         parent = torch.load(
             config["predecessor_checkpoint"], map_location="cpu", weights_only=False
@@ -184,11 +188,7 @@ def main():
             for mode in modes
         )
     else:
-        assert (
-            historical["producer_hash"],
-            historical["consumer_hash"],
-            historical["order_seed"],
-        ) == initials[0][:3]
+        verify_fresh_initials(config, initials[0][:3])
     tasks = np.array(data["test_ood"].task_ids)
     names = sorted(set(tasks))
     rng = np.random.default_rng(231027)

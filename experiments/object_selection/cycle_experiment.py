@@ -187,7 +187,16 @@ def main():
                 cfg["cycle_ramp_updates"],
                 cfg["cycle_initial_fraction"],
             )
-        if objective is not None and cfg.get("cycle_gradient_clip_ratio") is not None:
+        if objective is not None and cfg.get("cycle_objective") == "contrastive":
+            from .contrastive_cycle import ContrastiveCycleObjective
+
+            if cfg.get("cycle_schedule") != "constant":
+                raise ValueError("Contrastive experiment requires constant coefficients")
+            objective = ContrastiveCycleObjective(
+                cfg["cycle_weight"], cfg["contrastive_temperature"], p, c,
+                cfg["cycle_gradient_clip_ratio"],
+            )
+        elif objective is not None and cfg.get("cycle_gradient_clip_ratio") is not None:
             from .cycle_gradient_clip import GradientClippedCycleObjective
 
             if cfg.get("cycle_schedule") != "linear_ramp":
@@ -243,7 +252,7 @@ def main():
             recovery=None,
             loss_function=objective,
         )
-        if objective is not None and cfg.get("cycle_schedule") == "linear_ramp":
+        if objective is not None and hasattr(objective, "history"):
             assert objective.completed == cfg["joint_updates"]
             write_json(args.output / "cycle-batch-history.json", objective.history)
         status(args.output, "end_only_validation")

@@ -15,3 +15,23 @@ Preflight passed: five focused tests in 3.92 seconds and all 310 integrated test
 
 
 Production launched 28 October 2026 at 18:11:40 UTC from source commit `678ba15`. Supervisor PID 2952951; full-way cycle/contrastive CUDA 0 worker 2953113 and task-only CUDA 1 worker 2953111. Both initial-verification files show identical fresh 3×4 hashes, inherited updates zero and Adam age zero. GPU allocation and finite optimiser progress are verified: 500/24,000 auxiliary and 1000/24,000 baseline at this check. These are training updates, not endpoint results. Launch provenance is `runs/object-selection-20261028-fresh-contrastive-cycle3x4-launch.json`. Both auxiliary coefficients are declared constant 0.1 from update one; full ID/OOD, no-code, code analysis and report remain queued. No broader grid or stopped-run restart. Revalidate live worker identities before acting, and do not edit bound source while the queue runs.
+
+
+## 28 October 2026 — full-way 3×4 completed
+
+Both fresh seed-0 branches in `runs/object-selection-20261028-fresh-contrastive-cycle3x4` completed 24,000 updates, full joint-decoder ID/OOD evaluation and code analysis. This supersedes prior live status. Supervisor 2952951 and workers 2953113/2953111 exited; no new run is launched.
+
+| Joint-decoder endpoint | ID correct / 5,824 | OOD correct / 1,024 |
+| --- | --- | --- |
+| Matched 3×4 task-only | 5,604 (96.2225%) | 369 (36.0352%) |
+| 3×4 full-way cycle + contrastive | 4,642 (79.7047%) | 609 (59.4727%) |
+
+The auxiliary branch gains 240 OOD boards (+23.4375 percentage points) but loses 962 ID boards (−16.5179 points), failing the declared 80% ID competence threshold. The paired 5,000-resample bootstrap interval over eight observed OOD categories is [−9.375, +52.9297] points; it includes zero and is not training-seed uncertainty. Treat this as a single-seed exploratory trade-off, not a confirmed generalisation improvement. Prior 16×8 baselines are not this run's matched control.
+
+The nominal 64-code capacity is not utilised: only 20 observed codes across 512 goal views of all 64 categories with auxiliaries, versus baseline 51. The 56 ID categories use 20 versus 50 codes, with descriptive code-only category-recovery ceilings 35.2679% versus 77.2321%; these are not candidate-board accuracy ceilings. Full goal/correct-candidate agreement improves to 93.4753% ID and 86.3281% OOD (baseline 81.7651%/67.7734%), but any distractor/goal full-code collision is 35.1820% ID and 36.3281% OOD (baseline 4.2067%/21.4844%). The model again trades discrimination for consistency; the negative term does not ensure distinct hard argmax codes. Across all64, code-only recovery ceilings are 30.8594% auxiliary versus 70.3125% baseline. Both OOD and ID results retain every declared board.
+
+Independent completion audit verifies the reconstructed fresh 3×4 initial hashes, zero inherited cost, all 24,000 sampler steps and Adam age per branch, finite checkpoint/recovery equality, both coefficients 0.1 from update one and all 48,000 module/batch gradient bounds. Encoder auxiliary clipping applied on 3,593 updates (14.9708%); decoder on none. Automated source/corpus/full-array and finite-gradient checks pass. Comparison SHA256 `5d971eb9c00a2ffbd90c7979e50e62425bcede4ac3fdcee9e5ae2cad916cc4da`; audit script SHA256 `c21a970eabeeb9070f5010579ad75afa06fda98f6ae36113e037b670455edabd`. Evidence is the run's `completion-verification.json`, `comparison/summary.json`, and `expected/cycle-batch-history.json`.
+
+Queue duration 921.77 seconds (15.36 minutes), including evaluation/report; task-only training/diagnostics/recovery 460.45 seconds, auxiliary 857.88 seconds. Production cost: 48,000 new updates, 6,144,000 record visits and 1,366,317,965,377,536 supported-operator FLOPs, zero inherited updates. Sixteen smoke updates remain separately counted. Existing save_figure exports (two PDFs/CSV) retained and PNG inspected. Prelaunch 310 tests remain applicable; no scientific source changed in this completion audit. Numerical trajectory variability remains an acknowledged limitation.
+
+Untried next diagnostic: inspect how much the contrastive ranking exploits soft-score differences among objects with identical hard codes, and separate the negative term from positive confidence sharpening. Neither diagnostic nor another training run is launched. Keep all older failures, stopped queues and the original local atlas unchanged; no final test-ID inference or upload.

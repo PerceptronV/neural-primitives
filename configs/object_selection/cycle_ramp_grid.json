@@ -1,0 +1,227 @@
+{
+  "experiment": "object-selection-gradual-cycle-grid",
+  "recipe": "configs/object_selection/loss_calibrated_cycle.json",
+  "recipe_sha256": "73ee6f29474333204dc27f0c4a5f55e692e33570f2ce66672c05449ea389b403",
+  "cells": [
+    {
+      "slots": 4,
+      "alphabet": 4,
+      "label": "slots4_alphabet4",
+      "parent": "runs/object-selection-20261024-balanced-discrete-slots4-24k-v1/learned-seed0",
+      "checkpoint_sha256": "70a7df283e5ea8115651808303adb7043605c11d48ee1c03dbda321c68be94fd",
+      "recovery_sha256": "10097a77365bdb08e86670f6e384297df5da2171cf4e0506860847de79b3bcbd",
+      "parent_id_correct": 5810,
+      "parent_ood_correct": 728
+    },
+    {
+      "slots": 4,
+      "alphabet": 8,
+      "label": "slots4_alphabet8",
+      "parent": "runs/object-selection-20261026-joint-grid-missing-v1/slots4_alphabet8",
+      "checkpoint_sha256": "dace1987ffe8806a42c4f27862926e72362af23e90d02ca2a96eda072110842e",
+      "recovery_sha256": "afe77d83a48329b5e9e144ededc2479e60276be3b5ac48942187516050173eb6",
+      "parent_id_correct": 5824,
+      "parent_ood_correct": 607
+    },
+    {
+      "slots": 4,
+      "alphabet": 16,
+      "label": "slots4_alphabet16",
+      "parent": "runs/object-selection-20261026-complete-grid-v1/slots4_alphabet16",
+      "checkpoint_sha256": "537baf09cda688865dc16fa53b6fd2d6b6fdc2a44d400f1e1d4a13aa6495504a",
+      "recovery_sha256": "b2360b6b01d5142b64c03d3a16f0df4fe290e43600ba7e1f8c0251659c0db672",
+      "parent_id_correct": 5824,
+      "parent_ood_correct": 745
+    },
+    {
+      "slots": 4,
+      "alphabet": 32,
+      "label": "slots4_alphabet32",
+      "parent": "runs/object-selection-20261026-complete-grid-v1/slots4_alphabet32",
+      "checkpoint_sha256": "9db57c93924b49793e0492260d55ba916e7ceeec433b95e130e97ae29ed79421",
+      "recovery_sha256": "bb3eaa5b2f213b071aba8c47de7fb4a29329a8b27f041986de6ff84d89965245",
+      "parent_id_correct": 5700,
+      "parent_ood_correct": 678
+    },
+    {
+      "slots": 8,
+      "alphabet": 2,
+      "label": "slots8_alphabet2",
+      "parent": "runs/object-selection-20261026-balanced-discrete-slots8-alphabet2-24k-v1/learned-seed0",
+      "checkpoint_sha256": "efd6e44d9872735f06f44dde07eb9c99ddc86f42cec300118ed4fcafcb33d100",
+      "recovery_sha256": "0e3f8ed0097d99e3b6229e0175026e45ad638a6fa1a94c4bdf48fc9f7df95e6d",
+      "parent_id_correct": 5553,
+      "parent_ood_correct": 740
+    },
+    {
+      "slots": 8,
+      "alphabet": 4,
+      "label": "slots8_alphabet4",
+      "parent": "runs/object-selection-20261026-balanced-discrete-slots8-24k-v1/learned-seed0",
+      "checkpoint_sha256": "2ab33e4ac0d1a54e088b993c76263a58b20ebc70197c757f68724fe9edfb24f0",
+      "recovery_sha256": "bf5e61cd358bea56920f82a48448ff95fb50f33a91cb073903b86b92540ed54c",
+      "parent_id_correct": 5824,
+      "parent_ood_correct": 837
+    },
+    {
+      "slots": 8,
+      "alphabet": 8,
+      "label": "slots8_alphabet8",
+      "parent": "runs/object-selection-20261026-balanced-discrete-slots8-alphabet8-24k-v1/learned-seed0",
+      "checkpoint_sha256": "42fb4c2fa34b997a8f53880ee48575876e1c7ebc937b12f0e0c2454c9a72dca2",
+      "recovery_sha256": "57784b1245746bca6c2bef3e006b1269a7bf805a8d1661fdda9c89de1628fd52",
+      "parent_id_correct": 5824,
+      "parent_ood_correct": 781
+    },
+    {
+      "slots": 8,
+      "alphabet": 16,
+      "label": "slots8_alphabet16",
+      "parent": "runs/object-selection-20261026-complete-grid-v1/slots8_alphabet16",
+      "checkpoint_sha256": "f9ea5b820bfcabb19553a0a24225f766ec0a8591997edf4c7b6dc818653a607c",
+      "recovery_sha256": "baeb99c2c4901511b65737203465737222803bb68a87c2474965aa0e2a71d377",
+      "parent_id_correct": 5818,
+      "parent_ood_correct": 850
+    },
+    {
+      "slots": 8,
+      "alphabet": 32,
+      "label": "slots8_alphabet32",
+      "parent": "runs/object-selection-20261026-complete-grid-v1/slots8_alphabet32",
+      "checkpoint_sha256": "6a640c60c57d0a873974ed3bbacde182433bf54bbbf7305a53c6b342b8acd25d",
+      "recovery_sha256": "340780fd997343950d3df53152553980807317616f7a125fdd7eee693eb16fff",
+      "parent_id_correct": 5821,
+      "parent_ood_correct": 802
+    },
+    {
+      "slots": 16,
+      "alphabet": 2,
+      "label": "slots16_alphabet2",
+      "parent": "runs/object-selection-20261026-balanced-discrete-slots16-alphabet2-24k-v1/learned-seed0",
+      "checkpoint_sha256": "925789ccff0648d3555e5823697e24300b1963f2db2ceeb38679a5f9f54ea414",
+      "recovery_sha256": "877b8e5e5b43663fbe2eaadf2a6f20138b44d3c785bcd8c45907a44c11d2ebde",
+      "parent_id_correct": 5652,
+      "parent_ood_correct": 610
+    },
+    {
+      "slots": 16,
+      "alphabet": 4,
+      "label": "slots16_alphabet4",
+      "parent": "runs/object-selection-20261026-joint-grid-missing-v1/slots16_alphabet4",
+      "checkpoint_sha256": "05502ee92af24397a19b3153fe0fdfcdcade717f61129325f65c3fc6bb202f97",
+      "recovery_sha256": "2a0d00681d8a901cc7055fd69814dd7ecbd1a0022149334f4a50f9b28670b84c",
+      "parent_id_correct": 5824,
+      "parent_ood_correct": 725
+    },
+    {
+      "slots": 16,
+      "alphabet": 8,
+      "label": "slots16_alphabet8",
+      "parent": "runs/object-selection-20261026-joint-grid-missing-v1/slots16_alphabet8",
+      "checkpoint_sha256": "e233f9b5cfe5058e48976beffb3545f8d60bf7fb8b6dcd10ecb4bdf0ed68af9d",
+      "recovery_sha256": "8eda94dc2cce1dfe99ddc913d1fcbf7a531c71164ff0d7fbe9c9c1b1b1be7a2c",
+      "parent_id_correct": 5824,
+      "parent_ood_correct": 948,
+      "reuse": {
+        "root": "runs/object-selection-20261028-loss-calibrated-cycle",
+        "comparison_sha256": "3fca108795601a8d6b5dbcef5ebe59168ace87ba43e9db2ee3053c21cccf751f",
+        "audit_sha256": "2fbe19119da6d90ed58a9579ec955f0191bff641b1997e5c7db1ba6357e41223"
+      }
+    },
+    {
+      "slots": 16,
+      "alphabet": 16,
+      "label": "slots16_alphabet16",
+      "parent": "runs/object-selection-20261026-complete-grid-v1/slots16_alphabet16",
+      "checkpoint_sha256": "ffdcb7531a6ce77c3a6fdf3986c8e89f407d1287d7241d14c4843db64af27a88",
+      "recovery_sha256": "abefebba190b3cfdcdafb2a4f6d04cee07e05e6d1a00780e78487d46ea709efd",
+      "parent_id_correct": 5824,
+      "parent_ood_correct": 905
+    },
+    {
+      "slots": 16,
+      "alphabet": 32,
+      "label": "slots16_alphabet32",
+      "parent": "runs/object-selection-20261026-complete-grid-v1/slots16_alphabet32",
+      "checkpoint_sha256": "b1bff3604f8a4aefef3693d777ef0fcf04aee7e194a6c9f4954aaf69d4296edb",
+      "recovery_sha256": "9620b523ffe5972ef6fd7c7cd1bb9fb92834d9ed3f14c2d9bb34bbe0d507e43a",
+      "parent_id_correct": 5824,
+      "parent_ood_correct": 721
+    },
+    {
+      "slots": 32,
+      "alphabet": 2,
+      "label": "slots32_alphabet2",
+      "parent": "runs/object-selection-20261026-complete-grid-v1/slots32_alphabet2",
+      "checkpoint_sha256": "ad48166e2e356462c8861bfcb5d73ba256e4a9e1c476ecdcc6ba24f42a52814a",
+      "recovery_sha256": "71be59f754e24199a02bb90a670e810a50faee5893a469115c855e128ffe41ab",
+      "parent_id_correct": 5824,
+      "parent_ood_correct": 801
+    },
+    {
+      "slots": 32,
+      "alphabet": 4,
+      "label": "slots32_alphabet4",
+      "parent": "runs/object-selection-20261026-complete-grid-v1/slots32_alphabet4",
+      "checkpoint_sha256": "5a50d14b2d61aea608d9a424a7bf7470b61525468d3617e027f1ec3fd88e75b4",
+      "recovery_sha256": "b6e845280e8befb59bcb0573a06f49d2906bb5d66824c5a6036816e8eb4df936",
+      "parent_id_correct": 5808,
+      "parent_ood_correct": 792
+    },
+    {
+      "slots": 32,
+      "alphabet": 8,
+      "label": "slots32_alphabet8",
+      "parent": "runs/object-selection-20261026-complete-grid-v1/slots32_alphabet8",
+      "checkpoint_sha256": "a21c00454bb363307a17fce3d928ccdec784c26000909d647cca728672e57029",
+      "recovery_sha256": "3fbda38af0756ec7dfa152a6ec927d9db70c4b2d20c54665a07d484767c55e36",
+      "parent_id_correct": 5824,
+      "parent_ood_correct": 786
+    },
+    {
+      "slots": 32,
+      "alphabet": 16,
+      "label": "slots32_alphabet16",
+      "parent": "runs/object-selection-20261026-joint-slots32-alphabet16-v1/slots32_alphabet16",
+      "checkpoint_sha256": "b40bc9a7e207d7bff8ad028fd83a3fac3e422e6adabca8a33e9b8ab4cff792fc",
+      "recovery_sha256": "171d9f40f29750111d83b61229ff32bbcdba95362845e484a94be099d7eb53af",
+      "parent_id_correct": 5824,
+      "parent_ood_correct": 905
+    },
+    {
+      "slots": 32,
+      "alphabet": 32,
+      "label": "slots32_alphabet32",
+      "parent": "runs/object-selection-20261026-complete-grid-v1/slots32_alphabet32",
+      "checkpoint_sha256": "44409e8cf41aef13d219511cc4ba4a72ca8cac30855c6ed1f5ade3995de2c192",
+      "recovery_sha256": "d56c92e68cf69f44e2512d71fca1e84df807b32a016e1d4e65f204207a9fffa0",
+      "parent_id_correct": 5824,
+      "parent_ood_correct": 923
+    },
+    {
+      "slots": 32,
+      "alphabet": 64,
+      "label": "slots32_alphabet64",
+      "parent": "runs/object-selection-20261026-joint-slots32-alphabet64-v1/slots32_alphabet64",
+      "checkpoint_sha256": "3265a74f6cd7a36949cedd338c294d238880e1bf81e368428b1b3acb2b3874fe",
+      "recovery_sha256": "c345b76621aa7f319c06c8b2d49eec355bcef548df69988a3633df9023e26fc6",
+      "parent_id_correct": 5824,
+      "parent_ood_correct": 870
+    }
+  ],
+  "excluded": {
+    "4x2": "User excluded insufficient 16-message capacity"
+  },
+  "devices": [
+    0,
+    1
+  ],
+  "new_cells": 19,
+  "seed": 0,
+  "selection": "Fixed 30000 total updates per architecture; no OOD checkpoint selection",
+  "historical_grid": {
+    "path": "runs/object-selection-20261026-complete-grid-v1/grid.json",
+    "sha256": "1e7405fc571891cb6751d248830601cae5cd48037c7b66d7fcd9c379fe0a8f22"
+  },
+  "scope": "Existing slots4/8/16/32 by alphabet2/4/8/16/32 grid plus32x64; reuse completed16x8; 19 new matched pairs, 6000 new updates per branch; fixed positive loss-calibrated ramp, no clipping"
+}

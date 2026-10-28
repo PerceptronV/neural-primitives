@@ -26,7 +26,10 @@ def main():
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--config", type=Path, default=CONFIG)
     ap.add_argument("--warm-start", action="store_true")
+    ap.add_argument("--devices", type=int, nargs="+", default=[0, 1])
     args = ap.parse_args()
+    assert args.devices and len(set(args.devices)) == len(args.devices)
+    assert set(args.devices) <= {0, 1}
     config = args.config
     declared = json.loads(config.read_text())
     assert bool(declared.get("predecessor_checkpoint")) == args.warm_start
@@ -55,7 +58,7 @@ def main():
             "dataset_complete_sha256": datahash,
             "modes": modes,
             "config": declared,
-            "devices": [0, 1],
+            "devices": args.devices,
             "authorisation": "User authorised cycle comparison with matched task-only baseline; modes explicitly declared",
             "selection": declared["selection"],
             "warm_start": args.warm_start,
@@ -113,8 +116,8 @@ def main():
     started = time.perf_counter()
     try:
         status(root, "training", modes=modes)
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            futures = [pool.submit(worker, gpu) for gpu in [0, 1]]
+        with ThreadPoolExecutor(max_workers=len(args.devices)) as pool:
+            futures = [pool.submit(worker, gpu) for gpu in args.devices]
             for future in futures:
                 future.result()
         status(root, "resident_ood")
@@ -130,6 +133,7 @@ def main():
                 *modes,
                 "--output",
                 str(root / "resident-ood"),
+                *(["--device", f"cuda:{args.devices[0]}"] if len(args.devices) == 1 else []),
             ],
         )
         status(root, "code_analysis")
@@ -145,7 +149,7 @@ def main():
                     "--output",
                     str(root / "code-analysis" / mode),
                     "--device",
-                    "cuda:0",
+                    f"cuda:{args.devices[0]}",
                 ],
             )
         status(root, "auditing")
@@ -157,6 +161,8 @@ def main():
                 str(root),
                 "--dataset",
                 str(DATASET),
+                "--device",
+                f"cuda:{args.devices[0]}",
             ],
         )
         verify()

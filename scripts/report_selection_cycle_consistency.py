@@ -23,6 +23,7 @@ def main():
     ap = argparse.ArgumentParser(__doc__)
     ap.add_argument("--root", type=Path, required=True)
     ap.add_argument("--dataset", type=Path, required=True)
+    ap.add_argument("--device", default="cuda:0")
     args = ap.parse_args()
     torch.set_num_threads(1)
     root = args.root
@@ -70,7 +71,7 @@ def main():
             digest(parent / "sources" / k) == v == digest(ROOT / k)
             for k, v in ck["binding"]["sources"].items()
         )
-        p = producer("learned", ck["config"], 0, "cuda:0")
+        p = producer("learned", ck["config"], 0, args.device)
         p.load_state_dict(ck["producer"])
         p.eval()
         assert module_hash(p) == ck["producer_hash"]
@@ -120,7 +121,7 @@ def main():
                 for start in range(0, len(candidate_ids), 128):
                     ix = candidate_ids[start : start + 128]
                     images = torch.as_tensor(
-                        np.array(bank[ix]).transpose(0, 3, 1, 2), device="cuda:0"
+                        np.array(bank[ix]).transpose(0, 3, 1, 2), device=args.device
                     )
                     codes.append(p(images).validate(hard=True).ids.cpu().numpy())
             codes = np.concatenate(codes)

@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--runs", type=Path, nargs="+", required=True)
     parser.add_argument("--labels", nargs="+", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--device", help="Optional fixed device for a bounded grid worker")
     args = parser.parse_args()
     torch.set_num_threads(1)
     if len(args.runs) != len(args.labels) or len(set(args.labels)) != len(args.labels):
@@ -83,7 +84,7 @@ def main():
         expected_targets = np.asarray([r["target"] for r in records.rows])
         reports = {}
         for gpu, (condition, saved) in enumerate(saved_models.items()):
-            device = f"cuda:{gpu % 2}"
+            device = args.device or f"cuda:{gpu % 2}"
             model_started = time.perf_counter()
             p = producer(saved["condition"], saved["config"], 0, device)
             c = factory(saved["condition"], saved["config"])().to(device)

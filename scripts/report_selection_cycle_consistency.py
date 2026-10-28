@@ -225,7 +225,7 @@ def main():
     plt = use_headless()
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
     x = np.arange(len(modes))
-    labels = [{"baseline": "Task only", "expected": "Cycle + contrastive" if config.get("cycle_objective") == "contrastive" else "Expected cycle",
+    labels = [{"baseline": "Task only", "expected": ("Delayed cycle + contrastive" if config.get("cycle_schedule") == "delayed_constant" else "Cycle + contrastive") if config.get("cycle_objective") == "contrastive" else "Expected cycle",
                "correct": "Correct-target cycle"}[m] for m in modes]
     rows = []
     for i, mode in enumerate(modes):

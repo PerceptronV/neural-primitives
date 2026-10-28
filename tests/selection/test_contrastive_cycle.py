@@ -76,3 +76,71 @@ def test_real_constant_objective_clips_combined_auxiliary_and_keeps_diagnostics_
         )
         assert row["contrastive_weight"] == row["cycle_weight"] == 0.1
         assert obj._training_losses is None
+
+
+def test_delayed_cycle_exact_task_only_adam_prefix_and_activation_boundary(monkeypatch):
+    import copy
+
+    from experiments.object_selection.contrastive_cycle import DelayedContrastiveCycleObjective
+
+    torch.manual_seed(93)
+    p = SelectionProducer(slots=3, alphabet=4, score_normalisation="slot_layernorm")
+    c = SelectionConsumer(slots=3, alphabet=4)
+    p0, c0 = copy.deepcopy(p), copy.deepcopy(c)
+    params = list(p.parameters()) + list(c.parameters())
+    reference = list(p0.parameters()) + list(c0.parameters())
+    optimiser = torch.optim.Adam(params, lr=1e-3)
+    reference_optimiser = torch.optim.Adam(reference, lr=1e-3)
+    obj = DelayedContrastiveCycleObjective(0.1, 0.1, p, c, 0.5, 2)
+    batch = {
+        "goal": torch.randint(256, (2, 3, 32, 32), dtype=torch.uint8),
+        "candidates": torch.randint(256, (2, 3, 3, 32, 32), dtype=torch.uint8),
+        "target": torch.tensor([0, 2]),
+    }
+    for step in [1, 2]:
+        optimiser.zero_grad()
+        reference_optimiser.zero_grad()
+        z = p(batch["goal"])
+        scores = c(batch["candidates"], z)
+        # Inactive forward AND diagnostics must not encode candidates with producer.
+        with monkeypatch.context() as m:
+
+            def forbidden(*args, **kwargs):
+                raise AssertionError("Auxiliary encoder ran during task-only phase")
+
+            m.setattr(p.vision, "forward", forbidden)
+            _task, auxiliary = obj.components(p, z, scores, batch)
+            assert auxiliary.item() == 0 and obj.completed == step - 1
+            loss = obj(p, z, scores, batch)
+            obj.backward(loss)
+        reference_loss = F.cross_entropy(
+            c0(batch["candidates"], p0(batch["goal"])), batch["target"]
+        )
+        reference_loss.backward()
+        for a, b in zip(params, reference):
+            torch.testing.assert_close(a.grad, b.grad, rtol=0, atol=0)
+        for group in [params, reference]:
+            torch.nn.utils.clip_grad_norm_(group, 1)
+        optimiser.step()
+        reference_optimiser.step()
+        for a, b in zip(params, reference):
+            torch.testing.assert_close(a, b, rtol=0, atol=0)
+            for key in ["step", "exp_avg", "exp_avg_sq"]:
+                torch.testing.assert_close(
+                    optimiser.state[a][key], reference_optimiser.state[b][key], rtol=0, atol=0
+                )
+        assert obj.weight == 0 and not obj.last["auxiliary_active"]
+    optimiser.zero_grad()
+    z = p(batch["goal"])
+    scores = c(batch["candidates"], z)
+    loss = obj(p, z, scores, batch)
+    assert obj.completed == 3 and obj.weight == 0.1
+    assert obj.last["auxiliary_active"] and obj.last["contrastive_weight"] == 0.1
+    obj.backward(loss)
+    assert obj.last["cycle_gradient_clipping"] is not None
+    torch.nn.utils.clip_grad_norm_(params, 1)
+    optimiser.step()
+    assert all(int(optimiser.state[param]["step"]) == 3 for param in params)
+    for bad in [0, -1, 1.5, True]:
+        with pytest.raises(ValueError):
+            DelayedContrastiveCycleObjective(0.1, 0.1, p, c, 0.5, bad)

@@ -133,6 +133,9 @@ def main():
         cfg["lr_schedule"] = {**cfg["lr_schedule"], "warmup_updates": 2}
         if cfg.get("cycle_schedule") == "linear_ramp":
             cfg["cycle_ramp_updates"] = 4
+        if cfg.get("cycle_schedule") == "delayed_constant":
+            cfg["cycle_delay_updates"] = 4
+            cfg["snapshot_interval"] = 4
     binding = request(
         args.output,
         cfg,
@@ -188,13 +191,25 @@ def main():
                 cfg["cycle_initial_fraction"],
             )
         if objective is not None and cfg.get("cycle_objective") == "contrastive":
-            from .contrastive_cycle import ContrastiveCycleObjective
+            from .contrastive_cycle import (
+                ContrastiveCycleObjective,
+                DelayedContrastiveCycleObjective,
+            )
 
-            if cfg.get("cycle_schedule") != "constant":
-                raise ValueError("Contrastive experiment requires constant coefficients")
-            objective = ContrastiveCycleObjective(
+            schedule = cfg.get("cycle_schedule")
+            options = {}
+            objective_class = ContrastiveCycleObjective
+            if schedule == "delayed_constant":
+                delay = cfg["cycle_delay_updates"]
+                if type(delay) is not int or not 0 < delay < cfg["joint_updates"]:
+                    raise ValueError("Delay must leave both task-only and auxiliary updates")
+                objective_class = DelayedContrastiveCycleObjective
+                options["delay_updates"] = delay
+            elif schedule != "constant":
+                raise ValueError("Contrastive experiment requires constant or delayed coefficients")
+            objective = objective_class(
                 cfg["cycle_weight"], cfg["contrastive_temperature"], p, c,
-                cfg["cycle_gradient_clip_ratio"],
+                cfg["cycle_gradient_clip_ratio"], **options,
             )
         elif objective is not None and cfg.get("cycle_gradient_clip_ratio") is not None:
             from .cycle_gradient_clip import GradientClippedCycleObjective

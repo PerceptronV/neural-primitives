@@ -1,0 +1,54 @@
+{
+  "alphabet": 8,
+  "batch_size": 128,
+  "code_gap_gate": 0.1,
+  "comparison": "Fresh16x8 delayed positive+contrastive auxiliary versus matched task-only; identical total budget and initial states",
+  "competence_gate": 0.8,
+  "condition": "learned",
+  "condition_label": "fresh_halfway_contrastive_cycle",
+  "conditions": [
+    "learned"
+  ],
+  "diagnostic_interval": 500,
+  "diagnostic_records": 128,
+  "diagnostic_seed": 231031,
+  "estimator": "softmax",
+  "estimators": [
+    "softmax"
+  ],
+  "experiment": "object-selection-halfway-contrastive-cycle16x8",
+  "generator_seeds": [
+    0
+  ],
+  "initialisation": "Random encoder and decoder, fresh Adam and task sampler at update0; inheritance forbidden",
+  "joint_updates": 24000,
+  "learning_rate": 0.001,
+  "lr_schedule": {
+    "final_ratio": 0.1,
+    "name": "warmup_cosine",
+    "warmup_updates": 600
+  },
+  "objective": "Updates 1..12000: selection CE only; updates 12001..24000: selection CE + 0.1 expected mean-token cycle CE + 0.1 candidate-index contrastive CE; no optimiser reset or ramp",
+  "optimiser": "Adam; global gradient clip 1; linear warmup then cosine decay",
+  "save_interval": 1000,
+  "score_normalisation": "slot_layernorm",
+  "score_scale": 1.0,
+  "seed": 0,
+  "selection": "Fixed final 24000 update; endpoint ID and authorised OOD; no metric-based stopping",
+  "slots": 16,
+  "cycle_target": "Detached goal hard one-hot symbols; shared encoder candidate scores after slot LayerNorm, temperature1",
+  "cycle_reduction": "Mean across slots and batch; expected averages candidates by differentiable decoder softmax, correct uses known target only",
+  "cycle_modes": [
+    "expected",
+    "baseline"
+  ],
+  "cycle_schedule": "delayed_constant",
+  "inherited_updates": 0,
+  "cycle_gradient_clip_ratio": 0.5,
+  "gradient_rule": "Clip the combined weighted positive/contrastive auxiliary gradient per encoder/decoder to half the task gradient norm; existing global clip1 retained",
+  "cycle_objective": "contrastive",
+  "cycle_weight": 0.1,
+  "contrastive_temperature": 0.1,
+  "cycle_delay_updates": 12000,
+  "snapshot_interval": 12000
+}

@@ -273,7 +273,7 @@ def main():
         },
     )
     shutil.copyfile(__file__, args.output / "analysis_source.py")
-    p = producer("learned", saved["config"], 0, args.device)
+    p = producer("learned", saved["config"], saved["config"]["seed"], args.device)
     p.load_state_dict(saved["producer"])
     p.eval()
     assert module_hash(p) == saved["producer_hash"]

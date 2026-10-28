@@ -140,3 +140,20 @@ class DelayedContrastiveCycleObjective(ContrastiveCycleObjective):
             self._inactive_loss = None
             return
         super().backward(loss)
+
+
+class RampedContrastiveCycleObjective(ContrastiveCycleObjective):
+    """Ramp both auxiliary coefficients together without inherited training."""
+
+    def __init__(
+        self, weight, temperature, producer, consumer, ratio, ramp_updates, initial_fraction
+    ):
+        from .warm_cycle import ramp_weight
+
+        ramp_weight(1, weight, ramp_updates)
+        if not math.isfinite(initial_fraction) or not 0 < initial_fraction <= 1:
+            raise ValueError("Positive initial fraction in (0, 1] required")
+        super().__init__(weight, temperature, producer, consumer, ratio)
+        self.ramp_updates = ramp_updates
+        self.initial_fraction = initial_fraction
+        self.weight = weight * initial_fraction

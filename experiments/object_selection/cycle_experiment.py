@@ -1,4 +1,4 @@
-"""Fresh matched 16x8 task-only, expected-cycle and correct-target-cycle runs."""
+"""Fresh matched task-only and cycle runs with declared architecture and seed."""
 
 import argparse
 import json
@@ -122,7 +122,10 @@ def main():
     cfg = json.loads(args.config.read_text())
     if not args.calibrate and args.mode is None:
         ap.error("--mode required unless calibrating")
-    cfg.update(condition="learned", estimator="softmax", seed=0)
+    cfg.update(condition="learned", estimator="softmax")
+    cfg.setdefault("seed", 0)
+    if type(cfg["seed"]) is not int or cfg["seed"] < 0:
+        raise ValueError("Nonnegative integer training seed required")
     if not args.calibrate:
         cfg.update(
             cycle_mode=args.mode,
@@ -131,7 +134,7 @@ def main():
     if args.smoke:
         cfg.update(joint_updates=8, save_interval=4, diagnostic_interval=4, diagnostic_records=16)
         cfg["lr_schedule"] = {**cfg["lr_schedule"], "warmup_updates": 2}
-        if cfg.get("cycle_schedule") == "linear_ramp":
+        if cfg.get("cycle_schedule") in {"linear_ramp", "contrastive_linear_ramp"}:
             cfg["cycle_ramp_updates"] = 4
         if cfg.get("cycle_schedule") == "delayed_constant":
             cfg["cycle_delay_updates"] = 4
@@ -194,6 +197,7 @@ def main():
             from .contrastive_cycle import (
                 ContrastiveCycleObjective,
                 DelayedContrastiveCycleObjective,
+                RampedContrastiveCycleObjective,
             )
 
             schedule = cfg.get("cycle_schedule")
@@ -205,8 +209,14 @@ def main():
                     raise ValueError("Delay must leave both task-only and auxiliary updates")
                 objective_class = DelayedContrastiveCycleObjective
                 options["delay_updates"] = delay
+            elif schedule == "contrastive_linear_ramp":
+                objective_class = RampedContrastiveCycleObjective
+                options.update(
+                    ramp_updates=cfg["cycle_ramp_updates"],
+                    initial_fraction=cfg["cycle_initial_fraction"],
+                )
             elif schedule != "constant":
-                raise ValueError("Contrastive experiment requires constant or delayed coefficients")
+                raise ValueError("Unknown contrastive coefficient schedule")
             objective = objective_class(
                 cfg["cycle_weight"], cfg["contrastive_temperature"], p, c,
                 cfg["cycle_gradient_clip_ratio"], **options,
@@ -232,7 +242,7 @@ def main():
             "initial_adam_age": 0,
             "producer_hash": module_hash(p),
             "consumer_hash": module_hash(c),
-            "order_seed": seed_for("task-order", 0),
+            "order_seed": seed_for("task-order", cfg["seed"]),
             "diagnostic_record_ids": [pool.record_ids[int(i)] for i in indices],
             "final_records_evaluated": False,
             "auxiliary_gradient_preflight": audit,
@@ -248,7 +258,7 @@ def main():
 
         settings = {
             "additional_updates": cfg["joint_updates"],
-            "seed": 0,
+            "seed": cfg["seed"],
             "save_interval": cfg["save_interval"],
             "diagnostic_interval": cfg["diagnostic_interval"],
             "optimiser_initialisation": "fresh Adam from scratch",

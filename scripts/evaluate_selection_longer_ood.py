@@ -38,7 +38,8 @@ def main():
         path = run / "checkpoint.pt"
         checkpoints[label] = digest(path)
         saved = torch.load(path, map_location="cpu", weights_only=False)
-        assert saved["condition"] == "learned" and saved["config"]["seed"] == 0
+        assert saved["condition"] == "learned"
+        assert type(saved["config"]["seed"]) is int and saved["config"]["seed"] >= 0
         assert saved["training"]["selected_update"] == saved["config"]["joint_updates"]
         assert saved["binding"]["dataset_complete_sha256"] == dataset_hash
         differences[label] = {}
@@ -51,6 +52,8 @@ def main():
                 assert relative == "experiments/object_selection/continue_training.py"
                 differences[label][relative] = {"from": expected_hash, "to": current}
         saved_models[label] = saved
+    seeds = {label: saved["config"]["seed"] for label, saved in saved_models.items()}
+    common_seed = next(iter(seeds.values())) if len(set(seeds.values())) == 1 else None
     current_sources = {
         r: digest(ROOT / r) for s in saved_models.values() for r in s["binding"]["sources"]
     }
@@ -59,7 +62,8 @@ def main():
         args.output / "request.json",
         {
             "partition": "test_ood",
-            "seed": 0,
+            "seed": common_seed,
+            "seeds": seeds,
             "checkpoint_sha256": checkpoints,
             "dataset_complete_sha256": dataset_hash,
             "runs": {label: str(run.resolve()) for label, run in zip(args.labels, args.runs)},
@@ -86,7 +90,7 @@ def main():
         for gpu, (condition, saved) in enumerate(saved_models.items()):
             device = args.device or f"cuda:{gpu % 2}"
             model_started = time.perf_counter()
-            p = producer(saved["condition"], saved["config"], 0, device)
+            p = producer(saved["condition"], saved["config"], saved["config"]["seed"], device)
             c = factory(saved["condition"], saved["config"])().to(device)
             p.load_state_dict(saved["producer"])
             c.load_state_dict(saved["consumer"])
@@ -134,7 +138,7 @@ def main():
             report.update(
                 channel=z.channel,
                 by_class=dict(by_class),
-                seed=0,
+                seed=saved["config"]["seed"],
                 code_usage=code_statistics(z) if z.channel == "discrete" else None,
                 seconds=time.perf_counter() - model_started,
                 checkpoint_sha256=checkpoints[condition],
@@ -156,7 +160,8 @@ def main():
             {
                 "partition": "test_ood",
                 "reports": reports,
-                "seed": 0,
+                "seed": common_seed,
+                "seeds": seeds,
                 "records": len(records),
                 "targets": dict(counts),
                 "optimiser_updates": 0,
@@ -168,7 +173,8 @@ def main():
         plt = use_headless()
         fig, ax = plt.subplots(figsize=(6, 4))
         plot_rows = [
-            {"condition": name, "seed": 0, **report["identity"]} for name, report in reports.items()
+            {"condition": name, "seed": report["seed"], **report["identity"]}
+            for name, report in reports.items()
         ]
         ax.bar(list(reports), [100 * r["identity"]["accuracy"] for r in reports.values()])
         ax.set_ylim(0, 100)
@@ -177,7 +183,7 @@ def main():
         save_figure(
             fig,
             args.output / "ood-comparison.pdf",
-            title="Balanced held-out combinations, seed 0",
+            title=f"Balanced held-out combinations, seeds {sorted(set(seeds.values()))}",
             data=plot_rows,
             close=True,
         )

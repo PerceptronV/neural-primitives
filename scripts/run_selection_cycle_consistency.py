@@ -62,7 +62,7 @@ def main():
             "authorisation": "User authorised cycle comparison with matched task-only baseline; modes explicitly declared",
             "selection": declared["selection"],
             "warm_start": args.warm_start,
-            "seed": 0,
+            "seed": declared.get("seed", 0),
         },
     )
     env = dict(os.environ, PYTHONPATH=".", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")

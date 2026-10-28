@@ -1,0 +1,126 @@
+{
+  "experiment": "object-selection-fresh-ramped-contrastive-grid",
+  "recipe": "configs/object_selection/fresh_ramped_contrastive.json",
+  "recipe_sha256": "702158269541b2f5260c9f9937b9d83f14739696de61e33210f863859811eca0",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "devices": [
+    0,
+    1
+  ],
+  "cells": [
+    {
+      "slots": 16,
+      "alphabet": 8,
+      "label": "slots16_alphabet8"
+    },
+    {
+      "slots": 3,
+      "alphabet": 4,
+      "label": "slots3_alphabet4"
+    },
+    {
+      "slots": 4,
+      "alphabet": 4,
+      "label": "slots4_alphabet4"
+    },
+    {
+      "slots": 4,
+      "alphabet": 8,
+      "label": "slots4_alphabet8"
+    },
+    {
+      "slots": 4,
+      "alphabet": 16,
+      "label": "slots4_alphabet16"
+    },
+    {
+      "slots": 4,
+      "alphabet": 32,
+      "label": "slots4_alphabet32"
+    },
+    {
+      "slots": 8,
+      "alphabet": 2,
+      "label": "slots8_alphabet2"
+    },
+    {
+      "slots": 8,
+      "alphabet": 4,
+      "label": "slots8_alphabet4"
+    },
+    {
+      "slots": 8,
+      "alphabet": 8,
+      "label": "slots8_alphabet8"
+    },
+    {
+      "slots": 8,
+      "alphabet": 16,
+      "label": "slots8_alphabet16"
+    },
+    {
+      "slots": 8,
+      "alphabet": 32,
+      "label": "slots8_alphabet32"
+    },
+    {
+      "slots": 16,
+      "alphabet": 2,
+      "label": "slots16_alphabet2"
+    },
+    {
+      "slots": 16,
+      "alphabet": 4,
+      "label": "slots16_alphabet4"
+    },
+    {
+      "slots": 16,
+      "alphabet": 16,
+      "label": "slots16_alphabet16"
+    },
+    {
+      "slots": 16,
+      "alphabet": 32,
+      "label": "slots16_alphabet32"
+    },
+    {
+      "slots": 32,
+      "alphabet": 2,
+      "label": "slots32_alphabet2"
+    },
+    {
+      "slots": 32,
+      "alphabet": 4,
+      "label": "slots32_alphabet4"
+    },
+    {
+      "slots": 32,
+      "alphabet": 8,
+      "label": "slots32_alphabet8"
+    },
+    {
+      "slots": 32,
+      "alphabet": 16,
+      "label": "slots32_alphabet16"
+    },
+    {
+      "slots": 32,
+      "alphabet": 32,
+      "label": "slots32_alphabet32"
+    },
+    {
+      "slots": 32,
+      "alphabet": 64,
+      "label": "slots32_alphabet64"
+    }
+  ],
+  "excluded": {
+    "4x2": "User excluded insufficient capacity; only 16 messages"
+  },
+  "selection": "Fixed final 24000 updates for every model; no OOD checkpoint selection",
+  "scope": "21 architectures: historical20 plus3x4; three independent seeds; 63 fresh matched pairs, 126 models, no inherited state or reused outcomes"
+}

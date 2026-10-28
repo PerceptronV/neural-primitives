@@ -80,7 +80,7 @@ def main():
             digest(parent / "sources" / k) == v == digest(ROOT / k)
             for k, v in ck["binding"]["sources"].items()
         )
-        p = producer("learned", ck["config"], 0, args.device)
+        p = producer("learned", ck["config"], ck["config"]["seed"], args.device)
         p.load_state_dict(ck["producer"])
         p.eval()
         assert module_hash(p) == ck["producer_hash"]
@@ -206,7 +206,7 @@ def main():
             "scope": "Eight observed OOD categories resampled; one training seed, not training-seed uncertainty",
         }
     output = {
-        "seed": 0,
+        "seed": config["seed"],
         "runs": summaries,
         "paired_ood_difference_vs_baseline": differences,
         "costs": totals,
@@ -225,7 +225,7 @@ def main():
     plt = use_headless()
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
     x = np.arange(len(modes))
-    labels = [{"baseline": "Task only", "expected": ("Delayed cycle + contrastive" if config.get("cycle_schedule") == "delayed_constant" else "Cycle + contrastive") if config.get("cycle_objective") == "contrastive" else "Expected cycle",
+    labels = [{"baseline": "Task only", "expected": ("Delayed cycle + contrastive" if config.get("cycle_schedule") == "delayed_constant" else "Ramped cycle + contrastive" if config.get("cycle_schedule") == "contrastive_linear_ramp" else "Cycle + contrastive") if config.get("cycle_objective") == "contrastive" else "Expected cycle",
                "correct": "Correct-target cycle"}[m] for m in modes]
     rows = []
     for i, mode in enumerate(modes):
@@ -259,7 +259,7 @@ def main():
     save_figure(
         fig,
         out / "comparison.pdf",
-        title=f"Cycle consistency: seed0, {additional_updates} new updates, {total_updates} total",
+        title=f"Cycle consistency: seed{config['seed']}, {additional_updates} new updates, {total_updates} total",
         data=rows,
         close=False,
     )

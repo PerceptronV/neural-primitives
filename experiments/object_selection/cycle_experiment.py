@@ -46,11 +46,71 @@ def auxiliary_probe(p, c, batch, objective):
     }
 
 
+def fresh_models(cfg, device):
+    """Construct random models; reject every supported inheritance configuration."""
+    forbidden = {"predecessor_checkpoint", "predecessor_recovery", "resume_from", "checkpoint"}
+    if forbidden.intersection(cfg) or cfg.get("inherited_updates", 0) != 0:
+        raise ValueError("From-scratch experiment cannot inherit a model or optimiser")
+    p = producer("learned", cfg, cfg["seed"], device)
+    c = fresh_consumer(factory("learned", cfg), seed_for("selection-resident", cfg["seed"]), device)
+    return p, c
+
+
+def calibrate_initial_losses(p, c, pool, cfg, device):
+    from .warm_cycle import loss_calibrated_weight
+
+    before = (module_hash(p), module_hash(c))
+    count, size = cfg["cycle_calibration_batches"], cfg["batch_size"]
+    indices = (
+        np.random.RandomState(cfg["cycle_calibration_seed"])
+        .choice(len(pool), count * size, replace=False)
+        .reshape(count, size)
+    )
+    p.eval()
+    c.eval()
+    rows = []
+    parameters = list(p.parameters())
+    for ix in indices:
+        batch = pool.batch(ix, device)
+        z = p(batch["goal"]).validate(hard=True)
+        scores = c(batch["candidates"], z)
+        task, cycle = CycleObjective("expected", 1.0).components(p, z, scores, batch)
+        row = {
+            "record_ids": [pool.record_ids[int(i)] for i in ix],
+            "task_loss": float(task.detach()),
+            "cycle_loss": float(cycle.detach()),
+        }
+        for name, loss in [("task", task), ("cycle", cycle)]:
+            gradients = torch.autograd.grad(loss, parameters, retain_graph=True)
+            assert all(torch.isfinite(g).all() for g in gradients)
+            row[name + "_encoder_gradient_l2"] = float(
+                torch.stack([g.double().square().sum() for g in gradients]).sum().sqrt()
+            )
+        rows.append(row)
+    maximum = loss_calibrated_weight(
+        [r["task_loss"] for r in rows],
+        [r["cycle_loss"] for r in rows],
+        cfg["cycle_target_loss_ratio"],
+    )
+    assert before == (module_hash(p), module_hash(c))
+    return {
+        "maximum_weight": maximum,
+        "rows": rows,
+        "producer_hash": before[0],
+        "consumer_hash": before[1],
+        "optimiser_updates": 0,
+        "inherited_updates": 0,
+        "initialisation": "random from scratch",
+        "partition": "training_pool",
+    }
+
+
 def main():
     ap = argparse.ArgumentParser(__doc__)
     ap.add_argument("--dataset", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
-    ap.add_argument("--mode", choices=["baseline", "expected", "correct"], required=True)
+    ap.add_argument("--mode", choices=["baseline", "expected", "correct"])
+    ap.add_argument("--calibrate", action="store_true")
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument(
         "--config", type=Path, default=Path("configs/object_selection/cycle_consistency_24k.json")
@@ -60,16 +120,19 @@ def main():
     torch.set_num_threads(1)
     started = time.perf_counter()
     cfg = json.loads(args.config.read_text())
-    cfg.update(
-        cycle_mode=args.mode,
-        cycle_weight=0.0 if args.mode == "baseline" else cfg["cycle_weight"],
-        condition="learned",
-        estimator="softmax",
-        seed=0,
-    )
+    if not args.calibrate and args.mode is None:
+        ap.error("--mode required unless calibrating")
+    cfg.update(condition="learned", estimator="softmax", seed=0)
+    if not args.calibrate:
+        cfg.update(
+            cycle_mode=args.mode,
+            cycle_weight=0.0 if args.mode == "baseline" else cfg["cycle_weight"],
+        )
     if args.smoke:
         cfg.update(joint_updates=8, save_interval=4, diagnostic_interval=4, diagnostic_records=16)
         cfg["lr_schedule"] = {**cfg["lr_schedule"], "warmup_updates": 2}
+        if cfg.get("cycle_schedule") == "linear_ramp":
+            cfg["cycle_ramp_updates"] = 4
     binding = request(
         args.output,
         cfg,
@@ -78,11 +141,36 @@ def main():
     )
     try:
         data = load(args.dataset, args.device, final=False)
-        p = producer("learned", cfg, 0, args.device)
-        c = fresh_consumer(factory("learned", cfg), seed_for("selection-resident", 0), args.device)
+        p, c = fresh_models(cfg, args.device)
         pool = concatenate_records(
             data["train_fit"], data["train_outer_query"], partition="train_fit"
         )
+        if args.calibrate:
+            calibration = calibrate_initial_losses(p, c, pool, cfg, args.device)
+            write_json(args.output / "calibration.json", calibration)
+            cfg.update(
+                cycle_weight=calibration["maximum_weight"],
+                calibration_path=str(args.output / "calibration.json"),
+                calibration_sha256=digest(args.output / "calibration.json"),
+            )
+            write_json(args.output / "calibrated-config.json", cfg)
+            status(
+                args.output,
+                "complete",
+                optimiser_updates=0,
+                cycle_weight=calibration["maximum_weight"],
+            )
+            return
+        if cfg.get("cycle_schedule") == "linear_ramp":
+            assert digest(cfg["calibration_path"]) == cfg["calibration_sha256"]
+            calibration = json.loads(Path(cfg["calibration_path"]).read_text())
+            assert (module_hash(p), module_hash(c)) == (
+                calibration["producer_hash"],
+                calibration["consumer_hash"],
+            )
+            assert calibration["optimiser_updates"] == calibration["inherited_updates"] == 0
+            if args.mode != "baseline":
+                assert cfg["cycle_weight"] == calibration["maximum_weight"]
         indices = np.random.RandomState(cfg["diagnostic_seed"]).choice(
             len(pool), cfg["diagnostic_records"], replace=False
         )
@@ -90,8 +178,20 @@ def main():
         objective = (
             None if args.mode == "baseline" else CycleObjective(args.mode, cfg["cycle_weight"])
         )
+        if objective is not None and cfg.get("cycle_schedule") == "linear_ramp":
+            from .warm_cycle import RampedCycleObjective
+
+            objective = RampedCycleObjective(
+                args.mode,
+                cfg["cycle_weight"],
+                cfg["cycle_ramp_updates"],
+                cfg["cycle_initial_fraction"],
+            )
         audit = auxiliary_probe(p, c, batch, objective)
         initial = {
+            "initialisation": "random encoder and decoder from scratch",
+            "inherited_updates": 0,
+            "initial_adam_age": 0,
             "producer_hash": module_hash(p),
             "consumer_hash": module_hash(c),
             "order_seed": seed_for("task-order", 0),
@@ -126,8 +226,12 @@ def main():
             binding,
             {"updates": 0},
             diagnostic_callback=diagnostic,
+            recovery=None,
             loss_function=objective,
         )
+        if objective is not None and cfg.get("cycle_schedule") == "linear_ramp":
+            assert objective.completed == cfg["joint_updates"]
+            write_json(args.output / "cycle-batch-history.json", objective.history)
         status(args.output, "end_only_validation")
         validation_started = time.perf_counter()
         report = validate(p, c, data["val_id"], args.output, args.device)

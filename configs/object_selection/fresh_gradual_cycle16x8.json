@@ -1,0 +1,53 @@
+{
+  "alphabet": 8,
+  "batch_size": 128,
+  "code_gap_gate": 0.1,
+  "comparison": "Fresh matched random16x8 encoder/decoder, fresh Adam and sampler; task-only versus gradual cycle; no pretrained checkpoint",
+  "competence_gate": 0.8,
+  "condition": "learned",
+  "condition_label": "fresh_gradual_cycle",
+  "conditions": [
+    "learned"
+  ],
+  "diagnostic_interval": 500,
+  "diagnostic_records": 128,
+  "diagnostic_seed": 231031,
+  "estimator": "softmax",
+  "estimators": [
+    "softmax"
+  ],
+  "experiment": "object-selection-fresh-gradual-cycle16x8",
+  "generator_seeds": [
+    0
+  ],
+  "initialisation": "Random encoder and decoder, fresh Adam and task sampler at update0; inheritance forbidden",
+  "joint_updates": 24000,
+  "learning_rate": 0.001,
+  "lr_schedule": {
+    "final_ratio": 0.1,
+    "name": "warmup_cosine",
+    "warmup_updates": 600
+  },
+  "objective": "Selection CE plus expected mean-token cycle CE; coefficient ramps from 1% to training-loss-calibrated maximum over the entire fresh run; no clipping",
+  "optimiser": "Adam; global gradient clip 1; linear warmup then cosine decay",
+  "save_interval": 1000,
+  "score_normalisation": "slot_layernorm",
+  "score_scale": 1.0,
+  "seed": 0,
+  "selection": "Fixed final 24000 update; endpoint ID and authorised OOD; no metric-based stopping",
+  "slots": 16,
+  "cycle_target": "Detached goal hard one-hot symbols; shared encoder candidate scores after slot LayerNorm, temperature1",
+  "cycle_reduction": "Mean across slots and batch; expected averages candidates by differentiable decoder softmax, correct uses known target only",
+  "cycle_modes": [
+    "expected",
+    "baseline"
+  ],
+  "cycle_schedule": "linear_ramp",
+  "cycle_calibration_method": "mean_loss_ratio",
+  "cycle_target_loss_ratio": 0.5,
+  "cycle_initial_fraction": 0.01,
+  "cycle_ramp_updates": 24000,
+  "cycle_calibration_batches": 16,
+  "cycle_calibration_seed": 231028,
+  "inherited_updates": 0
+}

@@ -1,0 +1,43 @@
+{
+  "experiment": "object-selection-grid3-continuous128-6400-v1",
+  "estimators": [
+    "softmax"
+  ],
+  "generator_seeds": [
+    0
+  ],
+  "joint_updates": 6400,
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "slots": 16,
+  "alphabet": 8,
+  "competence_gate": 0.8,
+  "code_gap_gate": 0.1,
+  "diagnostic_interval": 500,
+  "save_interval": 1000,
+  "diagnostic_seed": 231031,
+  "diagnostic_records": 128,
+  "selection": "Fixed final6400 updates; end-only ID validation and authorised OOD; no metric-based stopping",
+  "objective": "task cross entropy only",
+  "optimiser": "Adam; global gradient clip 1; linear warmup then cosine decay",
+  "initialisation": "Fresh seed0 encoder/decoder/Adam; same tensor shapes, initial weights and sampler as grid3 discrete16x8",
+  "lr_schedule": {
+    "name": "warmup_cosine",
+    "warmup_updates": 600,
+    "final_ratio": 0.1
+  },
+  "condition_label": "grid3_continuous128_6400",
+  "score_normalisation": null,
+  "score_scale": 1.0,
+  "conditions": [
+    "continuous"
+  ],
+  "comparison": "Fresh shorter-budget continuous128 versus completed24000-update continuous128; cosine horizon follows total budget, so this is not a truncation of the old trajectory",
+  "seed": 0,
+  "dataset": "runs/object-selection-20261029-grid3-v1/dataset",
+  "dataset_complete_sha256": "7e1d57f6712dba14c5a18519681ed1854f125d90622aae780f90f0e78d9499e5",
+  "discrete_reference": "runs/object-selection-20261029-grid3-ramped16x8-v1",
+  "discrete_reference_sha256": "3313e5884de941a253c76825d6053e46a94439052710aef1ce062ba8143bfe1b",
+  "continuous_reference": "runs/object-selection-20261029-grid3-continuous128-v1",
+  "continuous_reference_sha256": "a48124c1d717332b507f723f44b018d1394dd52a73d1a6c97e09ce4a784b9e2c"
+}

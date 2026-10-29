@@ -1,0 +1,11 @@
+# Discrete OOD validation window — 29 October 2026
+
+
+## 29 October 2026 — discrete OOD loss window (prospective)
+
+The user requests OOD validation every100 updates from5,000 through6,400 for the latest discrete16×8 ramped-loss recipe. Only its final checkpoint survives, so replay seed0 from fresh state with identical optimisation, data order, 6,400-update cosine/ramp horizons and fixed endpoint. New runner `scripts/run_selection_grid3_ood_window.py` and config `configs/object_selection/grid3_ramped16x8_6400_ood_window_v1.json` retain recovery snapshots every100 updates; evaluate the15 requested ages after training on all224 OOD and1,288 ID-validation records. The OOD task loss is mean cross-entropy in nats, excluding training auxiliaries. No OOD gradient, checkpoint selection or final-ID inference. Preserve the original187/224 endpoint and all failures.
+
+The runner checks optimisation equality, initial hashes, archived source/config/corpus bindings, each snapshot's Adam age, learning rate and independently replayed sampler, complete per-record losses, unchanged evaluation weights and final checkpoint equality. Compare final parameters against the original and label numerical replay differences explicitly; do not present a non-identical repeat as the original intermediate trajectory. Figures use save_figure with two PDFs and data CSV. Namespace `runs/object-selection-20261029-grid3-discrete-ood-window-v1`; bounded eight-update pipeline preflight remains separately labelled. Motivation is to observe late OOD loss behaviour; no trend is assumed, and one seed/four categories does not establish uncertainty across runs. Existing snapshot/evaluation guards are reused with new window/recipe guards. Source remains frozen during each run. Chronology: `logs/2026-10-29-discrete-ood-window.md`.
+
+
+Prelaunch verification: all333 integrated tests passed in47.61seconds, including four new window/recipe guards. Ruff and whitespace checks pass. The eight-update real-data preflight completed training, snapshot ages4/6/8, all ordered ID/OOD losses and figure exports in20.84seconds. Its source/sampler/Adam/unchanged-weight checks passed; no scientific conclusion is drawn from the preflight. No other training processes or CUDA jobs were active. Production will add6,400 fresh updates/819,200 record visits and retain64 snapshots (only15 are evaluated).

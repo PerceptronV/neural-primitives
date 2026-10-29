@@ -51,7 +51,7 @@ def main():
         path = run / "checkpoint.pt"
         checkpoints[label] = digest(path)
         saved = torch.load(path, map_location="cpu", weights_only=False)
-        assert saved["condition"] == "learned"
+        assert saved["condition"] in {"learned", "continuous"}
         assert type(saved["config"]["seed"]) is int and saved["config"]["seed"] >= 0
         assert saved["training"]["selected_update"] == saved["config"]["joint_updates"]
         assert saved["binding"]["dataset_complete_sha256"] == dataset_hash
@@ -116,6 +116,10 @@ def main():
                 for start in range(0, len(records), 128):
                     batch = records.batch(slice(start, start + 128), device)
                     z = p(batch["goal"]).validate(hard=True)
+                    expected_channel = (
+                        "continuous" if saved["condition"] == "continuous" else "discrete"
+                    )
+                    assert z.channel == expected_channel
                     programs.append(Program(z.values.cpu(), z.mask.cpu(), z.channel))
                     targets.extend(batch["target"].cpu().tolist())
                     for name, code in (("identity", z), ("no_code", remove_code(z))):

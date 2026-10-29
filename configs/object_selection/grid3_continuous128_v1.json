@@ -1,0 +1,41 @@
+{
+  "experiment": "object-selection-grid3-continuous128-v1",
+  "estimators": [
+    "softmax"
+  ],
+  "generator_seeds": [
+    0
+  ],
+  "joint_updates": 24000,
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "slots": 16,
+  "alphabet": 8,
+  "competence_gate": 0.8,
+  "code_gap_gate": 0.1,
+  "diagnostic_interval": 500,
+  "save_interval": 1000,
+  "diagnostic_seed": 231031,
+  "diagnostic_records": 128,
+  "selection": "fixed final update; ID validation only; no intermediate validation",
+  "objective": "task cross entropy only",
+  "optimiser": "Adam; global gradient clip 1; linear warmup then cosine decay",
+  "initialisation": "Fresh seed0 encoder/decoder/Adam; same tensor shapes, initial weights and sampler as grid3 discrete16x8",
+  "lr_schedule": {
+    "name": "warmup_cosine",
+    "warmup_updates": 600,
+    "final_ratio": 0.1
+  },
+  "condition_label": "grid3_continuous128",
+  "score_normalisation": null,
+  "score_scale": 1.0,
+  "conditions": [
+    "continuous"
+  ],
+  "comparison": "Unrestricted 128-real-value task-only control; differs from ramped discrete recipe in channel, normalisation and auxiliary losses; single seed",
+  "seed": 0,
+  "dataset": "runs/object-selection-20261029-grid3-v1/dataset",
+  "dataset_complete_sha256": "7e1d57f6712dba14c5a18519681ed1854f125d90622aae780f90f0e78d9499e5",
+  "discrete_reference": "runs/object-selection-20261029-grid3-ramped16x8-v1",
+  "discrete_reference_sha256": "3313e5884de941a253c76825d6053e46a94439052710aef1ce062ba8143bfe1b"
+}

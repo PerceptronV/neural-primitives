@@ -1056,3 +1056,76 @@ Independent completion audit verifies the reconstructed fresh 3×4 initial hashe
 Queue duration 921.77 seconds (15.36 minutes), including evaluation/report; task-only training/diagnostics/recovery 460.45 seconds, auxiliary 857.88 seconds. Production cost: 48,000 new updates, 6,144,000 record visits and 1,366,317,965,377,536 supported-operator FLOPs, zero inherited updates. Sixteen smoke updates remain separately counted. Existing save_figure exports (two PDFs/CSV) retained and PNG inspected. Prelaunch 310 tests remain applicable; no scientific source changed in this completion audit. Numerical trajectory variability remains an acknowledged limitation.
 
 Untried next diagnostic: inspect how much the contrastive ranking exploits soft-score differences among objects with identical hard codes, and separate the negative term from positive confidence sharpening. Neither diagnostic nor another training run is launched. Keep all older failures, stopped queues and the original local atlas unchanged; no final test-ID inference or upload.
+
+
+## 29 October 2026 — full fresh ramped grid completed
+
+The earlier live status is superseded. All 63 matched pairs (126 models, 21 architectures, seeds 0/1/2) completed 24,000 updates per model with zero execution/audit failures. Root status is complete with no active campaign jobs. Wall time 44,782.42 seconds (12.44 hours). Production cost is 3,024,000 optimiser updates and 387,072,000 record visits, with zero inherited updates; the 64 preflight updates remain separate. Poor/collapsed scientific outcomes remain in all aggregates.
+
+Independent final readback checks every pair audit seed/update count and comparison SHA, zero inherited updates, exact saved split metrics, all 21 complete three-seed memberships, and all means/sample SDs/paired differences. Evidence: `runs/object-selection-20261029-best-ramped-code-conflicts/summary.json` (campaign_completion_verification); final grid SHA256 `65361056bda4fc338861413726d629dec81405c5bffbd351feb5473b1bb6b8a1`. This verifies saved audit bindings and aggregation; it does not repeat optimiser replay already performed by each pair audit.
+
+Best three-seed mean OOD is task-only 32×64: 88.9974% (sample SD 6.3019 percentage points). Best auxiliary mean is 32×16: 85.3190% (SD 4.2346), versus its task-only 85.1888% (SD 3.0451). The auxiliaries improve the mean in 6/21 cells and lower it in 15/21. The strongest observed positive mean difference is 8×8: 77.8320% versus 71.1589%, +6.6732 points, positive in all three seeds. More independent seeds for this cell are an untried follow-up, not a launched experiment or a confirmed superiority result.
+
+Best individual OOD endpoint in this sweep is ramped 16×8 seed 2: 969/1,024 (94.6289%) OOD and 5,816/5,824 (99.8626%) ID. Its other seeds reach 66.8945% and 78.2227% OOD, so the selected result is not consistently replicated. Best individual task-only endpoint is 16×32 seed 1: 966/1,024 (94.3359%). All these OOD results are exposed development comparisons, not a new held-out confirmation. The local grid remains `runs/object-selection-20261028-fresh-ramped-contrastive-grid/index.html`. No further training was launched.
+
+| Slots × alphabet | Task-only OOD mean ± sample SD (%) | Ramped OOD mean ± sample SD (%) |
+| --- | --- | --- |
+| 3×4 | 60.06 ± 16.94 | 62.50 ± 6.45 |
+| 4×4 | 65.43 ± 5.73 | 61.39 ± 13.62 |
+| 4×8 | 71.00 ± 8.50 | 70.28 ± 3.63 |
+| 4×16 | 64.68 ± 3.91 | 68.20 ± 10.01 |
+| 4×32 | 68.72 ± 7.41 | 56.09 ± 20.90 |
+| 8×2 | 63.74 ± 8.12 | 47.14 ± 28.68 |
+| 8×4 | 70.77 ± 17.88 | 72.79 ± 13.26 |
+| 8×8 | 71.16 ± 3.27 | 77.83 ± 1.22 |
+| 8×16 | 72.69 ± 4.21 | 66.76 ± 9.53 |
+| 8×32 | 76.76 ± 6.04 | 64.23 ± 17.04 |
+| 16×2 | 62.24 ± 7.20 | 64.65 ± 8.69 |
+| 16×4 | 76.89 ± 10.73 | 75.85 ± 1.62 |
+| 16×8 | 84.77 ± 3.12 | 79.92 ± 13.94 |
+| 16×16 | 83.82 ± 5.80 | 77.51 ± 4.78 |
+| 16×32 | 87.83 ± 6.31 | 76.66 ± 3.45 |
+| 32×2 | 73.37 ± 7.07 | 59.24 ± 39.16 |
+| 32×4 | 84.44 ± 7.75 | 82.75 ± 4.25 |
+| 32×8 | 87.53 ± 4.45 | 79.75 ± 10.32 |
+| 32×16 | 85.19 ± 3.05 | 85.32 ± 4.23 |
+| 32×32 | 84.90 ± 4.12 | 79.26 ± 5.27 |
+| 32×64 | 89.00 ± 6.30 | 85.16 ± 2.99 |
+
+
+## 29 October 2026 — code conflicts in the winning ramped run
+
+User request: take the best run and identify its code conflicts. Inspect the fixed 24,000-update 16×8 seed-2 ramped endpoint, checkpoint SHA256 `d8744f571fbf36dc1d192bcc40de2bb77a4100634adbe844c0744c35668d58f0`. Motivation: distinguish missing information in the encoder from decoder selection errors. No directional result was assumed. This is analysis of an OOD-selected development winner, not a new independent test.
+
+The 512 distinct goal images (64 categories, eight views each) use 57 codes; nine codes are shared by multiple categories. The 56 ID categories each use one code but only 55 distinct codes. Across all64, 61 categories have one code and three vary across views. The table lists exact full-message collisions, not merely matching individual symbols; each count is out of eight observed goal views.
+
+| Shared message | Categories and observed view counts |
+| --- | --- |
+| `5 0 5 1 1 6 5 4 3 4 3 5 5 7 5 2` | red 35 mm sphere (ID, 8/8); yellow 55 mm octahedron (OOD, 1/8) |
+| `5 6 5 1 1 6 4 4 1 4 5 5 5 7 5 2` | red 55 mm cube (ID, 8/8); yellow 65 mm octahedron (OOD, 8/8) |
+| `5 0 5 1 1 6 5 4 1 4 5 5 5 7 5 2` | red 55 mm octahedron (ID, 8/8); yellow 55 mm cube (OOD, 8/8) |
+| `3 6 5 1 1 7 4 4 1 4 5 5 5 7 5 2` | red 65 mm octahedron (ID, 8/8); yellow 65 mm cube (OOD, 6/8) |
+| `6 7 5 1 5 5 7 5 6 7 0 1 7 3 7 1` | blue 65 mm cube (ID, 8/8); blue 65 mm octahedron (ID, 8/8) |
+| `3 6 5 1 1 7 4 4 1 4 5 6 5 7 5 2` | yellow 55 mm sphere (ID, 8/8); yellow 65 mm cube (OOD, 2/8) |
+| `6 3 6 4 5 5 7 5 6 7 6 1 4 3 7 1` | green 35 mm sphere (ID, 8/8); green 55 mm octahedron (OOD, 6/8) |
+| `6 3 6 4 5 5 7 5 6 7 0 1 7 3 7 1` | green 45 mm sphere (ID, 8/8); green 65 mm cube (OOD, 8/8); green 65 mm octahedron (OOD, 8/8) |
+| `6 3 6 4 5 5 7 5 6 7 6 1 7 3 7 1` | green 55 mm cube (OOD, 8/8); green 55 mm octahedron (OOD, 2/8) |
+
+All eight ID errors select blue 65 mm cube for blue 65 mm octahedron. These categories have identical codes in all observed ID goal views, and their identical ordered candidate-board/code group imposes exactly eight unavoidable errors. The model attains that finite ID ceiling of 99.8626%.
+
+OOD has 55 errors. Eleven groups with identical ordered candidate image IDs and identical goal codes but different correct target indices impose at least 46 errors, giving an empirical frozen-channel ceiling of 978/1,024 (95.5078%). Saved predictions are constant within every identical-input group and achieve the majority optimum in all ambiguous groups: 46 errors there and nine elsewhere. This bound concerns the observed finite boards, not all possible scenes. A decoder-only change cannot remove those 46 errors under the same inputs; changing the encoder is necessary. Cross-category code sharing alone does not imply a failure on every board, since candidate context can disambiguate categories that never compete on the same board.
+
+All55 OOD errors have at least one distractor sharing the goal code, among125 such boards total (12.2070%). Correct candidate code differs from goal code on176 boards (17.1875%), including15 errors. These are distinct diagnostics: the decoder uses candidate images, not their re-encoded categorical codes, so candidate-code collisions alone are not an information-theoretic proof of unavoidable errors.
+
+| OOD goal | Wrong selection | Errors |
+| --- | --- | --- |
+| green 65 mm cube | green 65 mm octahedron | 24 |
+| green 55 mm octahedron | green 55 mm cube | 14 |
+| green 65 mm octahedron | green 65 mm cube | 8 |
+| green 55 mm octahedron | green 35 mm sphere | 6 |
+| yellow 65 mm cube | yellow 55 mm sphere | 2 |
+| yellow 55 mm octahedron | red 35 mm sphere | 1 |
+
+Reproducible local evidence: `runs/object-selection-20261029-best-ramped-code-conflicts/{analyse.py,summary.json,index.html}`. Analysis SHA256 `025fc13b4a3bc2fc27853804493076eacdd7752f908672de10d7711fb3f475dc`; manifest SHA256 `ce788eb0f1eaa1a942e6810598379111049291d6c4ac3f8adcfbf851133df500`. Checks align every saved record ID/target/prediction, independently reconstruct goal and candidate code mappings, verify duplicate-input predictions, and reproduce existing empirical ceilings exactly. No weights updated, new inference, test-ID evaluation or uploads. Original atlas and old runs are preserved. The local HTML displays coloured full codes and the entire collision/error table.
+
+Untried follow-up: train a controlled representation-separation variant targeting hard-code distinguishability while checking ID/OOD across seeds; softer candidate ranking has not guaranteed distinct hard codes. This inspection does not establish which training change will repair collisions. No new training is launched.

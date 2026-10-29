@@ -32,3 +32,38 @@ The fresh ramped grid is still running under verified supervisor3396271. At this
 Among completed three-seed architectures,16×8 has the best task-only mean OOD84.7656% (sampleSD3.1204points), versus ramped auxiliaries79.9154% (SD13.9445). The strongest positive mean difference among completed cells is8×8: auxiliary77.8320% (SD1.2197) versus task-only71.1589% (SD3.2716), paired mean+6.6732points. Its three individual OOD comparisons are78.2227/74.4141,78.8086/71.1914 and76.4648/67.8711 (auxiliary/task-only), so direction agrees in all three observed seeds; this is interim exploratory evidence, not a confirmed superiority claim.3×4 means are62.5% auxiliary versus60.0586% baseline.16×32 has only two completed seeds and must not be ranked as a full three-seed cell; all32-slot cells remain incomplete.
 
 Zero process failures does not mean every model learned successfully. Four completed auxiliary runs have ID below80% (16×2 seed0:75.69%;4×32 seed2:61.80%;8×2 seed0:14.29%;8×2 seed2:73.39%); the task-only16×2 seed0 is75.02%. These outcomes remain included in the grid and seed means. No failed/collapsed trial was replaced or dropped. No restart, new job scope or bound-source change was made. Continue the authorised queue; live evidence remains root `grid.json`, `status.json` and local `index.html` under `runs/object-selection-20261028-fresh-ramped-contrastive-grid`.
+
+
+## 29 October 2026 — full fresh ramped grid completed
+
+The earlier live status is superseded. All 63 matched pairs (126 models, 21 architectures, seeds 0/1/2) completed 24,000 updates per model with zero execution/audit failures. Root status is complete with no active campaign jobs. Wall time 44,782.42 seconds (12.44 hours). Production cost is 3,024,000 optimiser updates and 387,072,000 record visits, with zero inherited updates; the 64 preflight updates remain separate. Poor/collapsed scientific outcomes remain in all aggregates.
+
+Independent final readback checks every pair audit seed/update count and comparison SHA, zero inherited updates, exact saved split metrics, all 21 complete three-seed memberships, and all means/sample SDs/paired differences. Evidence: `runs/object-selection-20261029-best-ramped-code-conflicts/summary.json` (campaign_completion_verification); final grid SHA256 `65361056bda4fc338861413726d629dec81405c5bffbd351feb5473b1bb6b8a1`. This verifies saved audit bindings and aggregation; it does not repeat optimiser replay already performed by each pair audit.
+
+Best three-seed mean OOD is task-only 32×64: 88.9974% (sample SD 6.3019 percentage points). Best auxiliary mean is 32×16: 85.3190% (SD 4.2346), versus its task-only 85.1888% (SD 3.0451). The auxiliaries improve the mean in 6/21 cells and lower it in 15/21. The strongest observed positive mean difference is 8×8: 77.8320% versus 71.1589%, +6.6732 points, positive in all three seeds. More independent seeds for this cell are an untried follow-up, not a launched experiment or a confirmed superiority result.
+
+Best individual OOD endpoint in this sweep is ramped 16×8 seed 2: 969/1,024 (94.6289%) OOD and 5,816/5,824 (99.8626%) ID. Its other seeds reach 66.8945% and 78.2227% OOD, so the selected result is not consistently replicated. Best individual task-only endpoint is 16×32 seed 1: 966/1,024 (94.3359%). All these OOD results are exposed development comparisons, not a new held-out confirmation. The local grid remains `runs/object-selection-20261028-fresh-ramped-contrastive-grid/index.html`. No further training was launched.
+
+| Slots × alphabet | Task-only OOD mean ± sample SD (%) | Ramped OOD mean ± sample SD (%) |
+| --- | --- | --- |
+| 3×4 | 60.06 ± 16.94 | 62.50 ± 6.45 |
+| 4×4 | 65.43 ± 5.73 | 61.39 ± 13.62 |
+| 4×8 | 71.00 ± 8.50 | 70.28 ± 3.63 |
+| 4×16 | 64.68 ± 3.91 | 68.20 ± 10.01 |
+| 4×32 | 68.72 ± 7.41 | 56.09 ± 20.90 |
+| 8×2 | 63.74 ± 8.12 | 47.14 ± 28.68 |
+| 8×4 | 70.77 ± 17.88 | 72.79 ± 13.26 |
+| 8×8 | 71.16 ± 3.27 | 77.83 ± 1.22 |
+| 8×16 | 72.69 ± 4.21 | 66.76 ± 9.53 |
+| 8×32 | 76.76 ± 6.04 | 64.23 ± 17.04 |
+| 16×2 | 62.24 ± 7.20 | 64.65 ± 8.69 |
+| 16×4 | 76.89 ± 10.73 | 75.85 ± 1.62 |
+| 16×8 | 84.77 ± 3.12 | 79.92 ± 13.94 |
+| 16×16 | 83.82 ± 5.80 | 77.51 ± 4.78 |
+| 16×32 | 87.83 ± 6.31 | 76.66 ± 3.45 |
+| 32×2 | 73.37 ± 7.07 | 59.24 ± 39.16 |
+| 32×4 | 84.44 ± 7.75 | 82.75 ± 4.25 |
+| 32×8 | 87.53 ± 4.45 | 79.75 ± 10.32 |
+| 32×16 | 85.19 ± 3.05 | 85.32 ± 4.23 |
+| 32×32 | 84.90 ± 4.12 | 79.26 ± 5.27 |
+| 32×64 | 89.00 ± 6.30 | 85.16 ± 2.99 |

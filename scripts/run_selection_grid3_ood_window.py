@@ -14,8 +14,9 @@ import numpy as np
 import torch
 
 from experiments.object_selection.continue_training import update_learning_rate
+from experiments.object_selection.cycle_experiment import fresh_models
 from experiments.object_selection.data import digest, load
-from experiments.object_selection.run import ROOT, factory, producer, sources, status
+from experiments.object_selection.run import ROOT, sources, status
 from language_regularisation.analysis.figures import save_figure, use_headless
 from language_regularisation.common.provenance import module_hash, seed_for, write_json
 from language_regularisation.training.core import BatchSchedule
@@ -28,8 +29,12 @@ def read(path):
 
 def evaluation_ages(cfg):
     start, interval, total = cfg["curve_start"], cfg["curve_interval"], cfg["joint_updates"]
-    if any(type(x) is not int or x < 1 for x in [start, interval, total]):
-        raise ValueError("Positive integer curve ages required")
+    if (
+        type(start) is not int
+        or start < 0
+        or any(type(x) is not int or x < 1 for x in [interval, total, cfg["snapshot_interval"]])
+    ):
+        raise ValueError("Non-negative start and positive integer intervals/total required")
     if start > total or (total - start) % interval:
         raise ValueError("Requested window must include the fixed final endpoint")
     ages = list(range(start, total + 1, interval))
@@ -57,6 +62,14 @@ def verify_replay_recipe(cfg, original):
     return sorted(differences)
 
 
+def reconstruct_initial(cfg, recorded, device):
+    """Require exact recorded parameter identities before measuring update zero."""
+    p, c = fresh_models(cfg, device)
+    if (module_hash(p), module_hash(c)) != (recorded["producer_hash"], recorded["consumer_hash"]):
+        raise ValueError("Reconstructed initial model hashes differ from the training record")
+    return p, c
+
+
 def evaluate_window(run, output, cfg, reference, dataset, device, smoke=False):
     output.mkdir(parents=True, exist_ok=False)
     ages = evaluation_ages(cfg)
@@ -80,8 +93,7 @@ def evaluate_window(run, output, cfg, reference, dataset, device, smoke=False):
     data = load(dataset, final=True)
     for split in ["val_id", "test_ood"]:
         write_json(output / f"{split}-records.json", list(data[split].record_ids))
-    p = producer("learned", cfg, cfg["seed"], device)
-    c = factory("learned", cfg)().to(device)
+    p, c = reconstruct_initial(cfg, initial, device)
     sampler = BatchSchedule(
         len(data["train_fit"]) + len(data["train_outer_query"]),
         cfg["batch_size"],
@@ -90,31 +102,39 @@ def evaluate_window(run, output, cfg, reference, dataset, device, smoke=False):
     sampler_age = 0
     rows = []
     for age in ages:
-        path = run / f"recovery-step-{age}.pt"
-        sha = digest(path)
-        saved = torch.load(path, map_location="cpu", weights_only=False)
-        assert saved["total_update"] == saved["additional_update"] == age
-        assert saved["model_config"] == saved_cfg and saved["binding"] == binding
-        assert saved["inherited_costs"] == {"updates": 0}
-        assert {int(v["step"]) for v in saved["optimiser"]["state"].values()} == {age}
-        assert (
-            abs(
-                saved["optimiser"]["param_groups"][0]["lr"]
-                - update_learning_rate(cfg, age, cfg["joint_updates"])
+        if age == 0:
+            path = run / "initial-verification.json"
+            sha = digest(path)
+        else:
+            path = run / f"recovery-step-{age}.pt"
+            sha = digest(path)
+            saved = torch.load(path, map_location="cpu", weights_only=False)
+            assert saved["total_update"] == saved["additional_update"] == age
+            assert saved["model_config"] == saved_cfg and saved["binding"] == binding
+            assert saved["inherited_costs"] == {"updates": 0}
+            assert {int(v["step"]) for v in saved["optimiser"]["state"].values()} == {age}
+            assert (
+                abs(
+                    saved["optimiser"]["param_groups"][0]["lr"]
+                    - update_learning_rate(cfg, age, cfg["joint_updates"])
+                )
+                < 1e-12
             )
-            < 1e-12
-        )
-        while sampler_age < age:
-            sampler.next()
-            sampler_age += 1
-        state = saved["schedule"]
-        assert sampler.offset == state["offset"] and torch.equal(sampler.order, state["order"])
-        assert torch.equal(sampler.rng.get_state(), state["rng"])
-        for part, model in [("producer", p), ("consumer", c)]:
-            assert all(torch.isfinite(v).all() for v in saved[part].values())
-            model.load_state_dict(saved[part])
+            while sampler_age < age:
+                sampler.next()
+                sampler_age += 1
+            state = saved["schedule"]
+            assert sampler.offset == state["offset"] and torch.equal(sampler.order, state["order"])
+            assert torch.equal(sampler.rng.get_state(), state["rng"])
+            for part, model in [("producer", p), ("consumer", c)]:
+                assert all(torch.isfinite(v).all() for v in saved[part].values())
+                model.load_state_dict(saved[part])
         before = module_hash(p), module_hash(c)
-        row = {"updates": age, "snapshot_sha256": sha}
+        row = {
+            "updates": age,
+            "snapshot_sha256": sha if age else None,
+            "initial_verification_sha256": sha if age == 0 else None,
+        }
         for split in ["val_id", "test_ood"]:
             row[split] = measure(p, c, data[split], output / f"step-{age}-{split}-trials.npz")
         assert before == (module_hash(p), module_hash(c))
@@ -169,6 +189,7 @@ def evaluate_window(run, output, cfg, reference, dataset, device, smoke=False):
         "all_snapshot_sampler_states_replayed": True,
         "fixed_endpoint": cfg["joint_updates"],
         "test_id_evaluated": False,
+        "zero_reconstructed_with_exact_recorded_hashes": 0 in ages,
         "smoke": smoke,
         "scope": "Complete fixed OOD development set at prespecified ages; cross-entropy in nats; no OOD updates or checkpoint selection",
     }
@@ -227,12 +248,12 @@ def evaluate_window(run, output, cfg, reference, dataset, device, smoke=False):
     axes[1].set_ylim(0, 100)
     for ax in axes:
         ax.set_xlabel("Optimiser update")
-        ax.set_xticks(x[::2])
+        ax.set_xticks(sorted(set(x[:: max(2, len(x) // 8)] + [x[-1]])))
         ax.tick_params(axis="x", rotation=30)
     save_figure(
         fig,
         output / "ood-window.pdf",
-        title=f"Discrete16×8 ramped auxiliaries, seed{cfg['seed']}: fixed OOD diagnostic window",
+        title=f"Discrete 16×8 ramped auxiliaries, seed {cfg['seed']}: fixed OOD diagnostic window",
         data=plot_rows,
     )
     fig.savefig(output / "ood-window.png", dpi=160, bbox_inches="tight")
@@ -251,12 +272,62 @@ def evaluate_window(run, output, cfg, reference, dataset, device, smoke=False):
     status(output, "complete", checkpoints=len(rows))
 
 
+def evaluate_existing(args, cfg, reference, dataset):
+    """Extend a completed trajectory without launching any optimiser updates."""
+    root = args.output
+    root.mkdir(parents=True, exist_ok=False)
+    run = args.evaluate_existing
+    recorded = read(run / "config.json")
+    recorded.pop("cycle_mode", None)
+    changes = verify_replay_recipe(cfg, recorded)
+    files = [
+        args.config,
+        Path(__file__).resolve().relative_to(ROOT.resolve()),
+        Path("scripts/run_selection_ood_curves.py"),
+    ]
+    hashes = sources() | {str(p): digest(p) for p in files}
+    for name, sha in hashes.items():
+        dest = root / "sources" / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, dest)
+        assert digest(dest) == sha
+    write_json(
+        root / "request.json",
+        {
+            "config": cfg,
+            "sources": hashes,
+            "evaluated_run": str(run),
+            "training_request_sha256": digest(run / "request.json"),
+            "training_config_sha256": digest(run / "config.json"),
+            "allowed_changes": changes,
+            "requested_ages": evaluation_ages(cfg),
+            "additional_training_updates": 0,
+        },
+    )
+    started = time.perf_counter()
+    try:
+        status(root, "evaluating_existing")
+        evaluate_window(run, root / "curve", cfg, reference, dataset, args.device)
+        assert all(digest(ROOT / k) == digest(root / "sources" / k) == v for k, v in hashes.items())
+        status(
+            root,
+            "complete",
+            wall_seconds=time.perf_counter() - started,
+            additional_training_updates=0,
+        )
+    except BaseException:
+        status(root, "failed_or_interrupted", traceback=traceback.format_exc())
+        raise
+
+
 def main():
     ap = argparse.ArgumentParser(__doc__)
     ap.add_argument("--config", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--evaluate-existing", type=Path)
+    ap.add_argument("--curve-start", type=int)
     args = ap.parse_args()
     torch.set_num_threads(1)
     cfg = read(args.config)
@@ -266,6 +337,18 @@ def main():
     # Trainer resolves these fields without changing the original declared method.
     original.pop("cycle_mode", None)
     changes = verify_replay_recipe(cfg, original)
+    if args.evaluate_existing is not None:
+        if args.smoke:
+            ap.error("Existing-checkpoint evaluation cannot change the training budget for a smoke")
+        if args.curve_start is not None:
+            cfg["curve_start"] = args.curve_start
+        evaluation_ages(cfg)
+        dataset = Path(cfg["dataset"])
+        assert digest(dataset / "complete.json") == cfg["dataset_complete_sha256"]
+        evaluate_existing(args, cfg, reference, dataset)
+        return
+    if args.curve_start is not None:
+        ap.error("--curve-start requires --evaluate-existing")
     assert evaluation_ages(cfg) == list(range(5000, 6401, 100))
     if args.smoke:
         cfg.update(

@@ -11,6 +11,7 @@ import numpy as np
 import torch
 
 from experiments.object_selection.data import digest, load
+from experiments.object_selection.ontology import selection_categories
 from experiments.object_selection.run import ROOT, producer, status
 from language_regularisation.analysis.figures import save_figure, use_headless
 from language_regularisation.common.provenance import module_hash, write_json
@@ -21,6 +22,14 @@ NAMES = [
     ["35 mm", "45 mm", "55 mm", "65 mm"],
     ["sphere", "tetrahedron", "cube", "octahedron"],
 ]
+
+
+def ontology_layout(manifest):
+    ontology = manifest.get("ontology")
+    categories = selection_categories("all", ontology)
+    names = [ontology[f] for f in FACTORS] if ontology is not None else NAMES
+    held_out = {c.tuple for c in selection_categories("ood", ontology)}
+    return names, held_out, f"balanced_all{len(categories)}"
 
 
 def symbol_palette(alphabet):
@@ -133,17 +142,17 @@ def describe(codes, factors):
     }
 
 
-def fit_probes(codes, factors, alphabet):
+def fit_probes(codes, factors, alphabet, factor_levels=4):
     # Fixed ridge strength, no tuning on validation/OOD; symbols are one-hot, never ordinal.
     x = np.concatenate(
         [np.eye(alphabet)[codes].reshape(len(codes), -1), np.ones((len(codes), 1))], axis=1
     )
-    y = np.eye(4)[factors].reshape(len(codes), -1)
+    y = np.eye(factor_levels)[factors].reshape(len(codes), -1)
     penalty = np.eye(x.shape[1]) * 1e-3
     penalty[-1, -1] = 0
     weights = np.linalg.solve(x.T @ x + penalty, x.T @ y)
-    tables = np.zeros((codes.shape[1], alphabet, 3, 4), dtype=int)
-    lookup = defaultdict(lambda: np.zeros((3, 4), dtype=int))
+    tables = np.zeros((codes.shape[1], alphabet, 3, factor_levels), dtype=int)
+    lookup = defaultdict(lambda: np.zeros((3, factor_levels), dtype=int))
     for code, f in zip(codes, factors):
         for j in range(3):
             for s, symbol in enumerate(code):
@@ -157,7 +166,7 @@ def apply_probes(codes, factors, alphabet, fitted):
     x = np.concatenate(
         [np.eye(alphabet)[codes].reshape(len(codes), -1), np.ones((len(codes), 1))], axis=1
     )
-    linear = (x @ weights).reshape(len(codes), 3, 4).argmax(-1)
+    linear = (x @ weights).reshape(len(codes), 3, -1).argmax(-1)
     slot = tables[np.arange(codes.shape[1])[None, :], codes]
     known = np.array([tuple(c) in lookup for c in codes])
     exact = np.array(
@@ -278,6 +287,11 @@ def main():
     p.eval()
     assert module_hash(p) == saved["producer_hash"]
     data = load(args.dataset, final=True)
+    manifest = json.loads((args.dataset / "manifest.json").read_text())
+    names, held_out, combined_key = ontology_layout(manifest)
+    category_count = len(selection_categories("all", manifest.get("ontology")))
+    view_count = manifest["views"][2]
+    assert view_count == manifest["views"][4]
     samples = {}
     descriptions = {}
     ordered = {}
@@ -315,11 +329,14 @@ def main():
     combined = tuple(
         np.concatenate([samples[s][j] for s in ["val_id", "test_ood"]]) for j in range(3)
     )
-    assert len(combined[0]) == 512 and len(np.unique(combined[1], axis=0)) == 64
-    assert set(Counter(map(tuple, combined[1])).values()) == {8}
-    descriptions["balanced_all64"] = describe(combined[0], combined[1])
+    assert len(combined[0]) == view_count * category_count
+    assert set(map(tuple, combined[1])) == {
+        c.tuple for c in selection_categories("all", manifest.get("ontology"))
+    }
+    assert set(Counter(map(tuple, combined[1])).values()) == {view_count}
+    descriptions[combined_key] = describe(combined[0], combined[1])
     alphabet = saved["config"]["alphabet"]
-    fitted = fit_probes(*samples["train_fit"][:2], alphabet)
+    fitted = fit_probes(*samples["train_fit"][:2], alphabet, factor_levels=len(names[0]))
     probes = {}
     for split, (codes, factors, ids) in samples.items():
         probes[split], predicted = apply_probes(codes, factors, alphabet, fitted)
@@ -345,6 +362,8 @@ def main():
             "accuracy_ceiling": 1 - errors / len(data[split]),
         }
     report = {
+        "combined_description_key": combined_key,
+        "ontology": manifest.get("ontology"),
         "slots": saved["config"]["slots"],
         "alphabet": alphabet,
         "producer_hash": saved["producer_hash"],
@@ -353,9 +372,9 @@ def main():
         "board_code_ceilings": floors,
         "weights_updated": False,
         "test_id_evaluated": False,
-        "caveats": "Associations and ceilings are descriptive empirical statistics; fit-only linear probes test recoverability, not disentanglement. Category-modal differences are not nuisance-matched causal interventions. OOD has only8 categories/64 distinct goal images; combined64 uses ID views for56 categories and OOD views for8.",
+        "caveats": f"Descriptive empirical associations and ceilings; fit-only probes test recoverability, not disentanglement. Modal differences are not nuisance-matched causal interventions. OOD has {len(held_out)} categories/{len(samples['test_ood'][0])} unique goal images. Combined analysis uses {view_count} views for each of {category_count} categories.",
     }
-    if alphabet == 2:
+    if alphabet == 2 and len(names[0]) == 4:
         report["binary_pair_alignment_all64_posthoc"] = binary_pair_alignment(
             combined[0], combined[1]
         )
@@ -368,7 +387,7 @@ def main():
     write_json(args.output / "summary.json", report)
     plt = use_headless()
     fig, ax = plt.subplots(figsize=(6, 2 + 0.42 * saved["config"]["slots"]))
-    associations = descriptions["balanced_all64"]["slot_factor_associations"]
+    associations = descriptions[combined_key]["slot_factor_associations"]
     matrix = np.array([r["fraction_factor_entropy"] for r in associations]).reshape(-1, 3)
     im = ax.imshow(matrix, vmin=0, vmax=1, cmap="Blues", aspect="auto")
     for (i, j), value in np.ndenumerate(matrix):
@@ -388,7 +407,7 @@ def main():
     save_figure(
         fig,
         args.output / "slot-factor-information.pdf",
-        title="Balanced64-category hard-code associations",
+        title=f"Balanced {category_count}-category hard-code associations",
         data=associations,
     )
     fig.savefig(args.output / "slot-factor-information.png", dpi=160, bbox_inches="tight")
@@ -396,27 +415,27 @@ def main():
     palette = symbol_palette(alphabet)
     html = [
         '<!doctype html><meta charset="utf-8"><title>Discrete code factor map</title><style>body{font:15px system-ui;padding:24px;background:#f8fafc}table{border-collapse:collapse;background:white}td,th{padding:10px;border:1px solid #ddd}b{display:inline-block;padding:5px;margin:1px;color:white;border-radius:3px}.ood{background:#fff2cc}small{display:block;color:#555}</style>',
-        f"<h1>{saved['config']['slots']}-slot discrete code: all64 categories</h1><p>Eight unique goal views/category. Coloured symbols are arbitrary code IDs. Shading marks OOD categories. All observed codes and view counts are shown.</p>",
+        f"<h1>{saved['config']['slots']}-slot discrete code: all {category_count} categories</h1><p>{view_count} unique goal views/category. Coloured symbols are arbitrary code IDs. Shading marks OOD categories. All observed codes and view counts are shown.</p>",
     ]
-    cat = {tuple(c["factors"]): c for c in descriptions["balanced_all64"]["categories"]}
-    for colour in range(4):
+    cat = {tuple(c["factors"]): c for c in descriptions[combined_key]["categories"]}
+    for colour in range(len(names[0])):
         html.append(
-            f"<h2>{NAMES[0][colour]}</h2><table><tr><th>Shape / size</th>"
-            + "".join(f"<th>{n}</th>" for n in NAMES[1])
+            f"<h2>{names[0][colour]}</h2><table><tr><th>Shape / size</th>"
+            + "".join(f"<th>{n}</th>" for n in names[1])
             + "</tr>"
         )
-        for shape in range(4):
-            html.append(f"<tr><th>{NAMES[2][shape]}</th>")
-            for size in range(4):
+        for shape in range(len(names[2])):
+            html.append(f"<tr><th>{names[2][shape]}</th>")
+            for size in range(len(names[1])):
                 c = cat[colour, size, shape]
-                ood = colour >= 2 and size >= 2 and shape >= 2
+                ood = (colour, size, shape) in held_out
                 html.append('<td class="ood">' if ood else "<td>")
                 for code, n in c["codes"].items():
                     html.append(
                         "".join(
                             f'<b style="background:{palette[int(s)]}">{s}</b>' for s in code.split()
                         )
-                        + f"<small>{n}/8 views</small>"
+                        + f"<small>{n}/{view_count} views</small>"
                     )
                 html.append("</td>")
             html.append("</tr>")

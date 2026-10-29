@@ -25,7 +25,9 @@ def verify_fresh_initials(config, initial_identity):
     p, c = fresh_models(config, "cpu")
     expected = (module_hash(p), module_hash(c), seed_for("task-order", config["seed"]))
     if initial_identity != expected:
-        raise ValueError("Initial model hashes or sampler seed differ from the declared fresh recipe")
+        raise ValueError(
+            "Initial model hashes or sampler seed differ from the declared fresh recipe"
+        )
 
 
 def main():
@@ -101,7 +103,11 @@ def main():
                     for k, v in summary["descriptions"][s].items()
                     if k not in ["categories", "modal_pairs", "slot_factor_associations"]
                 }
-                for s in ["val_id", "test_ood", "balanced_all64"]
+                for s in [
+                    "val_id",
+                    "test_ood",
+                    summary.get("combined_description_key", "balanced_all64"),
+                ]
             },
             "factor_probes": summary["fit_only_probes"],
             "last_gradient_diagnostic": usage[-1]["gradient_diagnostic"],
@@ -194,7 +200,7 @@ def main():
     rng = np.random.default_rng(231027)
     draws = rng.integers(len(names), size=(5000, len(names)))
     differences = {}
-    for mode in [m for m in modes if m != "baseline"]:
+    for mode in [m for m in modes if m != "baseline" and "baseline" in modes]:
         delta = ood_trials[mode] - ood_trials["baseline"]
         groups = np.array([delta[tasks == t].mean() for t in names])
         samples = groups[draws].mean(1)
@@ -203,14 +209,15 @@ def main():
             "category_bootstrap_95_percentile_pp": (
                 100 * np.quantile(samples, [0.025, 0.975])
             ).tolist(),
-            "scope": "Eight observed OOD categories resampled; one training seed, not training-seed uncertainty",
+            "scope": f"{len(names)} observed OOD categories resampled; one training seed, not training-seed uncertainty",
         }
     output = {
         "seed": config["seed"],
         "runs": summaries,
         "paired_ood_difference_vs_baseline": differences,
         "costs": totals,
-        "historical_16x8_ood_accuracy": 948 / 1024,
+        "historical_16x8_ood_accuracy": None if manifest.get("ontology") else 948 / 1024,
+        "baseline_available": "baseline" in modes,
         "same_initial_models_and_sampler": True,
         "test_id_evaluated": False,
         "selection": config["selection"],
@@ -225,8 +232,22 @@ def main():
     plt = use_headless()
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
     x = np.arange(len(modes))
-    labels = [{"baseline": "Task only", "expected": ("Delayed cycle + contrastive" if config.get("cycle_schedule") == "delayed_constant" else "Ramped cycle + contrastive" if config.get("cycle_schedule") == "contrastive_linear_ramp" else "Cycle + contrastive") if config.get("cycle_objective") == "contrastive" else "Expected cycle",
-               "correct": "Correct-target cycle"}[m] for m in modes]
+    labels = [
+        {
+            "baseline": "Task only",
+            "expected": (
+                "Delayed cycle + contrastive"
+                if config.get("cycle_schedule") == "delayed_constant"
+                else "Ramped cycle + contrastive"
+                if config.get("cycle_schedule") == "contrastive_linear_ramp"
+                else "Cycle + contrastive"
+            )
+            if config.get("cycle_objective") == "contrastive"
+            else "Expected cycle",
+            "correct": "Correct-target cycle",
+        }[m]
+        for m in modes
+    ]
     rows = []
     for i, mode in enumerate(modes):
         r = summaries[mode]

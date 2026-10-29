@@ -12,12 +12,25 @@ import numpy as np
 import torch
 
 from experiments.object_selection.data import digest, load
+from experiments.object_selection.ontology import selection_categories
 from experiments.object_selection.run import ROOT, factory, producer
 from language_regularisation.analysis.figures import save_figure, use_headless
 from language_regularisation.analysis.interventions import code_statistics, remove_code
 from language_regularisation.common.interfaces import Program
 from language_regularisation.common.provenance import module_hash, write_json
-from language_regularisation.data.manipulation.categories import categories
+
+
+def verify_ood_records(records, manifest):
+    expected = manifest["splits"]["test_ood"]
+    if records.partition != "test_ood" or list(records.record_ids) != [r["id"] for r in expected]:
+        raise ValueError("OOD records differ from the complete declared allocation")
+    if len(set(records.record_ids)) != len(records.record_ids):
+        raise ValueError("Duplicate OOD records")
+    counts = Counter(records.task_ids)
+    categories = selection_categories("ood", manifest.get("ontology"))
+    if set(counts) != {c.identifier for c in categories} or len(set(counts.values())) != 1:
+        raise ValueError("Incomplete or imbalanced OOD categories")
+    return counts
 
 
 def main():
@@ -70,7 +83,7 @@ def main():
             "noninference_source_differences": differences,
             "script_sha256": digest(__file__),
             "source_hashes": current_sources,
-            "authorisation": "User: Run OOD results, then try 1",
+            "authorisation": "Endpoint OOD assessment queued for the authorised selection experiment",
             "optimiser_updates": 0,
             "selection": "Previously selected final updates; no reselection",
         },
@@ -80,11 +93,8 @@ def main():
     try:
         # Only this explicit evaluator opens final records; training validation stays ID-only.
         records = load(args.dataset, final=True)["test_ood"]
-        assert records.partition == "test_ood" and len(records) == 1024
-        assert len(set(records.record_ids)) == len(records)
-        counts = Counter(records.task_ids)
-        assert set(counts) == {c.identifier for c in categories("ood")}
-        assert set(counts.values()) == {128}
+        manifest = json.loads((args.dataset / "manifest.json").read_text())
+        counts = verify_ood_records(records, manifest)
         expected_targets = np.asarray([r["target"] for r in records.rows])
         reports = {}
         for gpu, (condition, saved) in enumerate(saved_models.items()):

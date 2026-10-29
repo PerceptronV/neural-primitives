@@ -25,13 +25,20 @@ def main():
     ap = argparse.ArgumentParser(__doc__)
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--config", type=Path, default=CONFIG)
+    ap.add_argument("--dataset", type=Path, default=DATASET)
     ap.add_argument("--warm-start", action="store_true")
     ap.add_argument("--devices", type=int, nargs="+", default=[0, 1])
     args = ap.parse_args()
     assert args.devices and len(set(args.devices)) == len(args.devices)
     assert set(args.devices) <= {0, 1}
+    dataset = args.dataset
     config = args.config
     declared = json.loads(config.read_text())
+    if (
+        declared.get("dataset_complete_sha256") is not None
+        and digest(dataset / "complete.json") != declared["dataset_complete_sha256"]
+    ):
+        raise ValueError("Dataset differs from the registered training recipe")
     assert bool(declared.get("predecessor_checkpoint")) == args.warm_start
     modes = declared.get("cycle_modes", MODES)
     assert modes and len(set(modes)) == len(modes) and set(modes) <= set(MODES)
@@ -46,7 +53,7 @@ def main():
         Path("scripts/analyse_selection_disentanglement.py"),
     ]
     hashes = sources() | {str(p): digest(p) for p in extra}
-    datahash = digest(DATASET / "complete.json")
+    datahash = digest(dataset / "complete.json")
     for name in hashes:
         dest = root / "sources" / name
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -56,10 +63,11 @@ def main():
         {
             "sources": hashes,
             "dataset_complete_sha256": datahash,
+            "dataset": str(dataset.resolve()),
             "modes": modes,
             "config": declared,
             "devices": args.devices,
-            "authorisation": "User authorised cycle comparison with matched task-only baseline; modes explicitly declared",
+            "authorisation": "User authorised training with the explicitly declared cycle modes and endpoint evaluation",
             "selection": declared["selection"],
             "warm_start": args.warm_start,
             "seed": declared.get("seed", 0),
@@ -69,7 +77,7 @@ def main():
 
     def verify():
         assert all(digest(ROOT / k) == v for k, v in hashes.items())
-        assert digest(DATASET / "complete.json") == datahash
+        assert digest(dataset / "complete.json") == datahash
 
     def run(label, arguments):
         verify()
@@ -101,7 +109,7 @@ def main():
                     if args.warm_start
                     else "experiments.object_selection.cycle_experiment",
                     "--dataset",
-                    str(DATASET),
+                    str(dataset),
                     "--config",
                     str(config),
                     "--mode",
@@ -126,7 +134,7 @@ def main():
             [
                 "scripts/evaluate_selection_longer_ood.py",
                 "--dataset",
-                str(DATASET),
+                str(dataset),
                 "--runs",
                 *[str(root / m) for m in modes],
                 "--labels",
@@ -145,7 +153,7 @@ def main():
                     "--run",
                     str(root / mode),
                     "--dataset",
-                    str(DATASET),
+                    str(dataset),
                     "--output",
                     str(root / "code-analysis" / mode),
                     "--device",
@@ -160,7 +168,7 @@ def main():
                 "--root",
                 str(root),
                 "--dataset",
-                str(DATASET),
+                str(dataset),
                 "--device",
                 f"cuda:{args.devices[0]}",
             ],

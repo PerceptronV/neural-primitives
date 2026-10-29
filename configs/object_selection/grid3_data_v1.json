@@ -1,0 +1,70 @@
+{
+  "experiment": "object-selection-grid3-data-v1",
+  "seed": 291026,
+  "views": [
+    24,
+    8,
+    8,
+    8,
+    8
+  ],
+  "candidate_count": 7,
+  "min_fit_labels": 8192,
+  "greedy_restarts": 16,
+  "ontology": {
+    "name": "shape-colour-size-3x3x3-corner-adjacent-v1",
+    "factor_order": [
+      "colour",
+      "size",
+      "shape"
+    ],
+    "shape": [
+      "sphere",
+      "tetrahedron",
+      "cube"
+    ],
+    "colour": [
+      "red",
+      "green",
+      "blue"
+    ],
+    "size": [
+      "small",
+      "medium",
+      "large"
+    ],
+    "diameters_metres": [
+      0.035,
+      0.05,
+      0.065
+    ],
+    "renderer_colour_indices": [
+      0,
+      3,
+      1
+    ],
+    "ood_factors": [
+      [
+        1,
+        2,
+        2
+      ],
+      [
+        2,
+        1,
+        2
+      ],
+      [
+        2,
+        2,
+        1
+      ],
+      [
+        2,
+        2,
+        2
+      ]
+    ],
+    "holdout": "upper corner and its three immediate axis-adjacent cells"
+  }
+}

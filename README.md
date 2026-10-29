@@ -229,3 +229,24 @@ extra budget is not filled with padding. With no limits, budgets equal planned
 counts. `--min-fit-labels` defaults to8192 distinct labelled candidate sets; repeated
 goal views do not increase that count. This generates data only. See the
 [pair-cover protocol](logs/2026-10-24-selection-pair-cover.md).
+
+
+### Simplified 27-category selection corpus (29 October 2026)
+
+The current simplified setup uses sphere/tetrahedron/cube × red/green/blue ×
+small/medium/large (35/50/65 mm). The four OOD combinations are blue large cube,
+blue large tetrahedron, green large cube and blue medium cube. The remaining 23
+combinations are ID; held-out combinations never appear as training or ID-validation
+candidates. Seven-candidate balanced pair covers retain every relevant competing pair.
+Historical 64-category datasets remain separate.
+
+```bash
+MUJOCO_GL=egl LP_NUM_THREADS=2 OMP_NUM_THREADS=1 PYTHONPATH=. uv run python -m experiments.object_selection.grid3 \
+  --config configs/object_selection/grid3_data_v1.json \
+  --output runs/object-selection-20261029-grid3-v1/dataset --workers 8
+```
+
+The output directory must be new. Generation retains source snapshots, render
+identities and checksums; it does not launch training. Dense category labels use the
+manifest's ontology, so historical four-level atlas scripts need adaptation before
+analysing this corpus. See [the protocol log](logs/2026-10-29-selection-grid3.md).

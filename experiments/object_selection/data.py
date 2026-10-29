@@ -15,6 +15,8 @@ from language_regularisation.common.provenance import seed_for, write_json
 from language_regularisation.data.manipulation.categories import Category, categories
 from language_regularisation.training.core import IndexedRecords
 
+from .ontology import GRID3_SCHEMA, selection_categories, validate_grid3_images
+
 SPLITS = ("train_fit", "train_outer_query", "val_id", "test_id", "test_ood")
 
 
@@ -106,13 +108,19 @@ def validate_declaration(manifest):
     pair_cover = manifest["schema"] in {
         "object-selection-pair-cover-v1",
         "object-selection-pair-cover-balanced-v1",
+        GRID3_SCHEMA,
     }
     if len({r["id"] for r in images}) != len(images):
         raise ValueError("Duplicate image identities")
     if len({r["seed"] for r in images}) != len(images):
         raise ValueError("Render seed collision")
     seen_records, split_images = set(), set()
-    train_categories = {c.tuple for c in categories("train")}
+    ontology = manifest.get("ontology")
+    if manifest["schema"] == GRID3_SCHEMA:
+        validate_grid3_images(manifest)
+    elif ontology is not None:
+        raise ValueError("Custom ontology requires the grid3 schema")
+    train_categories = {c.tuple for c in selection_categories("train", ontology)}
     for split in SPLITS:
         used = set()
         count = (
@@ -166,16 +174,28 @@ def validate_declaration(manifest):
 def _render(row):
     from language_regularisation.environments.manipulation.rendering import render_exemplar
 
+    if "render_category" in row:
+        return render_exemplar(
+            Category(*row["render_category"]), row["seed"], diameters=row["diameters"]
+        )
     return render_exemplar(Category(*row["category"]), row["seed"])
 
 
 def generate(
     output, *, workers=8, seed=231026, views=(24, 8, 8, 8, 8), episodes=(200, 40, 20, 20, 140)
 ):
+    return render_manifest(output, declare(seed, views, episodes), workers=workers)
+
+
+def render_manifest(output, manifest, *, workers=8):
+    """Render a validated declaration into a fresh, checksum-bound image bank."""
+    import shutil
+
+    from .run import ROOT, sources
+
+    validate_declaration(manifest)
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
-    manifest = declare(seed, views, episodes)
-    from .run import sources
 
     manifest["source_hashes"] = sources()
     write_json(output / "manifest.json", manifest)
@@ -193,6 +213,12 @@ def generate(
                     bank.flush()
                     write_json(output / "progress.json", {"rendered": i + 1, "total": len(bank)})
         bank.flush()
+        for relative, expected in manifest["source_hashes"].items():
+            destination = output / "sources" / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / relative, destination)
+            if digest(destination) != expected:
+                raise ValueError("Source changed during rendering")
         write_json(
             output / "complete.json",
             {

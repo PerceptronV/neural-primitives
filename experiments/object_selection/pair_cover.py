@@ -11,11 +11,11 @@ from itertools import combinations
 import numpy as np
 
 from language_regularisation.common.provenance import seed_for
-from language_regularisation.data.manipulation.categories import categories
 
 from .data import SPLITS, validate_declaration
 from .data import declare as declare_original
 from .full_choice import materialise_from_bank
+from .ontology import GRID3_SCHEMA, grid3_image_manifest, selection_categories
 
 SCHEMA = "object-selection-pair-cover-v1"
 
@@ -67,18 +67,28 @@ def declare(
     sample_budgets=None,
     balance_targets=False,
     greedy_restarts=16,
+    ontology=None,
 ):
     """Pair each fixed candidate board with every goal view of each allowed target on it."""
-    if type(candidate_count) is not int or not 2 <= candidate_count <= len(categories("train")):
-        raise ValueError("candidate_count must be an integer from 2 to 56 for this corpus")
+    category_count = len(selection_categories("train", ontology))
+    if type(candidate_count) is not int or not 2 <= candidate_count <= category_count:
+        raise ValueError(
+            f"candidate_count must be an integer from 2 to {category_count} for this corpus"
+        )
+    if ontology is not None and not balance_targets:
+        raise ValueError("Grid3 requires balanced target coverage")
     if type(min_fit_labels) is not int or min_fit_labels < 0:
         raise ValueError("min_fit_labels must be a nonnegative integer")
     if sample_budgets is not None and (
         len(sample_budgets) != 5 or any(type(n) is not int or n < 0 for n in sample_budgets)
     ):
         raise ValueError("Five nonnegative integer sample budgets required")
-    manifest = declare_original(seed, views, (1,) * 5)
-    del manifest["episodes_per_category"]
+    manifest = (
+        declare_original(seed, views, (1,) * 5)
+        if ontology is None
+        else grid3_image_manifest(seed, views)
+    )
+    manifest.pop("episodes_per_category", None)
     manifest.update(
         schema=SCHEMA,
         candidate_count=candidate_count,
@@ -94,7 +104,7 @@ def declare(
     )
     if balance_targets:
         manifest.update(
-            schema="object-selection-pair-cover-balanced-v1",
+            schema="object-selection-pair-cover-balanced-v1" if ontology is None else GRID3_SCHEMA,
             algorithm="repeated greedy cover; exact target balancing; least concentrated pair counts",
             max_target_count_difference=1,
             greedy_restarts=greedy_restarts,
@@ -104,8 +114,14 @@ def declare(
     images = manifest["images"]
     for index in (3, 4, 0, 1, 2):
         split = SPLITS[index]
-        pool = tuple(c.tuple for c in categories("all" if split == "test_ood" else "train"))
-        targets = {c.tuple for c in categories("ood" if split == "test_ood" else "train")}
+        pool = tuple(
+            c.tuple
+            for c in selection_categories("all" if split == "test_ood" else "train", ontology)
+        )
+        targets = {
+            c.tuple
+            for c in selection_categories("ood" if split == "test_ood" else "train", ontology)
+        }
         if balance_targets:
             from .balanced_cover import repeated_balanced_cover
 
@@ -203,17 +219,24 @@ def declare(
 def validate_pair_cover(manifest):
     """Audit actual records, not a declared promise of pair coverage."""
     k = manifest["candidate_count"]
-    if type(k) is not int or not 2 <= k <= len(categories("train")):
+    ontology = manifest.get("ontology")
+    if type(k) is not int or not 2 <= k <= len(selection_categories("train", ontology)):
         raise ValueError("Invalid pair-cover candidate count")
     if type(manifest["min_fit_labels"]) is not int or manifest["min_fit_labels"] < 0:
         raise ValueError("Invalid fit label budget")
-    balanced = manifest["schema"] == "object-selection-pair-cover-balanced-v1"
+    balanced = manifest["schema"] in {"object-selection-pair-cover-balanced-v1", GRID3_SCHEMA}
     if balanced and manifest["max_target_count_difference"] != 1:
         raise ValueError("Target balance bound must be at most one")
     images = manifest["images"]
     for index, split in enumerate(SPLITS):
-        pool = {c.tuple for c in categories("all" if split == "test_ood" else "train")}
-        targets = {c.tuple for c in categories("ood" if split == "test_ood" else "train")}
+        pool = {
+            c.tuple
+            for c in selection_categories("all" if split == "test_ood" else "train", ontology)
+        }
+        targets = {
+            c.tuple
+            for c in selection_categories("ood" if split == "test_ood" else "train", ontology)
+        }
         goals = defaultdict(set)
         for i, image in enumerate(images):
             if image["id"].startswith(split + "/goal/"):
@@ -319,6 +342,7 @@ def generate(
             sample_budgets=sample_budgets,
             balance_targets=balance_targets,
             greedy_restarts=greedy_restarts,
+            ontology=original.get("ontology"),
         ),
     )
 

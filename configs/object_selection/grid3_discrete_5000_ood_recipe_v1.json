@@ -1,0 +1,56 @@
+{
+  "alphabet": 8,
+  "batch_size": 128,
+  "code_gap_gate": 0.1,
+  "comparison": "Full 21-architecture discrete grid; seeds0/1/2; OOD is selection validation, not unbiased test",
+  "competence_gate": 0.8,
+  "condition": "learned",
+  "condition_label": "grid3_ramped16x8_6400",
+  "conditions": [
+    "learned"
+  ],
+  "diagnostic_interval": 500,
+  "diagnostic_records": 128,
+  "diagnostic_seed": 231031,
+  "estimator": "softmax",
+  "estimators": [
+    "softmax"
+  ],
+  "experiment": "object-selection-grid3-discrete-5000-ood-v1",
+  "generator_seeds": [
+    0
+  ],
+  "initialisation": "Random encoder and decoder, fresh Adam and task sampler at update0; inheritance forbidden",
+  "joint_updates": 5000,
+  "learning_rate": 0.001,
+  "lr_schedule": {
+    "final_ratio": 0.1,
+    "name": "warmup_cosine",
+    "warmup_updates": 600
+  },
+  "objective": "Task CE plus positive cycle and contrastive coefficients ramped 0.001 to 0.1 over5000 updates",
+  "optimiser": "Adam; global gradient clip 1; linear warmup then cosine decay",
+  "save_interval": 100,
+  "score_normalisation": "slot_layernorm",
+  "score_scale": 1.0,
+  "seed": 0,
+  "selection": "Train all 5000 updates; retain latest and highest full OOD validation accuracy, earliest tie",
+  "slots": 16,
+  "cycle_target": "Detached goal hard one-hot symbols; shared encoder candidate scores after slot LayerNorm, temperature1",
+  "cycle_reduction": "Mean across slots and batch; expected averages candidates by differentiable decoder softmax, correct uses known target only",
+  "cycle_modes": [
+    "expected"
+  ],
+  "cycle_schedule": "contrastive_linear_ramp",
+  "inherited_updates": 0,
+  "cycle_gradient_clip_ratio": 0.5,
+  "gradient_rule": "Clip the combined weighted positive/contrastive auxiliary gradient per encoder/decoder to half the task gradient norm; existing global clip1 retained",
+  "cycle_objective": "contrastive",
+  "cycle_weight": 0.1,
+  "contrastive_temperature": 0.1,
+  "cycle_ramp_updates": 5000,
+  "cycle_initial_fraction": 0.01,
+  "dataset": "runs/object-selection-20261029-grid3-v1/dataset",
+  "dataset_complete_sha256": "7e1d57f6712dba14c5a18519681ed1854f125d90622aae780f90f0e78d9499e5",
+  "snapshot_interval": 100
+}

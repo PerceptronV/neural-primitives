@@ -1,0 +1,126 @@
+{
+  "experiment": "grid3-discrete-5000-ood-grid-v1",
+  "recipe": "configs/object_selection/grid3_discrete_5000_ood_recipe_v1.json",
+  "recipe_sha256": "cb9352a2535b52e4f8e4bcbabb3987326259a6a13b9dd45584d423ac9fbc5b55",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "devices": [
+    0,
+    1
+  ],
+  "cells": [
+    {
+      "slots": 16,
+      "alphabet": 8,
+      "label": "slots16_alphabet8"
+    },
+    {
+      "slots": 3,
+      "alphabet": 4,
+      "label": "slots3_alphabet4"
+    },
+    {
+      "slots": 4,
+      "alphabet": 4,
+      "label": "slots4_alphabet4"
+    },
+    {
+      "slots": 4,
+      "alphabet": 8,
+      "label": "slots4_alphabet8"
+    },
+    {
+      "slots": 4,
+      "alphabet": 16,
+      "label": "slots4_alphabet16"
+    },
+    {
+      "slots": 4,
+      "alphabet": 32,
+      "label": "slots4_alphabet32"
+    },
+    {
+      "slots": 8,
+      "alphabet": 2,
+      "label": "slots8_alphabet2"
+    },
+    {
+      "slots": 8,
+      "alphabet": 4,
+      "label": "slots8_alphabet4"
+    },
+    {
+      "slots": 8,
+      "alphabet": 8,
+      "label": "slots8_alphabet8"
+    },
+    {
+      "slots": 8,
+      "alphabet": 16,
+      "label": "slots8_alphabet16"
+    },
+    {
+      "slots": 8,
+      "alphabet": 32,
+      "label": "slots8_alphabet32"
+    },
+    {
+      "slots": 16,
+      "alphabet": 2,
+      "label": "slots16_alphabet2"
+    },
+    {
+      "slots": 16,
+      "alphabet": 4,
+      "label": "slots16_alphabet4"
+    },
+    {
+      "slots": 16,
+      "alphabet": 16,
+      "label": "slots16_alphabet16"
+    },
+    {
+      "slots": 16,
+      "alphabet": 32,
+      "label": "slots16_alphabet32"
+    },
+    {
+      "slots": 32,
+      "alphabet": 2,
+      "label": "slots32_alphabet2"
+    },
+    {
+      "slots": 32,
+      "alphabet": 4,
+      "label": "slots32_alphabet4"
+    },
+    {
+      "slots": 32,
+      "alphabet": 8,
+      "label": "slots32_alphabet8"
+    },
+    {
+      "slots": 32,
+      "alphabet": 16,
+      "label": "slots32_alphabet16"
+    },
+    {
+      "slots": 32,
+      "alphabet": 32,
+      "label": "slots32_alphabet32"
+    },
+    {
+      "slots": 32,
+      "alphabet": 64,
+      "label": "slots32_alphabet64"
+    }
+  ],
+  "excluded": {
+    "4x2": "User excluded insufficient capacity; only 16 messages"
+  },
+  "selection": "Best complete OOD validation accuracy every100 updates incl0; earliest tie; retain latest separately",
+  "scope": "63 fresh discrete runs, 5000 updates each, ramped cycle and contrastive; no baseline/continuous branches"
+}

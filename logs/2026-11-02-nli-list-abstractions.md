@@ -1,0 +1,19 @@
+# 2 November 2026 — NLI integer-list abstraction development
+
+The user requested training NLI on `list[int] -> list[int]` to understand its abstractions, and selected controlled rotations, reversals, increments and compositions. Both H100 GPUs were idle at the initial process audit. Existing selection/robotics artefacts and unrelated `thoughts.md` remain untouched.
+
+## Prospective method
+
+Use existing Seq-v1 COMPOSE semantics: length 20, integers 0–99, 23 primitive functions, increments modulo 100. Train on depth-one functions; reserve exact minimum-depth 2/3/4 compositions for OOD. Each episode supplies three supports and three independent queries. Evaluator source/witness labels never enter either network. A new final-first diagnostic corpus uses shard 20261102: 9,200 fit, 2,300 outer-training, 460 ID-validation, 920 final-ID and 920 OOD episodes. Nonstandard counts are explicitly diagnostic; this is exploratory, not a confirmatory acquisition comparison.
+
+The existing paper-based NLI producer is paired with the declared latent-workspace extension, hard softmax straight-through codes, 64 symbols and four slots (24 nominal bits including skip). Width128, two encoder/transition layers, eight heads, feed-forward512, three supports, seed0. Joint task-only Adam: 10,000 updates ×64 records, LR0.0002, clip2, float32 highest precision. No auxiliary/reuse loss, reset, source supervision or acquisition objective. Validate each1,000 updates; select highest strict ID exact accuracy, earliest tie. Save final weights separately. The four-slot exploratory budget differs from the registered 16-slot benchmark default; no paper reproduction is claimed.
+
+`scripts/train_nli_abstractions.py` uses existing loader, model, adapter, accuracy and sampler APIs. It adds atomic progress/recovery, source snapshots and hashes, complete optimiser/sampler/RNG state recording and explicit runtime/memory costs. Recovery is retained but automatic resume is not implemented. Generated corpora/checkpoints live under ignored cluster `runs/nli-compose-20261102-v1/`. A separate20-update resource/implementation preflight is discarded as a training source; full training starts afresh at seed0. The initial sandbox read failed before execution with a bubblewrap loopback error; approved host execution permits repository work.
+
+## Planned interpretation
+
+Measure complete held-out predictions and code-removal/shuffling controls. Describe per-operation code consistency across independent evidence, occupied symbols, cross-operation collisions and single-token behavioural effects. Swap codes on common query inputs and test ordered token combinations against exact evaluator functions. Use training/development data for token interpretation, then freeze before OOD scoring. Never infer compositional semantics from a code table alone. Retain malformed outputs and every failed prediction. Report single-seed and finite-probe limitations; generator-seed uncertainty and independent-consumer acquisition remain unmeasured. No result exists at registration.
+
+## Preflight and verification
+
+All104 focused symbolic-model/data/boundary/training tests passed in9.12s. The first pytest command named nonexistent `tests/training/test_training.py` and ran no tests; corrected to the actual directory. Ruff and whitespace checks pass. The complete requested corpus was generated and accepted exactly14,800 episodes with no cross-partition collision rejection; OOD depth counts307/307/306. All loaders verified checksums. The separate20-update preflight completed normally: finite gradients/loss, approximately1,413MiB peak CUDA allocation and0.73s measured training time (startup/loading/validation extra). Its validation exact accuracy is0; this is execution evidence only. Full training starts from newly initialised seed0, without inheriting this preflight. Source/config hashes and complete state are retained under `preflight/`.

@@ -1,0 +1,23 @@
+{
+  "experiment": "NLI COMPOSE exploratory abstractions v1",
+  "diagnostic": true,
+  "architecture": "nli",
+  "regime": "joint",
+  "seed": 0,
+  "data_shard": 20261102,
+  "support_count": 3,
+  "counts": {"train_fit": 9200, "train_outer_query": 2300, "val_id": 460, "test_id": 920, "test_ood": 920},
+  "model": {"observation_vocab": 156, "width": 128, "heads": 8, "feedforward": 512, "encoder_layers": 2, "executor_layers": 2, "alphabet_size": 64, "program_length": 4, "channel": "discrete", "consumer_mode": "workspace"},
+  "updates": 10000,
+  "batch_size": 64,
+  "learning_rate": 0.0002,
+  "gradient_clip": 2.0,
+  "validation_interval": 1000,
+  "progress_interval": 100,
+  "query_batch_size": 128,
+  "device": "cuda:0",
+  "cpu_threads": 1,
+  "selection": "highest resident val_id strict exact accuracy; earliest tie",
+  "analysis_seed": 2026110201,
+  "interpretation": "Single-seed development run; paper-based NLI with hard channel and latent-workspace extensions, task-only objective, no source supervision, no acquisition claim."
+}

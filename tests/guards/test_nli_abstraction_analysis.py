@@ -35,3 +35,21 @@ def test_atlas_counts_evidence_once_but_retains_every_query_failure():
     assert atlas[0]["distinct_codes"] == 2
     assert atlas[0]["correct"] == 5
     assert atlas[0]["queries"] == 6
+
+
+def test_relaxed_control_keeps_probabilities_and_projection_explicit():
+    from scripts.analyse_nli_relaxed import intervene
+
+    values = torch.tensor([[[.1, .2, .7], [.2, .5, .3]], [[.4, .4, .2], [.3, .2, .5]]])
+    original = values.clone()
+    native = intervene(values, "identity", 9)
+    assert native.channel == "relaxed"
+    assert torch.equal(native.values, values)
+    projected = intervene(values, "hard_projection", 9)
+    assert projected.channel == "discrete"
+    projected.validate(hard=True)
+    assert torch.equal(projected.ids, values.argmax(-1))
+    constant = intervene(values, "no_code", 9)
+    assert constant.values[..., 0].eq(1).all()
+    assert constant.values[..., 1:].eq(0).all()
+    assert torch.equal(values, original)

@@ -1,0 +1,22 @@
+{
+  "experiment": "Frozen NLI support-only latent gradient search, bounded paper-budget pilot",
+  "gpu_uuid": "GPU-56feab46-0cb2-c004-f96d-cbf569729df0",
+  "seed": 20261103,
+  "device": "cuda:0",
+  "checkpoint": "runs/nli-paper-gumbel-20261103-v2/training/checkpoint.pt",
+  "checkpoint_sha256": "17d39ca7b7927dc909bc38248671e814fb9e92aacb80e8233f1550504ffbc6e3",
+  "data": "runs/nli-paper-control-20261103-v1/dataset",
+  "partitions": {"test_id": 16, "test_ood": 32},
+  "starts": 8192,
+  "steps": 100,
+  "chunk_size": 512,
+  "initial_std": 7.5,
+  "learning_rate": 0.1,
+  "annealing": {
+    "strategy": "exponential", "steps": 100,
+    "producer": {"start": 8.0, "end": 0.5},
+    "interpreter": {"start": 2.0, "end": 0.5}
+  },
+  "selection": "Lowest deterministic support sequence-NLL at final temperatures; encoder baseline retained as fallback; final candidates only; earliest ties",
+  "resolutions": "Paper Table4: 8192 Gaussian starts, std7.5, 100 steps. Adam LR0.1, one Monte Carlo sample per update, exponential8/2 to0.5 over search, deterministic final scoring and direct fallback are declared resolutions, not verified official-code settings. Fixed uniform subsets selected by IDs before search; all outcomes retained. No query targets or evaluator functions enter search."
+}

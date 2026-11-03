@@ -1,0 +1,86 @@
+import copy
+from types import SimpleNamespace
+
+import pytest
+import torch
+import torch.nn.functional as F
+from torch import nn
+
+from experiments.nli_paper_control.model import make_pair, objective
+from experiments.nli_paper_control.run import evaluate, restore
+from language_regularisation.common.interfaces import Program
+from language_regularisation.models.symbolic import SymbolicConfig
+from language_regularisation.training.core import BatchSchedule
+
+
+def test_recovery_reproduces_remaining_updates_and_rejects_foreign_bindings():
+    torch.manual_seed(43)
+    cfg = SymbolicConfig(observation_vocab=12, max_observation_length=6, width=8, heads=2,
+                         feedforward=16, encoder_layers=1, executor_layers=1, alphabet_size=7,
+                         program_length=2, consumer_mode="categorical")
+    p, c = make_pair(cfg)
+    opt = torch.optim.Adam(list(p.parameters()) + list(c.parameters()), lr=2e-4)
+    sampler = BatchSchedule(9, 3, 14)
+    x, y = torch.randint(1, 12, (9, 4, 6)), torch.randint(1, 12, (9, 4, 6))
+
+    def update(producer, consumer, optimiser, schedule):
+        ids = schedule.next()
+        optimiser.zero_grad(set_to_none=True)
+        loss, _ = objective(producer, consumer, x[ids], y[ids])
+        loss.backward()
+        optimiser.step()
+        return loss.detach()
+
+    update(p, c, opt, sampler)
+    run_config = {"updates": 3, "device": "cpu"}
+    payload = copy.deepcopy({"config": run_config, "data_manifest_sha256": "data-hash",
+        "source_hashes": {"model.py": "source-hash"}, "update": 1,
+        "producer": p.state_dict(), "consumer": c.state_dict(), "optimiser": opt.state_dict(),
+        "sampler_rng": sampler.rng.get_state(), "sampler_order": sampler.order,
+        "sampler_offset": sampler.offset, "torch_rng": torch.get_rng_state(), "cuda_rng": []})
+    expected = [update(p, c, opt, sampler) for _ in range(2)]
+    rp, rc = make_pair(cfg)
+    ropt = torch.optim.Adam(list(rp.parameters()) + list(rc.parameters()), lr=2e-4)
+    rsampler = BatchSchedule(9, 3, 999)
+    with pytest.raises(ValueError, match="corpus"):
+        restore(payload, run_config, "foreign-data", payload["source_hashes"], rp, rc, ropt, rsampler)
+    with pytest.raises(ValueError, match="source"):
+        restore(payload, run_config, "data-hash", {}, rp, rc, ropt, rsampler)
+    assert restore(payload, run_config, "data-hash", payload["source_hashes"], rp, rc, ropt, rsampler) == 1
+    actual = [update(rp, rc, ropt, rsampler) for _ in range(2)]
+    for a, b in zip(actual, expected):
+        torch.testing.assert_close(a, b, rtol=0, atol=0)
+    for a, b in zip(list(p.parameters()) + list(c.parameters()), list(rp.parameters()) + list(rc.parameters())):
+        torch.testing.assert_close(a, b, rtol=0, atol=0)
+    assert sampler.offset == rsampler.offset
+    assert torch.equal(sampler.rng.get_state(), rsampler.rng.get_state())
+    assert {float(s["step"]) for s in ropt.state.values()} == {3.}
+    with pytest.raises(ValueError, match="incomplete"):
+        restore({**payload, "update": 3}, run_config, "data-hash", payload["source_hashes"], rp, rc, ropt, rsampler)
+
+
+def test_fixed_list_accuracy_keeps_failed_queries_and_complete_identity_order(tmp_path):
+    import numpy as np
+
+    class Producer(nn.Module):
+        config = SimpleNamespace(channel="discrete")
+
+        def forward(self, x, y):
+            values = F.one_hot(torch.zeros(len(x), 4, dtype=torch.long), 7).float()
+            return Program(values, torch.ones(len(x), 4, dtype=torch.bool), "discrete", {"probabilities": values})
+
+    class Consumer(nn.Module):
+        def forward(self, x, program):
+            return F.one_hot(x, 101).float()
+
+    x = torch.randint(0, 100, (3, 6, 20), dtype=torch.uint8)
+    y = x.clone()
+    y[1, 4, 7] = (int(y[1, 4, 7]) + 1) % 100
+    path = tmp_path / "predictions.npz"
+    report = evaluate(Producer(), Consumer(), {"x": x, "y": y}, 2, "cpu", output=path)
+    assert report["correct"] == 8 and report["queries"] == 9
+    assert report["all_query_accuracy"] == 2 / 3
+    saved = np.load(path)
+    assert saved["correct"].shape == (3, 3)
+    assert saved["correct"].sum() == 8
+    assert saved["ordered_episode_indices"].tolist() == [0, 1, 2]

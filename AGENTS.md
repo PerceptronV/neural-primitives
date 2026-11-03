@@ -2117,3 +2117,10 @@ New guards in `tests/discrete_lm/test_pilot.py` cover categorical gradients/no-b
 
 
 3 November preflight readiness: all352 integrated tests passed in50.15seconds, including11 new causal/categorical/data-budget guards; Ruff and whitespace checks pass. Public token data is completely checksum-verified. Both GPUs remained idle after tests. No preflight or production training outcome is implied by these implementation checks.
+
+
+## 3 November 2026 — real-data GPU preflight passed
+
+Source3fb90af preflight supervisor2774056 completed all three separate3-update jobs normally at02:01:47UTC. Total diagnostic cost4,718,592 training targets; none is inherited into production. Independently verified all six checkpoint digests, exact budgets/source hashes, finite model tensors, nonzero finite recorded layer gradients, complete RNG state and99/99/75 Adam parameter states at update3. Evidence `runs/discrete-lm-20261103-preflight-v1/independent-verification.json`.
+
+Mean steady throughput over updates2–3: hard461,131tokens/s, soft474,358tokens/s, continuous420,647tokens/s; peak CUDA allocation10.931/10.934/10.447GiB. First update including compilation took26.17/23.06/20.98seconds (soft exact trace remains authoritative). Estimated training-only300M times10.84/10.54/11.89minutes; allow about40–60minutes for the serial queue including regular validation and NFS checkpoint writes. These short timing observations are not performance-quality estimates. Initial hard early-block gradients are much smaller than output gradients (first embedding norm1.27e-6; update3 about8.92e-9); full pilot must retain this diagnostic and any collapse rather than silently changing the architecture. GPU1 remained0MiB throughout observations. No model/recipe change after the preflight; full suite remains352passed. Production remains fresh seed0, same declared300M budget/model.

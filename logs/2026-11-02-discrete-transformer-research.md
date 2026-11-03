@@ -71,3 +71,9 @@ Sibling inspected-source SHA256:
 - `src/grokking_capacity/models/transformer.py`: `691dd08dc7febb2449ae200051d5a323068d8bfe40e554928923450dd84a926c`
 - `src/grokking_capacity/experiments/multilevel_dropout.py`: `957ccf345ceb74851316d2e9a152b68f2a72074785b31824aaa7de271618d995`
 - `configs/discrete_p97_categorical_groks.yaml`: `b755837e2301ed4eb458887e4a7bd017f9d121acba8e34879077c39eb95414d1`
+
+## 3 November 2026 — requested 300M-token runtime estimate
+
+Planning estimate only, for one seed/model using both H10080GB GPUs, prepared token data, compiled BF16 and efficient causal attention. No proposed LM has been implemented or timed. Published llm.c reference (45minutes, eight H100s,10B tokens, as retained in the modded-nanogpt README) gives5.4minutes for300M tokens on two GPUs under ideal linear scaling; this is an optimistic reference, not a local measurement. Allowing implementation, categorical-normalisation/surrogate and communication overhead, estimated training ranges are10–25minutes hard categorical,10–20minutes soft categorical and5–15minutes parameter-matched ordinary continuous. Add roughly5–10minutes/model for first compilation, warmup and modest validation/checkpointing: totals15–35,15–30 and10–25minutes respectively. These uncertain engineering allowances are not benchmark-derived model speed ratios; the two categorical variants could have similar throughput. Budget about1–2hours for the three-model, one-seed pilot, excluding implementation and data preparation. Replace with a bounded measured throughput check before scheduling.
+
+At524,288 tokens/update,300M tokens are572.205 full updates (573 with a final partial batch). The reference715-update warmup exceeds this whole pilot and must be replaced by an explicitly declared shorter pilot schedule. No schedule/configuration was adopted and no training launched.

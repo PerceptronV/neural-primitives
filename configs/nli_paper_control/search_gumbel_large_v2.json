@@ -1,0 +1,95 @@
+{
+  "experiment": "Frozen NLI latent search: 1000 composition and 200 familiar tasks, disjoint from pilot",
+  "gpu_uuid": "GPU-56feab46-0cb2-c004-f96d-cbf569729df0",
+  "seed": 20261103,
+  "device": "cuda:0",
+  "checkpoint": "runs/nli-paper-gumbel-20261103-v2/training/checkpoint.pt",
+  "checkpoint_sha256": "17d39ca7b7927dc909bc38248671e814fb9e92aacb80e8233f1550504ffbc6e3",
+  "data": "runs/nli-paper-control-20261103-v1/dataset",
+  "partitions": {
+    "test_id": 200,
+    "test_ood": 1000
+  },
+  "starts": 8192,
+  "steps": 100,
+  "chunk_size": 512,
+  "initial_std": 7.5,
+  "learning_rate": 0.1,
+  "annealing": {
+    "strategy": "exponential",
+    "steps": 100,
+    "producer": {
+      "start": 8.0,
+      "end": 0.5
+    },
+    "interpreter": {
+      "start": 2.0,
+      "end": 0.5
+    }
+  },
+  "selection": "Lowest deterministic support sequence-NLL at final temperatures; encoder baseline retained as fallback; final candidates only; earliest ties",
+  "resolutions": "Paper Table4: 8192 Gaussian starts, std7.5, 100 steps. Adam LR0.1, one Monte Carlo sample per update, exponential8/2 to0.5 over search, deterministic final scoring and direct fallback are declared resolutions, not verified official-code settings. Fixed uniform subsets selected by IDs before search; all outcomes retained. No query targets or evaluator functions enter search. Larger evaluation uses selection seed20261104, excludes all48 pilot tasks, and preserves search seed20261103/settings. OOD evaluated first; one checkpoint remains the inference scope.",
+  "selection_seed": 20261104,
+  "partition_order": [
+    "test_ood",
+    "test_id"
+  ],
+  "excluded_tasks": {
+    "test_id": [
+      1258,
+      1823,
+      3236,
+      3296,
+      3456,
+      4460,
+      6019,
+      6079,
+      6554,
+      6558,
+      6674,
+      7130,
+      7131,
+      8002,
+      8111,
+      8178
+    ],
+    "test_ood": [
+      159,
+      188,
+      289,
+      466,
+      1112,
+      1287,
+      1848,
+      1860,
+      2542,
+      2659,
+      2796,
+      3589,
+      3606,
+      4176,
+      4680,
+      5467,
+      5832,
+      6241,
+      6325,
+      6587,
+      6712,
+      6768,
+      6782,
+      6837,
+      7462,
+      7553,
+      7908,
+      9035,
+      9345,
+      9651,
+      9796,
+      9798
+    ]
+  },
+  "exclusion_source": {
+    "path": "runs/nli-gradient-search-20261103-v1/pilot/selection.json",
+    "sha256": "d1813e96739ea45878d773857ab521bd6c6c8576311965002f96427ca937b3b5"
+  }
+}

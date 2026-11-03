@@ -115,3 +115,33 @@ def test_hard_projection_is_secondary_and_leaves_soft_program_intact():
     soft = execute_program(c, x, values)
     hard = execute_program(c, x, values, hard=True)
     assert soft.shape == hard.shape == x.shape and torch.equal(before, values)
+
+
+def test_expanded_selection_excludes_pilot_and_survives_sorted_json():
+    import json
+
+    manifest = {'counts': {'test_id': 30, 'test_ood': 50}}
+    cfg = {'partitions': {'test_id': 5, 'test_ood': 11}, 'seed': 7, 'selection_seed': 8,
+           'partition_order': ['test_ood', 'test_id'],
+           'excluded_tasks': {'test_id': [1, 3, 4], 'test_ood': [0, 2, 5, 8]}}
+    tasks = select_tasks(manifest, cfg)
+    assert tasks == select_tasks(manifest, json.loads(json.dumps(cfg, sort_keys=True)))
+    assert [t['partition'] for t in tasks] == ['test_ood'] * 11 + ['test_id'] * 5
+    assert all(t['index'] not in cfg['excluded_tasks'][t['partition']] for t in tasks)
+    alternate = select_tasks(manifest, {**cfg, 'selection_seed': 9})
+    seeds = {(t['partition'], t['index']): t['seed'] for t in tasks + alternate}
+    assert all(t['seed'] == seeds[(t['partition'], t['index'])] for t in tasks + alternate)
+    assert tasks != alternate
+
+
+@pytest.mark.parametrize('change', [
+    {'partition_order': ['test_id', 'test_id']},
+    {'excluded_tasks': {'foreign': [0]}},
+    {'excluded_tasks': {'test_id': [0, 0]}},
+    {'excluded_tasks': {'test_id': [9]}},
+    {'partitions': {'test_id': 4}, 'excluded_tasks': {'test_id': [0, 1]}},
+])
+def test_invalid_expansion_does_not_silently_reduce_or_replace_tasks(change):
+    cfg = {'partitions': {'test_id': 3}, 'seed': 7, **change}
+    with pytest.raises(ValueError):
+        select_tasks({'counts': {'test_id': 5}}, cfg)

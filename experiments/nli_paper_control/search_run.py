@@ -29,9 +29,23 @@ CONDITIONS = ('direct', 'prior', 'search', 'hard_search')
 
 def select_tasks(manifest, config):
     tasks = []
-    for partition, count in config['partitions'].items():
-        rng = np.random.default_rng(seed_for('nli-search-subset-v1', config['seed'], partition))
-        indices = sorted(rng.choice(manifest['counts'][partition], count, replace=False).tolist())
+    order = config.get('partition_order', list(config['partitions']))
+    if len(order) != len(set(order)) or set(order) != set(config['partitions']):
+        raise ValueError('Partition order must contain every declared partition exactly once')
+    exclusions = config.get('excluded_tasks', {})
+    if not set(exclusions).issubset(config['partitions']):
+        raise ValueError('Exclusions contain a foreign partition')
+    for partition in order:
+        count, total = config['partitions'][partition], manifest['counts'][partition]
+        excluded = exclusions.get(partition, [])
+        if (len(excluded) != len(set(excluded))
+                or any(type(i) is not int or not 0 <= i < total for i in excluded)):
+            raise ValueError('Excluded task indices must be unique and in range')
+        if type(count) is not int or not 0 < count <= total - len(excluded):
+            raise ValueError('Requested count exceeds available unexcluded tasks or is invalid')
+        rng = np.random.default_rng(seed_for('nli-search-subset-v1', config.get('selection_seed', config['seed']), partition))
+        pool = np.setdiff1d(np.arange(total), excluded) if excluded else total
+        indices = sorted(rng.choice(pool, count, replace=False).tolist())
         tasks.extend({'partition': partition, 'index': index,
                       'seed': seed_for('nli-latent-search-v1', config['seed'], partition, index)} for index in indices)
     return tasks
@@ -50,7 +64,7 @@ def summary(records, config):
     return {'rows': rows, 'completed_tasks': len(records),
             'declared_tasks': sum(config['partitions'].values()),
             'search_seconds': sum(r['search_seconds'] for r in records),
-            'limitations': 'Fixed small exploratory subsets; one checkpoint/search seed; shared within-task queries; no population or original-paper replication claim'}
+            'limitations': 'Fixed exploratory subsets; one checkpoint/search seed; shared within-task queries; no population or original-paper replication claim'}
 
 
 def verify_record(out, record):
@@ -176,7 +190,7 @@ def work(out, request):
     ax.bar(range(len(rows)), [r['exact_accuracy'] for r in rows])
     ax.set_xticks(range(len(rows)), [f"{r['partition']}\n{r['condition']}" for r in rows], rotation=30, ha='right')
     ax.set_ylabel('Exact list accuracy'); fig.tight_layout()
-    save_figure(fig, out / 'accuracy', title='Support-only NLI latent search: fixed pilot subsets', data=rows, close=True)
+    save_figure(fig, out / 'accuracy', title='Support-only NLI latent search: fixed evaluation subsets', data=rows, close=True)
     write_json(out / 'verification.json', {'model_hashes_unchanged': before,
         'complete_task_identities': tasks, 'all_task_files_verified': True,
         'checkpoint_sha256': checksum(out / 'checkpoint.pt'), 'query_targets_used_in_search': 0})
@@ -188,6 +202,8 @@ def launch(config_path, output, preflight=False, resume_from=None):
     config_path = Path(config_path).resolve(); cfg = json.loads(config_path.read_text())
     if preflight:
         cfg.update(partitions={'val_id': 2}, starts=512, preflight=True)
+        for key in ('partition_order', 'excluded_tasks', 'exclusion_source'):
+            cfg.pop(key, None)
     validate_search(cfg)
     data = (ROOT / cfg['data']).resolve(); checkpoint_path = (ROOT / cfg['checkpoint']).resolve()
     if checksum(checkpoint_path) != cfg['checkpoint_sha256']:
@@ -201,6 +217,15 @@ def launch(config_path, output, preflight=False, resume_from=None):
         if architecture and checksum(ROOT / name) != digest:
             raise ValueError('Current architecture/data differs from trained source')
     manifest = verify(data)
+    tasks = select_tasks(manifest, cfg)
+    if cfg.get('exclusion_source'):
+        origin = ROOT / cfg['exclusion_source']['path']
+        if checksum(origin) != cfg['exclusion_source']['sha256']:
+            raise ValueError('Pilot exclusion manifest changed')
+        prior = json.loads(origin.read_text())
+        expected = {p: sorted(t['index'] for t in prior if t['partition'] == p) for p in cfg['partitions']}
+        if expected != cfg['excluded_tasks']:
+            raise ValueError('Declared exclusions differ from all pilot task identities')
     if checksum(data / 'manifest.json') != ckpt['data_manifest_sha256']:
         raise ValueError('Foreign corpus')
     running = subprocess.check_output(['nvidia-smi', '--query-compute-apps=gpu_uuid,pid', '--format=csv,noheader'], text=True)
@@ -215,7 +240,7 @@ def launch(config_path, output, preflight=False, resume_from=None):
     out = new_run(Path(output).resolve())
     shutil.copyfile(checkpoint_path, out / 'checkpoint.pt')
     request = {'config': cfg, 'source_hashes': snapshot(out, config_path), 'data': str(data),
-               'data_manifest_sha256': checksum(data / 'manifest.json'), 'tasks': select_tasks(manifest, cfg),
+               'data_manifest_sha256': checksum(data / 'manifest.json'), 'tasks': tasks,
                'environment': environment(), 'resume_from': str(resume_from) if resume_from else None,
                'lock_file': str(ROOT / 'runs' / f".nli-{cfg['gpu_uuid']}.lock")}
     write_json(out / 'request.json', request); write_json(out / 'config.json', cfg)

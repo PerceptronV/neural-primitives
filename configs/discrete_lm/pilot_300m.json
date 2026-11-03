@@ -1,0 +1,21 @@
+{
+  "seed": 0,
+  "models": ["hard", "soft", "continuous"],
+  "model": {"depth": 12, "width": 448, "heads": 7, "ff_width": 1792, "continuous_ff_width": 4181, "alphabet": 8, "vocab_size": 50304, "context": 1024, "temperature": 1.0, "rope_base": 1000000.0},
+  "train_tokens": 300000000,
+  "batch_tokens": 524288,
+  "microbatch": 16,
+  "lr": 0.0006,
+  "min_lr": 0.00006,
+  "warmup_steps": 40,
+  "betas": [0.9, 0.95],
+  "weight_decay": 0.1,
+  "clip": 1.0,
+  "eval_every": 50,
+  "val_tokens": 1048576,
+  "probe_sequences": 8,
+  "compile": true,
+  "gpu_uuid": "GPU-05a79d74-5dc9-0c31-ab89-4fb6ce5e279e",
+  "reserved_gpu_uuid": "GPU-56feab46-0cb2-c004-f96d-cbf569729df0",
+  "data_root": "/home/ubuntu/language-regularisation-data/fineweb10B-gpt2"
+}

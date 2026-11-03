@@ -834,3 +834,6 @@ Artifacts: `runs/object-selection-20261030-grid3-code-patterns-v1/` contains sum
 ## 2 November 2026 — NLI abstraction diagnostics
 
 `PYTHONPATH=. .venv/bin/pytest -q`: **341 passed in49.78s**. Three new guards cover whole-message interventions without source mutation, independent support-episode counting with all query failures retained, and native soft probabilities versus explicit hard projection. All104 focused symbolic/data/training tests passed before training, and a separate20-update real-data CUDA preflight completed with finite gradients. These verify implementation, not competence: the first10k NLI COMPOSE run collapsed and scored zero exact validation/test outputs. See `logs/2026-11-02-nli-list-abstractions.md`.
+
+
+3 November preflight readiness: all352 integrated tests passed in50.15seconds, including11 new causal/categorical/data-budget guards; Ruff and whitespace checks pass. Public token data is completely checksum-verified. Both GPUs remained idle after tests. No preflight or production training outcome is implied by these implementation checks.

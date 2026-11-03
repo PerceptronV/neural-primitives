@@ -874,3 +874,12 @@ Peak CUDA allocation5,571.74MiB;20 updates took1.34seconds with steady updates a
 
 
 Implementation verification: all371 integrated tests passed in50.56s, including19 NLI guards (five new search checks). Ruff and whitespace checks pass. No model/source under `src/` changed. This establishes tested search machinery, not searched accuracy or resource feasibility.
+
+
+## GPU search/recovery preflight verified — 3 November 2026
+
+Source `2678035` completed the two-task validation preflight (512Gaussian starts ×100updates each) on GPU1, PID1303940, exit0. Search took6.4196seconds total (first task4.5009seconds including startup); peak allocation1,761.32MiB. Direct/matched-prior/gradient each scored6/6 query outputs, secondary hard searched programs0/6. These tiny known-task outcomes establish execution, not composition generalisation. The full48-task ×8,192-start pilot is estimated at roughly30–45minutes including overhead; runtime remains provisional.
+
+Independent direct query predictions match the old assessment exactly. An overly strict bitwise soft-vector check failed: maximum absolute differences are1.37e-9 and7.33e-9 (relative about1.2e-5), consistent with single-task versus batch128 FP32 evaluation; argmax IDs and all predictions agree. Tolerant readback uses rtol2e-5/atol1e-7 and retains the measured differences. The immediately following recovery command failed before launch because that assertion had prevented fixture creation; no worker or output was created. Both failed checks are retained in `direct-readback.json`, not recast as successful exact matches.
+
+An explicitly labelled synthetic stopped one-task prefix was then copied from the complete preflight solely to exercise recovery. `preflight-recovery/` PID1308651 exited0, inherited the verified first task and recomputed the second. All arrays, embeddings, programs, predictions, initial/final support scores, selected indices and optimisation traces are bitwise equal to the uninterrupted run; timings differ as expected. Source/checkpoint/record hashes and independent support-only argmins/query readback pass. Original preflight remains complete and unchanged; no actual interruption is asserted. Evidence: `runs/nli-gradient-search-20261103-v1/preflight-verification.json`. Full pilot remains unlaunched at this entry; both model and corpus are unchanged.

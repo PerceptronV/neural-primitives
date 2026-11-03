@@ -24,7 +24,7 @@ from language_regularisation.training.acquisition import assert_fresh_consumer
 from language_regularisation.training.core import BatchSchedule
 
 from .data import checksum, generate, learner_arrays, verify
-from .model import make_pair, objective
+from .model import make_pair, objective, set_temperatures
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -58,6 +58,7 @@ def restore(payload, config, manifest_hash, source_hashes, producer, consumer, o
     torch.set_rng_state(payload["torch_rng"].cpu())
     if str(config["device"]).startswith("cuda"):
         torch.cuda.set_rng_state_all([value.cpu() for value in payload["cuda_rng"]])
+    set_temperatures(producer, consumer, config.get("annealing"), payload["update"])
     return payload["update"]
 
 
@@ -82,6 +83,8 @@ def evaluate(producer, consumer, arrays, batch_size, device, *, condition="ident
         values[..., 0] = 1
     elif condition == "shuffled":
         values = values[torch.randperm(len(values), generator=torch.Generator().manual_seed(seed))]
+    elif condition == "hard_code":
+        values = torch.nn.functional.one_hot(values.argmax(-1), values.shape[-1]).to(values)
     elif condition != "identity":
         raise ValueError(condition)
     for start in range(0, len(values), batch_size):
@@ -109,11 +112,14 @@ def evaluate(producer, consumer, arrays, batch_size, device, *, condition="ident
               "distinct_codes": len(torch.unique(codes, dim=0)),
               "symbols_used": torch.unique(codes).tolist(),
               "mean_max_probability": float(probabilities.max(-1).values.mean()),
-              "mean_slot_entropy_bits": entropy.mean(0).tolist(), "condition": condition}
+              "mean_slot_entropy_bits": entropy.mean(0).tolist(), "condition": condition,
+              "code_ids_are": "transmitted symbols" if producer.config.channel == "discrete" or condition in {"no_code", "hard_code"}
+                  else "argmax diagnostics of transmitted soft vectors",
+              "evaluation_sampling": "deterministic; no Gumbel noise"}
     if output is not None:
         np.savez_compressed(output, predictions=np.concatenate(predictions), correct=np.concatenate(matches),
                             codes=codes.numpy(), probabilities=probabilities.numpy(),
-                            ordered_episode_indices=np.arange(len(values)))
+                            ordered_episode_indices=np.arange(len(values)), transmitted_values=values.numpy())
     return report
 
 
@@ -129,7 +135,7 @@ def training(config, data, output, request, resume_from=None):
     if manifest_hash != request["data_manifest_sha256"]:
         raise ValueError("Corpus changed after launch")
     model_config = SymbolicConfig(**config["model"])
-    producer, consumer = make_pair(model_config)
+    producer, consumer = make_pair(model_config, config.get("annealing"))
     producer, consumer = producer.to(device), consumer.to(device)
     assert_fresh_consumer(producer, consumer)
     parameters = list(producer.parameters()) + list(consumer.parameters())
@@ -162,6 +168,7 @@ def training(config, data, output, request, resume_from=None):
     if str(device).startswith("cuda"):
         torch.cuda.reset_peak_memory_stats(device)
     for step in range(completed + 1, config["updates"] + 1):
+        current_temperatures = set_temperatures(producer, consumer, config.get("annealing"), step)
         tick = time.perf_counter()
         indices = schedule.next()
         seen[indices] = True
@@ -184,7 +191,7 @@ def training(config, data, output, request, resume_from=None):
         train_seconds += time.perf_counter() - tick
         if step % config["progress_interval"] == 0 or step == 1 or step == config["updates"]:
             progress = {"status": "training", "pid": os.getpid(), "update": step, "budget": config["updates"],
-                        "loss": float(loss.detach()), "nll": float(detail["nll"]), "reuse": float(detail["reuse"]),
+                        "temperatures": current_temperatures, "loss": float(loss.detach()), "nll": float(detail["nll"]), "reuse": float(detail["reuse"]),
                         "gradient_norm": float(gradient_norm), "producer_gradient_norm": producer_norm,
                         "training_seconds": train_seconds, "invocation_seconds": time.perf_counter() - start,
                         "peak_cuda_mib": torch.cuda.max_memory_allocated(device) / 2**20 if str(device).startswith("cuda") else None}
@@ -196,11 +203,11 @@ def training(config, data, output, request, resume_from=None):
             tick = time.perf_counter()
             metrics = evaluate(producer, consumer, val, config["query_batch_size"], device)
             validation_seconds += time.perf_counter() - tick
-            trace.append({"update": step, **metrics})
+            trace.append({"update": step, "temperatures": current_temperatures, **metrics})
             write_json(out / "validation.json", trace)
             verify_sources(request["source_hashes"])
             payload = {"format": "nli-paper-control-v1", "architecture": "nli", "config": config,
-                "model_config": asdict(model_config), "update": step, "producer": producer.state_dict(),
+                "model_config": asdict(model_config), "runtime_temperatures": current_temperatures, "update": step, "producer": producer.state_dict(),
                 "consumer": consumer.state_dict(), "producer_hash": module_hash(producer),
                 "consumer_hash": module_hash(consumer), "source_hashes": request["source_hashes"],
                 "data_manifest_sha256": manifest_hash, "metrics": metrics, "seed": config["seed"]}
@@ -245,7 +252,8 @@ def final_assessment(producer, consumer, data, out, config):
     for partition in ("val_id", "test_id", "test_ood"):
         arrays = learner_arrays(data, partition)
         results[partition] = {}
-        for condition in ("identity", "no_code", "shuffled"):
+        conditions = ("identity", "no_code", "shuffled", "hard_code") if config.get("annealing") else ("identity", "no_code", "shuffled")
+        for condition in conditions:
             destination = directory / f"{partition}-{condition}.npz"
             metrics = evaluate(producer, consumer, arrays, config["query_batch_size"], config["device"],
                                condition=condition, output=destination, seed=seed_for("nli-evaluation", config["seed"]))
@@ -262,6 +270,7 @@ def final_assessment(producer, consumer, data, out, config):
                 frequencies = Counter(map(tuple, native["codes"][indices].tolist()))
                 modal, count = frequencies.most_common(1)[0]
                 atlas.append({"operation": operation, "episodes": len(indices), "modal_fraction": count / len(indices),
+                    "code_ids_are": "argmax diagnostics" if config.get("annealing") else "transmitted symbols",
                     "distinct_codes": len(frequencies), "exact_accuracy": float(native["correct"][indices].mean()),
                     **{f"slot_{j}": int(symbol) for j, symbol in enumerate(modal)}})
             write_json(directory / "frozen-development-atlas.json", atlas)
@@ -280,7 +289,7 @@ def final_assessment(producer, consumer, data, out, config):
     ax.set_xticks(range(producer.config.program_length), [f"Slot {j + 1}" for j in range(producer.config.program_length)])
     ax.grid(False)
     fig.tight_layout()
-    save_figure(fig, directory / "code-atlas", title="NLI categorical interpreter with cube-normalised hard codes", data=atlas)
+    save_figure(fig, directory / "code-atlas", title="NLI categorical interpreter: modal program symbols", data=atlas)
     fig.savefig(directory / "code-atlas.png", bbox_inches="tight", dpi=160)
     plt.close(fig)
     trace = json.loads((out / "validation.json").read_text())

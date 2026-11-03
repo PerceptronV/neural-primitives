@@ -1,6 +1,9 @@
 """Normalised program logits, categorical execution, and full-batch leave-one-out."""
 from __future__ import annotations
 
+import math
+from dataclasses import replace
+
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -26,12 +29,42 @@ class NormalisedNLIProducer(NLIProducer):
                        self.config.channel, diagnostics)
 
 
-def make_pair(config):
-    if config.consumer_mode != "categorical" or config.sample_relaxed or config.temperature != 1:
-        raise ValueError("This control requires categorical execution, fixed temperature1, no Gumbel")
-    if config.channel not in {"discrete", "relaxed"}:
-        raise ValueError("Expected hard STE or deterministic softmax control")
-    return NormalisedNLIProducer(config), CategoricalConsumer(config)
+def temperatures(annealing, update):
+    """Absolute update schedule: first update starts hot, declared last reaches end."""
+    if annealing["strategy"] != "exponential" or annealing["steps"] < 2:
+        raise ValueError("Expected exponential annealing over at least two updates")
+    fraction = min(max(update - 1, 0) / (annealing["steps"] - 1), 1.)
+    result = {}
+    for name in ("producer", "interpreter"):
+        start, end = annealing[name]["start"], annealing[name]["end"]
+        if not (math.isfinite(start) and math.isfinite(end) and start >= end > 0):
+            raise ValueError("Temperatures must be finite, positive and non-increasing")
+        result[name] = start * (end / start) ** fraction
+    return result
+
+
+def set_temperatures(producer, consumer, annealing, update):
+    if annealing is None:
+        return {"producer": producer.config.temperature, "interpreter": consumer.config.temperature}
+    values = temperatures(annealing, update)
+    producer.config = replace(producer.config, temperature=values["producer"])
+    consumer.config = replace(consumer.config, temperature=values["interpreter"])
+    return values
+
+
+def make_pair(config, annealing=None):
+    if config.consumer_mode != "categorical":
+        raise ValueError("This control requires categorical execution")
+    if annealing is None:
+        if config.sample_relaxed or config.temperature != 1:
+            raise ValueError("The fixed control requires temperature1, no Gumbel")
+        if config.channel not in {"discrete", "relaxed"}:
+            raise ValueError("Expected hard STE or deterministic softmax control")
+    elif config.channel != "relaxed" or not config.sample_relaxed or config.categorical_state != "soft":
+        raise ValueError("Annealing requires soft Gumbel in producer and interpreter, without STE")
+    producer, consumer = NormalisedNLIProducer(config), CategoricalConsumer(config)
+    set_temperatures(producer, consumer, annealing, 0)
+    return producer, consumer
 
 
 def loo_embeddings(producer, x, y):

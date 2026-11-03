@@ -6,24 +6,29 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-from experiments.nli_paper_control.model import make_pair, objective
+from experiments.nli_paper_control.model import make_pair, objective, set_temperatures
 from experiments.nli_paper_control.run import evaluate, restore
 from language_regularisation.common.interfaces import Program
 from language_regularisation.models.symbolic import SymbolicConfig
 from language_regularisation.training.core import BatchSchedule
 
 
-def test_recovery_reproduces_remaining_updates_and_rejects_foreign_bindings():
+@pytest.mark.parametrize("gumbel", [False, True])
+def test_recovery_reproduces_remaining_updates_and_rejects_foreign_bindings(gumbel):
     torch.manual_seed(43)
     cfg = SymbolicConfig(observation_vocab=12, max_observation_length=6, width=8, heads=2,
                          feedforward=16, encoder_layers=1, executor_layers=1, alphabet_size=7,
-                         program_length=2, consumer_mode="categorical")
-    p, c = make_pair(cfg)
+                         program_length=2, consumer_mode="categorical",
+                         channel="relaxed" if gumbel else "discrete", sample_relaxed=gumbel)
+    annealing = {"strategy": "exponential", "steps": 3, "producer": {"start": 8., "end": .5},
+                 "interpreter": {"start": 2., "end": .5}} if gumbel else None
+    p, c = make_pair(cfg, annealing)
     opt = torch.optim.Adam(list(p.parameters()) + list(c.parameters()), lr=2e-4)
     sampler = BatchSchedule(9, 3, 14)
     x, y = torch.randint(1, 12, (9, 4, 6)), torch.randint(1, 12, (9, 4, 6))
 
-    def update(producer, consumer, optimiser, schedule):
+    def update(producer, consumer, optimiser, schedule, step):
+        set_temperatures(producer, consumer, annealing, step)
         ids = schedule.next()
         optimiser.zero_grad(set_to_none=True)
         loss, _ = objective(producer, consumer, x[ids], y[ids])
@@ -31,15 +36,15 @@ def test_recovery_reproduces_remaining_updates_and_rejects_foreign_bindings():
         optimiser.step()
         return loss.detach()
 
-    update(p, c, opt, sampler)
-    run_config = {"updates": 3, "device": "cpu"}
+    update(p, c, opt, sampler, 1)
+    run_config = {"updates": 3, "device": "cpu", "annealing": annealing}
     payload = copy.deepcopy({"config": run_config, "data_manifest_sha256": "data-hash",
         "source_hashes": {"model.py": "source-hash"}, "update": 1,
         "producer": p.state_dict(), "consumer": c.state_dict(), "optimiser": opt.state_dict(),
         "sampler_rng": sampler.rng.get_state(), "sampler_order": sampler.order,
         "sampler_offset": sampler.offset, "torch_rng": torch.get_rng_state(), "cuda_rng": []})
-    expected = [update(p, c, opt, sampler) for _ in range(2)]
-    rp, rc = make_pair(cfg)
+    expected = [update(p, c, opt, sampler, step) for step in (2, 3)]
+    rp, rc = make_pair(cfg, annealing)
     ropt = torch.optim.Adam(list(rp.parameters()) + list(rc.parameters()), lr=2e-4)
     rsampler = BatchSchedule(9, 3, 999)
     with pytest.raises(ValueError, match="corpus"):
@@ -47,11 +52,13 @@ def test_recovery_reproduces_remaining_updates_and_rejects_foreign_bindings():
     with pytest.raises(ValueError, match="source"):
         restore(payload, run_config, "data-hash", {}, rp, rc, ropt, rsampler)
     assert restore(payload, run_config, "data-hash", payload["source_hashes"], rp, rc, ropt, rsampler) == 1
-    actual = [update(rp, rc, ropt, rsampler) for _ in range(2)]
+    actual = [update(rp, rc, ropt, rsampler, step) for step in (2, 3)]
     for a, b in zip(actual, expected):
         torch.testing.assert_close(a, b, rtol=0, atol=0)
     for a, b in zip(list(p.parameters()) + list(c.parameters()), list(rp.parameters()) + list(rc.parameters())):
         torch.testing.assert_close(a, b, rtol=0, atol=0)
+    assert p.config.temperature == rp.config.temperature
+    assert c.config.temperature == rc.config.temperature
     assert sampler.offset == rsampler.offset
     assert torch.equal(sampler.rng.get_state(), rsampler.rng.get_state())
     assert {float(s["step"]) for s in ropt.state.values()} == {3.}

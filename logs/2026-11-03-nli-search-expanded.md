@@ -13,3 +13,10 @@ The pilot measured30.69seconds/task, projecting10.23GPU-hours for1,200tasks; all
 
 
 Expanded-evaluation implementation verification: all377 integrated tests passed in50.64s, including six new selection/order/exclusion guard cases. Ruff and whitespace checks pass. The new1,200-task manifest was checked for exact counts, uniqueness, zero overlap with all48pilot tasks, unchanged per-task search settings and exact legacy pilot task-list reproduction. No new resource or accuracy claim follows from these tests.
+
+
+## Larger evaluation launched — 2026-11-03T22:38:14.280020+00:00
+
+Commit `a30f4ee` launched worker PID1668229 on physical GPU1 under `runs/nli-gradient-search-20261103-v2/large/`. Verified live command/source-snapshot directory and restricted GPU visibility; all snapshot, checkpoint and corpus hashes match. The numerical search kernel is byte-identical to the completed pilot. All1,200task identities are unique, exclude every pilot task, and match the separately reconstructed manifest:1,000OOD first,200ID afterwards. At least one full8,192-start/100-step composition task has completed and its retained candidate scores, support-only selection and query outcomes pass readback. This initial case is not an aggregate conclusion. Full completion remains pending.
+
+Expected runtime remains10–11hours from launch. Recovery saves each complete task; future resume must preserve config/source/task identities and retain any interrupted task as censored. Final verification and all four-condition figures are queued automatically. Inspect `large/status.json`, `summary.json`, `records.json`, `exit.json` and `runs/nli-gradient-search-20261103-v2/launch-verification.json` before acting. GPU0 and old pilot outputs are untouched; no further expansion is queued. Current source passed377integrated tests.

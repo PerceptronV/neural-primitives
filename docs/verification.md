@@ -886,3 +886,6 @@ An explicitly labelled synthetic stopped one-task prefix was then copied from th
 
 
 Expanded-evaluation implementation verification: all377 integrated tests passed in50.64s, including six new selection/order/exclusion guard cases. Ruff and whitespace checks pass. The new1,200-task manifest was checked for exact counts, uniqueness, zero overlap with all48pilot tasks, unchanged per-task search settings and exact legacy pilot task-list reproduction. No new resource or accuracy claim follows from these tests.
+
+
+Implementation checks: all380integrated tests passed in50.45s. The first real Chromium check found a global JavaScript `top` naming collision; the UI script is now scoped inside a closure. A subsequent browser-harness selector error (unquoted numeric data attributes) was corrected in the diagnostic harness. Final fixture browser checks pass across all four method tabs, query selection, trace-cell inspection and390px mobile layout, with zero JavaScript errors and no external assets. Desktop screenshot inspected. The fixture is explicitly synthetic and is not the user report or evidence of model accuracy; actual-data generation and browser/readback checks follow. Shared model/search sources remain unchanged.

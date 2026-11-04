@@ -2334,3 +2334,12 @@ Three new guards pass: actual endpoint/prefix trace equivalence with frozen para
 
 
 Implementation checks: all380integrated tests passed in50.45s. The first real Chromium check found a global JavaScript `top` naming collision; the UI script is now scoped inside a closure. A subsequent browser-harness selector error (unquoted numeric data attributes) was corrected in the diagnostic harness. Final fixture browser checks pass across all four method tabs, query selection, trace-cell inspection and390px mobile layout, with zero JavaScript errors and no external assets. Desktop screenshot inspected. The fixture is explicitly synthetic and is not the user report or evidence of model accuracy; actual-data generation and browser/readback checks follow. Shared model/search sources remain unchanged.
+
+
+## 4 November 2026 — validation HTML completed and verified
+
+Source commit `e98ce11` generated the standalone report at `runs/nli-validation-traces-20261104-v1/index.html` (9,197,086 bytes, no external assets). The five preselected validation records are R1/2170, R3/4576, V/2947, I1/2201 and I3/3125. Each retains three support pairs and three held-out queries across direct, sampling-only, gradient-search and hard-projection views. All 20 batched trace endpoints match native execution bitwise; all four intermediate prefixes per trace match independently executed prefixes. Independent readback verifies corpus arrays, source/output hashes, embedded JSON, NPZ states and query scores.
+
+Direct, sampling-only and gradient search each solve 15/15 displayed queries; hard projection solves 10/15, including 0/3 for R1 and 1/3 for I1. These familiar-operation examples were selected without outcome filtering and are illustrative, not an aggregate benchmark or composition result. Arbitrary learned symbols and soft state distributions remain explicitly labelled.
+
+Real Chromium checks of the completed report pass all method tabs, query selection, cell-distribution inspection, evidence download and desktop/mobile layouts, with no JavaScript errors. Downloaded evidence exactly matches the exported JSON; screenshots and audits are retained beside the HTML. The report generation exited successfully, model weights remained frozen, and GPU0 work was untouched. No further training or evaluation is queued by this request. The implementation verification remains 380 passing tests; completion adds documentation only.

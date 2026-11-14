@@ -2390,3 +2390,10 @@ The CLI is `PYTHONPATH=. uv run python -m experiments.self_play --config configs
 
 
 Full-batch GPU preflight completed20 updates and all retained assessments with exit0. Peak allocation9,630.03MiB; training2.063s, validation1.576s. Independent audit verifies source/corpus hashes, finite checkpoint tensors and optimiser step20, primary hard validation at initial/every saved update, all exported8×16 programs exactly one-hot argmax, all retained query counts against original corpus and both scheduled endpoints0.1. Preflight retained the100k schedule; it establishes execution/resources only, not competence. Evidence: `runs/nli-8x16-gumbel-20261114-v3/preflight-verification.json`. Fresh100k training is next; preflight weights are not inherited.
+
+
+## Full run launched — 14 November 2026
+
+Commit8436e53 launched fresh worker PID2674696 on GPU1 under `runs/nli-8x16-gumbel-20261114-v3/training/`. Independent verification checks live command/snapshot working directory, restricted GPU visibility, all source/corpus hashes and exact fresh initialisation agreement with preflight; no weights were inherited. The model has969,973 parameters. At audit it had completed200/100,000 updates with finite losses/gradients and9,630.03MiB peak allocation. Initial validation is explicitly hard_code. Early throughput suggests roughly2.6–3hours total, not a completion guarantee.
+
+Evidence: `runs/nli-8x16-gumbel-20261114-v3/launch-verification.json`. Check live status/validation/exit before any restart. Primary periodic validation and terminal assessment use argmax instructions; list states remain soft. No competence result exists yet. Unrelated concurrent self_play changes, including documentation, remain untouched.

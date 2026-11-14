@@ -4,7 +4,7 @@ Repository: [`PerceptronV/language-regularisation`](https://github.com/Perceptro
 
 **Kind: experiment.** This project tests whether a learned interface can make independently initialised consumers learn useful behaviour faster. It implements the three programmes in Vincent's 22 October proposal: Seq-v1/DeepCoder NLI and NEO extensions, and visual-exemplar-conditioned YAM manipulation in MuJoCo. The full proposal is preserved at the start of [SPEC.md](SPEC.md), followed by a separately labelled implementation registration. [PLAN.md](PLAN.md) records implementation decisions and [logs/](logs/) preserves the work, including failures.
 
-The executable data, model, training and evaluation paths are implemented. The current integrated suite passes 167 tests, and G0 implementation verification has passed. Diagnostic training runs and physical expert checks are separate from scientific results. No acquisition advantage, compositionality result or paper reproduction is claimed. [RESULTS.md](RESULTS.md) tracks those gates; the [completion review](docs/audits/2026-10-22-completion-review.md) records the adversarial findings and repairs.
+The executable data, model, training and evaluation paths are implemented. The current integrated suite passes 406 tests, and G0 implementation verification has passed. Diagnostic training runs and physical expert checks are separate from scientific results. No acquisition advantage, compositionality result or paper reproduction is claimed. [RESULTS.md](RESULTS.md) tracks those gates; the [completion review](docs/audits/2026-10-22-completion-review.md) records the adversarial findings and repairs.
 
 ## Install and verify
 
@@ -250,3 +250,14 @@ The output directory must be new. Generation retains source snapshots, render
 identities and checksums; it does not launch training. Dense category labels use the
 manifest's ontology, so historical four-level atlas scripts need adaptation before
 analysing this corpus. See [the protocol log](logs/2026-10-29-selection-grid3.md).
+
+
+## Minimal self-play experiment
+
+[experiments/self_play](experiments/self_play/README.md) reuses the existing continuous causal Transformer for a program generator and byte learner. A small executor interface initially supplies modified Brainfuck and permits alternative program semantics. It implements the paper's alignment reward, replay/mutation and generator objectives, with explicit untuned development settings.
+
+```bash
+PYTHONPATH=. uv run python -m experiments.self_play --config configs/self_play/minimal.json --output runs/self-play-NEW --device cuda:0
+```
+
+This starts only the explicitly requested development run. The README documents loss equations, protocol choices and resource limits; no transfer or ICL result is established.

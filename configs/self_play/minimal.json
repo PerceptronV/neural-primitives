@@ -1,0 +1,34 @@
+{
+  "model": {
+    "width": 128,
+    "heads": 4,
+    "depth": 4,
+    "continuous_ff_width": 320,
+    "context": 256,
+    "rope_base": 1000000.0
+  },
+  "training": {
+    "seed": 0,
+    "rounds": 100,
+    "fresh": 16,
+    "mutation": 4,
+    "replay": 4,
+    "max_program_length": 64,
+    "microbatch": 4,
+    "lr": 0.0003,
+    "generator_lr_ratio": 1.0,
+    "warmup": 10,
+    "beta1": 0.9,
+    "beta2": 0.999,
+    "eps": 1e-8,
+    "weight_decay": 0.0,
+    "grad_clip": null,
+    "kl": 0.01,
+    "imitation": 1.0,
+    "uniform": false
+  },
+  "executor": {
+    "max_steps": 16384,
+    "tape_length": 1024
+  }
+}

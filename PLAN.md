@@ -1420,3 +1420,12 @@ The user replaced the broad minimisation proposal with an explicit configuration
 Planned output `runs/nli-8x16-gumbel-20261114-v3/`, physical GPU1 UUID56feab46-0cb2-c004-f96d-cbf569729df0. Both GPUs were idle at inspection; unrelated untracked self_play files are untouched and excluded from this change. The20-update preflight retains the100k annealing horizon, checking execution/resources rather than competence. It is not inherited by the fresh long run.
 
 The user also asked why Gumbel is used. Re-read paper section4.3 (https://arxiv.org/html/2604.18907v1#S4.SS3): it motivates differentiable categorical sampling and training stability and reports sensitivity to removing interpreter/producer noise. These are the authors' observations, not guaranteed local outcomes; noise remains enabled for the authorised run.
+
+
+## 14 November 2026 — minimal self-play development implementation
+
+The user requested a minimal, executor-modular implementation of arXiv:2609.30063v1 using the repository's existing Transformer. Reuse the continuous `experiments.discrete_lm.model.LanguageModel` without changing prior experiments. Initial data are modified-Brainfuck output bytes; a small executor protocol permits later replacement. The learner does not see source tokens. A neural executor's learning objective remains an open, separate decision.
+
+Implement the paper's byte CE, absolute preconditioned alignment reward with exact halfway history, replay-corrected detached policy gradients with uniform-prior regularisation and reward-weighted imitation. Preserve mutation exclusion from PG and all capped/zero-output cases. Keep the example protocol explicitly developmental: 100 rounds, 24 programs, context 256, width 128/four blocks, LR 3e-4, ratio 1, linear warm-up 10 then constant, AdamW betas 0.9/0.999, epsilon 1e-8, no decay or gradient clipping, KL 0.01 and imitation weight 1. Exact self-play optimiser settings beyond the published schedule/reward are not claimed.
+
+This authorises implementation and tiny correctness checks only. Full-budget training, held-out transfer evaluation and the 6M ICL pilot need a separately fixed protocol. Use a uniform-prior control with matching learner initialisation/row budgets and separately recorded total costs. Timing/resource estimates remain unmeasured at that scale. Source/config copies, program ledgers and final states are retained; no benchmark result or primary acquisition change follows.

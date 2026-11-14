@@ -892,3 +892,24 @@ Implementation checks: all380integrated tests passed in50.45s. The first real Ch
 
 
 Implementation verification:381 integrated tests passed in50.44s, excluding unrelated in-progress untracked tests/self_play. All29 NLI tests and Ruff passed; whitespace checks pass. No shared model changes. GPU full-batch preflight remains the next execution check.
+
+
+## 14 November 2026 — minimal self-play
+
+The full integrated suite passed **406 tests in 51.96 seconds**: 381 existing tests
+(including the concurrent NLI guard) and 25 new self-play cases. Coverage includes
+all Brainfuck macros, loops/wrapping/bounds, seeded random reads, zero-tail loss,
+shared independent model construction, exact JVP/direct-gradient agreement,
+AdamW preconditioning, growing lookback, EOS/allowed-token policy scores, detached
+importance/advantage factors, mutation exclusion, replay provenance, custom executor
+substitution, RNG isolation, microbatch weighting and new-directory-only CLI states.
+Ruff and formatting checks passed for the new modules; historical shared model source
+is unchanged.
+
+The retained seed20261114 three-round CUDA smoke completed with finite parameters
+and91.95MiB peak allocation, using820,352parameters/model and context64. Initial
+memory-counter initialisation failed before training and is retained. The successful
+smoke also exhibited a generator surrogate/gradient spike; stability, transfer, ICL
+and full-scale throughput remain unverified. See
+`runs/self-play-implementation-20261114/verification.json` and
+[the research log](../logs/2026-11-14-self-play.md). No campaign was launched.

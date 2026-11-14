@@ -2355,3 +2355,10 @@ Remaining adaptations/resolutions: post-head slot LayerNorm; custom 23-operation
 ## 11 November 2026 — Relaxed Machines research comparison
 
 Read-only comparison of `namin/relaxed-machines` at `da257a33d77e724dde4e3deded51fc3d6a2f7a24`: supplied instruction semantics with differentiable program-hole synthesis, not learned semantics or independent-consumer acquisition. Later examples use execution-trace supervision; any such baseline here must be separately labelled privileged. Its optional extracted-program discrete execution differs from our hard-program projection, which still uses soft learned interpreter states. Proposed known-semantics search and programme/state-hardening diagnostics remain untried; no source, weights, jobs or scientific gate changed. See `logs/2026-11-11-relaxed-machines-comparison.md` for evidence and limitations.
+
+
+## 14 November 2026 — minimum-model design inventory
+
+The current NLI pair has1,096,933 parameters (producer476,288; interpreter620,645). Each interpreter cross-attention conditions on one instruction vector: attention weight is always1, so its66,048 query/key parameters are mathematically redundant for finite outputs. An additive value/output projection is a candidate equivalent simplification; a random-input CPU check agrees within4.77e-7, but trained-model replay after replacement is untested. No implementation or checkpoint changed.
+
+`logs/2026-11-14-nli-minimum-model.md` records the current architecture and proposed ordered ablations, including separate program/state hardening, gate, reuse/normalisation, capacity and search-budget controls. All remain unlaunched. The recommended objective distinguishes composition and discrete fidelity from familiar-operation accuracy; the user's success criterion is pending. Prior final outcomes must not become an adaptive selection set; new development/final composition partitions are needed before a minimisation campaign. No minimum model, new competence gate or acquisition result is established.

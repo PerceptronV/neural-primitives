@@ -123,6 +123,18 @@ def evaluate(producer, consumer, arrays, batch_size, device, *, condition="ident
     return report
 
 
+def validation_condition(config):
+    condition = config.get("validation_condition", "identity")
+    if condition not in {"identity", "hard_code"}:
+        raise ValueError("Validation must use identity or hard_code")
+    return condition
+
+
+def evaluate_validation(producer, consumer, arrays, config):
+    return evaluate(producer, consumer, arrays, config["query_batch_size"], config["device"],
+                    condition=validation_condition(config))
+
+
 def training(config, data, output, request, resume_from=None):
     out, data = Path(output), Path(data)
     device = config["device"]
@@ -161,7 +173,7 @@ def training(config, data, output, request, resume_from=None):
         "parameters": sum(p.numel() for p in parameters), "model_config": asdict(model_config), "environment": environment()})
     if not completed:
         tick = time.perf_counter()
-        metrics = evaluate(producer, consumer, val, config["query_batch_size"], device)
+        metrics = evaluate_validation(producer, consumer, val, config)
         validation_seconds += time.perf_counter() - tick
         write_json(out / "initial-validation.json", metrics)
     start = time.perf_counter()
@@ -201,7 +213,7 @@ def training(config, data, output, request, resume_from=None):
             print(json.dumps(progress), flush=True)
         if step % config["validation_interval"] == 0 or step == config["updates"]:
             tick = time.perf_counter()
-            metrics = evaluate(producer, consumer, val, config["query_batch_size"], device)
+            metrics = evaluate_validation(producer, consumer, val, config)
             validation_seconds += time.perf_counter() - tick
             trace.append({"update": step, "temperatures": current_temperatures, **metrics})
             write_json(out / "validation.json", trace)
@@ -246,13 +258,14 @@ def final_assessment(producer, consumer, data, out, config):
     directory = new_run(out / "assessment")
     frozen = (module_hash(producer), module_hash(consumer))
     results = {}
+    primary = validation_condition(config)
     catalogue = json.loads((data / "functions.evaluator.json").read_text())
     # Interpretation uses development only and is saved before final-set inference.
     atlas = []
     for partition in ("val_id", "test_id", "test_ood"):
         arrays = learner_arrays(data, partition)
         results[partition] = {}
-        conditions = ("identity", "no_code", "shuffled", "hard_code") if config.get("annealing") else ("identity", "no_code", "shuffled")
+        conditions = ("identity", "no_code", "shuffled", "hard_code") if config.get("annealing") or primary == "hard_code" else ("identity", "no_code", "shuffled")
         for condition in conditions:
             destination = directory / f"{partition}-{condition}.npz"
             metrics = evaluate(producer, consumer, arrays, config["query_batch_size"], config["device"],
@@ -262,7 +275,7 @@ def final_assessment(producer, consumer, data, out, config):
                             x=arrays["x"].numpy(), y=arrays["y"].numpy())
         if partition == "val_id":
             labels = np.load(data / "val_id.evaluator.npy")
-            native = np.load(directory / "val_id-identity.npz")
+            native = np.load(directory / f"val_id-{primary}.npz")
             groups = defaultdict(list)
             for i, label in enumerate(labels):
                 groups["+".join(catalogue[int(label)]["witness"])].append(i)
@@ -270,11 +283,12 @@ def final_assessment(producer, consumer, data, out, config):
                 frequencies = Counter(map(tuple, native["codes"][indices].tolist()))
                 modal, count = frequencies.most_common(1)[0]
                 atlas.append({"operation": operation, "episodes": len(indices), "modal_fraction": count / len(indices),
-                    "code_ids_are": "argmax diagnostics" if config.get("annealing") else "transmitted symbols",
+                    "condition": primary,
+                    "code_ids_are": "argmax diagnostics" if config.get("annealing") and primary == "identity" else "transmitted symbols",
                     "distinct_codes": len(frequencies), "exact_accuracy": float(native["correct"][indices].mean()),
                     **{f"slot_{j}": int(symbol) for j, symbol in enumerate(modal)}})
             write_json(directory / "frozen-development-atlas.json", atlas)
-        write_json(directory / "summary.json", {"scores": results, "seed": config["seed"],
+        write_json(directory / "summary.json", {"scores": results, "seed": config["seed"], "primary_condition": primary,
             "selection": "fixed final update", "limitations": "Single development seed, no search or acquisition; finite exact counts, no cross-seed uncertainty"})
     if (module_hash(producer), module_hash(consumer)) != frozen:
         raise RuntimeError("Assessment changed model values")
@@ -332,6 +346,7 @@ def snapshot(out, config_path):
 def launch(config_path, data, output, *, preflight=False, resume_from=None):
     config_path, data = Path(config_path).resolve(), Path(data).resolve()
     config = json.loads(config_path.read_text())
+    validation_condition(config)
     if preflight:
         config.update(updates=20, validation_interval=10, progress_interval=5, preflight_only=True)
     # Do not contend with an existing process on the specifically authorised GPU.

@@ -889,3 +889,6 @@ Expanded-evaluation implementation verification: all377 integrated tests passed 
 
 
 Implementation checks: all380integrated tests passed in50.45s. The first real Chromium check found a global JavaScript `top` naming collision; the UI script is now scoped inside a closure. A subsequent browser-harness selector error (unquoted numeric data attributes) was corrected in the diagnostic harness. Final fixture browser checks pass across all four method tabs, query selection, trace-cell inspection and390px mobile layout, with zero JavaScript errors and no external assets. Desktop screenshot inspected. The fixture is explicitly synthetic and is not the user report or evidence of model accuracy; actual-data generation and browser/readback checks follow. Shared model/search sources remain unchanged.
+
+
+Implementation verification:381 integrated tests passed in50.44s, excluding unrelated in-progress untracked tests/self_play. All29 NLI tests and Ruff passed; whitespace checks pass. No shared model changes. GPU full-batch preflight remains the next execution check.

@@ -91,3 +91,50 @@ def test_fixed_list_accuracy_keeps_failed_queries_and_complete_identity_order(tm
     assert saved["correct"].shape == (3, 3)
     assert saved["correct"].sum() == 8
     assert saved["ordered_episode_indices"].tolist() == [0, 1, 2]
+
+
+def test_hardened_validation_executes_argmax_without_noise_or_state_hardening(tmp_path):
+    import json
+    from pathlib import Path
+    from unittest.mock import patch
+
+    import numpy as np
+
+    from experiments.nli_paper_control.run import evaluate_validation, validation_condition
+
+    cfg = json.loads(Path('configs/nli_paper_control/compose_8x16_gumbel_hardval_v3.json').read_text())
+    cfg.update(device='cpu', query_batch_size=2)
+    model = {**cfg['model'], 'width': 8, 'heads': 2, 'feedforward': 16,
+             'encoder_layers': 1, 'executor_layers': 1}
+    torch.manual_seed(73)
+    p, c = make_pair(SymbolicConfig(**model), cfg['annealing'])
+    set_temperatures(p, c, cfg['annealing'], 100000)
+    assert p.config.temperature == pytest.approx(.1)
+    assert c.config.temperature == pytest.approx(.1)
+    assert p.config.program_length == 8 and p.config.alphabet_size == 16
+    x = torch.randint(0, 100, (3, 6, 20), dtype=torch.uint8)
+    arrays = {'x': x, 'y': x.clone()}
+    executed = []
+    hook = c.register_forward_pre_hook(lambda module, args: executed.append(args[1].values.clone()))
+    rng = torch.get_rng_state().clone()
+    try:
+        with patch('torch.nn.functional.gumbel_softmax', side_effect=AssertionError('Validation sampled')):
+            result = evaluate_validation(p, c, arrays, cfg)
+    finally:
+        hook.remove()
+    assert torch.equal(rng, torch.get_rng_state())
+    assert result['condition'] == 'hard_code'
+    assert result['queries'] == 9
+    assert c.config.categorical_state == 'soft'
+    expected = p(x[:, :3].long() + 1, x[:, :3].long() + 1).values.argmax(-1)
+    actual = torch.cat(executed)
+    assert actual.shape == (9, 8, 16)
+    assert torch.equal(actual, F.one_hot(expected, 16).float().repeat_interleave(3, 0))
+    path = tmp_path / 'hard.npz'
+    evaluate(p, c, arrays, 2, 'cpu', condition='hard_code', output=path)
+    saved = np.load(path)
+    assert np.isin(saved['transmitted_values'], [0, 1]).all()
+    assert not np.isin(saved['probabilities'], [0, 1]).all()
+    assert validation_condition({}) == 'identity'
+    with pytest.raises(ValueError, match='Validation'):
+        validation_condition({'validation_condition': 'shuffled'})

@@ -2378,3 +2378,15 @@ The user also asked why Gumbel is used. Re-read paper section4.3 (https://arxiv.
 
 
 Implementation verification:381 integrated tests passed in50.44s, excluding unrelated in-progress untracked tests/self_play. All29 NLI tests and Ruff passed; whitespace checks pass. No shared model changes. GPU full-batch preflight remains the next execution check.
+
+
+## 14 November 2026 — minimal self-play experiment
+
+`experiments/self_play/` implements program-generating self-play from arXiv:2609.30063v1, reusing the existing `experiments.discrete_lm.model.LanguageModel` continuous architecture for both independent models. Its executor protocol separates instruction tokens and program execution from the training loop; the initial executor implements the paper's 19-symbol modified Brainfuck and returns bounded byte sequences. A future neural executor can implement the same API, but its training is not supplied by this objective. No previous model source is changed.
+
+Objectives are mean byte CE (including zero-filled output tails), exact JVP absolute AdamW-preconditioned alignment against the halfway learner checkpoint, detached replay-corrected policy gradients with a uniform-prior penalty, and reward-weighted imitation. Mutation-origin rows never enter PG, including on replay; they still train the learner and imitation objective. All failed-to-emit and bounded executions stay in the ledger. Uniform-prior mode shares initial learner weights and row counts, not total compute.
+
+The CLI is `PYTHONPATH=. uv run python -m experiments.self_play --config configs/self_play/minimal.json --output NEW_RUN --device cuda:0`. This explicit development config uses 100 rounds, width 128/four blocks, 24 programs/round and 255 output bytes. It is not the full paper protocol or the proposed 6M ICL experiment. Warm-up then constant AdamW is implemented; LR/betas/decay/clipping/pool defaults are labelled local choices where the paper does not publish a complete self-play recipe. The exact half-history lives in per-round disk snapshots (about 101 GB for 6.16M parameters and 4,096 rounds); there is no pruning, automatic resume, mixed precision, KV cache or compiled executor. Preserve local math attention for JVP. No transfer, ICL, independent-consumer or numerical-reproduction result is established. See `experiments/self_play/README.md` and `logs/2026-11-14-self-play.md`.
+
+
+Full-batch GPU preflight completed20 updates and all retained assessments with exit0. Peak allocation9,630.03MiB; training2.063s, validation1.576s. Independent audit verifies source/corpus hashes, finite checkpoint tensors and optimiser step20, primary hard validation at initial/every saved update, all exported8×16 programs exactly one-hot argmax, all retained query counts against original corpus and both scheduled endpoints0.1. Preflight retained the100k schedule; it establishes execution/resources only, not competence. Evidence: `runs/nli-8x16-gumbel-20261114-v3/preflight-verification.json`. Fresh100k training is next; preflight weights are not inherited.

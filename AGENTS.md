@@ -1,5 +1,27 @@
 # AGENTS.md: language-regularisation
 
+## 15 November 2026 — diagnosed self-play replay-gradient amplification
+
+The three-round seed20261114 self-play smoke was reproduced bitwise, including both
+final models. Its round2 generator gradient9595.50 is dominated by one previously
+reinforced replay program with importance ratio256.24; at the identical model state,
+setting replay ratios to1 reduces the norm to52.55. Normalised advantages are bounded
+near2.65 here: this is replay amplification, not an observed reward-normalisation
+overflow. The published ratio cap is\(e^{20}\), so this behaviour does not identify
+a departure from that loss. Actual Adam step norm0.16755 is smaller than the preceding
+0.19432; raw-gradient size alone does not establish exploding parameter updates.
+
+Separate three-round, same-seed diagnostics: generator LR ratio0.1 reduces the round2
+maximum ratio/norm to2.19/92.72; clip1 on both models alone gives164.82/6216.99
+(pre-clip norm). Neither is long-run stability evidence. Production code/defaults
+remain unchanged. The strongest tested candidate is lower generator LR; shared-model
+architecture changes have not been tested or justified. The paper tunes LR/ratio/batch/KL
+but releases no training implementation; do not invent its clipping/initialisation
+settings. See `logs/2026-11-15-self-play-gradients.md` and
+`runs/self-play-gradient-diagnosis-20261115/{verification.json,baseline/,generator_lr_tenth/,clip_one/}`.
+The ignored diagnostic script/source hashes and exact public comparison sources are
+retained there. No full campaign or unrelated NLI job was changed.
+
 ## Orientation
 
 The repository and vault directory are `language-regularisation`; Python imports remain `language_regularisation`.

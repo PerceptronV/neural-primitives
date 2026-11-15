@@ -2508,3 +2508,8 @@ Verification:29 NLI tests passed in4.06s; last full406-test result remains appli
 
 
 Fresh100k run launched from commit2eb32ae as PID3941089 on GPU1 under `runs/nli-4x16-temp05-20261115-v5/training/`. Live command/snapshot working directory/GPU restriction, all source/corpus hashes and exact fresh-weight agreement withv4 are verified; no checkpoint inherited. At audit200updates completed with finite loss/gradients, primary soft initial validation and5,796.67MiB peak allocation. Expected runtime about90–100minutes based on the matched previous run and early throughput. Evidence: `runs/nli-4x16-temp05-20261115-v5/launch-verification.json`. Check live status/validation/exit before any restart; no new competence result yet.
+
+
+## 15 November 2026 —23k warmer-schedule progress
+
+Verified live worker3941089 at23,400/100,000updates (about22minutes elapsed). Latest/best primary soft validation at23k:8,177/15,000 exact outputs (54.5133%),76.9713% token accuracy and48.86% all-three-query success. Recent19k–23k correct counts2956,5736,7518,7804,8177. The matched0.1-endpoint run scored5,832/15,000 (38.88%) at23k, so this prefix is15.6333percentage points higher. This is an early same-seed schedule comparison, not a final result or proof of stable learning. Programs remain soft (mean maximum0.11363);437modal patterns do not establish discrete abstractions. Current temperatures4.18153/1.44595; roughly71minutes remain plus assessment. No changes or restart. Evidence: v5 training/status.json and validation.json.

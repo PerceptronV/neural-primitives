@@ -2464,3 +2464,8 @@ Fresh100k run launched from commitfededb2 as PID2773714 on GPU1 in `runs/nli-4x1
 ## 15 November 2026 — first nonzero soft validation
 
 Verified live worker2773714 at10,800/100,000 updates, about10minutes elapsed. Latest complete soft-program validation at10,000:132/15,000 exact outputs (0.88%),16.5703% token accuracy and23modal argmax program patterns. At9,000 there were11patterns but zero exact outputs; at6k–8k one pattern and zero exact outputs. Mean maximum program probability0.10346 confirms representations remain very soft; modal patterns are not established discrete abstractions. This is early familiar-operation learning, not composition or final competence. Current temperatures4.98395/1.44721; about82minutes remain at observed throughput plus assessment. No exit/terminal assessment exists; training continues unchanged. Evidence: `runs/nli-4x16-gumbel-20261115-v4/training/{status.json,validation.json}`.
+
+
+## 15 November 2026 —25k soft-validation progress
+
+Verified live worker2773714 at25,200/100,000 updates (23minutes elapsed). Primary validation remains deterministic soft programs. At25,000:4,894/15,000 exact outputs (32.6267%),69.5337% token accuracy,18.26% all-three-query task accuracy and134modal argmax patterns. Best observed validation is5,832/15,000 (38.88%) at23,000; subsequent24k/25k scores declined, so improvement is not monotonic. Programs remain soft (mean maximum0.16572), not established hard abstractions. About69minutes remain plus assessment. No final/composition result exists and no settings or checkpoint-selection rule changed. Evidence: current training/status.json and validation.json.

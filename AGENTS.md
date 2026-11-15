@@ -2469,3 +2469,8 @@ Verified live worker2773714 at10,800/100,000 updates, about10minutes elapsed. La
 ## 15 November 2026 —25k soft-validation progress
 
 Verified live worker2773714 at25,200/100,000 updates (23minutes elapsed). Primary validation remains deterministic soft programs. At25,000:4,894/15,000 exact outputs (32.6267%),69.5337% token accuracy,18.26% all-three-query task accuracy and134modal argmax patterns. Best observed validation is5,832/15,000 (38.88%) at23,000; subsequent24k/25k scores declined, so improvement is not monotonic. Programs remain soft (mean maximum0.16572), not established hard abstractions. About69minutes remain plus assessment. No final/composition result exists and no settings or checkpoint-selection rule changed. Evidence: current training/status.json and validation.json.
+
+
+## 15 November 2026 —53k validation degradation
+
+Verified live worker2773714 at53,500/100,000 updates, about49minutes elapsed. Latest deterministic soft-program validation at53,000 is1,307/15,000 exact outputs (8.7133%),52.945% token accuracy; recent49k–53k correct counts are3356,3547,2624,2879,1307. Best remains5,832/15,000 (38.88%) at23k. Performance has deteriorated while temperatures decrease; this temporal association does not establish annealing as the cause. Current temperatures0.76727/0.40270. Latest pre-clipping gradient norm1533.07 and loss112.05 are finite; clip2 remains enabled. About43minutes remain plus assessment. No run changes, early stopping or final outcome. Evidence: current training/status.json and validation.json.

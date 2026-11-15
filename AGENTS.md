@@ -2505,3 +2505,6 @@ This is a fresh run, not continuation from either final or best weights. It reus
 
 
 Verification:29 NLI tests passed in4.06s; last full406-test result remains applicable to unchanged code. Exact config comparison confirms only two numerical endpoints changed. The20-update full-batch GPU preflight exited0, peak5,796.67MiB. Independent readback verifies source/corpus identities, soft primary validation, every assessment count, finite checkpoint/optimiser state, schedules and fresh parameter hashes exactly matchingv4. Preflight retains the100k annealing horizon. Evidence: `runs/nli-4x16-temp05-20261115-v5/preflight-verification.json`. Fresh100k launch follows without preflight inheritance.
+
+
+Fresh100k run launched from commit2eb32ae as PID3941089 on GPU1 under `runs/nli-4x16-temp05-20261115-v5/training/`. Live command/snapshot working directory/GPU restriction, all source/corpus hashes and exact fresh-weight agreement withv4 are verified; no checkpoint inherited. At audit200updates completed with finite loss/gradients, primary soft initial validation and5,796.67MiB peak allocation. Expected runtime about90–100minutes based on the matched previous run and early throughput. Evidence: `runs/nli-4x16-temp05-20261115-v5/launch-verification.json`. Check live status/validation/exit before any restart; no new competence result yet.

@@ -2551,3 +2551,10 @@ Independent terminal audit checks all source/checkpoint/corpus hashes, unchanged
 ## 16 November 2026 — consolidated NLI comparison
 
 `logs/2026-11-16-nli-run-comparison.md` consolidates seven NLI training runs and matched search outcomes, retaining stopped/failing cases. It distinguishes the early smaller-data workspace models and selected1k checkpoints from later fixed100k categorical models, soft versus hard validation, final versus peak weights, and the old48-task pilot versus matched1,200-task evaluations.4×512 Gumbel remains strongest (99.2467% peak validation;96.96% final familiar test;14.8667% composition with search).4×16 endpoint0.5 reaches81.2333% peak validation/63.4867% final familiar test, but0.1333% searched composition. All are single-seed; no4×256 run was found. No new training/evaluation launched.
+
+
+## 16 November 2026 — requested sixteen-model sweep; axes awaiting clarification
+
+User requested `{8,16,64,128} × {256,128,64,32}` and asked whether simultaneous training fits on H100. Both physical GPUs were verified idle NVIDIA H10080GB HBM3 (81,559MiB each); host reports431GiB available. Previous4-slot/16-symbol full-batch allocation was5,796.67MiB and8-slot allocation9,630.03MiB. These measurements suggest room for multiple small processes, but do not establish concurrent throughput or capacity for64/128 recurrent slots. Do not extrapolate small-run memory into a validated large-run resource claim.
+
+An explicit clarification asks whether axes are program slots × vocabulary (consistent with earlier4×16 notation) or vocabulary × network width. Large differences in recurrent compute/memory make this clarification necessary before choosing configurations. No sweep jobs, new checkpoints or model changes launched. Once clarified, retain latest baseline soft Gumbel/soft validation and0.5 endpoints unless the user specifies otherwise; independently profile memory/throughput and schedule bounded concurrency rather than assuming all16 fit simultaneously. This is a pending request, not an approved architecture interpretation or resource-feasibility result.

@@ -1,0 +1,95 @@
+# Cold4×16 failure diagnosis — 16 November 2026
+
+The user asked for gradients, weight norms and evidence for a code mismatch during70–100k of the4×16 endpoint0.1 run. This is a frozen-checkpoint diagnosis of `runs/nli-4x16-gumbel-20261115-v4/training/`, not new training. Motivation: distinguish large updates, increasingly confident errors, programme collisions, drifting interpreter behaviour and Gumbel/noise-free execution mismatch. No mechanism was assumed in advance.
+
+## Method and provenance
+
+Results live in `runs/nli-cold-failure-20261116-v1/`. Four CPU threads were used; both occupied H100s and their existing source-bound queues were untouched. `scripts/diagnose_nli_cold_failure.py` checks source/checkpoint/corpus identities, reads all logged gradients, measures checkpoint norms/Adam moments, reproduces full native validation and runs frozen temperature/cross-checkpoint controls. `scripts/probe_nli_cold_symbols.py` probes individual symbols and a declared temperature grid. `scripts/probe_nli_cold_noise.py` separates producer/interpreter noise. `scripts/report_nli_cold_failure.py` exports figures through the standard two-PDF/CSV helper.
+
+Native validation at70/80/90/100k uses all5,000 episodes/15,000 queries, first three I/O pairs as support. Model arguments contain no evaluator labels. Counterfactuals use a fixed460-episode/1,380-query development subset:20 episodes per23 primitive tasks, seed20261116, selected without reference to model outputs. All episodes and failures are retained. Labels enter only stratification/analysis. The23k best checkpoint provides an earlier reference; its fixed0.5 condition is colder than its native temperatures and must not be described as a warming intervention. All reported late-run swaps use identical0.5/0.5 temperatures. Native versus subset aggregates have different task weights and are labelled separately.
+
+The original consumer forward is retained. Readout hooks reconstruct its raw recurrent state from actual logits and skip probabilities; exact tensor agreement with the returned clamped log probabilities is asserted. Correct-target floor fractions refer to raw state probabilities before `clamp_min(1e-9)`. No optimiser update or source-model change occurs. Native full exact counts match recorded validation at every checkpoint;100k predictions match the original saved prediction arrays exactly, with zero token differences.
+
+## Native full validation and confidence
+
+| Update | Exact correct /15,000 | Exact % | NLL/token | Correct values % | Correct-target probability ≤1e−9 % | Confidence on wrong output values % |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+|70k|18|0.1200|6.96071|34.2267|13.4100|87.0587|
+|80k|1,747|11.6467|7.57782|37.6033|16.4210|93.1153|
+|90k|1,577|10.5133|9.78213|36.5297|36.7837|94.2810|
+|100k|0|0|11.86504|31.6477|48.0807|96.9376|
+
+Mean programme maximum probability grows0.97172→0.99900 and programme entropy falls0.12754→0.00351bits/slot. Output entropy falls0.43375→0.10224bits/position. Raw interpreter readout spread also grows. Rising NLL therefore reflects increasingly confident wrong outputs, even when exact accuracy temporarily recovers on some tasks. The clamp suppresses the direct derivative through a target probability below its floor; this is an additional plausible optimisation concern, not proof that the entire loss gradient vanishes or that the measured validation floor rate equals the stochastic training floor rate.
+
+## Gradients and weights
+
+The runner records pre-clipping global gradient norms and producer norms every100 updates. Every sampled point in70–100k exceeds the global clipping threshold2. The following windows exclude their lower boundary and include their upper boundary; each contains100 logged updates, not every optimiser step.
+
+| Window | Global median | Global p95 | Global max | Producer median | Median clipping multiplier |
+| --- | ---: | ---: | ---: | ---: | ---: |
+|(70k,80k]|1,456.57|15,365.57|65,381.07|504.51|0.001373|
+|(80k,90k]|1,613.60|10,116.15|207,794.67|716.00|0.001239|
+|(90k,100k]|1,400.07|10,872.72|35,569.61|610.84|0.001429|
+
+The largest sampled spike is at86k: global207,794.67, producer207,682.98. Large unscaled gradients do not establish exploding parameter updates. At20–30k, gradients were already large (median848.99, all sampled updates clipped), so this is not a new clipping threshold crossing late in training.
+
+| Checkpoint | Producer L2 norm | Interpreter L2 norm | Reconstructed last Adam-update L2 norm, whole pair |
+| --- | ---: | ---: | ---: |
+|70k|132.46885|79.27416|0.04018|
+|80k|133.09139|79.80528|0.05290|
+|90k|133.64138|80.31529|0.05010|
+|100k|134.15145|80.88265|0.04460|
+
+All weights are finite. Norm growth70→100k is1.27% producer/2.03% interpreter. Consecutive10k checkpoint displacements are approximately10–11 in producer parameter space and9.5–10.1 in interpreter space: stable norms do not mean unchanged directions/functions. Adam-update norms are reconstructed from saved bias-corrected moments, epsilon and LR; they describe the saved update, not every unrecorded update or the86k spike. There is no observed checkpoint weight-norm explosion.
+
+## Code collisions and interpreter drift
+
+At80k, R2 and R3 share modal argmax programme `[0,11,0,0]` for every validation support episode; R4/R5 similarly share `[11,11,0,0]`. These are summaries of soft vectors, not assertions that every probability is identical. The behavioural confusion is real:525/639 R3 query outputs exactly implement R2, and468/669 R5 outputs implement R4. Nearly all exact successes at80/90k are even rotations R2/R4/R6/R8. Incidental recovery of these tasks explains much of the aggregate accuracy fluctuation.
+
+The fixed-code probe holds256 inputs and one-hot `[symbol,0,0,0]` programmes constant. Symbol11's rotate-by2 exact agreement is0%,85.15625%,79.296875%,0% at70/80/90/100k; individual-value agreement is43.6719%,99.1602%,98.7891%,64.5703%. Native and fixed0.5 interpreter temperatures give the same argmax outputs in this single-active-instruction probe. This isolates a change in the interpreter's weights/function rather than a producer-code change. Symbol4 also changes: at fixed0.5, individual-value agreement with increment2 falls84.4336%→41.1133%, while agreement with increment3 rises14.9219%→52.6367%. These are approximate, input-dependent behaviours, not exact discovered operators.
+
+Swapping networks at fixed0.5/0.5 on the same1,380 queries:
+
+| Producer | Interpreter70k | Interpreter80k | Interpreter90k | Interpreter100k |
+| --- | ---: | ---: | ---: | ---: |
+|70k|0%|6.81%|6.52%|0%|
+|80k|0%|11.30%|9.86%|0%|
+|90k|0%|11.45%|10.00%|0%|
+|100k|0%|11.38%|9.86%|0%|
+
+An older producer does not rescue the100k interpreter; the100k producer still produces useful inputs for the80/90k interpreter. That supports interpreter degradation as part of the late collapse, rather than only an incompatible relabelling of otherwise intact symbols. Programme argmax patterns also change on47.0%,26.44%,12.98% of episodes across70→80→90→100k, measured at common0.5 temperature. Both parts evolve.
+
+Twenty100k temperature combinations (producer0.1/0.3/0.5/1/native23k temperature2.92007; interpreter0.1/0.3/0.5/native23k temperature1.00416) all give0 exact successes on the fixed subset. NLL ranges down to5.09745 from11.96091 at native0.1/0.1. Re-softening improves confidence calibration but does not restore whole-list competence for this checkpoint. This is a finite exploratory grid, not a proof about every temperature.
+
+Identity copying is accounted for separately:2,019/3,897/3,993/3,963 outputs at70/80/90/100k exactly copy the input. At100k only two other outputs match any of the23 known non-identity primitives;11,035/15,000 match neither identity nor a known primitive. Do not describe every failed output as an intact but wrong primitive.
+
+## Persistent training–validation noise mismatch: a normalisation constraint
+
+The actual channel computes
+
+\[
+z_{\mathrm{train}}=\operatorname{softmax}((s+g)/\tau),\qquad
+z_{\mathrm{val}}=\operatorname{softmax}(s/\tau),
+\]
+
+where per-slot scores\(s\) have zero mean and variance at most1 from non-affine LayerNorm, and\(g\) has independent unit-scale standard Gumbel entries. Reducing\(\tau\) sharpens each noisy sample; it does not reduce its argmax randomness. Conditional on scores, training argmax probabilities are\(\operatorname{softmax}(s)\), independent of\(\tau>0\).
+
+At100k on the balanced subset, deterministic programme confidence averages99.9005%, but the measured scores imply22.1937% expected slot-argmax disagreement and63.2704% expected whole-programme disagreement with the deterministic mode. Three direct Gumbel-noise replicates give21.9746% slot and64.0580% programme disagreement, consistent with that expectation. Across70/80/90/100k, expected whole-programme disagreement is72.96%/65.86%/64.66%/63.27%.
+
+There is a structural upper bound. For\(V\) zero-mean unit-variance scores,\(s_{\max}\le\sqrt{V-1}\), and Jensen's inequality gives
+
+\[
+p_{\max}\le\frac{1}{1+(V-1)\exp[-V/\sqrt{V-1}]}.
+\]
+
+At\(V=16\), the most likely noisy symbol has probability at most0.805829. Independent slot noise means a four-slot sampled programme can match the full deterministic modal sequence with probability at most0.421669: at least57.8331% mismatch, irrespective of relaxation temperature. The observed63.27% is already near this lower bound. A200,000-draw extremal-score check (seed20261116) obtains0.805785 modal frequency; identical Gumbel samples have identical argmax at temperatures1 and0.1. LayerNorm epsilon can only reduce the available variance. These are bounds on symbol identity, **not on semantic correctness**: different symbols/programmes could execute equivalently or redundantly.
+
+The bound is much looser for512 symbols (maximum noisy-slot probability approximately0.999999926), so reducing vocabulary under fixed normalisation changes both capacity and unavoidable channel noise. It also differs across the running product2,048 sweep; keeping slots×vocabulary constant does not match sampling reliability. No new sweep outcome or universal impossibility claim follows. Crucially, never describe Gumbel temperature annealing alone as annealing away the sampling noise.
+
+At100k, a2×2 noise probe (three seeds20261116/17/18, same validation support/query layout) gives mean NLL11.961 with no noise,13.580 with producer noise,13.320 with interpreter noise and14.500 with both. Exact accuracy is0% without noise and effectively0% with noise (at most one occasional correct query per1,380). This shows a large execution-distribution mismatch and worse noisy performance, but deterministic execution also fails. The mismatch alone is not a complete explanation of the learned failure.
+
+## Verification, retained failures and next tests
+
+`verification.json` independently reads predictions against original targets for all four full native validations and71 intervention arrays; checks12 noise conditions, all checkpoint hashes and frozen model hashes; and records the analytic-bound simulation. All100k original prediction tokens match. The initial noise probe incorrectly expected a `SymbolicConfig.dropout` field and stopped before evaluation. Its script/error/log are retained under `noise/`; `noise-v2/` checks actual Dropout/MultiheadAttention modules and passes. Initial follow-up/figure versions remain retained; final figures are in `figures-v2/`. PDFs/CSV use the standard figure helper. Ruff/whitespace checks pass. Existing415 integrated tests are unchanged; no shared training/model kernel was edited, and inference/readback checks directly validate these diagnostics.
+
+The evidence supports a combination of programme collisions, drifting/degraded interpreter behaviour and increasingly sharp wrong predictions. Persistent Gumbel mismatch is established mathematically and empirically; its causal contribution to training failure remains a hypothesis requiring a training ablation. A clean next test would change only producer Gumbel amplitude (\(s+\beta(t)g\)), retaining the declared temperature schedule, corpus, seed and budget. Separate producer/interpreter noise changes rather than conflating them; post-normalisation logit scaling is another untried control and changes effective temperatures as well. These are proposals only: no new training, noise recipe or live-run intervention was launched.

@@ -199,3 +199,15 @@ def test_only_unchanged_imported_run_helpers_are_accepted(tmp_path, monkeypatch)
     current.write_text("import os\ndef snapshot():\n    return 3\ndef training():\n    return 2\n")
     with pytest.raises(ValueError, match="Imported run helpers differ"):
         runner.load_parent(config, request)
+
+
+def test_shared_cohort_lock_read_write_mode_and_exclusive_exclusion(tmp_path):
+    import fcntl
+
+    lock = tmp_path / "cohort.lock"
+    with lock.open("a+") as supervisor, lock.open("a+") as worker, lock.open("a+") as foreign:
+        fcntl.flock(supervisor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        fcntl.flock(supervisor, fcntl.LOCK_SH)
+        fcntl.flock(worker, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        with pytest.raises(BlockingIOError):
+            fcntl.flock(foreign, fcntl.LOCK_EX | fcntl.LOCK_NB)

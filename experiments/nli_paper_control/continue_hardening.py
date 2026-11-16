@@ -482,7 +482,7 @@ def worker(out):
     lock = Path(request["lock_file"])
     lock.parent.mkdir(parents=True, exist_ok=True)
     try:
-        with lock.open("a") as handle:
+        with lock.open("a+") as handle:
             mode = fcntl.LOCK_SH if request["cohort"] else fcntl.LOCK_EX
             fcntl.flock(handle, mode | fcntl.LOCK_NB)
             write_json(out / "status.json", {"status": "loading", "pid": os.getpid()})
@@ -593,7 +593,7 @@ def _supervise(out):
     run.verify_sources(req["source_hashes"])
     lock = Path(req["lock_file"])
     lock.parent.mkdir(parents=True, exist_ok=True)
-    with lock.open("a") as handle:
+    with lock.open("a+") as handle:
         fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         running = subprocess.check_output(
             ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid", "--format=csv,noheader"], text=True

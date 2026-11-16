@@ -93,3 +93,28 @@ At100k, a2×2 noise probe (three seeds20261116/17/18, same validation support/qu
 `verification.json` independently reads predictions against original targets for all four full native validations and71 intervention arrays; checks12 noise conditions, all checkpoint hashes and frozen model hashes; and records the analytic-bound simulation. All100k original prediction tokens match. The initial noise probe incorrectly expected a `SymbolicConfig.dropout` field and stopped before evaluation. Its script/error/log are retained under `noise/`; `noise-v2/` checks actual Dropout/MultiheadAttention modules and passes. Initial follow-up/figure versions remain retained; final figures are in `figures-v2/`. PDFs/CSV use the standard figure helper. Ruff/whitespace checks pass. Existing415 integrated tests are unchanged; no shared training/model kernel was edited, and inference/readback checks directly validate these diagnostics.
 
 The evidence supports a combination of programme collisions, drifting/degraded interpreter behaviour and increasingly sharp wrong predictions. Persistent Gumbel mismatch is established mathematically and empirically; its causal contribution to training failure remains a hypothesis requiring a training ablation. A clean next test would change only producer Gumbel amplitude (\(s+\beta(t)g\)), retaining the declared temperature schedule, corpus, seed and budget. Separate producer/interpreter noise changes rather than conflating them; post-normalisation logit scaling is another untried control and changes effective temperatures as well. These are proposals only: no new training, noise recipe or live-run intervention was launched.
+
+
+## Follow-up — noise validation across all saved checkpoints
+
+At the user's request, expanded the matched noise factorial from100k to all ten10k recovery checkpoints plus the23k peak-validation checkpoint. `scripts/probe_nli_cold_noise.py` now accepts explicit unique `--steps`, defaults to100k, names every NPZ with its checkpoint, records request/source/checkpoint/corpus identities and writes progress after each completed checkpoint. `scripts/plot_nli_noise_checkpoints.py` plots accuracy, NLL and aligned original temperatures, with CSV and titled/untitled PDFs. No training/model source changed.
+
+The new immutable output is `runs/nli-cold-failure-20261116-v1/noise-all-checkpoints/`. Same460 episodes/1,380 queries, same three noise seeds20261116/17/18, four producer/interpreter-noise conditions, original native temperatures at each checkpoint:132 complete evaluations. There is no best-of-samples choice, voting or programme search. Repeated deterministic evaluations have identical outputs; error bars describe variation across noise draws, not cross-training-seed uncertainty.
+
+| Checkpoint | No noise exact % | Producer noise % | Interpreter noise % | Both noises % | No-noise NLL | Both-noise NLL |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+|10k|1.0145|0.2415|0.0000|0.0000|2.9887|3.5896|
+|20k|11.3043|5.8937|0.0000|0.0000|1.3294|2.5398|
+|23k|39.3478|26.7150|2.1739|0.9903|1.0671|2.1397|
+|30k|29.4928|24.1546|8.2126|3.5507|1.0418|2.2354|
+|40k|31.5217|24.2995|6.6425|3.2850|1.1081|2.7935|
+|50k|23.6957|15.3382|0.5556|0.1691|1.3561|4.1716|
+|60k|0.7971|0.2174|0.0966|0.0242|4.6696|7.8425|
+|70k|0.0000|0.0000|0.0000|0.0000|7.0935|9.4919|
+|80k|11.4493|4.1304|10.6763|3.5507|7.5141|10.6595|
+|90k|9.7101|3.9372|8.8164|3.4783|9.7333|12.7787|
+|100k|0.0000|0.0242|0.0000|0.0242|11.9609|14.5004|
+
+Noise in both modules increases NLL at every tested checkpoint. At23k, exact accuracy falls39.35%→0.99%; interpreter-only noise drops it to2.17%, while producer-only retains26.71%. At80/90k the relative sensitivity changes: interpreter-only accuracy stays10.68%/8.82%, close to deterministic11.45%/9.71%, whereas producer-only falls4.13%/3.94%. Both-noise accuracy still collapses around60–70k, partially recovers at80–90k, and is effectively zero at100k. Thus the late failure is not removed by matching validation channel noise to training. The23k subset deterministic score differs from the full-corpus38.88% because this fixed balanced subset has different task/input weights; do not silently mix those denominators.
+
+Independent verification checks the full132-condition Cartesian product, every saved prediction against the original query targets, token accuracy/NLL, programme normalisation, invariant subset identity, unchanged checkpoint/model hashes and identical producer samples when only interpreter noise changes. All12 repeated100k conditions reproduce the earlier `noise-v2/` prediction/NLL/programme/index arrays bitwise. Evidence: `verification.json`. Ruff and whitespace checks pass; the final plot was visually inspected. Final plot: `checkpoint-noise-comparison.titled.pdf` (plus untitled PDF and CSV). All work ran on four CPU threads; no GPU queue, optimiser update or training recipe changed. Remaining causal experiment proposals are unchanged and unlaunched.

@@ -1,0 +1,66 @@
+{
+  "annealing": {
+    "interpreter": {
+      "end": 0.5,
+      "start": 0.5
+    },
+    "producer": {
+      "end": 0.5,
+      "start": 0.5
+    },
+    "source": "User-requested matched continuation: first additional update0.5, additional update100000 reaches declared endpoint",
+    "steps": 100000,
+    "strategy": "exponential"
+  },
+  "batch_size": 512,
+  "counts": {
+    "test_id": 10000,
+    "test_ood": 10000,
+    "train_fit": 1800000,
+    "train_outer_query": 200000,
+    "val_id": 5000
+  },
+  "cpu_threads": 1,
+  "data_seed": 20261103,
+  "device": "cuda:0",
+  "diagnostic": true,
+  "evaluation": "Four deterministic validation conditions: soft/hard programmes crossed with soft/hard post-mixture recurrent states; no noise or search",
+  "experiment": "none_hardening",
+  "gpu_lock_file": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/.nli-GPU-56feab46-0cb2-c004-f96d-cbf569729df0.lock",
+  "gpu_uuid": "GPU-56feab46-0cb2-c004-f96d-cbf569729df0",
+  "gradient_clip": 2.0,
+  "interpretation": "Exploratory continuation from final100k 4x512 model with full Adam, sampler and RNG inheritance; baseline has no additional training; only specified temperatures change",
+  "learning_rate": 0.0002,
+  "model": {
+    "alphabet_size": 512,
+    "categorical_state": "soft",
+    "channel": "relaxed",
+    "consumer_mode": "categorical",
+    "encoder_layers": 2,
+    "executor_layers": 2,
+    "feedforward": 512,
+    "heads": 8,
+    "max_observation_length": 20,
+    "observation_vocab": 101,
+    "pad_id": 0,
+    "program_length": 4,
+    "sample_relaxed": true,
+    "temperature": 8.0,
+    "width": 128
+  },
+  "objective": "mean all-four-fold leave-one-out NLL plus mean full-batch Appendix-H token-reuse penalty",
+  "parent_state": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/nli-paper-gumbel-20261103-v2/training/recovery-100000.pt",
+  "progress_interval": 100,
+  "query_batch_size": 128,
+  "reuse_weight": 1e-05,
+  "score_normalisation": {
+    "affine": false,
+    "epsilon": 0.0001,
+    "kind": "per_slot_layernorm_after_head",
+    "scale": 1.0
+  },
+  "seed": 0,
+  "selection": "Fixed final 100000 additional updates; per-condition best validation checkpoints are development diagnostics including inherited baseline",
+  "updates": 0,
+  "validation_interval": 1000
+}

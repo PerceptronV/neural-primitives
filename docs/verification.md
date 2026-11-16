@@ -918,3 +918,8 @@ and full-scale throughput remain unverified. See
 ## 16 November 2026 — NLI constant-product queue verification
 
 The full integrated suite passed **415 tests in49.65 seconds**, including nine new sweep guards for the four matched product2,048 configurations, rejection of duplicate/mismatched budgets and schedules, failed/foreign preflights, censored absent workers, checkpoint integrity and stopping pending work while monitoring active workers after failure. Ruff passed for the new scheduler and tests. Existing training/interpreter kernels are unchanged. Full-batch CUDA preflights are recorded separately in `runs/nli-product2048-20261116-v1/preflight/`; passing these checks establishes execution/resource feasibility, not learned competence.
+
+
+## 16 November 2026 — NLI continuation implementation verification
+
+The full integrated suite passes **437 tests in50.81 seconds** after the continuation source-compatibility repair. Twenty-two new tests cover complete post-skip state projection, inactive steps, all four validation modes, bitwise soft-execution equivalence, unchanged evaluation weights/RNG, exact Adam/sampler/RNG next-update recovery, endpoint/matched-quadrant guards, parent architecture defaults, recipe drift, foreign GPU rejection and AST equality of imported original runner helpers. Ruff and `git diff --check` pass. Shared scientific kernels remain unchanged. The successful four-mode baseline exactly reproduces original soft/hard-program arrays; new hard-state results are retained. Full-batch GPU preflights and their finite execution/resource evidence are recorded in the hardening-factorial chronology; these checks do not establish improved learning or acquisition.

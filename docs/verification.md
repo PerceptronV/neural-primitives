@@ -913,3 +913,8 @@ smoke also exhibited a generator surrogate/gradient spike; stability, transfer, 
 and full-scale throughput remain unverified. See
 `runs/self-play-implementation-20261114/verification.json` and
 [the research log](../logs/2026-11-14-self-play.md). No campaign was launched.
+
+
+## 16 November 2026 — NLI constant-product queue verification
+
+The full integrated suite passed **415 tests in49.65 seconds**, including nine new sweep guards for the four matched product2,048 configurations, rejection of duplicate/mismatched budgets and schedules, failed/foreign preflights, censored absent workers, checkpoint integrity and stopping pending work while monitoring active workers after failure. Ruff passed for the new scheduler and tests. Existing training/interpreter kernels are unchanged. Full-batch CUDA preflights are recorded separately in `runs/nli-product2048-20261116-v1/preflight/`; passing these checks establishes execution/resource feasibility, not learned competence.

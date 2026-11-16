@@ -1,0 +1,65 @@
+{
+  "experiment": "NLI constant slots-times-vocabulary2048: 32x64",
+  "seed": 0,
+  "data_seed": 20261103,
+  "diagnostic": true,
+  "gpu_uuid": "GPU-56feab46-0cb2-c004-f96d-cbf569729df0",
+  "device": "cuda:0",
+  "cpu_threads": 1,
+  "model": {
+    "observation_vocab": 101,
+    "pad_id": 0,
+    "max_observation_length": 20,
+    "width": 128,
+    "heads": 8,
+    "feedforward": 512,
+    "encoder_layers": 2,
+    "executor_layers": 2,
+    "alphabet_size": 64,
+    "program_length": 32,
+    "consumer_mode": "categorical",
+    "categorical_state": "soft",
+    "channel": "relaxed",
+    "temperature": 8.0,
+    "sample_relaxed": true
+  },
+  "score_normalisation": {
+    "kind": "per_slot_layernorm_after_head",
+    "epsilon": 0.0001,
+    "affine": false,
+    "scale": 1.0
+  },
+  "objective": "mean all-four-fold leave-one-out NLL plus mean full-batch Appendix-H token-reuse penalty",
+  "reuse_weight": 1e-05,
+  "updates": 100000,
+  "batch_size": 512,
+  "learning_rate": 0.0002,
+  "gradient_clip": 2.0,
+  "validation_interval": 1000,
+  "progress_interval": 100,
+  "query_batch_size": 128,
+  "selection": "fixed final100000 updates; best soft-program ID checkpoint retained as diagnostic only",
+  "counts": {
+    "train_fit": 1800000,
+    "train_outer_query": 200000,
+    "val_id": 5000,
+    "test_id": 10000,
+    "test_ood": 10000
+  },
+  "interpretation": "User-requested four-model product2048 sweep. Fresh seed0, soft Gumbel and primary soft validation, temperatures8/2 to0.5 over100k updates. Same corpus/objective/optimiser/batch as v5. Product is constant tensor elements, not equal discrete capacity, model parameters or execution compute. Historical final sets are exploratory; no automatic test-time search.",
+  "annealing": {
+    "strategy": "exponential",
+    "steps": 100000,
+    "producer": {
+      "start": 8.0,
+      "end": 0.5
+    },
+    "interpreter": {
+      "start": 2.0,
+      "end": 0.5
+    },
+    "source": "User-requested matched endpoint0.5 control; retained exponential100k schedule and starts8/2"
+  },
+  "evaluation": "Primary deterministic soft programs and soft interpreter states at current temperatures; no Gumbel noise. Final hard-program/no-code/shuffled conditions retained as secondary diagnostics. No search.",
+  "validation_condition": "identity"
+}

@@ -2537,3 +2537,12 @@ Prelaunch checks: all11 search guards passed in2.96s. Independent comparison ver
 
 
 Large evaluation launched from commitbe6b14b as PID2332465 on GPU1 in `runs/nli-4x16-gradient-search-20261115-v1/large/`. Verified live command/snapshot cwd/GPU restriction, all source and checkpoint hashes and exact task-list equality with the prior4×512 large evaluation. First complete task passed8,192-start/100-step candidate-selection and query readback; worker is on task2. Initial measured32.807s/task projects roughly11hours for1,200tasks, subject to throughput variation. No aggregate accuracy conclusion follows from one task. Evidence: `runs/nli-4x16-gradient-search-20261115-v1/launch-verification.json`. No best-checkpoint test or retraining was launched. Inspect live status/records/exit before any restart.
+
+
+## 16 November 2026 — matched4×16 search completed and audited
+
+All1,200tasks completed at8,192starts ×100steps; worker2332465 exited0 and is absent. Search time36,445.051seconds (10.124hours), peak allocation1,714.714MiB. Final100k4×16 checkpoint (endpoint0.5) composition outcomes across1,000tasks/3,000queries: direct0, sampling-only3 (0.10%), gradient4 (0.1333%), hard searched0. Familiar outcomes across200tasks/600queries: direct373 (62.1667%), sampling-only411 (68.5%), gradient401 (66.8333%), hard searched228 (38%). Every declared task/failure is retained. Support-loss optimisation need not improve query success: gradient search trails sampling-only on familiar queries here.
+
+On exactly the same tasks and search settings, previous4×512 gradient search scored446/3,000 composition outputs (14.8667%) and586/600 familiar outputs (97.6667%). The current final4×16 checkpoint is substantially weaker and search recovers almost no compositions. This is one checkpoint/training seed per model, not evidence that every16-symbol language must fail; the best-validation64k checkpoint remains untested by this search. No retraining or further search follows automatically.
+
+Independent terminal audit checks all source/checkpoint/corpus hashes, unchanged model hashes, all1,200unique task IDs/seeds against the prior large evaluation, every original support/query array, all8,192initial/final candidate scores per task, support-only selection and all exact query counts. Evidence: `runs/nli-4x16-gradient-search-20261115-v1/terminal-verification.json`; complete records/plots remain under large/. No task was dropped and no code changed.

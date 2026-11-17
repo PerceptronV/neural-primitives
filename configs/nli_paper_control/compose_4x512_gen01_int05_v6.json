@@ -1,0 +1,64 @@
+{
+  "experiment": "Fresh 4x512 NLI: generator8to0.1, original interpreter2to0.5",
+  "seed": 0,
+  "data_seed": 20261103,
+  "diagnostic": true,
+  "gpu_uuid": "GPU-56feab46-0cb2-c004-f96d-cbf569729df0",
+  "device": "cuda:0",
+  "cpu_threads": 1,
+  "model": {
+    "observation_vocab": 101,
+    "pad_id": 0,
+    "max_observation_length": 20,
+    "width": 128,
+    "heads": 8,
+    "feedforward": 512,
+    "encoder_layers": 2,
+    "executor_layers": 2,
+    "alphabet_size": 512,
+    "program_length": 4,
+    "consumer_mode": "categorical",
+    "categorical_state": "soft",
+    "channel": "relaxed",
+    "temperature": 8.0,
+    "sample_relaxed": true
+  },
+  "score_normalisation": {
+    "kind": "per_slot_layernorm_after_head",
+    "epsilon": 0.0001,
+    "affine": false,
+    "scale": 1.0
+  },
+  "objective": "mean all-four-fold leave-one-out NLL plus mean full-batch Appendix-H token-reuse penalty",
+  "reuse_weight": 1e-05,
+  "updates": 100000,
+  "batch_size": 512,
+  "learning_rate": 0.0002,
+  "gradient_clip": 2.0,
+  "validation_interval": 1000,
+  "progress_interval": 100,
+  "query_batch_size": 128,
+  "selection": "fixed final 100000 updates; best ID checkpoint retained as development diagnostic only",
+  "counts": {
+    "train_fit": 1800000,
+    "train_outer_query": 200000,
+    "val_id": 5000,
+    "test_id": 10000,
+    "test_ood": 10000
+  },
+  "interpretation": "Fresh seed0 rerun of the original4x512 model with only the generator annealing endpoint changed to0.1. Interpreter follows the original2to0.5 schedule throughout; no inherited model or Adam state. Retain normalised soft Gumbel, original corpus/objective/batch/Adam/100k budget and deterministic soft validation. Exploratory comparison on historical data; no acquisition or confirmatory claim.",
+  "annealing": {
+    "strategy": "exponential",
+    "steps": 100000,
+    "producer": {
+      "start": 8.0,
+      "end": 0.1
+    },
+    "interpreter": {
+      "start": 2.0,
+      "end": 0.5
+    },
+    "source": "User correction17 November2026: generator8to0.1; interpreter retains original2to0.5 exponential schedule; first update=start, update100000=end"
+  },
+  "evaluation": "Deterministic soft probabilities at current temperatures; final hard-program projection is secondary; no search"
+}

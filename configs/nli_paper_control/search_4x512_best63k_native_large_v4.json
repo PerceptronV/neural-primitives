@@ -1,0 +1,110 @@
+{
+  "experiment": "Paired soft-search and post-search hard-program evaluation of fresh4x512 best63k checkpoint",
+  "gpu_uuid": "GPU-56feab46-0cb2-c004-f96d-cbf569729df0",
+  "seed": 20261103,
+  "device": "cuda:0",
+  "checkpoint": "runs/nli-4x512-gen01-int05-20261117-v1/training/best-id-diagnostic.pt",
+  "checkpoint_sha256": "0966305ac1a1e1e1f6823b301a1a9dc182db94885eeace86eadd8f53b1cff4db",
+  "data": "runs/nli-paper-control-20261103-v1/dataset",
+  "partitions": {
+    "test_id": 200,
+    "test_ood": 1000
+  },
+  "starts": 8192,
+  "steps": 100,
+  "chunk_size": 512,
+  "initial_std": 7.5,
+  "learning_rate": 0.1,
+  "annealing": {
+    "strategy": "exponential",
+    "steps": 100,
+    "producer": {
+      "start": 8.0,
+      "end": 0.5059997901065109
+    },
+    "interpreter": {
+      "start": 2.0,
+      "end": 0.8350922028895823
+    }
+  },
+  "selection": "Lowest deterministic support sequence-NLL at native checkpoint temperatures; encoder baseline retained as fallback; final candidates only; earliest ties. Hard-search projects the selected soft search programme, without reselection.",
+  "resolutions": "Matched prior large-evaluation task IDs/search seeds/budget:8192 Gaussian starts,std7.5,100 Adam steps,LR0.1,512-start chunks and one Monte Carlo sample/update. Search anneals exponentially from8/2 to checkpoint-native0.5059997901065109/0.8350922028895823, preserving its evaluation temperatures. Frozen G and D; no query inputs/targets or evaluator labels enter search/selection. Both requested selections use identical63k weights, so a single paired search supplies soft search and post-search argmax programme outputs with soft states. This changes checkpoint and endpoint temperatures versus the previous large search; not a temperature-matched model comparison.",
+  "selection_seed": 20261104,
+  "partition_order": [
+    "test_ood",
+    "test_id"
+  ],
+  "excluded_tasks": {
+    "test_id": [
+      1258,
+      1823,
+      3236,
+      3296,
+      3456,
+      4460,
+      6019,
+      6079,
+      6554,
+      6558,
+      6674,
+      7130,
+      7131,
+      8002,
+      8111,
+      8178
+    ],
+    "test_ood": [
+      159,
+      188,
+      289,
+      466,
+      1112,
+      1287,
+      1848,
+      1860,
+      2542,
+      2659,
+      2796,
+      3589,
+      3606,
+      4176,
+      4680,
+      5467,
+      5832,
+      6241,
+      6325,
+      6587,
+      6712,
+      6768,
+      6782,
+      6837,
+      7462,
+      7553,
+      7908,
+      9035,
+      9345,
+      9651,
+      9796,
+      9798
+    ]
+  },
+  "exclusion_source": {
+    "path": "runs/nli-gradient-search-20261103-v1/pilot/selection.json",
+    "sha256": "d1813e96739ea45878d773857ab521bd6c6c8576311965002f96427ca937b3b5"
+  },
+  "checkpoint_selection": {
+    "soft_soft": {
+      "update": 63000,
+      "correct": 13575,
+      "queries": 15000,
+      "coverage": "every1000updates"
+    },
+    "hard_soft": {
+      "update": 63000,
+      "correct": 13527,
+      "queries": 15000,
+      "coverage": "saved10000update checkpoints plus soft-best63000"
+    },
+    "both_use_same_weights": true
+  }
+}

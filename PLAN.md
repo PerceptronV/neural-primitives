@@ -1543,3 +1543,17 @@ program text so semantic equivalence can cross splits. Always check empty-target
 coverage, nonempty accuracy and timeouts when interpreting aggregate exact match.
 All 450 integrated tests passed in 52.60 s. GPU1 preflight v2 completed two full-batch
 updates with 5.47 GiB peak allocation and 512/512 hard-evaluation timeouts.
+
+
+## 22 November 2026 — curated Brainfuck program bank
+
+The uniform Brainfuck pilot was stopped at the user's request after 9,976 recorded updates. The new
+`experiments.brainfuck_nli.synthesis` command enumerates short sketches, warm-starts a fragment policy,
+collects longer candidates by priority-queue RL, and extracts short equivalent programs by bounded
+rewrite saturation. Use `--count N --output NEW_BANK`, then pass the resulting programs.json to
+the NLI runner with `--program-bank`. Programs must exhibit distinct nontrivial, input-dependent
+behaviour on a shared probe suite. Fingerprints are unique across the corpus including both splits.
+Source, filters, costs and limits are documented in `logs/2026-11-22-brainfuck-synthesis.md`.
+The seed-20261122 bank contains 4,096 programs. All 139,264 probe executions replayed correctly;
+4,088 passed the complete quality criterion again on a fresh probe suite. All 453 integrated
+tests passed in 53.63 s; the separate two-update smoke had zero empty validation outputs.

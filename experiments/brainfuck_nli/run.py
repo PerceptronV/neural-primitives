@@ -61,9 +61,20 @@ def evaluate(model, cfg, device, path):
     return counts
 
 
-def run(config, output, smoke, device):
+def run(config, output, smoke, device, bank=None):
     cfg = json.loads(config.read_text())
     output.mkdir(parents=True, exist_ok=False)
+    if bank is not None:
+        payload = bank.read_bytes()
+        frozen = output / "programs.json"
+        frozen.write_bytes(payload)
+        cfg["program_bank"] = str(frozen.resolve())
+        cfg["program_bank_sha256"] = hashlib.sha256(payload).hexdigest()
+        from experiments.brainfuck_nli.data import program_bank
+
+        partitions = program_bank(cfg["program_bank"], cfg["program_bank_sha256"])
+        if len(partitions["validation"]) < cfg["validation_tasks"]:
+            raise ValueError("Validation requires distinct held-out bank programs for every task")
     if not (
         cfg["output_limit"] <= cfg["steps"]
         and max(cfg["output_limit"], cfg["input_length"]) <= cfg["state_length"]
@@ -167,5 +178,6 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--program-bank", type=Path)
     args = parser.parse_args()
-    run(args.config, args.output, args.smoke, args.device)
+    run(args.config, args.output, args.smoke, args.device, args.program_bank)

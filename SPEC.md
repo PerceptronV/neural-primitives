@@ -1823,3 +1823,8 @@ The supplied configuration is a development example with reduced context, batch 
 ## 22 November 2026 — exploratory shape annealing amendment
 
 The user authorises a fresh grid3 16×8 comparison with genuine soft forward messages, exponential temperature2→0.1 over4,000 updates, then1,000 hard straight-through consolidation updates. Three seeds each have a matched always-hard control. Auxiliary losses retain detached hard goal targets, their established ramp and gradient clipping. Primary results use hard messages at the fixed5,000-update endpoint; OOD-selected best checkpoints are descriptive development results. Existing missing reverse ID/OOD queries remain a known evaluation limitation. No confirmatory claim or change to the original independent-consumer programme. Full method and planned costs are in `logs/2026-11-22-shape-soft-to-hard.md`.
+
+
+## 22 November 2026 — exploratory continuous warm-up amendment
+
+At user request, double the successful grid3 continuous architecture budget to12,800 updates and start discretisation after5,120. Three fresh prefixes fork exact model/Adam/sampler states into continuous controls and delayed-annealing arms. Raw128-value messages gradually blend into softmax values with temperature2→0.1 through11,520, followed by1,280 hard-token updates. Preserve task-only CE, no logit normalisation, original neural layers and batch/Adam recipe; the cosine horizon follows the doubled budget. Fixed-endpoint native-control versus hard-annealed accuracy is primary; exposed OOD selection is secondary. No confirmatory claim or evaluation-coverage repair. See `logs/2026-11-22-continuous-delayed-annealing.md` for formula, inherited-cost accounting, checks and limitations.

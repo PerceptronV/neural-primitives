@@ -1,0 +1,51 @@
+{
+  "experiment": "grid3-continuous128-delayed-anneal-12800-v1",
+  "estimators": [
+    "softmax"
+  ],
+  "generator_seeds": [
+    0
+  ],
+  "joint_updates": 12800,
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "slots": 16,
+  "alphabet": 8,
+  "competence_gate": 0.8,
+  "code_gap_gate": 0.1,
+  "diagnostic_interval": 500,
+  "save_interval": 1000,
+  "diagnostic_seed": 231031,
+  "diagnostic_records": 128,
+  "selection": "Fixed final12800 primary; exposed OOD best checkpoint secondary",
+  "objective": "task cross entropy only",
+  "optimiser": "Adam; global gradient clip 1; linear warmup then cosine decay",
+  "initialisation": "Fresh seed0 encoder/decoder/Adam; same tensor shapes, initial weights and sampler as grid3 discrete16x8",
+  "lr_schedule": {
+    "name": "warmup_cosine",
+    "warmup_updates": 600,
+    "final_ratio": 0.1
+  },
+  "condition_label": "continuous128_delayed_anneal",
+  "score_normalisation": null,
+  "score_scale": 1.0,
+  "conditions": [
+    "continuous"
+  ],
+  "comparison": "Shared exact continuous prefix then matched raw-continuous versus progressively discrete task-only arms",
+  "seed": 0,
+  "dataset": "runs/object-selection-20261029-grid3-v1/dataset",
+  "dataset_complete_sha256": "7e1d57f6712dba14c5a18519681ed1854f125d90622aae780f90f0e78d9499e5",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "evaluation_interval": 200,
+  "annealing": {
+    "start_update": 5120,
+    "end_update": 11520,
+    "initial_temperature": 2.0,
+    "final_temperature": 0.1
+  }
+}

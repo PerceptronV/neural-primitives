@@ -26,7 +26,7 @@ retained there. No full campaign or unrelated NLI job was changed.
 
 The repository and vault directory are `language-regularisation`; Python imports remain `language_regularisation`.
 
-This is an experiment testing whether optimising a learned interface improves acquisition by independently initialised consumers. The data/model/training/evaluation procedures are implemented and G0 implementation verification passed; the latest full integrated suite has 453 passing tests, including the selection grid3 ontology/render-allocation guards, warm-cycle calibration/ramp/inherited-state, cycle-gradient, independent encoder-seed and continuous geometry guards. Exploratory object-selection training, acquisition and latent analyses exist; no confirmatory scientific acquisition result is established. Read SPEC.md, PLAN.md, RESULTS.md, docs/verification.md and recent logs before working. SPEC preserves the complete 22 October proposal and a pre-implementation addendum; change choices in PLAN and append dated amendments before confirmatory data.
+This is an experiment testing whether optimising a learned interface improves acquisition by independently initialised consumers. The data/model/training/evaluation procedures are implemented and G0 implementation verification passed; the latest full integrated suite has 455 passing tests, including the selection grid3 ontology/render-allocation guards, warm-cycle calibration/ramp/inherited-state, cycle-gradient, independent encoder-seed and continuous geometry guards. Exploratory object-selection training, acquisition and latent analyses exist; no confirmatory scientific acquisition result is established. Read SPEC.md, PLAN.md, RESULTS.md, docs/verification.md and recent logs before working. SPEC preserves the complete 22 October proposal and a pre-implementation addendum; change choices in PLAN and append dated amendments before confirmatory data.
 
 ## Research chronology (binding)
 
@@ -2853,3 +2853,18 @@ Fresh run launched from commit `236ccd2` on GPU1 as PID 4098108 under `runs/brai
 
 
 The curated Brainfuck NLI worker completed all 10,000 updates. Fixed final held-out validation on 128 programs (512 queries) scored 2/512 exact with zero timeouts and zero empty targets. Final prediction lengths matched on 511/512; the outputs contained 444 distinct predictions. The best observed periodic accuracy was 5/512. Evidence: `runs/brainfuck-nli-synth-20261122-v1/training/{status.json,scores-10000.json,validation-10000.jsonl}`. The worker is no longer running.
+
+
+## 22 November 2026 — serial bit prediction on the curated Brainfuck bank
+
+The user requested bit prediction after the curated byte-head run finished at 2/512 exact.
+Use `configs/brainfuck_nli/bit_pilot.json` and the byte run's frozen 4,096-program bank.
+Each recurrent step emits one MSB-first bit or null before the halt decision. Supports and
+the reference interpreter use byte I/O. The state, program generator, data seed, optimiser,
+temperatures, loss family, step cost 0.01, batch and 10,000-update budget follow the byte
+pilot. The cap is 80 recurrent steps: the grammar-derived maximum for this bank is eight
+bytes (64 bits), leaving 16 silent steps for a longest output. This increases recurrent
+compute and changes the cost to emit a complete byte. Primary scoring requires a voluntary
+halt and the exact entire bit string including its length. Report partial bytes, timeouts,
+exact bit length and matching bit positions divided by the larger length per query (summed
+across queries). See `logs/2026-11-22-brainfuck-bit-pilot.md`.

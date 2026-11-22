@@ -1557,3 +1557,18 @@ Source, filters, costs and limits are documented in `logs/2026-11-22-brainfuck-s
 The seed-20261122 bank contains 4,096 programs. All 139,264 probe executions replayed correctly;
 4,088 passed the complete quality criterion again on a fresh probe suite. All 453 integrated
 tests passed in 53.63 s; the separate two-update smoke had zero empty validation outputs.
+
+
+## 22 November 2026 — serial bit prediction on the curated Brainfuck bank
+
+The user requested bit prediction after the curated byte-head run finished at 2/512 exact.
+Use `configs/brainfuck_nli/bit_pilot.json` and the byte run's frozen 4,096-program bank.
+Each recurrent step emits one MSB-first bit or null before the halt decision. Supports and
+the reference interpreter use byte I/O. The state, program generator, data seed, optimiser,
+temperatures, loss family, step cost 0.01, batch and 10,000-update budget follow the byte
+pilot. The cap is 80 recurrent steps: the grammar-derived maximum for this bank is eight
+bytes (64 bits), leaving 16 silent steps for a longest output. This increases recurrent
+compute and changes the cost to emit a complete byte. Primary scoring requires a voluntary
+halt and the exact entire bit string including its length. Report partial bytes, timeouts,
+exact bit length and matching bit positions divided by the larger length per query (summed
+across queries). See `logs/2026-11-22-brainfuck-bit-pilot.md`.

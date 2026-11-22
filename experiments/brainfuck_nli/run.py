@@ -10,7 +10,7 @@ from pathlib import Path
 import torch
 
 from experiments.brainfuck_nli.data import batch
-from experiments.brainfuck_nli.model import NeuralInterpreter, stream_loss
+from experiments.brainfuck_nli.model import NeuralInterpreter, stream_loss, stream_targets
 
 
 def write(path, obj):
@@ -22,6 +22,9 @@ def write(path, obj):
 def evaluate(model, cfg, device, path):
     model.eval()
     counts = {"total": 0, "correct": 0, "empty": 0, "correct_empty": 0, "timeouts": 0, "steps": 0}
+    bit_mode = cfg.get("emission_unit", "byte") == "bit"
+    if bit_mode:
+        counts.update(matching_bits=0, compared_positions=0, correct_bit_length=0, partial_bytes=0)
     with torch.no_grad(), path.open("x") as f:
         for i in range(cfg["validation_tasks"] // cfg["batch"]):
             x, y, ledger = batch(cfg, "validation", i, device)
@@ -31,9 +34,23 @@ def evaluate(model, cfg, device, path):
             ):
                 stopped = any(stops)
                 steps = stops.index(True) + 1 if stopped else len(stops)
-                pred = [a for a in actions[:steps] if a != 256]
+                pred = [a for a in actions[:steps] if a != emit.shape[-1] - 1]
                 truth = [a - 1 for a in target if a]
-                correct = stopped and pred == truth
+                details = {}
+                if bit_mode:
+                    bits = pred
+                    expected_bits = [int(b) for value in truth for b in f"{value:08b}"]
+                    full_bytes, remainder = divmod(len(bits), 8)
+                    pred = [
+                        int("".join(map(str, bits[k * 8 : k * 8 + 8])), 2)
+                        for k in range(full_bytes)
+                    ]
+                    details = {"predicted_bits": bits, "trailing_bit_count": remainder}
+                    counts["matching_bits"] += sum(a == b for a, b in zip(bits, expected_bits))
+                    counts["compared_positions"] += max(len(bits), len(expected_bits))
+                    counts["correct_bit_length"] += len(bits) == len(expected_bits)
+                    counts["partial_bytes"] += remainder != 0
+                correct = stopped and pred == truth and not details.get("trailing_bit_count")
                 counts["total"] += 1
                 counts["empty"] += not truth
                 counts["correct_empty"] += correct and not truth
@@ -53,6 +70,7 @@ def evaluate(model, cfg, device, path):
                             "steps": steps,
                             "halted": stopped,
                             "correct": correct,
+                            **details,
                         }
                     )
                     + "\n"
@@ -121,9 +139,10 @@ def run(config, output, smoke, device, bank=None):
                 opt.zero_grad(set_to_none=True)
                 emit, halt = model(x, y)
                 target = y.flatten(0, 1)
-                loss, nll, expected = stream_loss(
-                    emit, halt, (target - 1).clamp_min(0), (target != 0).sum(1), cfg["step_cost"]
-                )
+                symbols, lengths = stream_targets(target, cfg.get("emission_unit", "byte"))
+                if (lengths > cfg["steps"]).any():
+                    raise ValueError("Reference stream exceeds recurrent horizon")
+                loss, nll, expected = stream_loss(emit, halt, symbols, lengths, cfg["step_cost"])
                 loss.backward()
                 norm = torch.nn.utils.clip_grad_norm_(
                     model.parameters(), cfg["clip"], error_if_nonfinite=True

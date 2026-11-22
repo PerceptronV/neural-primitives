@@ -35,3 +35,5 @@ byte baseline; all 512 validation identities and targets match. Evidence is unde
 `runs/brainfuck-nli-bits-preflight-20261122-v1/`. Production uses fresh parameters.
 
 Bit pilot verification on 22 November 2026: all 455 integrated tests passed in 51.95 seconds.
+
+Fresh bit pilot launched from b40f7b4 on GPU1 as PID 497981 in `runs/brainfuck-nli-bits-20261122-v1/`. The launch audit verified 43 finite updates, the intended bank and all 110 source hashes.

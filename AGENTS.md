@@ -2868,3 +2868,5 @@ compute and changes the cost to emit a complete byte. Primary scoring requires a
 halt and the exact entire bit string including its length. Report partial bytes, timeouts,
 exact bit length and matching bit positions divided by the larger length per query (summed
 across queries). See `logs/2026-11-22-brainfuck-bit-pilot.md`.
+
+Fresh bit pilot launched from b40f7b4 on GPU1 as PID 497981 in `runs/brainfuck-nli-bits-20261122-v1/`. The launch audit verified 43 finite updates, the intended bank and all 110 source hashes.

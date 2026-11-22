@@ -15,3 +15,8 @@ In `runs/brainfuck-synthesis-20261122-v1/`, 7,665 proposals yielded 4,096 distin
 Independent whole-bank replay on the 34 common probes per program passed all 139,264 comparisons of raw grammar semantics against the simplified Brainfuck executor. Rewrite extraction shortened 1,100 programs. On an additional suite seeded 834611, 4,088/4,096 again pass the full quality criterion. Retain all eight exceptions. Random fresh-probe output lengths ranged from one to eight bytes. Full suite: 453 passed in 53.63 seconds.
 
 Fresh run launched from commit `236ccd2` on GPU1 as PID 4098108 under `runs/brainfuck-nli-synth-20261122-v1/`. Verified process identity, 110 source hashes, frozen bank digest and 41/10,000 completed finite updates with zero empty targets. The 9,976-update uniform run stays stopped. Check the new status and launch-verification records before further action.
+
+
+## Development diagnostic at update 6,500
+
+To examine bank size as a potential limitation, evaluated the frozen update-6,500 model with hard codes and greedy byte emission/halting on 128 new four-pair training-bank episodes (127 distinct source programs). Reused the indexed training sampler at indices 10001–10004, beyond the entire training schedule. All 512 queries halted, with zero exact outputs. At the same checkpoint, registered held-out-program validation had two exact outputs out of 512 and zero timeouts. These single-checkpoint results show poor execution on fresh examples from both banks. A fixed-budget bank-size ablation remains untried. No optimiser updates were performed in the diagnostic.

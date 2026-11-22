@@ -1572,3 +1572,18 @@ compute and changes the cost to emit a complete byte. Primary scoring requires a
 halt and the exact entire bit string including its length. Report partial bytes, timeouts,
 exact bit length and matching bit positions divided by the larger length per query (summed
 across queries). See `logs/2026-11-22-brainfuck-bit-pilot.md`.
+
+
+## 22 November 2026 — halt then read bytes
+
+The user selected the original terminal readout design with byte targets. Run
+`experiments.brainfuck_nli.run` with `configs/brainfuck_nli/halted_byte_pilot.json`
+and the frozen curated bank from the byte-stream pilot. The interpreter performs
+up to 32 shared state transitions. Inference selects each query's first voluntary
+halt, then a two-layer causal Transformer cross-attends to that final state and
+predicts bytes and EOS. The alignment DP remains specific to streaming arms.
+Terminal training uses expected per-target-token cross-entropy (including EOS)
+and 0.01 per expected state transition. The residual probability at the cap is
+assigned to its readout for training. Evaluation records a cap without a chosen
+halt as a timeout and scores missing decoder EOS separately. See
+`logs/2026-11-22-brainfuck-halted-bytes.md`.

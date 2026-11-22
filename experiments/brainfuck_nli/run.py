@@ -10,6 +10,7 @@ from pathlib import Path
 import torch
 
 from experiments.brainfuck_nli.data import batch
+from experiments.brainfuck_nli.halted import HaltedInterpreter
 from experiments.brainfuck_nli.model import NeuralInterpreter, stream_loss, stream_targets
 
 
@@ -19,24 +20,38 @@ def write(path, obj):
     temp.replace(path)
 
 
+def decoded_rows(model, cfg, x, y):
+    if cfg.get("readout") == "after_halt":
+        predictions, steps, eos = model.predict(x, y)
+        for pred, step, ended in zip(predictions, steps, eos):
+            yield pred, bool(step), step or model.horizon, {"eos": ended}
+    else:
+        emit, halt = model(x, y, hard=True)
+        for actions, stops in zip(emit.argmax(-1).tolist(), (halt >= 0).tolist()):
+            stopped = any(stops)
+            steps = stops.index(True) + 1 if stopped else len(stops)
+            yield [a for a in actions[:steps] if a != emit.shape[-1] - 1], stopped, steps, {}
+
+
 def evaluate(model, cfg, device, path):
     model.eval()
     counts = {"total": 0, "correct": 0, "empty": 0, "correct_empty": 0, "timeouts": 0, "steps": 0}
     bit_mode = cfg.get("emission_unit", "byte") == "bit"
+    if cfg.get("readout") == "after_halt":
+        counts.update(missing_eos_after_halt=0, correct_byte_length=0)
     if bit_mode:
         counts.update(matching_bits=0, compared_positions=0, correct_bit_length=0, partial_bytes=0)
     with torch.no_grad(), path.open("x") as f:
         for i in range(cfg["validation_tasks"] // cfg["batch"]):
             x, y, ledger = batch(cfg, "validation", i, device)
-            emit, halt = model(x, y, hard=True)
-            for j, (actions, stops, target) in enumerate(
-                zip(emit.argmax(-1).tolist(), (halt >= 0).tolist(), y.flatten(0, 1).tolist())
+            for j, (result, target) in enumerate(
+                zip(decoded_rows(model, cfg, x, y), y.flatten(0, 1).tolist())
             ):
-                stopped = any(stops)
-                steps = stops.index(True) + 1 if stopped else len(stops)
-                pred = [a for a in actions[:steps] if a != emit.shape[-1] - 1]
+                pred, stopped, steps, details = result
                 truth = [a - 1 for a in target if a]
-                details = {}
+                if "eos" in details:
+                    counts["missing_eos_after_halt"] += stopped and not details["eos"]
+                    counts["correct_byte_length"] += len(pred) == len(truth)
                 if bit_mode:
                     bits = pred
                     expected_bits = [int(b) for value in truth for b in f"{value:08b}"]
@@ -50,7 +65,12 @@ def evaluate(model, cfg, device, path):
                     counts["compared_positions"] += max(len(bits), len(expected_bits))
                     counts["correct_bit_length"] += len(bits) == len(expected_bits)
                     counts["partial_bytes"] += remainder != 0
-                correct = stopped and pred == truth and not details.get("trailing_bit_count")
+                correct = (
+                    stopped
+                    and details.get("eos", True)
+                    and pred == truth
+                    and not details.get("trailing_bit_count")
+                )
                 counts["total"] += 1
                 counts["empty"] += not truth
                 counts["correct_empty"] += correct and not truth
@@ -94,7 +114,7 @@ def run(config, output, smoke, device, bank=None):
         if len(partitions["validation"]) < cfg["validation_tasks"]:
             raise ValueError("Validation requires distinct held-out bank programs for every task")
     if not (
-        cfg["output_limit"] <= cfg["steps"]
+        (cfg.get("readout") == "after_halt" or cfg["output_limit"] <= cfg["steps"])
         and max(cfg["output_limit"], cfg["input_length"]) <= cfg["state_length"]
         and cfg["validation_tasks"] % cfg["batch"] == 0
     ):
@@ -123,7 +143,8 @@ def run(config, output, smoke, device, bank=None):
     try:
         torch.set_num_threads(2)
         torch.manual_seed(cfg["seed"])
-        model = NeuralInterpreter(cfg).to(device)
+        terminal = cfg.get("readout") == "after_halt"
+        model = (HaltedInterpreter(cfg) if terminal else NeuralInterpreter(cfg)).to(device)
         opt = torch.optim.Adam(model.parameters(), lr=cfg["learning_rate"])
         with (
             (output / "metrics.jsonl").open("x", buffering=1) as metrics,
@@ -137,12 +158,17 @@ def run(config, output, smoke, device, bank=None):
                 x, y, ledger = batch(cfg, "train", update, device)
                 episodes.write(json.dumps({"update": update, "programs": ledger}) + "\n")
                 opt.zero_grad(set_to_none=True)
-                emit, halt = model(x, y)
                 target = y.flatten(0, 1)
-                symbols, lengths = stream_targets(target, cfg.get("emission_unit", "byte"))
-                if (lengths > cfg["steps"]).any():
-                    raise ValueError("Reference stream exceeds recurrent horizon")
-                loss, nll, expected = stream_loss(emit, halt, symbols, lengths, cfg["step_cost"])
+                if terminal:
+                    loss, nll, expected = model(x, y, cfg["step_cost"])
+                else:
+                    emit, halt = model(x, y)
+                    symbols, lengths = stream_targets(target, cfg.get("emission_unit", "byte"))
+                    if (lengths > cfg["steps"]).any():
+                        raise ValueError("Reference stream exceeds recurrent horizon")
+                    loss, nll, expected = stream_loss(
+                        emit, halt, symbols, lengths, cfg["step_cost"]
+                    )
                 loss.backward()
                 norm = torch.nn.utils.clip_grad_norm_(
                     model.parameters(), cfg["clip"], error_if_nonfinite=True

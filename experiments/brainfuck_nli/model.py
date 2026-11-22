@@ -59,7 +59,7 @@ def stream_loss(emissions, halts, targets, lengths, step_cost):
 
 
 class NeuralInterpreter(nn.Module):
-    def __init__(self, recipe):
+    def __init__(self, recipe, *, streaming=True):
         super().__init__()
         spec = SymbolicConfig(**recipe["model"])
         self.generator = NormalisedNLIProducer(spec)
@@ -72,15 +72,16 @@ class NeuralInterpreter(nn.Module):
         self.transition = nn.ModuleList(
             Block(spec, cross=True) for _ in range(spec.executor_layers)
         )
-        self.emit = nn.Linear(
-            spec.width, {"bit": 3, "byte": 257}[recipe.get("emission_unit", "byte")]
-        )
+        if streaming:
+            self.emit = nn.Linear(
+                spec.width, {"bit": 3, "byte": 257}[recipe.get("emission_unit", "byte")]
+            )
         self.halt = nn.Linear(spec.width, 1)
         nn.init.zeros_(self.halt.weight)
         nn.init.constant_(self.halt.bias, -math.log(7))
         self.horizon = recipe["steps"]
 
-    def forward(self, inputs, outputs, hard=False):
+    def initial_state(self, inputs, outputs, hard=False):
         evidence = loo_embeddings(self.generator, inputs, outputs)
         code = self.generator.from_embeddings(evidence.flatten(0, 1)).values
         if hard:
@@ -90,10 +91,18 @@ class NeuralInterpreter(nn.Module):
         state = self.positions(
             torch.where(x[..., None] != 0, self.input_embedding(x), self.initial)
         )
+        return state, memory
+
+    def advance(self, state, memory):
+        for block in self.transition:
+            state = block(state, memory=memory)
+        return state
+
+    def forward(self, inputs, outputs, hard=False):
+        state, memory = self.initial_state(inputs, outputs, hard)
         emissions, halts = [], []
         for _ in range(self.horizon):
-            for block in self.transition:
-                state = block(state, memory=memory)
+            state = self.advance(state, memory)
             vector = state.mean(1)
             emissions.append(self.emit(vector))
             halts.append(self.halt(vector).squeeze(-1))

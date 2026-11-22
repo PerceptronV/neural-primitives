@@ -26,7 +26,7 @@ retained there. No full campaign or unrelated NLI job was changed.
 
 The repository and vault directory are `language-regularisation`; Python imports remain `language_regularisation`.
 
-This is an experiment testing whether optimising a learned interface improves acquisition by independently initialised consumers. The data/model/training/evaluation procedures are implemented and G0 implementation verification passed; the latest full integrated suite has 455 passing tests, including the selection grid3 ontology/render-allocation guards, warm-cycle calibration/ramp/inherited-state, cycle-gradient, independent encoder-seed and continuous geometry guards. Exploratory object-selection training, acquisition and latent analyses exist; no confirmatory scientific acquisition result is established. Read SPEC.md, PLAN.md, RESULTS.md, docs/verification.md and recent logs before working. SPEC preserves the complete 22 October proposal and a pre-implementation addendum; change choices in PLAN and append dated amendments before confirmatory data.
+This is an experiment testing whether optimising a learned interface improves acquisition by independently initialised consumers. The data/model/training/evaluation procedures are implemented and G0 implementation verification passed; the latest full integrated suite has 458 passing tests, including the selection grid3 ontology/render-allocation guards, warm-cycle calibration/ramp/inherited-state, cycle-gradient, independent encoder-seed and continuous geometry guards. Exploratory object-selection training, acquisition and latent analyses exist; no confirmatory scientific acquisition result is established. Read SPEC.md, PLAN.md, RESULTS.md, docs/verification.md and recent logs before working. SPEC preserves the complete 22 October proposal and a pre-implementation addendum; change choices in PLAN and append dated amendments before confirmatory data.
 
 ## Research chronology (binding)
 
@@ -2872,3 +2872,18 @@ across queries). See `logs/2026-11-22-brainfuck-bit-pilot.md`.
 Fresh bit pilot launched from b40f7b4 on GPU1 as PID 497981 in `runs/brainfuck-nli-bits-20261122-v1/`. The launch audit verified 43 finite updates, the intended bank and all 110 source hashes.
 
 The serial bit pilot completed all 10,000 updates. Final hard validation on the same 512 queries as the byte pilot: 0 exact outputs, 512 voluntary halts, 509 correct bit lengths, zero partial bytes, 6,423/11,456 matching positions. The byte pilot scored 2 exact, 511 correct lengths and 6,824/11,456 matching bit positions. Best periodic exact counts were 1/512 bit and 5/512 byte. Worker exited; terminal records are under `runs/brainfuck-nli-bits-20261122-v1/training/`.
+
+
+## 22 November 2026 — halt then read bytes
+
+The user selected the original terminal readout design with byte targets. Run
+`experiments.brainfuck_nli.run` with `configs/brainfuck_nli/halted_byte_pilot.json`
+and the frozen curated bank from the byte-stream pilot. The interpreter performs
+up to 32 shared state transitions. Inference selects each query's first voluntary
+halt, then a two-layer causal Transformer cross-attends to that final state and
+predicts bytes and EOS. The alignment DP remains specific to streaming arms.
+Terminal training uses expected per-target-token cross-entropy (including EOS)
+and 0.01 per expected state transition. The residual probability at the cap is
+assigned to its readout for training. Evaluation records a cap without a chosen
+halt as a timeout and scores missing decoder EOS separately. See
+`logs/2026-11-22-brainfuck-halted-bytes.md`.

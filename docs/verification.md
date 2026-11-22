@@ -953,3 +953,9 @@ Independent audit passes61,440 schedule rows,654 trial files, exact prefix ident
 22 November 2026: all 450 tests passed in 52.60 s, including six Brainfuck NLI stream guards. Full-batch CUDA1 smoke results and corrected device accounting are in [the pilot log](../logs/2026-11-22-brainfuck-nli-stream.md).
 
 Bit pilot verification on 22 November 2026: all 455 integrated tests passed in 51.95 seconds.
+
+## 22 November 2026 — Brainfuck byte readout after halt
+
+All 458 tests passed in 52.36 seconds. Three new guards cover the expected
+loss and its halt gradient, causal byte decoding with EOS, and inference on
+halts, timeouts and output-cap failures. See the dated experiment log.

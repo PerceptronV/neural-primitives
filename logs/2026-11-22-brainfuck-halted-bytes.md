@@ -36,3 +36,12 @@ validation identities/reference outputs match the byte-stream corpus. Evidence:
 `runs/brainfuck-nli-halted-bytes-preflight-20261122-v1/`. Production starts fresh.
 
 The full integrated suite passed all 458 tests in 52.36 seconds.
+
+The full seed-0 worker launched on CUDA 1 from frozen commit `81e4f6e`
+as PID 1856587 under `runs/brainfuck-nli-halted-bytes-20261122-v1/`.
+Launch verification checked the live command, working directory, configuration,
+source and corpus hashes. At update 500 all 512 held-out queries halted after
+one transition and emitted EOS. Exact outputs were 0/512, with 164/512 correct
+lengths. The byte-stream baseline scored 1/512 at update 500. All query
+identities and expected bytes matched in order. See
+`validation-500-comparison.json`. Training continued towards 10,000 updates.

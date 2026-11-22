@@ -2887,3 +2887,8 @@ and 0.01 per expected state transition. The residual probability at the cap is
 assigned to its readout for training. Evaluation records a cap without a chosen
 halt as a timeout and scores missing decoder EOS separately. See
 `logs/2026-11-22-brainfuck-halted-bytes.md`.
+
+The seed-0 terminal byte pilot launched from `81e4f6e` on CUDA 1 under
+`runs/brainfuck-nli-halted-bytes-20261122-v1/`. At update 500 it scored
+0/512 exact and 164/512 correct lengths. All 512 queries selected the first
+transition and emitted EOS. Check its live status before any restart.

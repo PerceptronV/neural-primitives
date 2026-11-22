@@ -2802,3 +2802,6 @@ Preflight `runs/object-selection-20261122-continuous-delayed-anneal-preflight` c
 
 
 Prelaunch verification complete: all444 integrated tests pass in53.64seconds, including three delayed-continuous guards; Ruff/whitespace clean. Independent readback confirms seed0 random producer/consumer hashes and task-order seed exactly match the original6,400-update continuous run. The real GPU fork smoke passed all terminal checks with129,025 parameters in every branch and no inherited historical weights. Chance-level10-update scores are execution evidence only;16 new smoke updates/2,048 visits remain separate. Commit before the authorised three-pair production run.
+
+
+Production launched from commit222dd15. Verified supervisor3943877 and CUDA0 seed0 prefix worker3944244 are live with matching command identities. At the first durable check the original continuous channel had completed600/12,800 lifetime updates; inherited updates/Adam age start at0 and initial producer/consumer hashes equal the original6,400-update model's initialisation. Root `runs/object-selection-20261122-continuous-delayed-anneal-v1`, adjacent launchJSON records source and command. The queue will fork both arms only after a completed/audited5,120-update prefix and repeat seeds1/2. This is running-prefix evidence, not final accuracy. No bound source changes or unrelated job actions.

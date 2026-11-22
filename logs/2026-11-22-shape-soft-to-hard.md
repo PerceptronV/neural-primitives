@@ -20,3 +20,28 @@ Preflight complete: all441 integrated tests passed in52.04seconds, including thr
 
 
 Production launch verified from commit090d17b: supervisor3709799 owns the six-model queue; initial seed0 hard worker3710226 runs onCUDA0 and annealed worker3710201 onCUDA1. Both live command identities were checked and each reported400/5,000 updates, with hard control temperature1 and annealed temperature1.48327/soft forward. Initial inherited updates and Adam age are zero. Root `runs/object-selection-20261122-soft-to-hard-v1`; adjacent launch JSON records command/source commit. Source stays frozen while running. These are optimiser progress observations, not completed outcomes. No old run or unrelated job was changed.
+
+
+## 22 November 2026 — soft-to-hard comparison complete
+
+All six fresh16×8 models completed5,000 updates with full endpoint/checkpoint audits in645.00seconds (10.75minutes). The authorised queue is complete; earlier live status is superseded. There were no execution/numerical failures and no filtered/replaced outcomes. This comparison used genuinely soft task-forward messages at temperature2→0.1 over4,000 updates, then1,000 hard-forward updates with temperature0.1 straight-through gradients; matched controls remained hard with temperature1 gradients. All other declared optimisation/auxiliary settings were matched.
+
+| Seed | Always-hard final ID | Annealed final ID | Always-hard final OOD | Annealed final OOD | Always-hard best OOD | Annealed best OOD |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 100.0000% | 100.0000% | 45.5357% | 42.4107% | 86.6071% | 72.7679% |
+| 1 | 100.0000% | 98.2919% | 67.8571% | 71.4286% | 87.0536% | 82.1429% |
+| 2 | 100.0000% | 100.0000% | 75.8929% | 68.3036% | 85.7143% | 91.5179% |
+
+Fixed-endpoint mean OOD is60.7143% annealed (sampleSD15.9282percentage points) versus63.0952% always-hard (SD15.7288). Paired differences are−3.1250,+3.5714,−7.5893points, mean−2.3810 (SD5.6174). Final ID means99.4306% versus100%. This schedule shows no consistent benefit in three seeds; do not infer a universal failure of annealing or statistical superiority from this small development comparison.
+
+Secondary OOD-validation-selected best means are82.1429% annealed (SD9.3750) versus86.4583% control (SD0.6819). Annealed best ages are2,000/2,200/2,500; controls1,200/500/1,200. Their selected-checkpoint ID means92.5207%/86.3095%, respectively, so the OOD-selected comparison has a different ID trade-off. Best individual annealed score205/224=91.5179%, seed2 at2,500; it does not exceed the historical100% selected grid3 result. Matched controls here differ from historical realised trajectories; the current comparison, not a historical best seed, is the relevant control. Identical CPU baseline forward/backward equivalence and matched initialisation/order do not imply bitwise reproduction of historical GPU trajectories.
+
+Final annealed soft OOD scores43.75/72.7679/70.9821% are close to corresponding hard42.4107/71.4286/68.3036% (gaps1.3393/1.3393/2.6786points). The large early soft/hard gap mostly closes, but both soft and hard OOD can decline before the hard phase. Example seed2: update2,600 hard/soft88.3929/87.5%; update4,00069.6429/68.75%;4,10066.0714/66.0714%. Therefore the residual low endpoint OOD is not explained solely by an abrupt discretisation gap. This is descriptive trajectory evidence, not an isolated causal mechanism. The treatment changes both forward softness and softmax-gradient temperature; these factors are not separately identified.
+
+Independent completion script verifies all30,000 schedule rows, exact matched initial hashes/sampler seeds and distinct hashes across seeds, all1,224 hard/soft trial-file hashes across306 measurement ages, ordered targets, correct counts, loss means, earliest-best choices and every aggregate/paired statistic. Each worker additionally verifies full sampler replay, Adam age5,000, all auxiliary-ramp/gradient bounds, source/corpus bindings and exact re-evaluation of saved final/best prediction arrays; evaluation preserves weights and CPU/CUDA RNG. All441 prelaunch tests remain applicable; no scientific source changed during the run.
+
+Production cost30,000 fresh updates/3,840,000 training visits;16 preflight updates/2,048 visits are separate. Per-run supported-operation counts include in-loop evaluation and are explicitly labelled, not pure training or complete-operation FLOPs. All task/auxiliary histories, recoveries, initial/latest/final/best evidence and complete arrays remain under `runs/object-selection-20261122-soft-to-hard-v1`. Recoveries are retained but resume is not implemented by this runner.
+
+Figures `accuracy-curves.{pdf,titled.pdf,csv,png}` use save_figure and retain every seed/age with hard and soft curves; PNG inspected. Reproducible independent `audit_and_plot.py`, `completion-verification.json` and `summary.json` are local in that root. SummarySHA256 `127bb19fb5f0b4467adc9f688135be6c4ff0b2e6a0864e84071a5c1eca7c12a9`; analysisSHA256 `d8295ceb568a4537619347bd80de6746cf1e19fd47ff1e3e2131e947788e084b`. Source method commit090d17b; launch chronologyd230a4a. No upload, final-ID inference or older atlas/data/model replacement. The grid3 missing reverse ID-target queries on OOD boards remain uncorrected, so these are exposed development scores, not independent tests or proof of unique category codes.
+
+Untried follow-ups: separate soft-forward training from temperature-dependent surrogate gradients, try an earlier hard-consolidation boundary, and repair bidirectional evaluation before claiming global category disambiguation. No follow-on training or evaluation repair is launched.

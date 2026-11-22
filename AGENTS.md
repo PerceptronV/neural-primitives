@@ -2777,3 +2777,10 @@ Preflight complete: all441 integrated tests passed in52.04seconds, including thr
 
 
 Production launch verified from commit090d17b: supervisor3709799 owns the six-model queue; initial seed0 hard worker3710226 runs onCUDA0 and annealed worker3710201 onCUDA1. Both live command identities were checked and each reported400/5,000 updates, with hard control temperature1 and annealed temperature1.48327/soft forward. Initial inherited updates and Adam age are zero. Root `runs/object-selection-20261122-soft-to-hard-v1`; adjacent launch JSON records command/source commit. Source stays frozen while running. These are optimiser progress observations, not completed outcomes. No old run or unrelated job was changed.
+
+
+## 22 November 2026 — annealing endpoint status
+
+The six-model grid3 16×8 soft-to-hard comparison is complete in10.75minutes. Three paired seeds,5,000 fresh updates/model: annealed final hard-token OOD60.7143%±15.9282sampleSD versus always-hard63.0952%±15.7288; paired mean−2.3810points, improving one of three seeds. Final ID99.4306% versus100%. Best OOD-validation checkpoint means82.1429% versus86.4583%; their ID means92.5207% versus86.3095%. This schedule supplies no consistent benefit; do not claim all annealing schedules fail. End soft/hard gaps are only1.34–2.68points, while earlier OOD declines occur in both evaluation modes.
+
+All441 tests passed before launch. Worker audits and independent readback verify complete budgets/schedules, fresh matched hashes/order, all1,224 trial files, exact final/best re-evaluation and aggregate statistics. Source unchanged during execution. Evidence/figures: `runs/object-selection-20261122-soft-to-hard-v1`; full chronology, costs and untried follow-ups: `logs/2026-11-22-shape-soft-to-hard.md`. All outcomes retained; no new runs queued. Historical models and unrelated `docs/formalism.png` remain untouched. OOD is exposed development validation and missing reverse ID/OOD queries remain a known limitation.

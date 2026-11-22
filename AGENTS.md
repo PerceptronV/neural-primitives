@@ -2870,3 +2870,5 @@ exact bit length and matching bit positions divided by the larger length per que
 across queries). See `logs/2026-11-22-brainfuck-bit-pilot.md`.
 
 Fresh bit pilot launched from b40f7b4 on GPU1 as PID 497981 in `runs/brainfuck-nli-bits-20261122-v1/`. The launch audit verified 43 finite updates, the intended bank and all 110 source hashes.
+
+The serial bit pilot completed all 10,000 updates. Final hard validation on the same 512 queries as the byte pilot: 0 exact outputs, 512 voluntary halts, 509 correct bit lengths, zero partial bytes, 6,423/11,456 matching positions. The byte pilot scored 2 exact, 511 correct lengths and 6,824/11,456 matching bit positions. Best periodic exact counts were 1/512 bit and 5/512 byte. Worker exited; terminal records are under `runs/brainfuck-nli-bits-20261122-v1/training/`.

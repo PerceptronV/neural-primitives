@@ -2848,3 +2848,5 @@ Source, filters, costs and limits are documented in `logs/2026-11-22-brainfuck-s
 The seed-20261122 bank contains 4,096 programs. All 139,264 probe executions replayed correctly;
 4,088 passed the complete quality criterion again on a fresh probe suite. All 453 integrated
 tests passed in 53.63 s; the separate two-update smoke had zero empty validation outputs.
+
+Fresh run launched from commit `236ccd2` on GPU1 as PID 4098108 under `runs/brainfuck-nli-synth-20261122-v1/`. Verified process identity, 110 source hashes, frozen bank digest and 41/10,000 completed finite updates with zero empty targets. The 9,976-update uniform run stays stopped. Check the new status and launch-verification records before further action.

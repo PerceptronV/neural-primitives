@@ -2850,3 +2850,6 @@ The seed-20261122 bank contains 4,096 programs. All 139,264 probe executions rep
 tests passed in 53.63 s; the separate two-update smoke had zero empty validation outputs.
 
 Fresh run launched from commit `236ccd2` on GPU1 as PID 4098108 under `runs/brainfuck-nli-synth-20261122-v1/`. Verified process identity, 110 source hashes, frozen bank digest and 41/10,000 completed finite updates with zero empty targets. The 9,976-update uniform run stays stopped. Check the new status and launch-verification records before further action.
+
+
+The curated Brainfuck NLI worker completed all 10,000 updates. Fixed final held-out validation on 128 programs (512 queries) scored 2/512 exact with zero timeouts and zero empty targets. Final prediction lengths matched on 511/512; the outputs contained 444 distinct predictions. The best observed periodic accuracy was 5/512. Evidence: `runs/brainfuck-nli-synth-20261122-v1/training/{status.json,scores-10000.json,validation-10000.jsonl}`. The worker is no longer running.

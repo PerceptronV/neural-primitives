@@ -20,3 +20,6 @@ Fresh run launched from commit `236ccd2` on GPU1 as PID 4098108 under `runs/brai
 ## Development diagnostic at update 6,500
 
 To examine bank size as a potential limitation, evaluated the frozen update-6,500 model with hard codes and greedy byte emission/halting on 128 new four-pair training-bank episodes (127 distinct source programs). Reused the indexed training sampler at indices 10001–10004, beyond the entire training schedule. All 512 queries halted, with zero exact outputs. At the same checkpoint, registered held-out-program validation had two exact outputs out of 512 and zero timeouts. These single-checkpoint results show poor execution on fresh examples from both banks. A fixed-budget bank-size ablation remains untried. No optimiser updates were performed in the diagnostic.
+
+
+The curated Brainfuck NLI worker completed all 10,000 updates. Fixed final held-out validation on 128 programs (512 queries) scored 2/512 exact with zero timeouts and zero empty targets. Final prediction lengths matched on 511/512; the outputs contained 444 distinct predictions. The best observed periodic accuracy was 5/512. Evidence: `runs/brainfuck-nli-synth-20261122-v1/training/{status.json,scores-10000.json,validation-10000.jsonl}`. The worker is no longer running.

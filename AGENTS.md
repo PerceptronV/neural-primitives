@@ -2831,3 +2831,6 @@ program text so semantic equivalence can cross splits. Always check empty-target
 coverage, nonempty accuracy and timeouts when interpreting aggregate exact match.
 All 450 integrated tests passed in 52.60 s. GPU1 preflight v2 completed two full-batch
 updates with 5.47 GiB peak allocation and 512/512 hard-evaluation timeouts.
+
+
+Launch verified on GPU1 from frozen commit `60448e0`. Worker PID 4005810 completed 89 of 10,000 updates at inspection, with finite losses and gradients and 109 matching source hashes. The run directory is `runs/brainfuck-nli-stream-20261122-v1/`; inspect `training/status.json`, `training/metrics.jsonl` and `launch-verification.json` before further action. Validation runs every 500 updates.

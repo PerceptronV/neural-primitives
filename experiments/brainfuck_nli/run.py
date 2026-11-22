@@ -1,0 +1,171 @@
+"""Run the source-bound streaming NLI pilot. Each output directory is exclusive."""
+
+import argparse
+import hashlib
+import json
+import os
+from dataclasses import replace
+from pathlib import Path
+
+import torch
+
+from experiments.brainfuck_nli.data import batch
+from experiments.brainfuck_nli.model import NeuralInterpreter, stream_loss
+
+
+def write(path, obj):
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(obj, indent=2, allow_nan=False) + "\n")
+    temp.replace(path)
+
+
+def evaluate(model, cfg, device, path):
+    model.eval()
+    counts = {"total": 0, "correct": 0, "empty": 0, "correct_empty": 0, "timeouts": 0, "steps": 0}
+    with torch.no_grad(), path.open("x") as f:
+        for i in range(cfg["validation_tasks"] // cfg["batch"]):
+            x, y, ledger = batch(cfg, "validation", i, device)
+            emit, halt = model(x, y, hard=True)
+            for j, (actions, stops, target) in enumerate(
+                zip(emit.argmax(-1).tolist(), (halt >= 0).tolist(), y.flatten(0, 1).tolist())
+            ):
+                stopped = any(stops)
+                steps = stops.index(True) + 1 if stopped else len(stops)
+                pred = [a for a in actions[:steps] if a != 256]
+                truth = [a - 1 for a in target if a]
+                correct = stopped and pred == truth
+                counts["total"] += 1
+                counts["empty"] += not truth
+                counts["correct_empty"] += correct and not truth
+                counts["correct"] += correct
+                counts["timeouts"] += not stopped
+                counts["steps"] += steps
+                f.write(
+                    json.dumps(
+                        {
+                            "batch": i,
+                            "task": j // 4,
+                            "fold": j % 4,
+                            "source": ledger[j // 4]["source"],
+                            "execution": ledger[j // 4]["execution"][j % 4],
+                            "expected": truth,
+                            "predicted": pred,
+                            "steps": steps,
+                            "halted": stopped,
+                            "correct": correct,
+                        }
+                    )
+                    + "\n"
+                )
+    model.train()
+    return counts
+
+
+def run(config, output, smoke, device):
+    cfg = json.loads(config.read_text())
+    output.mkdir(parents=True, exist_ok=False)
+    if not (
+        cfg["output_limit"] <= cfg["steps"]
+        and max(cfg["output_limit"], cfg["input_length"]) <= cfg["state_length"]
+        and cfg["validation_tasks"] % cfg["batch"] == 0
+    ):
+        raise ValueError("Incompatible execution, observation or evaluation limits")
+    root = Path(__file__).resolve().parents[2]
+    files = [
+        *root.glob("experiments/brainfuck_nli/*.py"),
+        root / "experiments/self_play/executor.py",
+        root / "experiments/nli_paper_control/model.py",
+        *root.glob("src/language_regularisation/**/*.py"),
+    ]
+    hashes = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+    write(
+        output / "request.json",
+        {
+            "config": cfg,
+            "source": hashes,
+            "smoke": smoke,
+            "device": device,
+            "torch": torch.__version__,
+            "pid": os.getpid(),
+        },
+    )
+    budget = 2 if smoke else cfg["updates"]
+    completed = 0
+    try:
+        torch.set_num_threads(2)
+        torch.manual_seed(cfg["seed"])
+        model = NeuralInterpreter(cfg).to(device)
+        opt = torch.optim.Adam(model.parameters(), lr=cfg["learning_rate"])
+        with (
+            (output / "metrics.jsonl").open("x", buffering=1) as metrics,
+            (output / "episodes.jsonl").open("x", buffering=1) as episodes,
+        ):
+            for update in range(1, budget + 1):
+                tau = cfg["temperature_start"] * (
+                    cfg["temperature_end"] / cfg["temperature_start"]
+                ) ** ((update - 1) / (cfg["updates"] - 1))
+                model.generator.config = replace(model.generator.config, temperature=tau)
+                x, y, ledger = batch(cfg, "train", update, device)
+                episodes.write(json.dumps({"update": update, "programs": ledger}) + "\n")
+                opt.zero_grad(set_to_none=True)
+                emit, halt = model(x, y)
+                target = y.flatten(0, 1)
+                loss, nll, expected = stream_loss(
+                    emit, halt, (target - 1).clamp_min(0), (target != 0).sum(1), cfg["step_cost"]
+                )
+                loss.backward()
+                norm = torch.nn.utils.clip_grad_norm_(
+                    model.parameters(), cfg["clip"], error_if_nonfinite=True
+                )
+                opt.step()
+                completed = update
+                row = {
+                    "update": update,
+                    "temperature": tau,
+                    "loss": float(loss.detach()),
+                    "nll": float(nll.detach().mean()),
+                    "expected_steps": float(expected.detach().mean()),
+                    "grad_norm": float(norm),
+                    "empty": int((target == 0).all(1).sum()),
+                    "peak_cuda_bytes": torch.cuda.max_memory_allocated(device),
+                }
+                metrics.write(json.dumps(row, allow_nan=False) + "\n")
+                if update == 1 or update % 10 == 0:
+                    write(output / "status.json", dict(status="training", **row))
+                if update == budget or update % cfg["validation_interval"] == 0:
+                    tmp = output / "checkpoint.tmp"
+                    torch.save(
+                        {
+                            "model": model.state_dict(),
+                            "optimiser": opt.state_dict(),
+                            "update": update,
+                            "temperature": tau,
+                            "cpu_rng": torch.get_rng_state(),
+                            "cuda_rng": torch.cuda.get_rng_state(device),
+                            "config": cfg,
+                        },
+                        tmp,
+                    )
+                    tmp.replace(output / "checkpoint.pt")
+                    scores = evaluate(model, cfg, device, output / f"validation-{update}.jsonl")
+                    write(output / f"scores-{update}.json", scores)
+        write(
+            output / "status.json",
+            {"status": "complete", "completed": completed, "last": row, "scores": scores},
+        )
+    except BaseException as error:
+        write(
+            output / "status.json",
+            {"status": "failed", "completed": completed, "error": repr(error)},
+        )
+        raise
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--device", default="cuda:0")
+    parser.add_argument("--smoke", action="store_true")
+    args = parser.parse_args()
+    run(args.config, args.output, args.smoke, args.device)

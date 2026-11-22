@@ -1526,3 +1526,20 @@ The original continuous architecture/task-only three-pair experiment is complete
 Full-lifetime best continuous checkpoints include shared prefixes, unlike per-worker phase-only best fields. New best raw-continuous27-category development score: seed1 update2,600,222/224=99.1071% OOD and100% ID, at `runs/object-selection-20261122-continuous-delayed-anneal-v1/prefix-seed1/best-development.pt`. This is OOD-selected, not a fixed endpoint/unbiased test, and separate from old64-category replacement-decoder results. Best hard annealed mean83.3333%; best individual92.8571%. Late removal of the unrestricted component coincides with substantial ID/OOD drops in two seeds; by the pure-softmax boundary its soft/hard gap is small. Do not claim measured raw-norm growth or universal failure of annealing.
 
 Independent audit passes61,440 schedule rows,654 trial files, exact prefix identities and aggregate/lifetime statistics; workers verify sampler/Adam/source/corpus and saved-checkpoint predictions. All444 tests passed before launch. Full evidence, curves and remaining untried ideas are in `logs/2026-11-22-continuous-delayed-annealing.md` and the run root. All jobs completed, no further training queued. Existing missing reverse ID/OOD queries remain a limitation; no old artefacts or unrelated `docs/formalism.png` changed.
+
+
+## 22 November 2026 — streaming Brainfuck NLI pilot
+
+The user authorised one fresh seed-0 development run. The NLI generator infers eight
+512-way latent symbols from three examples. A shared two-block recurrent Transformer
+updates 64 continuous state positions, attends to the program and emits one byte or
+null before choosing whether to halt. The loss marginalises exact blank-only byte
+alignments and voluntary halts, plus 0.01 per expected step. Timeouts are retained.
+The bounded reference dataset, sampling assumptions, 10,000-update schedule,
+evaluation and preflight records are in `logs/2026-11-22-brainfuck-nli-stream.md`.
+Configuration: `configs/brainfuck_nli/pilot.json`. Runner:
+`python -m experiments.brainfuck_nli.run`. The dataset partition uses original
+program text so semantic equivalence can cross splits. Always check empty-target
+coverage, nonempty accuracy and timeouts when interpreting aggregate exact match.
+All 450 integrated tests passed in 52.60 s. GPU1 preflight v2 completed two full-batch
+updates with 5.47 GiB peak allocation and 512/512 hard-evaluation timeouts.

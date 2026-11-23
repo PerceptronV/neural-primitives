@@ -45,3 +45,13 @@ one transition and emitted EOS. Exact outputs were 0/512, with 164/512 correct
 lengths. The byte-stream baseline scored 1/512 at update 500. All query
 identities and expected bytes matched in order. See
 `validation-500-comparison.json`. Training continued towards 10,000 updates.
+
+## 23 November 2026 — final checkpoint
+
+The seed-0 run completed 10,000 updates. All 512 final validation queries
+halted at the first transition and emitted EOS. It reproduced 4/512 byte
+strings and 426/512 lengths. The byte-stream baseline reproduced 2/512
+strings and 511/512 lengths on the same ordered sources, folds, executions
+and target bytes. The final training batch had 1.00023 expected steps. This
+single-seed pilot gives no clear exact-output advantage. Evidence is in
+`runs/brainfuck-nli-halted-bytes-20261122-v1/training/{status.json,validation-10000.jsonl}`.

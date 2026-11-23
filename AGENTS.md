@@ -2892,3 +2892,8 @@ The seed-0 terminal byte pilot launched from `81e4f6e` on CUDA 1 under
 `runs/brainfuck-nli-halted-bytes-20261122-v1/`. At update 500 it scored
 0/512 exact and 164/512 correct lengths. All 512 queries selected the first
 transition and emitted EOS. Check its live status before any restart.
+
+The terminal byte pilot subsequently completed all 10,000 updates. The final
+seed-0 checkpoint scored 4/512 exact and 426/512 correct lengths. Every
+validation query halted at the first transition and emitted EOS. The matched
+byte-stream checkpoint scored 2/512 exact and 511/512 correct lengths.

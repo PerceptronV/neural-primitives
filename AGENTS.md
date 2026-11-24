@@ -2907,3 +2907,9 @@ both domains. Current baseline and genie diagnostics are development results.
 Native sample failures remain in run ledgers. Two guards check query-label
 isolation, hard codes and EOS/padding loss. See
 `logs/2026-11-24-matched-list-induction.md`.
+
+The matched experiment also has a separately labelled eleven-support arm,
+multiview contrastive training, support-only refinement, and a pooled neural
+rotation interpreter with learned addressing layouts. The three-support
+genie result is a training-population diagnostic. Report each dataset and
+support budget separately. No matched 99% result has been established.

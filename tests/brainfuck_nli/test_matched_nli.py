@@ -31,3 +31,28 @@ def test_loss_counts_eos_and_ignores_only_padding():
     torch.testing.assert_close(actual, expected)
     actual.backward()
     assert probs.grad[1, 1:].abs().sum() == 0
+
+
+def test_neural_rotation_support_scoring_equals_recurrent_query_execution():
+    from torch.nn.functional import normalize
+
+    from experiments.matched_nli.rotation import Transducer, angle, step
+
+    torch.manual_seed(409)
+    net = Transducer(6)
+    words = torch.randint(6, (8, 16))
+    arguments = torch.randint(257, (8, 16))
+    modes = torch.arange(8) % 2
+    first = torch.arange(8)
+    h = normalize(net.initial[modes, first], dim=-1)
+    phases = angle(h)
+    for token, value in zip(words.T, arguments.T):
+        gate = normalize(net.transition[modes, token, value], dim=-1)
+        h = step(h, gate)
+        phases = phases + angle(gate)
+    torch.testing.assert_close(
+        (angle(h) - phases + 0.5).remainder(1) - 0.5, torch.zeros_like(phases), atol=1e-6, rtol=0
+    )
+    logits = (normalize(net.readout[modes], dim=-1) * h[:, None]).sum(-1)
+    logits[modes == 0, 100:] = -torch.inf
+    assert torch.equal(net.execute(modes, first, words, arguments), logits.argmax(-1))

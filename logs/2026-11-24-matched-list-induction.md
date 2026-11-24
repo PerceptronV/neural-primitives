@@ -45,3 +45,51 @@ estimates fresh-episode ambiguity for these populations, not an upper bound
 on the specific held-out sample. A separate run checks 96 fresh seeds at
 three, seven and eleven supports; no support-budget change is silently
 counted as passing the historical three-support benchmark.
+
+## Support budget and shared neural search
+
+An independent audit with 96 new native sampler seeds and a uniformly
+selected common query fold per seed gave MLMP training-population genie
+accuracies of 98.476% (three supports), 99.783% (seven) and 99.884%
+(eleven). Across-seed standard errors are 0.167, 0.061 and 0.045
+percentage points. Retain 0, 616 and 3,290 insufficient native draws,
+respectively. The larger budgets are separate benchmarks. A matched
+twelve-pair arm generated 38,520 Brainfuck and 86,414 MLMP training episodes.
+Native twelve-pair sampling failed on 418 MLMP training draws and six each
+in development and test. Every failure is retained.
+
+A frozen-interpreter search over instructions for 32 Adam steps used only
+the support outputs. On a paired development sample the exact counts changed
+4 to 4 (Brainfuck) and 48 to 49 (MLMP), out of 512 each. A pooled 24,000-step
+multiview Transformer used two independent support sets, four independent
+queries of the same training program, a symmetric program-consistency loss,
+12 shared instruction slots, and balanced batches. Final original three-
+support development counts were 14 and 118 out of 512. On the twelve-pair
+arm with eleven supports they were 13 and 178. Both are below target.
+
+A second pooled architecture uses a GRU proposal prior and a recurrent
+neural interpreter with learned 2-D rotations. Both candidate periodic
+registers (100 and 256), all 48 instructions and all addressing modes are
+available to every task. Register choice is made by support reconstruction.
+The learner sees only training I/O. Probes vary one coordinate at a time
+over its native alphabet. A single training procedure fit both registers
+and the GRU on 1,101,134 instruction strings induced from pooled observations.
+Development results with three supports were 495/512 on Brainfuck and 126/512
+on MLMP. With eleven supports they were 500/512 and 221/512.
+
+The layout extension learns input-length-indexed addressing programs from
+32 training probes per native input length per training program in both
+datasets. All 10,446 training layouts share one table and interpreter. The
+generator proposes layouts and substitutes word/initial-state parameters
+using the supports. The combined generator uses the layout when it exactly
+reconstructs support and defines the query shape, falling back to the dense
+neural proposal otherwise. On the same three-support development sample
+it scored 495/512 and 267/512. At eleven supports it scored 500/512 and
+360/512. A layout-only diagnostic achieved 382/512 MLMP at eleven but only
+63/512 Brainfuck, so selecting the architecture separately by dataset would
+misrepresent the matched result. The correct training layout supplied by
+an oracle reproduced 2,903/3,072 fresh MLMP outputs and 304/3,072 Brainfuck
+outputs. Addressing and initial-state substitution alone have an expressivity
+limit even with known training identity. Next collect additional training
+banks using seeds 837041 and 837042 in each domain. Keep original test
+partitions frozen; remove overlapping training sources/behaviours.

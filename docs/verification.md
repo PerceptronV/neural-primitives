@@ -959,3 +959,10 @@ Bit pilot verification on 22 November 2026: all 455 integrated tests passed in 5
 All 458 tests passed in 52.36 seconds. Three new guards cover the expected
 loss and its halt gradient, causal byte decoding with EOS, and inference on
 halts, timeouts and output-cap failures. See the dated experiment log.
+
+On 24 November the integrated autoresearch suite passed 463 tests in
+55.05 seconds. Matched induction guards cover composite-ring consistency
+and exclusion of original query inputs and duplicate extra supports.
+Independent MLMP native replay reproduced all 558 published Rule example
+pairs and the zero-pair source. Native data verification counts by domain,
+split and support budget are in runs/matched-nli-20261124/data-verification.json.

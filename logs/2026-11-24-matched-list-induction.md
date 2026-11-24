@@ -93,3 +93,88 @@ outputs. Addressing and initial-state substitution alone have an expressivity
 limit even with known training identity. Next collect additional training
 banks using seeds 837041 and 837042 in each domain. Keep original test
 partitions frozen; remove overlapping training sources/behaviours.
+
+## Independent ambiguity replication
+
+Register supplementary native MLMP seed 881027 with the same higher-order
+grammar and synthesis budget as the two expansion seeds. Use a source- and
+probe-disjoint random subset of up to 8,192 unseen programs for a three-support
+information diagnostic over shared native sampler seeds. Keep this separate
+from the original held-out test. Do not use its labels, program sources or
+scores to fit the learner. It measures indistinguishable observations under
+the native distribution; it does not replace the original objective.
+
+The independent bank admitted 8,192 fresh sources and distinct common-probe
+signatures. Across all four folds of 64 sampler seeds (881031–881094), seven
+native draws failed. Of 2,097,124 valid queries, 28,941 errors are unavoidable
+even with the seed, fold and candidate population revealed to the predictor.
+The empirical oracle ceiling is 98.61997%, with across-seed standard error
+0.05267 percentage points. The grouping key fixes the three ordered labelled
+supports and query input in a given fold and seed. Group total minus largest
+target count is a lower bound on errors. The ceiling applies to this realised
+benchmark. The original test split and any other support budget need separate
+assessment. In the independently replayed seed-881031 witness, both programs
+return the last element after dropping the first five. Their empty-list
+defaults are 1 and 6. All support lists are longer than five, and the query
+[27, 2, 14] exposes the ambiguity. The evidence is in
+runs/matched-nli-20261124/independent-ambiguity/
+and heldout_ambiguity.py. Replaying all 52 published Rule sources from their
+recorded seeds also reproduced the examples file exactly, including all 558
+pairs and the source that produced zero.
+
+The two registered expansion seeds each contributed 2,048 new train
+programs per domain. The matching rule excluded any previous source or
+probe signature, including published Rule tasks. The original dev and test
+quartets have been retained. Independent native reference replay verified
+all 8,192 new signatures and 92,976 development/test pairs for four- and
+twelve-pair draws combined. Four-pair replay covers
+every held-out program. Six 12-pair MLMP development draws and six test
+draws failed; one MLMP test source has no completed 12-pair draw. The first
+verification encountered a transient fingerprint mismatch under a 50 ms
+execution timeout. A full replay disagreed on zero signatures; the final
+auditor raises on timeout and uses a one-second diagnostic limit. Preserve
+both data-verification.log and data-verification-v2.log. Split-specific
+counts are in data-verification.json.
+
+The emission program generator learns pooled byte/position predicate masks
+and fits concatenations of transformed subsequences from labelled support
+alone. It uses the same recurrent neural byte decoder as the dense and
+layout routes. The original eleven-support run first failed on a missing
+prior attribute; the retry uses the trained initial-state prior, and scored
+500/512 Brainfuck and 406/512 MLMP. After expansion, the matched combined
+scores were 495/512 and 310/512 at three supports, and 503/512 and 403/512
+at eleven. This specific emission diagnostic checks the saved layout/dense
+fallback against the same held-out query and target before using it.
+
+Support scaling uses a fresh common native sampling budget, excluding all
+four original query inputs and every duplicate extra input, so the same 512
+development queries per domain are compared. The same generator for both
+domains now fits local instruction strings for each observed input length.
+It solves modular constraints from labelled supports, compiles the result
+into learned rotation words and replays the string on the neural interpreter.
+If the supports are inconsistent it tries the emitter, then the shared layout
+and GRU routes, all live. The full stack with 35 supports scored 512/512 and
+413/512. With 99 supports it scored 511/512 and 457/512, respectively.
+All targets are exact whole outputs. The original final test remains sealed
+from scoring. Pool construction, local rank/consistency and query exclusion
+are exercised by guards. The 463-test integrated suite passed in 55.05 s.
+
+With the same development queries and caps of 259 and 1,027 supports,
+the shared model scored 511/512 Brainfuck at both budgets and 463/512 and
+462/512 MLMP. Four queries of one MLMP task had 101 available supports
+at both caps (98 additional distinct inputs). All other queries used the
+full cap; all 512 appear in each denominator. Local induction uses every
+same-length support. The emission route uses at most 99 supports and its
+layout/dense fallback at most 11. This plateau motivates improving program
+inference for variable-length outputs rather than increasing cap alone.
+
+A standalone export, higher-order-training-examples.jsonl, contains the
+first completed training quartet from every initial synthesised MLMP training
+source: 7,236 programs, 28,944 pairs, 1,530 enumeration and 5,706 RL sources.
+Native JIT execution verified every input and output in export_examples.py.
+No development or test sources enter the export. An earlier export attempt
+compared a new random sample with the original draw and stopped at task
+2509. Two further draws reproduced the saved quartet. The incomplete
+file is retained as training-examples-interrupted.jsonl. The final export
+checks the semantics of the stored pairs, independently of fresh sample
+selection and the native candidate timeout.

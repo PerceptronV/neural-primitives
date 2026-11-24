@@ -1423,3 +1423,14 @@ Actual production cost61,440 new updates/7,864,320 visits with each shared5,120 
 Evidence: `runs/object-selection-20261122-continuous-delayed-anneal-v1/{summary.json,lifetime-best.json,completion-verification.json,audit_and_plot.py}`; every phase has complete histories/curves/arrays/recoveries/checkpoints. SummarySHA256 `8ef0512dfc14bad243bf3a34179839a747726704c98a2c24c05d62fcbe87fb57`; independent analysisSHA256 `b9112688497f6130dc3b6393c9f2aa8c42213a4d2c7302ea20f9d6e607fd7c98`. Source commit222dd15, launch recorde71d2ed. `accuracy-curves.{pdf,titled.pdf,csv,png}` uses save_figure; PNG inspected and all seeds/ages retained. No uploads. The four OOD categories remain exposed validation with missing reverse ID-target queries on OOD boards; these scores cannot certify global code disambiguation or unbiased generalisation.
 
 Untried next work: measure residual raw-channel scale/information reliance through the transition, shorten the raw→simplex blend to allow more adaptation before the final hard phase, or compare a bounded softmax warm-up with this unrestricted warm-up. These would change the method and require separate matched experiments. Bidirectional evaluation repair also remains outstanding. No further training or default change is launched.
+
+## 24 November 2026 — matched list induction on autoresearch
+
+The shared neural interpreter with 99 labelled supports per task predicted
+511/512 exact Brainfuck outputs and 457/512 MLMP outputs on fixed development
+queries. With 35 supports the same model scored 512/512 and 413/512. A
+separate disjoint MLMP sample establishes a three-support empirical oracle
+ceiling of 98.61997% (28,941 unavoidable errors among 2,097,124 valid
+queries). The larger-support results are model scores on development data.
+The final held-out model benchmark has not been scored. Details and costs
+are in logs/2026-11-24-matched-list-induction.md.

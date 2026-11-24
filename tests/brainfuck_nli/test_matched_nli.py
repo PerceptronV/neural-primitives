@@ -56,3 +56,33 @@ def test_neural_rotation_support_scoring_equals_recurrent_query_execution():
     logits = (normalize(net.readout[modes], dim=-1) * h[:, None]).sum(-1)
     logits[modes == 0, 100:] = -torch.inf
     assert torch.equal(net.execute(modes, first, words, arguments), logits.argmax(-1))
+
+
+def test_modular_instruction_coefficients_preserve_composite_ring_constraints():
+    import numpy as np
+
+    from experiments.matched_nli.support_scale import coefficients
+
+    a = np.array([[1, 4, 8], [1, 5, 8], [1, 4, 9], [1, 6, 11]])
+    weights = np.array([[99, 1], [79, 17], [41, 111]])
+    for ring in (100, 256):
+        labels = a @ weights % ring
+        result = coefficients(a, labels, ring)
+        np.testing.assert_array_equal(result, weights % ring)
+        labels[-1, 0] = (labels[-1, 0] + 1) % ring
+        assert coefficients(a, labels, ring) is None
+
+
+def test_extra_native_supports_exclude_each_original_query_and_duplicates():
+    import numpy as np
+
+    from experiments.matched_nli.data import pack
+    from experiments.matched_nli.support_pool import extend
+
+    x = np.arange(16, dtype=np.uint8)
+    original = np.array([[pack(x + j), pack([j])] for j in range(4)])
+    _, extra, count, _ = extend(("brainfuck", 4, {"term": []}, 0, original, 16))
+    assert count == 16
+    keys = {tuple(row[0]) for row in extra}
+    assert len(keys) == 16
+    assert keys.isdisjoint(tuple(row[0]) for row in original)

@@ -2913,3 +2913,26 @@ multiview contrastive training, support-only refinement, and a pooled neural
 rotation interpreter with learned addressing layouts. The three-support
 genie result is a training-population diagnostic. Report each dataset and
 support budget separately. No matched 99% result has been established.
+
+The seed-881027 independent MLMP ambiguity study found a realised exact
+three-support ceiling of 98.61997% across 8,192 unseen programs and 64 native
+sampler seeds (28,941 unavoidable errors, seven failed draws). The independent
+study has no role in fitting or model scoring. Its scope is its own program
+population and support budget. The two training expansion seeds added 4,096
+distinct training programs per domain. Native reference replay verified the
+expansion and original development/test I/O. Saved Rule examples contain 558
+reproducible pairs from 52 sources including one empty result.
+The matched generator also supports learned emission predicates and per-length
+neural instruction inference. For support scaling keep the original four query
+inputs out of the extra native support pool, record actual counts on exhaustion,
+and compare using identical architecture and budgets across domains. At 99
+labelled supports the development scores are 511/512 Brainfuck and 457/512 MLMP.
+The integrated suite passed 463 tests on this branch. See the dated matched
+list induction log and runs/matched-nli-20261124 for the source and evidence.
+
+For a consumable native training file, matched_nli.export_examples writes
+one quartet per initial synthesised training source and independently executes
+all targets. The initial export has 7,236 programs and 28,944 pairs.
+Support caps of 259 and 1,027 yielded 463/512 and 462/512 MLMP development
+outputs, respectively, and 511/512 Brainfuck in both cases. Four MLMP queries
+had only 101 available supports and remain included.

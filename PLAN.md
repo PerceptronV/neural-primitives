@@ -1587,3 +1587,14 @@ and 0.01 per expected state transition. The residual probability at the cap is
 assigned to its readout for training. Evaluation records a cap without a chosen
 halt as a timeout and scores missing decoder EOS separately. See
 `logs/2026-11-22-brainfuck-halted-bytes.md`.
+
+## 24 November 2026 — matched neural induction on sequences
+
+Use one set of learner weights, code vocabulary, generator, latent-state
+interpreter, loss, optimiser, training schedule and inference algorithm
+across native Brainfuck and native MLMP higher-order list data. Domain
+identities are available only to dataset construction, balanced batch
+sampling and reporting. Evaluate entire ordered outputs including length,
+separately by dataset. Keep the historical three-support comparison. Diagnose
+task ambiguity and report any larger support budget separately. See
+`logs/2026-11-24-matched-list-induction.md`.

@@ -2897,3 +2897,13 @@ The terminal byte pilot subsequently completed all 10,000 updates. The final
 seed-0 checkpoint scored 4/512 exact and 426/512 correct lengths. Every
 validation query halted at the first transition and emitted EOS. The matched
 byte-stream checkpoint scored 2/512 exact and 511/512 correct lengths.
+
+## 24 November 2026 — matched Brainfuck/MLMP autoresearch goal
+
+On autoresearch, `experiments/matched_nli` implements native MLMP
+map/filter/fold generation and matched sequence induction. Use the same
+program generator, interpreter, latent-state updates, training and loss on
+both domains. Current baseline and genie diagnostics are development results.
+Native sample failures remain in run ledgers. Two guards check query-label
+isolation, hard codes and EOS/padding loss. See
+`logs/2026-11-24-matched-list-induction.md`.

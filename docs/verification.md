@@ -972,3 +972,14 @@ the generator, disjoint development programme selection, raw scorer/learner
 label isolation, modular extrapolation, and full two-quartet/four-fold
 partition accounting. Both native and query-excluded partition preflights
 completed eight queries for one real development program per domain.
+
+The frozen matched test completed all 48 shards with successful exits at
+commit 534cb2e. Each of three protocols scored all 13,232 original queries
+from 1,654 programs. Independent readback verified native query targets,
+all 4,962 saved bank hashes, 24,810 sampled native bank targets, every
+seen-input flag, and exact metric totals. All 105 bound file hashes matched
+across the assessments. The integrated pre-report suite passed 469 tests
+in 55.07 seconds. Both the source-bound terminal records and the independent
+verification report are in runs/matched-nli-20261124/full-test-frozen/.
+
+Post-report integrated suite: 469 passed in 52.53s.

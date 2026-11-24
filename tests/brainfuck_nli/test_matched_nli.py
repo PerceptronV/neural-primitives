@@ -195,6 +195,7 @@ def test_partition_merge_enforces_both_episodes_and_each_fold(tmp_path):
     shard.mkdir(parents=True)
     (shard / "binding.json").write_text(json.dumps({"shard": 0, "shards": 1, "partition": "dev"}))
     (shard / "done.json").write_text('{"shard":0}')
+    (out / "shard-0.log").write_text("worker output")
     rows = []
     for e in range(2):
         for q in range(4):

@@ -125,7 +125,7 @@ def worker(a):
 
 
 def merge(root, run):
-    shards = sorted(run.glob("shard-*"))
+    shards = sorted(path for path in run.glob("shard-*") if path.is_dir())
     if not shards:
         raise ValueError("Missing shards")
     bind = [json.loads((p / "binding.json").read_text()) for p in shards]

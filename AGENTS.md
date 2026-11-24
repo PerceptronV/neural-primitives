@@ -2955,3 +2955,15 @@ assesses all episodes and folds, records actual support banks and hashes,
 and its merger checks every identity and target. The 24 November log binds
 the frozen full-test readouts (native 4,099, query-excluded 4,099, original
 three). Do not tune on partial test outcomes or suppress a failing condition.
+
+The frozen matched full test completed at 534cb2e. Given 4,099 supports with
+an independently sampled native bank, Brainfuck reached 4,071/4,096 (99.39%)
+and MLMP 9,071/9,136 (99.29%), including 7,517/7,582 (99.14%) novel MLMP
+inputs. The query-excluded control was 99.32%/97.13%, and the original
+three-support control 94.12%/57.97%. All 1,654 held-out programs, both
+quartets and all four folds were independently verified. These finite
+test scores are fixed; future model selection requires separate development
+data. The 469-test suite passed before full readback. Keep shard-prefixed
+execution files separate from shard directories or use the post-run merger
+which filters directories explicitly. Complete provenance and bank bytes
+are under runs/matched-nli-20261124/full-test-frozen/.

@@ -273,3 +273,47 @@ or on the basis of partial test outcomes. Score all 512 Brainfuck and 1,142
 MLMP test programs, two quartets each and all four query folds. Save actual
 nonempty support banks and binding hashes. Separate the rates and identify
 the protocol in any performance claim.
+
+## Frozen full test — complete
+
+Frozen commit 534cb2e7da85bf65c2261c27188b5f4417c76f7e on autoresearch,
+one shared checkpoint, support-only generator and recurrent neural interpreter.
+The scorer presented both original native quartets of every test program,
+using every fold. No architecture, checkpoint or inference setting changed
+between domains. The 4,099-support native bank used seed 327011 and was
+generated before reading the query episodes. Every native-arm query received
+exactly 4,099 labelled examples. The complete three readouts are:
+
+| Context | Brainfuck exact outputs | MLMP exact outputs |
+| --- | ---: | ---: |
+| Independent native bank plus three original supports | 4,071/4,096 (99.39%) | 9,071/9,136 (99.29%) |
+| Up to 4,099, excluding quartet inputs from the extra bank | 4,068/4,096 (99.32%) | 8,874/9,136 (97.13%) |
+| Original three supports | 3,855/4,096 (94.12%) | 5,296/9,136 (57.97%) |
+
+On independent native banks every Brainfuck query input was new. MLMP
+scored 7,517/7,582 (99.14%) for novel inputs and 1,554/1,554 for repeated
+inputs. Two-thousand-resample program-cluster bootstrap intervals for all
+queries were [99.14%, 99.61%] Brainfuck and [98.89%, 99.62%] MLMP. The
+threshold is verified as exact performance on the specified finite test.
+In MLMP the 668 empty-list queries scored 668/668 in the independent context
+and 480/668 in the excluded context. Nonempty counts were 8,403/8,468 and
+8,394/8,468. The excluded bank reached its cap for 9,048 MLMP queries; the
+remaining 88 received 101–103 supports, exhausting the native draw budget.
+Within-quartet repeats were retained in every condition.
+
+All 48 workers exited successfully. Each of the three mergers verified all
+512 Brainfuck and 1,142 MLMP test programs and every target and fold exactly
+once. Independent verification replayed all 13,232 original target pairs
+for each protocol, checked all 4,962 nonempty saved bank hashes and replayed
+24,810 bank pairs through the native reference implementations. Novelty,
+support counts and all exact totals agreed. The three protocol bindings
+listed the same 105 source, model and data hashes; all 105 were checked
+against frozen files before the post-run reporting change. The full reports,
+per-query ledgers, bank bytes, uncertainty and independent audit are under
+runs/matched-nli-20261124/full-test-frozen/. The supervisor moved process
+logs/PID files into execution/ so the frozen merger saw only shard directories.
+After completion the merger was made tolerant of sibling shard-prefixed
+log files and the completeness guard exercises this case. The inference code
+is identical to the frozen assessment. No final targets were used to tune it.
+
+Post-report integrated suite: 469 passed in 52.53s.

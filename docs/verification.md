@@ -966,3 +966,9 @@ and exclusion of original query inputs and duplicate extra supports.
 Independent MLMP native replay reproduced all 558 published Rule example
 pairs and the zero-pair source. Native data verification counts by domain,
 split and support budget are in runs/matched-nli-20261124/data-verification.json.
+
+Matched list induction now has guards for masking a queried length from
+the generator, disjoint development programme selection, raw scorer/learner
+label isolation, modular extrapolation, and full two-quartet/four-fold
+partition accounting. Both native and query-excluded partition preflights
+completed eight queries for one real development program per domain.

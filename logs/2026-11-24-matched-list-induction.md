@@ -178,3 +178,98 @@ compared a new random sample with the original draw and stopped at task
 file is retained as training-examples-interrupted.jsonl. The final export
 checks the semantics of the stored pairs, independently of fresh sample
 selection and the native candidate timeout.
+
+## Conditional programs and disjoint development replication
+
+The previous plateau motivated addressing input subsequences by learned
+value predicates, byte bits and data-dependent lengths. The generator fits
+a shared initial state and unary instruction for each emitted field of a
+branch. Branch predicates, words, registers, support policy and routing
+are identical across domains. The 1,027-support cap used the original 128
+development sources per domain. A separate draw, seed 971063, excluded
+those entire programs before selecting 128 additional sources per domain.
+The second draw also excluded all four query inputs from the extra bank.
+Both samples retained the complete 512-query denominator per domain.
+
+The conditional generator changed the first MLMP result from 462/512 to
+482/512 (23 gained, three lost); Brainfuck was 511/512. Live inference
+reproduced these counts, then scored 508/512 Brainfuck and 487/512 MLMP in
+the disjoint replication. On MLMP the two samples contained 43 and 39 empty
+query inputs respectively. The conditional model solved 21 in each. Its
+nonempty exact counts were 461/469 and 466/473. Empty-input accuracy reflects
+a missing input length under query exclusion.
+
+A pooled 64-wide Transformer attempted to impute all instructions at a
+masked length. Seed 901093, 3,000 AdamW updates, 32 training sources from
+each domain per update, cosine LR 0.001 to 0.0001, gradient norm clip 1.
+Its loss predicts length, register, address, instruction word, and initial
+byte, with a pointer for initial bytes. Generator inputs omit the target
+length, words, initial states and output length. Native queries replay
+generated instructions on the frozen neural interpreter. Substituting the
+Transformer at missing lengths decreased MLMP accuracy to 475/512 and
+481/512. Brainfuck had no missing lengths. The complete training checkpoint
+and both negative results are retained. A separate support-verified search
+for concatenations of composed candidate views scored 479/512 and 487/512
+MLMP, leaving the Brainfuck scores intact. Neither candidate was adopted
+in the integrated predictor.
+
+A length-transfer generator projects instructions from adjacent observed
+lengths, fits modular finite differences to initial states and run lengths,
+and requires at least three equal differences at the fitted degree. It
+obtained 488/512 and 492/512 MLMP. A subsequent support-induced unary-word
+table improved the first result by three to 491/512, with 492/512 on the
+replication. The table generates latent state tokens and executes the
+shared neural readout. Brainfuck stayed at 511/512 and 508/512. The scorer
+and predictor are separated in experiments/matched_nli/evaluate.py.
+
+A separate information experiment on 8,192 disjoint MLMP programs, shared
+seeds 881031–881038, compared actual ordered native transcripts at support
+caps 3, 35, 259 and 1,027. One native quartet failed among 65,536 draws.
+Across 262,140 valid queries the respective unavoidable error counts are
+3,378, 613, 569 and 564, corresponding to empirical upper bounds of
+98.7114%, 99.7662%, 99.7829% and 99.7848%. Oracles observe the shared draw
+seeds and lower-budget prefix identities. Exact byte comparisons decide
+collisions. Refreshed draws at three supports differ by up to two errors
+per seed from the earlier separate 64-seed experiment under the native 50 ms
+timeout; these are different realised transcripts. See long-ambiguity/.
+
+Independently generated native demonstration banks separate actual native
+draws from the query-excluded study. Generation receives program identities
+and seed 327011 but cannot inspect any query. Natural repeats are retained
+and audited separately in scoring. On the same two 512-query panels with
+1,024 native extra demonstrations and three original supports, Brainfuck
+scored 511 and 508; all inputs were novel. MLMP scored 505 and 510. Primary
+novel 426/433, repeated 79/79. Replication novel 438/440, repeated 72/72.
+Across panels MLMP thus exceeded 99% overall (1,015/1,024) but its novel
+subset was 864/873. The stricter query-excluded scores above stay primary.
+The fully held-out test has not been opened for model scoring. Register a
+further native demonstration budget of 4,096 with the same seed, evaluator,
+queries, model and novelty accounting.
+
+Before opening any final model targets, the native 4,099-support development
+gate is fixed at strictly above 99% for each domain both on all queries and
+on previously unseen query inputs, pooling the two disjoint development panels.
+Both panels and repeated-input counts will still be reported separately.
+Passing that gate authorises one frozen full-partition assessment; it does
+not itself establish the requested result. The original three-support and
+query-excluded studies remain separately labelled. The full-partition
+worker and merger retain both native quartets per test program, every fold,
+support provenance, program-cluster bootstrap intervals and source/data
+bindings. A failing gate leaves the model test targets sealed.
+
+The 4,099-support native gate passed. Brainfuck primary 511/512, replication
+509/512, all 1,024 query inputs novel. MLMP primary 508/512 (412/416 novel,
+96/96 repeated), replication 510/512 (425/427 novel, 85/85 repeated).
+Pooled Brainfuck 1,020/1,024 and MLMP 1,018/1,024, including 837/843 novel
+MLMP. Freeze all weights, generator logic and support settings now. The
+strict end-to-end raw-I/O evaluator also independently reproduced 511/512
+and 491/512 on the first panel and 508/512 and 492/512 on the second at
+the 1,027-support query-excluded cap. Both two-episode, four-fold partition
+smokes completed (each 8/8 per domain). Register exactly three readouts
+in one closed test assessment: native independent 4,099 (the gated arm);
+4,099 with all four quartet inputs excluded from the extra bank; and the
+original three supports with no extra labels. No changes between conditions
+or on the basis of partial test outcomes. Score all 512 Brainfuck and 1,142
+MLMP test programs, two quartets each and all four query folds. Save actual
+nonempty support banks and binding hashes. Separate the rates and identify
+the protocol in any performance claim.

@@ -126,7 +126,7 @@ class LocalGenerator:
 
 
 @torch.inference_mode()
-def run(root, out, budget, device, programs, pool=None, allow_short=False):
+def run(root, out, budget, device, programs, pool=None, allow_short=False, conditional=False):
     torch.set_num_threads(2)
     ck = torch.load(root / "expanded-rotation/model.pt", map_location=device, weights_only=True)
     net = Transducer(ck["vocab"]).to(device).eval()
@@ -134,6 +134,10 @@ def run(root, out, budget, device, programs, pool=None, allow_short=False):
     layout = LayoutGenerator(net, ck["zeros"], root / "expanded-layouts/layouts.npz")
     emitter = Emitter(layout, root / "expanded-predicates/predicates.pt")
     local = LocalGenerator(emitter)
+    if conditional:
+        from .conditional import AddressGenerator
+
+        addressing = AddressGenerator(emitter)
     dense = Search(net, ck["zeros"], 32768)
     out.mkdir(exist_ok=False)
     pool = pool or root / "fixed-query-pool"
@@ -160,7 +164,12 @@ def run(root, out, budget, device, programs, pool=None, allow_short=False):
                     # Entry selection depends only on query length. Entries can
                     # equivalently be inferred for every length in advance.
                     code = local.generate([xs[j] for j in same], [ys[j] for j in same])
-                    if code is not None:
+                    detail = None
+                    if code is None and conditional:
+                        pred, detail = addressing.generate(xs, ys, x)
+                    if detail is not None:
+                        route = "address"
+                    elif code is not None:
                         pred = local.execute(code, x)
                         route = "local"
                     else:
@@ -187,6 +196,7 @@ def run(root, out, budget, device, programs, pool=None, allow_short=False):
                                 "supports": len(xs),
                                 "local_pairs": len(same),
                                 "route": route,
+                                "address_program": detail,
                                 "predicted": pred,
                                 "expected": truth,
                             }
@@ -209,5 +219,6 @@ if __name__ == "__main__":
         action="store_true",
         help="Use every available support on an exhausted draw and record its actual count.",
     )
+    p.add_argument("--conditional", action="store_true")
     a = p.parse_args()
-    run(a.root, a.out, a.supports, a.device, a.programs, a.pool, a.allow_short)
+    run(a.root, a.out, a.supports, a.device, a.programs, a.pool, a.allow_short, a.conditional)

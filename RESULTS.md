@@ -1434,3 +1434,10 @@ ceiling of 98.61997% (28,941 unavoidable errors among 2,097,124 valid
 queries). The larger-support results are model scores on development data.
 The final held-out model benchmark has not been scored. Details and costs
 are in logs/2026-11-24-matched-list-induction.md.
+
+On two disjoint sets of 128 development programs per domain, conditional
+addressing, neighbouring-length transfer and support-induced byte instructions
+gave 511/512 and 508/512 Brainfuck, and 491/512 and 492/512 MLMP, at the
+1,027-support cap with all query inputs excluded from the extra support bank.
+Independently drawn native contexts allow repeated inputs and are reported
+separately in logs/2026-11-24-matched-list-induction.md.

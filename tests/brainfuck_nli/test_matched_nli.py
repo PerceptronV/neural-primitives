@@ -86,3 +86,141 @@ def test_extra_native_supports_exclude_each_original_query_and_duplicates():
     keys = {tuple(row[0]) for row in extra}
     assert len(keys) == 16
     assert keys.isdisjoint(tuple(row[0]) for row in original)
+
+
+def test_missing_length_generator_cannot_read_masked_or_absent_instructions():
+    import torch
+
+    from experiments.matched_nli.missing_length import Generator
+
+    torch.manual_seed(97)
+    model = Generator(width=16).eval()
+    lens = torch.full((2, 17), -1, dtype=torch.long)
+    lens[:, 2:4] = 3
+    modes = torch.zeros_like(lens)
+    cmd = torch.zeros(2, 17, 32, 3, dtype=torch.long)
+    cmd[:, 2, :3, 2] = torch.tensor([9, 4, 81])
+    query = torch.tensor([3, 3])
+    with torch.no_grad():
+        before = model(lens, modes, cmd, query)
+        cmd[:, 3] = torch.tensor([4, 5, 88])
+        cmd[:, 5] = torch.tensor([5, 7, 29])
+        modes[:, 3] = 1
+        lens[:, 3] = 9
+        after = model(lens, modes, cmd, query)
+    for a, b in zip(before, after):
+        torch.testing.assert_close(a, b, rtol=0, atol=0)
+
+
+def test_disjoint_replication_excludes_entire_primary_programs():
+    import numpy as np
+
+    from experiments.matched_nli.support_pool import select_programs
+
+    ids = np.repeat(np.arange(375), 2)
+    first = select_programs(ids, 128, 490008, False)
+    second = select_programs(ids, 128, 971063, True)
+    assert len(set(second)) == 128 and set(first).isdisjoint(second)
+
+
+def test_compacted_addresses_preserve_order_and_empty_rows():
+
+    from experiments.matched_nli.conditional import backwards, compress, padded
+
+    x = padded([[], [9, 2, 4, 7]])
+    filtered, length = compress(x, (x < 256) & (x % 2 == 0))
+    assert length.tolist() == [0, 2]
+    assert (filtered[0] == 256).all() and filtered[1, :2].tolist() == [2, 4]
+    assert backwards(filtered, length)[1, :3].tolist() == [4, 2, 256]
+
+
+def test_length_transfer_checks_held_back_differences_and_wrap():
+    from experiments.matched_nli.boundary import extrapolate
+
+    assert extrapolate([99, 1, 3, 5, 7], 1, 100) == (97, 1)
+    assert extrapolate([1, 4, 9, 16, 25], 1) == (0, 2)
+    assert extrapolate([1, 4, 9, 16, 26], 1) is None
+
+
+def test_complete_evaluator_only_passes_other_labels_to_predictor(tmp_path, monkeypatch):
+    import json
+
+    import numpy as np
+
+    from experiments.matched_nli import evaluate
+    from experiments.matched_nli.data import pack
+
+    pool = tmp_path / "pool"
+    data = tmp_path / "data"
+    out = tmp_path / "out"
+    pool.mkdir()
+    data.mkdir()
+    quartet = np.array([[pack([j]), pack([100 + j])] for j in range(4)])
+    extra = np.array([[pack([8]), pack([108])]])
+    for domain in ("brainfuck", "mlmp"):
+        np.save(data / f"{domain}-dev.npy", quartet[None])
+        np.save(data / f"{domain}-dev-ids.npy", [7])
+        np.save(pool / (domain + ".npy"), extra[None])
+        (pool / (domain + ".json")).write_text(json.dumps([{"task": 7, "accepted": 1}]))
+    calls = []
+
+    class Spy:
+        def __init__(self, root, device):
+            pass
+
+        def predict(self, support, query, cache):
+            q = int(query[0])
+            assert set(support[:, 1, 0]) == {100 + j for j in range(4) if j != q} | {108}
+            calls.append(q)
+            return [100 + q], "spy"
+
+    monkeypatch.setattr(evaluate, "Learner", Spy)
+    evaluate.evaluate(tmp_path, pool, out, 4, "cpu")
+    assert calls == [0, 1, 2, 3] * 2
+
+
+def test_partition_merge_enforces_both_episodes_and_each_fold(tmp_path):
+    import json
+
+    import numpy as np
+    import pytest
+
+    from experiments.matched_nli.data import pack
+    from experiments.matched_nli.partition import merge
+
+    data = tmp_path / "data"
+    data.mkdir()
+    out = tmp_path / "run"
+    shard = out / "shard-0"
+    shard.mkdir(parents=True)
+    (shard / "binding.json").write_text(json.dumps({"shard": 0, "shards": 1, "partition": "dev"}))
+    (shard / "done.json").write_text('{"shard":0}')
+    rows = []
+    for e in range(2):
+        for q in range(4):
+            rows.append(
+                {
+                    "task": 7,
+                    "episode": e,
+                    "fold": q,
+                    "expected": [4 * e + q],
+                    "predicted": [4 * e + q],
+                    "seen_input": False,
+                }
+            )
+    for dom in ("brainfuck", "mlmp"):
+        np.save(data / f"{dom}-dev-ids.npy", [7, 7])
+        np.save(
+            data / f"{dom}-dev.npy",
+            np.array([[[pack([q]), pack([4 * e + q])] for q in range(4)] for e in range(2)]),
+        )
+        (shard / (dom + ".jsonl")).write_text("\n".join(json.dumps(r) for r in rows))
+    p = shard / "mlmp.jsonl"
+    full = p.read_text()
+    p.write_text("\n".join(full.splitlines()[:-1]))
+    with pytest.raises(ValueError, match="Missing queries"):
+        merge(tmp_path, out)
+    p.write_text(full)
+    merge(tmp_path, out)
+    summary = json.loads((out / "summary.json").read_text())["domains"]
+    assert all(v["counts"]["all"] == {"exact": 8, "total": 8} for v in summary.values())

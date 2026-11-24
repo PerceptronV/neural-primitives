@@ -22,24 +22,12 @@ def load(path):
 
 
 @torch.inference_mode()
-def fit(data, checkpoint, out, device):
-    torch.set_num_threads(2)
-    state = torch.load(checkpoint, map_location=device, weights_only=True)
-    net = Transducer(state["vocab"]).to(device)
-    net.load_state_dict(state["weights"])
+def fit_groups(net, groups, K):
+    device = net.initial.device
     gates = F.normalize(net.transition, dim=-1)
     sense = F.normalize(net.sense, dim=-1)
     initial = F.normalize(net.initial, dim=-1)
-    groups = [[] for _ in range(SIZE + 1)]
-    names = []
-    for domain in ("brainfuck", "mlmp"):
-        for i, obs in load(data / (domain + ".pkl")):
-            k = len(names)
-            names.append((domain, i))
-            for x, y in obs:
-                groups[x.shape[1]].append((k, x, y))
     # Each cell records an address, a learned operation and a starting state.
-    K = len(names)
     V = net.vocab
     cmds = np.zeros((K, SIZE + 1, 32, 3), np.uint8)
     modes = np.zeros((K, SIZE + 1), np.uint8)
@@ -115,6 +103,24 @@ def fit(data, checkpoint, out, device):
                     cmds[k, n, :m] = cmd[j, :m]
                     quality[k, n] = float(likelihood[j])
                 best = torch.maximum(best, likelihood)
+    return lens, modes, cmds, quality
+
+
+@torch.inference_mode()
+def fit(data, checkpoint, out, device):
+    torch.set_num_threads(2)
+    state = torch.load(checkpoint, map_location=device, weights_only=True)
+    net = Transducer(state["vocab"]).to(device)
+    net.load_state_dict(state["weights"])
+    groups = [[] for _ in range(SIZE + 1)]
+    names = []
+    for domain in ("brainfuck", "mlmp"):
+        for i, obs in load(data / (domain + ".pkl")):
+            k = len(names)
+            names.append((domain, i))
+            for x, y in obs:
+                groups[x.shape[1]].append((k, x, y))
+    lens, modes, cmds, quality = fit_groups(net, groups, len(names))
     out.mkdir(exist_ok=False)
     np.savez_compressed(
         out / "layouts.npz", length=lens, mode=modes, commands=cmds, quality=quality

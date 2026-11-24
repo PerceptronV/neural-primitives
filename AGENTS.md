@@ -2936,3 +2936,22 @@ all targets. The initial export has 7,236 programs and 28,944 pairs.
 Support caps of 259 and 1,027 yielded 463/512 and 462/512 MLMP development
 outputs, respectively, and 511/512 Brainfuck in both cases. Four MLMP queries
 had only 101 available supports and remain included.
+
+24 November continuation: the matched generator infers conditional addresses,
+transfers neural codes across adjacent input lengths and can induce a unary
+instruction table from support pairs. For paired development replication,
+seed 971063 excludes all 128 primary development programs before sampling.
+The same model is required on both domains. The raw I/O evaluator is
+experiments/matched_nli/evaluate.py. Query-excluded and independently drawn
+native support contexts are different protocols. Label both, retain repeated
+and novel inputs separately on the native protocol and do not infer a
+three-support result from a large support bank. The failed pooled masked-length
+Transformer and composed-view ablations are recorded in the matched research
+log. No held-out 99% result has been established.
+
+The native independently drawn 4,099-support development gate passed for
+both domains on all and novel inputs. The source-bound partition worker
+assesses all episodes and folds, records actual support banks and hashes,
+and its merger checks every identity and target. The 24 November log binds
+the frozen full-test readouts (native 4,099, query-excluded 4,099, original
+three). Do not tune on partial test outcomes or suppress a failing condition.

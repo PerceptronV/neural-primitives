@@ -2967,3 +2967,10 @@ data. The 469-test suite passed before full readback. Keep shard-prefixed
 execution files separate from shard directories or use the post-run merger
 which filters directories explicitly. Complete provenance and bank bytes
 are under runs/matched-nli-20261124/full-test-frozen/.
+
+On 29 November the frozen 24,000-update multiview Transformer was evaluated
+without search on all matched test programs and the saved native bank. At
+4,099 supports it scored 182/4,096 Brainfuck and 2,538/9,136 MLMP. Training
+used at most eleven supports. The comparison changes both the generator and
+interpreter; it cannot isolate search alone. See
+logs/2026-11-29-neural-only-matched-test.md for the three budgets and replay.

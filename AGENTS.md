@@ -2974,3 +2974,9 @@ without search on all matched test programs and the saved native bank. At
 used at most eleven supports. The comparison changes both the generator and
 interpreter; it cannot isolate search alone. See
 logs/2026-11-29-neural-only-matched-test.md for the three budgets and replay.
+
+A 29 November controlled single-symbol intervention on the neural-only model
+found a filter-to-count output shift dominated by singleton-one predictions.
+Only 2/304 multiple-match queries gave the correct count after the edit.
+No portable map/filter/fold symbol has been established. See
+logs/2026-11-29-operator-intervention.md for scope, calibration and controls.

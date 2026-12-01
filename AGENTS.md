@@ -2980,3 +2980,8 @@ found a filter-to-count output shift dominated by singleton-one predictions.
 Only 2/304 multiple-match queries gave the correct count after the edit.
 No portable map/filter/fold symbol has been established. See
 logs/2026-11-29-operator-intervention.md for scope, calibration and controls.
+
+
+## 1 December2026 — best hard-program NLI compacted to16 symbols
+
+The63k4×512 generator8→0.1/interpreter2→0.5 checkpoint uses exactly16 argmax symbols (including skip0) on a10,000-training-specification calibration subset and all25,000 historical validation/ID/OOD test specifications. Training-only frequency selection followed by physical generator-head/control-embedding row pruning yields an inference-only4×16 export at `runs/nli-vocabulary-diagnostic-20261201-v1/compact-4x16-hard-program.pt`. All75,000 hard-program/soft-state query predictions match the original exactly: validation90.18%, IDtest90.9167%, OOD2/30000. Eight-symbol frequency pruning loses validation accuracy (61.1333%);9–15 and merging/distillation are untested. This is not successful4×16 training from scratch. Changing logit LayerNorm's dimension preserves hard argmax ordering but not soft distributions, Gumbel training or search; compact format is inference-only with no optimiser state. Original checkpoint remains untouched. See `logs/2026-12-01-nli-vocabulary-pruning.md` for IDs, source/seed/checksum provenance, parameter counts, failures and exact export/reload checks.

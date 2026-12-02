@@ -1603,3 +1603,8 @@ task ambiguity and report any larger support budget separately. See
 ## 2 December 2026 — exploratory frozen hard-programme transport
 
 At the user's clarification, the immediate compression artifact is a lossless byte stream between the existing generator and interpreter. Fit a canonical Huffman code on training-only hard programmes, freeze it, and decompress exactly before execution. The original512-way network and its soft interpreter states remain intact; vocabulary pruning and executable rewrites are not part of this pipeline. Token and whole-program variants include escapes for unseen IDs/tuples, report actual stream/codebook overhead and preserve every failure. This is implemented diagnostic transport, not a confirmatory acquisition change or evidence of learned grammar. See `logs/2026-12-02-nli-huffman-transport.md`.
+
+
+### 2 December2026 correction — phrase-macro compression
+
+The user subsequently clarified that the desired intermediate artifact is a shorter sequence of phrase symbols with a lookup expansion table, not Huffman bit codes. Investigate grammar-based phrase compression: Re-Pair as a heuristic, or exact flat-dictionary selection over within-programme n-grams with optimal DP segmentation under a declared dictionary-plus-corpus cost. The Huffman implementation remains a completed alternative and is not the current requested method. No phrase algorithm has been implemented in this clarification turn.

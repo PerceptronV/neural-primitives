@@ -185,7 +185,7 @@ def main():
              ha='center', fontsize=10)
     fig.subplots_adjust(bottom=.17, top=.90, left=.12, right=.88)
     save_figure(fig, out / 'generator-interpreter-heatmap',
-                title='Cross-checkpoint compatibility: original 4×512 NLI', data=report['cells'])
+                title='Cross-checkpoint task accuracy: original 4×512 NLI', data=report['cells'])
     fig.savefig(out / 'generator-interpreter-heatmap.png', dpi=150, bbox_inches='tight')
     plt.close(fig)
     print(json.dumps({'status': 'complete', 'all_overlapping_gpu_predictions_identical':

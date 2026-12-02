@@ -1598,3 +1598,8 @@ sampling and reporting. Evaluate entire ordered outputs including length,
 separately by dataset. Keep the historical three-support comparison. Diagnose
 task ambiguity and report any larger support budget separately. See
 `logs/2026-11-24-matched-list-induction.md`.
+
+
+## 2 December 2026 — exploratory frozen hard-programme transport
+
+At the user's clarification, the immediate compression artifact is a lossless byte stream between the existing generator and interpreter. Fit a canonical Huffman code on training-only hard programmes, freeze it, and decompress exactly before execution. The original512-way network and its soft interpreter states remain intact; vocabulary pruning and executable rewrites are not part of this pipeline. Token and whole-program variants include escapes for unseen IDs/tuples, report actual stream/codebook overhead and preserve every failure. This is implemented diagnostic transport, not a confirmatory acquisition change or evidence of learned grammar. See `logs/2026-12-02-nli-huffman-transport.md`.

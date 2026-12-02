@@ -1608,3 +1608,8 @@ At the user's clarification, the immediate compression artifact is a lossless by
 ### 2 December2026 correction — phrase-macro compression
 
 The user subsequently clarified that the desired intermediate artifact is a shorter sequence of phrase symbols with a lookup expansion table, not Huffman bit codes. Investigate grammar-based phrase compression: Re-Pair as a heuristic, or exact flat-dictionary selection over within-programme n-grams with optimal DP segmentation under a declared dictionary-plus-corpus cost. The Huffman implementation remains a completed alternative and is not the current requested method. No phrase algorithm has been implemented in this clarification turn.
+
+
+### 2 December 2026 correction — minimum vocabulary objective
+
+The user clarified that phrase dictionary cardinality is the primary objective. The proposed formulation is min |B| subject to every distinct training-generated programme being a concatenation of entries in B. Use all contiguous phrases including singletons and jointly select dictionary entries/segmentations with MILP or CP-SAT; certify optimality if achieved. Literal fallbacks count towards vocabulary size. Evaluate held-out coverage without refitting and preserve every failure. This replaces the corpus-plus-dictionary storage objective above. Literature identifies this as finite-word-set rank (Neraud 1990); no phrase solver has been implemented or launched. See the dated transport log for sources and formulation.

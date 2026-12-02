@@ -3043,3 +3043,7 @@ analyse_dynamics.py completed the original0/10k..100k/63k checkpoint analysis on
 ### Scheduled reuse launch status
 
 Source a6438b1 launched fresh100k worker PID227459 on GPU1 in `runs/nli-reuse-ramp-20261202-v1/training/`; GPU0 is free. The audited prefix reached700 updates with finite losses; all logged task/penalty/gradient values through700 exactly match the original seed0 baseline before the20k ramp begins. Model/Adam are freshly initialised, and all source snapshot hashes/process identity were verified. Evidence: runs/nli-reuse-ramp-20261202-v1/launch-verification.json. Training remains active; no new accuracy or smaller-vocabulary claim is established. Check live status before taking action and preserve its bound source.
+
+### Original checkpoint compatibility heatmap,0–90k
+
+`scripts/plot_nli_checkpoint_grid.py` now evaluates the full10x10 original-baseline G_phi/D_theta checkpoint grid at0,10k,..90k on the same512 fixed training probes, hard programmes/soft states and fixed interpreter temperature1. CPU-only execution preserves GPU0 free and leaves GPU1 training intact; run with the historical frozen source on PYTHONPATH. All100 counts reconstruct from saved outputs and all42 overlapping GPU prediction checks match exactly.0k is verified original initialisation;63k is excluded from this requested10k grid. PDFs/CSV and provenance are in `runs/nli-checkpoint-grid-20261202-v1/`; the dated reuse/dynamics log records interpretation limits. These are probe scores, not full validation or evidence from the active penalty run.

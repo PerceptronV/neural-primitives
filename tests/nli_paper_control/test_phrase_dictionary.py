@@ -70,3 +70,30 @@ def test_invalid_values_and_no_free_fallback():
     assert codec.encode((1, 99)) is None
     with pytest.raises(ValueError):
         codec.decode((1,))
+
+
+def test_partial_coverage_counts_episodes_and_preserves_failures():
+    rows = [(1, 2)] * 10 + [(3, 4)]
+    codec, report = fit_dictionary(rows, max_symbols=1)
+    assert codec.phrases == ((1, 2),)
+    assert report['solver_proved_optimal']
+    assert report['covered_training_episodes'] == 10
+    assert report['dropped_training_programmes'] == [{'programme': (3, 4), 'episodes': 1}]
+    assert codec.encode((3, 4)) is None
+    assert not report['rank_proved_optimal']
+    for budget in (0, -1, True, 1.5):
+        with pytest.raises(ValueError):
+            fit_dictionary(rows, max_symbols=budget)
+
+
+def test_partial_coverage_matches_exhaustive_search():
+    rows = [(0, 0, 1)] * 3 + [(0, 1, 1)] * 2 + [(1, 1, 1)]
+    candidates = sorted({r[i:j] for r in rows for i in range(len(r))
+                         for j in range(i + 1, len(r) + 1)})
+    for budget in (1, 2):
+        optimum = max(sum(PhraseDictionary(subset).encode(r) is not None for r in rows)
+                      for subset in combinations(candidates, budget))
+        codec, report = fit_dictionary(rows, max_symbols=budget)
+        assert len(codec.phrases) <= budget
+        assert report['covered_training_episodes'] == optimum
+        assert report['solver_proved_optimal']

@@ -93,14 +93,21 @@ def count_rank_certificate(programmes):
             'witness_count_matrix': [counts[i] for i in witness]}
 
 
-def fit_dictionary(programmes, *, time_limit=60.0, solver_log=False):
+def fit_dictionary(programmes, *, time_limit=60.0, solver_log=False, max_symbols=None):
     """Solve cardinality first, then minimise dictionary RHS size among optima.
 
     The secondary criterion is training-only and never changes the primary
     minimum. It avoids unnecessary macro complexity when singletons suffice.
+    With max_symbols, instead maximise frequency-weighted training coverage
+    within that vocabulary budget. Uncovered programmes remain explicit failures.
     A time-limited feasible incumbent is explicitly not labelled optimal.
     """
-    rows = sorted({_row(p) for p in programmes})
+    frequencies = Counter(_row(p) for p in programmes)
+    rows = sorted(frequencies)
+    if max_symbols is not None and (isinstance(max_symbols, bool)
+            or not isinstance(max_symbols, Integral) or max_symbols < 1):
+        raise ValueError('max_symbols must be a positive integer')
+    partial = max_symbols is not None
     if not rows or any(not row for row in rows):
         raise ValueError('Fitting requires nonempty programmes')
     phrases = sorted({row[i:j] for row in rows
@@ -109,7 +116,8 @@ def fit_dictionary(programmes, *, time_limit=60.0, solver_log=False):
     edges = [(r, i, j, indices[row[i:j]]) for r, row in enumerate(rows)
              for i in range(len(row)) for j in range(i + 1, len(row) + 1)]
     n = len(phrases)
-    variables = n + len(edges)
+    coverage_start = n + len(edges)
+    variables = coverage_start + (len(rows) if partial else 0)
     rr, cc, vv, lower, upper = [], [], [], [], []
 
     def constraint(terms, lo, hi):
@@ -131,7 +139,11 @@ def fit_dictionary(programmes, *, time_limit=60.0, solver_log=False):
                     if j == position:
                         terms.append((n + k, -1))
             balance = 1 if position == 0 else -1 if position == len(row) else 0
-            constraint(terms, balance, balance)
+            if partial:
+                terms.append((coverage_start + r, -balance))
+                constraint(terms, 0, 0)
+            else:
+                constraint(terms, balance, balance)
     for k, (_, _, _, phrase) in enumerate(edges):
         constraint([(n + k, 1), (phrase, -1)], -np.inf, 0)
 
@@ -149,29 +161,58 @@ def fit_dictionary(programmes, *, time_limit=60.0, solver_log=False):
                 'gap': (None if getattr(result, 'mip_gap', None) is None
                         else float(result.mip_gap))}
 
-    primary = solve(np.r_[np.ones(n), np.zeros(len(edges))])
+    primary_cost = np.zeros(variables)
+    if partial:
+        constraint([(i, 1) for i in range(n)], -np.inf, int(max_symbols))
+        primary_cost[coverage_start:] = [-frequencies[row] for row in rows]
+    else:
+        primary_cost[:n] = 1
+    primary = solve(primary_cost)
     if primary.x is None:
         raise RuntimeError(f'No feasible dictionary: {primary.message}')
     chosen = primary
     secondary = None
     size = int(np.sum(primary.x[:n] > .5))
     if primary.status == 0:
-        constraint([(i, 1) for i in range(n)], size, size)
-        secondary = solve(np.r_[[len(p) for p in phrases], np.zeros(len(edges))])
+        if partial:
+            target = round(-primary.fun)
+            constraint([(coverage_start + r, frequencies[row]) for r, row in enumerate(rows)],
+                       target, target)
+        else:
+            constraint([(i, 1) for i in range(n)], size, size)
+        secondary_cost = np.zeros(variables)
+        secondary_cost[:n] = [len(p) for p in phrases]
+        secondary = solve(secondary_cost)
         if secondary.x is not None:
             chosen = secondary
     codec = PhraseDictionary([p for i, p in enumerate(phrases) if chosen.x[i] > .5])
+    covered = []
     for row in rows:
         encoded = codec.encode(row)
-        if encoded is None or codec.decode(encoded) != row:
-            raise RuntimeError('Solver dictionary failed independent exact reconstruction')
+        if encoded is None:
+            if not partial:
+                raise RuntimeError('Solver dictionary failed independent exact reconstruction')
+        else:
+            if codec.decode(encoded) != row:
+                raise RuntimeError('Solver dictionary failed independent exact reconstruction')
+            covered.append(row)
+    covered_episodes = sum(frequencies[row] for row in covered)
+    if partial and primary.status == 0 and covered_episodes != round(-primary.fun):
+        raise RuntimeError('Coverage disagrees with solver objective')
     certificate = count_rank_certificate(rows)
     report = {'distinct_programmes': len(rows), 'candidate_phrases': n,
+              'objective': 'maximum covered episodes' if partial else 'minimum vocabulary',
+              'max_symbols': None if max_symbols is None else int(max_symbols),
+              'training_episodes': sum(frequencies.values()),
+              'covered_training_episodes': covered_episodes,
+              'dropped_training_programmes': [
+                  {'programme': row, 'episodes': frequencies[row]}
+                  for row in rows if row not in covered],
               'segmentation_edges': len(edges), 'dictionary_size': len(codec.phrases),
               'primary': details(primary),
               'secondary': None if secondary is None else details(secondary),
               'secondary_objective': 'minimum total expanded dictionary length',
               'solver_proved_optimal': primary.status == 0,
               'count_rank_certificate': certificate,
-              'rank_proved_optimal': certificate['rank'] == len(codec.phrases)}
+              'rank_proved_optimal': not partial and certificate['rank'] == len(codec.phrases)}
     return codec, report

@@ -24,6 +24,7 @@ from language_regularisation.training.acquisition import assert_fresh_consumer
 from language_regularisation.training.core import BatchSchedule
 
 from .data import checksum, generate, learner_arrays, verify
+from .dynamics import DynamicsProbe, gradient_balance, reuse_coefficient
 from .model import make_pair, objective, set_temperatures
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -159,13 +160,14 @@ def training(config, data, output, request, resume_from=None):
     size = len(pool["x"])
     schedule = BatchSchedule(size, config["batch_size"], seed_for("nli-paper-task-order", config["seed"]))
     trace, seen, completed, best = [], torch.zeros(size, dtype=torch.bool), 0, -1.
-    train_seconds, validation_seconds = 0., 0.
+    train_seconds, validation_seconds, diagnostic_seconds = 0., 0., 0.
     initial_hashes = {"producer": module_hash(producer), "consumer": module_hash(consumer)}
     if resume_from:
         previous = torch.load(resume_from, map_location="cpu", weights_only=False)
         completed = restore(previous, config, manifest_hash, request["source_hashes"], producer, consumer, optimiser, schedule)
         seen, trace, best = previous["seen"], previous["trace"], previous["best_score"]
         train_seconds, validation_seconds = previous["training_seconds"], previous["validation_seconds"]
+        diagnostic_seconds = previous.get("diagnostic_seconds", 0.)
         write_json(out / "recovery-inheritance.json", {"parent": str(resume_from), "sha256": checksum(resume_from),
             "restored_update": completed, "inherited_training_seconds": train_seconds,
             "inherited_validation_seconds": validation_seconds})
@@ -176,6 +178,15 @@ def training(config, data, output, request, resume_from=None):
         metrics = evaluate_validation(producer, consumer, val, config)
         validation_seconds += time.perf_counter() - tick
         write_json(out / "initial-validation.json", metrics)
+    probe = None
+    if config.get("dynamics_probe"):
+        probe_config = config["dynamics_probe"]
+        fit_count = manifest["counts"]["train_fit"]
+        probe = DynamicsProbe({key: value[:fit_count] for key, value in pool.items()},
+                              probe_config, out / "dynamics", device=device)
+        tick = time.perf_counter()
+        probe.observe(producer, consumer, completed)
+        diagnostic_seconds += time.perf_counter() - tick
     start = time.perf_counter()
     if str(device).startswith("cuda"):
         torch.cuda.reset_peak_memory_stats(device)
@@ -189,7 +200,13 @@ def training(config, data, output, request, resume_from=None):
         producer.train()
         consumer.train()
         optimiser.zero_grad(set_to_none=True)
-        loss, detail = objective(producer, consumer, x, y, config["reuse_weight"])
+        weight = reuse_coefficient(config, step)
+        gradient_diagnostic = bool(config.get("gradient_diagnostic_interval")) and (
+            step == 1 or step % config["gradient_diagnostic_interval"] == 0)
+        loss, detail = objective(producer, consumer, x, y, weight,
+                                 return_components=gradient_diagnostic)
+        balance = gradient_balance(detail["nll_graph"], detail["reuse_graph"],
+                                   producer, weight) if gradient_diagnostic else {}
         if not torch.isfinite(loss):
             raise FloatingPointError("Non-finite objective")
         loss.backward()
@@ -204,7 +221,10 @@ def training(config, data, output, request, resume_from=None):
         if step % config["progress_interval"] == 0 or step == 1 or step == config["updates"]:
             progress = {"status": "training", "pid": os.getpid(), "update": step, "budget": config["updates"],
                         "temperatures": current_temperatures, "loss": float(loss.detach()), "nll": float(detail["nll"]), "reuse": float(detail["reuse"]),
+                        "reuse_weight": weight, "weighted_reuse": weight * float(detail["reuse"]),
+                        **balance,
                         "gradient_norm": float(gradient_norm), "producer_gradient_norm": producer_norm,
+                        "diagnostic_seconds": diagnostic_seconds,
                         "training_seconds": train_seconds, "invocation_seconds": time.perf_counter() - start,
                         "peak_cuda_mib": torch.cuda.max_memory_allocated(device) / 2**20 if str(device).startswith("cuda") else None}
             write_json(out / "status.json", progress)
@@ -214,8 +234,17 @@ def training(config, data, output, request, resume_from=None):
         if step % config["validation_interval"] == 0 or step == config["updates"]:
             tick = time.perf_counter()
             metrics = evaluate_validation(producer, consumer, val, config)
+            if config.get("secondary_validation_condition"):
+                metrics["secondary"] = evaluate(producer, consumer, val,
+                    config["query_batch_size"], device,
+                    condition=config["secondary_validation_condition"])
             validation_seconds += time.perf_counter() - tick
-            trace.append({"update": step, "temperatures": current_temperatures, **metrics})
+            if probe is not None:
+                tick = time.perf_counter()
+                probe.observe(producer, consumer, step)
+                diagnostic_seconds += time.perf_counter() - tick
+            trace.append({"update": step, "temperatures": current_temperatures,
+                          "reuse_weight": weight, **metrics})
             write_json(out / "validation.json", trace)
             verify_sources(request["source_hashes"])
             payload = {"format": "nli-paper-control-v1", "architecture": "nli", "config": config,
@@ -223,22 +252,26 @@ def training(config, data, output, request, resume_from=None):
                 "consumer": consumer.state_dict(), "producer_hash": module_hash(producer),
                 "consumer_hash": module_hash(consumer), "source_hashes": request["source_hashes"],
                 "data_manifest_sha256": manifest_hash, "metrics": metrics, "seed": config["seed"]}
-            if metrics["exact_accuracy"] > best:
+            improved = metrics["exact_accuracy"] > best
+            if improved:
                 best = metrics["exact_accuracy"]
                 atomic_save(payload, out / "best-id-diagnostic.pt")
             recovery = {**payload, "optimiser": optimiser.state_dict(), "sampler_rng": schedule.rng.get_state(),
                 "sampler_order": schedule.order, "sampler_offset": schedule.offset, "torch_rng": torch.get_rng_state(),
                 "cuda_rng": torch.cuda.get_rng_state_all() if str(device).startswith("cuda") else [],
                 "seen": seen, "trace": trace, "best_score": best, "training_seconds": train_seconds,
-                "validation_seconds": validation_seconds}
+                "validation_seconds": validation_seconds, "diagnostic_seconds": diagnostic_seconds}
             atomic_save(recovery, out / "recovery.pt")
-            if step % 10000 == 0 or config.get("preflight_only"):
+            if improved and config.get("save_best_recovery"):
+                atomic_save(recovery, out / "best-recovery.pt")
+            if step % config.get("checkpoint_interval", 10000) == 0 or config.get("preflight_only"):
                 atomic_save(recovery, out / f"recovery-{step:06d}.pt")
             print(json.dumps({"validation": trace[-1]}), flush=True)
     atomic_save(payload, out / "checkpoint.pt")
     costs = {"updates": config["updates"], "specifications_seen": config["updates"] * config["batch_size"],
         "prediction_pairs_seen": config["updates"] * config["batch_size"] * 4,
         "distinct_training_specifications": int(seen.sum()), "training_seconds": train_seconds,
+        "diagnostic_seconds": diagnostic_seconds,
         "validation_seconds": validation_seconds, "source_data_counts": manifest["counts"],
         "peak_cuda_mib": torch.cuda.max_memory_allocated(device) / 2**20 if str(device).startswith("cuda") else None,
         "flops": None, "flops_note": "Not measured; no compute-matched comparison claim"}
@@ -347,6 +380,7 @@ def launch(config_path, data, output, *, preflight=False, resume_from=None):
     config_path, data = Path(config_path).resolve(), Path(data).resolve()
     config = json.loads(config_path.read_text())
     validation_condition(config)
+    reuse_coefficient(config, 0)
     if preflight:
         config.update(updates=20, validation_interval=10, progress_interval=5, preflight_only=True)
     # Do not contend with an existing process on the specifically authorised GPU.

@@ -86,7 +86,7 @@ def expected_unique(probabilities):
     return (1 - (1 - probabilities).flatten(0, 1).prod(0)).sum()
 
 
-def objective(producer, consumer, x, y, reuse_weight=1e-5):
+def objective(producer, consumer, x, y, reuse_weight=1e-5, *, return_components=False):
     """Exact all-fold objective; regulariser uses the full batch separately per fold."""
     batch, count, length = x.shape
     embeddings = loo_embeddings(producer, x, y)
@@ -99,5 +99,7 @@ def objective(producer, consumer, x, y, reuse_weight=1e-5):
     probabilities = program.diagnostics["probabilities"].reshape(
         batch, count, producer.config.program_length, producer.config.alphabet_size)
     reuse = torch.stack([expected_unique(probabilities[:, fold]) for fold in range(count)]).mean()
-    return nll + reuse_weight * reuse, {"nll": nll.detach(), "reuse": reuse.detach(),
-                                      "program": program.detached()}
+    detail = {"nll": nll.detach(), "reuse": reuse.detach(), "program": program.detached()}
+    if return_components:
+        detail.update(nll_graph=nll, reuse_graph=reuse)
+    return nll + reuse_weight * reuse, detail

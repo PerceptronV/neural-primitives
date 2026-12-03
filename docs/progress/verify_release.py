@@ -115,15 +115,20 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     retained = [0, *rewrites['retained_non_skip_ids']]
     assert len(retained)==13
     expected_phrases = {(i,) for i in retained} | {tuple(rewrites['mapping'][i]) for i in ('18','134','437')}
+    discovered = source(RUN/'primitive-semantics-boundary-discovery-20261203-v1/seed0/summary.json')
+    assert [433,56] in discovered['dictionary'] and [433] not in discovered['dictionary']
+    expected_phrases.add((433,56))
     actual_phrases = set()
-    for x,nrows in [(74,8),(497,7)]:
+    for x,nrows in [(74,8),(497,8)]:
         for i in range(nrows):
             y = 185 + 31*i
             cell = pdf[17].get_textbox(pymupdf.Rect(x,y-4,x+111,y+24)).strip()
             actual_phrases.add(tuple(ast.literal_eval(cell)))
     assert actual_phrases == expected_phrases
+    check_text(pdf[17], ['Rotate left 2 (phrase screen)'])
+    assert pdf[17].get_textbox(pymupdf.Rect(497,212,608,240)).strip()=='[433, 56]'
     for i,(key,action) in enumerate([('18','Rotate left 6'),('134','Rotate left 9')]):
-        y = 185 + 31*(2 if i==0 else 5)
+        y = 185 + 31*(3 if i==0 else 6)
         check_text(pdf[17], [str(rewrites['mapping'][key])])
         assert pdf[17].get_textbox(pymupdf.Rect(615,y-4,891,y+24)).strip()==action
     for part in ('val_id','test_id'):

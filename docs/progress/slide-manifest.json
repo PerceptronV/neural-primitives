@@ -172,7 +172,7 @@
     "number": 18,
     "title": "Seed 0\u2019s 13-symbol executable library",
     "source": null,
-    "notes": "Read each phrase from left to right. Repeating 189 rotates by three twice, giving six. Executing 202 then 318 rotates by eight and then one, giving nine. The input to each phrase is a uniform one-hot list, and the intermediate state stays relaxed. The rewritten programs reproduced every original validation output.",
+    "notes": "The separate label-free phrase screen selected 433 then 56 as one unit. Both symbols belong to the 13-symbol executable library. Repeating 189 rotates by three twice, giving six. Executing 202 then 318 rotates by eight and then one, giving nine. The input to each phrase is a uniform one-hot list, and the intermediate state stays relaxed. The rewritten programs reproduced every original validation output.",
     "section": "Interpretation",
     "kind": "content"
   },

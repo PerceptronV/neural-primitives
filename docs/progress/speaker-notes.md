@@ -72,7 +72,7 @@ On one-hot lists, 80 adds one. A value-three tail revealed context dependence in
 
 ## 3:52–4:24  ·  Seed 0’s 13-symbol executable library
 
-Read each phrase from left to right. Repeating 189 rotates by three twice, giving six. Executing 202 then 318 rotates by eight and then one, giving nine. The input to each phrase is a uniform one-hot list, and the intermediate state stays relaxed. The rewritten programs reproduced every original validation output.
+The separate label-free phrase screen selected 433 then 56 as one unit. Both symbols belong to the 13-symbol executable library. Repeating 189 rotates by three twice, giving six. Executing 202 then 318 rotates by eight and then one, giving nine. The input to each phrase is a uniform one-hot list, and the intermediate state stays relaxed. The rewritten programs reproduced every original validation output.
 
 ## 4:24–4:55  ·  Hardening between operations preserves accuracy
 

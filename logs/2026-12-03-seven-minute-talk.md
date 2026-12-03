@@ -138,3 +138,7 @@ Show the emitted hard programs, including skip slots, and the number of fixed sp
 ## Seed label on the executable phrase table
 
 Slide 18 now identifies the displayed 13-symbol library as seed 0 in the title. Removed the sentence about joining programs from slide 19.
+
+## Source of [433, 56] on slide 18
+
+Included the rotate-left-two program in the seed-0 table and identified its source. The 20-entry label-free execution-boundary dictionary selected [433, 56] as a single phrase from observed programs and rejected [433] alone. The 13-symbol rewrite vocabulary retains both symbols; its replacement map did not propose this sequence.

@@ -189,13 +189,13 @@ d.text('In 128 more lists per value, output 5 matched input 11 for 52 in 128/128
 
 topic('Interpretation of entries in the compressed phrasebook')
 page('Seed 0’s 13-symbol executable library', 32, None,
-     'Read each phrase from left to right. Repeating 189 rotates by three twice, giving six. Executing 202 then 318 rotates by eight and then one, giving nine. The input to each phrase is a uniform one-hot list, and the intermediate state stays relaxed. The rewritten programs reproduced every original validation output.')
+     'The separate label-free phrase screen selected 433 then 56 as one unit. Both symbols belong to the 13-symbol executable library. Repeating 189 rotates by three twice, giving six. Executing 202 then 318 rotates by eight and then one, giving nine. The input to each phrase is a uniform one-hot list, and the intermediate state stays relaxed. The rewritten programs reproduced every original validation output.')
 d.text('Observed actions on uniform one-hot lists',74,96,812,32,size=22)
 library_columns = [
     [([0],'Skip'), ([17],'Reverse'), ([80],'Add 1'), ([84],'Add 2'),
      ([475],'Add 3'), ([179],'Add 4'), ([56],'Add 5'),
      ([149],'Even indices, then odd (0-based)')],
-    [([318],'Rotate left 1'), ([189],'Rotate left 3'), ([189,189],'Rotate left 6'),
+    [([318],'Rotate left 1'), ([433,56],'Rotate left 2 (phrase screen)'), ([189],'Rotate left 3'), ([189,189],'Rotate left 6'),
      ([106],'Rotate left 7'), ([202],'Rotate left 8'), ([202,318],'Rotate left 9'),
      ([433],'Keep argmax, leave mass on 3')],
 ]

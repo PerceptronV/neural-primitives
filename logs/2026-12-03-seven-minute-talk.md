@@ -142,3 +142,7 @@ Slide 18 now identifies the displayed 13-symbol library as seed 0 in the title. 
 ## Source of [433, 56] on slide 18
 
 Included the rotate-left-two program in the seed-0 table and identified its source. The 20-entry label-free execution-boundary dictionary selected [433, 56] as a single phrase from observed programs and rejected [433] alone. The 13-symbol rewrite vocabulary retains both symbols; its replacement map did not propose this sequence.
+
+## Slide 25 caption edit
+
+Removed the table preamble about the 32 specifications and four slots, and the sentence about rotate-left-one in run B.

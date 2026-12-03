@@ -277,7 +277,6 @@ topic('Known primitives across meta-learning episodes and additional acquisition
 page('Generator codes during meta-training', 30,
      None,
      'Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy.')
-d.text('Counts out of 32 fixed specifications per run. Each list shows all four program slots (0 = skip).',74,94,812,49,size=20)
 table(['Task / run','Program','Start','8 updates','16 updates','32 updates'],[
     ('Add 5 · A and B','[0, 0, 56, 0]','32','32','32','32'),
     ('Rotate 2 · A','[433, 0, 0, 56]','32','29','29','29'),
@@ -287,5 +286,4 @@ table(['Task / run','Program','Start','8 updates','16 updates','32 updates'],[
     ('','[0, 0, 0, 56]','0','1','3','3'),
     ('','[437, 0, 0, 56]','0','0','1','1'),
 ],[174,178,91,117,125,127],148,31,20)
-d.text('Rotate left 1 in run B used [0, 0, 0, 318] for 32/32 at the start and [433, 0, 0, 84] for 31/32 at update 32.',74,404,812,54,size=19)
 d.text('With 16 paired interpreters, all three generators gave 0% exact list accuracy after four learner updates.',74,470,812,52,size=18)

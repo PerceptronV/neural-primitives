@@ -112,28 +112,16 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     rows = [r for r in probe['counts'].values() if r['binary']['agreement'] == 24]
     assert len(rows) == 1 and rows[0]['iid']['agreement'] == 1024
     assert (rows[0]['binary']['original_correct'], rows[0]['binary']['replacement_correct']) == (17,158)
-    retained = [0, *rewrites['retained_non_skip_ids']]
-    assert len(retained)==13
-    expected_phrases = {(i,) for i in retained} | {tuple(rewrites['mapping'][i]) for i in ('18','134','437')}
-    discovered = source(RUN/'primitive-semantics-boundary-discovery-20261203-v1/seed0/summary.json')
-    assert [433,56] in discovered['dictionary'] and [433] not in discovered['dictionary']
-    expected_phrases.add((433,56))
-    actual_phrases = set()
-    for x,nrows in [(74,8),(497,8)]:
-        for i in range(nrows):
+    fitted_phrases = []
+    for x in (74,497):
+        for i in range(8):
             y = 185 + 31*i
-            cell = pdf[17].get_textbox(pymupdf.Rect(x,y-4,x+111,y+24)).strip()
-            actual_phrases.add(tuple(ast.literal_eval(cell)))
-    assert actual_phrases == expected_phrases
-    check_text(pdf[17], ['Rotate left 2 (phrase screen)'])
-    assert pdf[17].get_textbox(pymupdf.Rect(497,212,608,240)).strip()=='[433, 56]'
-    for i,(key,action) in enumerate([('18','Rotate left 6'),('134','Rotate left 9')]):
-        y = 185 + 31*(3 if i==0 else 6)
-        check_text(pdf[17], [str(rewrites['mapping'][key])])
-        assert pdf[17].get_textbox(pymupdf.Rect(615,y-4,891,y+24)).strip()==action
-    for part in ('val_id','test_id'):
-        r = rewrites['partitions'][part]
-        check_text(pdf[17], [f'{r["queries"]-r["changed_predictions"]:,}/{r["queries"]:,}'])
+            cell = pdf[17].get_textbox(pymupdf.Rect(x,y-4,x+90,y+24)).strip()
+            fitted_phrases.append(ast.literal_eval(cell))
+    assert sorted(fitted_phrases) == sorted(entries)
+    certificate = source(dictionary/'rank-certificate.json')
+    assert [433,0,0,56] in certificate['witness_programmes']
+    check_text(pdf[17], ['[433, 0, 0, 56]  →  [433]  [0]  [0]  [56]'])
     contextual = source(RUN/'primitive-semantics-seven-minute-audit-20261203-v1/summary.json')
     assert contextual['weights_unchanged'] and contextual['saved_metrics_exact']
     assert len(contextual['full_checkpoint_replays']) == 13

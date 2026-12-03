@@ -142,7 +142,7 @@
     "Symbol 56 adds five or rotates left by two",
     "Program [433, 56] rotates a list left by two",
     "Symbol 80 responds to values at other positions",
-    "Seed 0’s 13-symbol executable library",
+    "Seed 0’s minimum phrase dictionary has 16 entries",
     "Hardening between operations preserves accuracy",
     "Program meaning across interpreter checkpoints",
     "Perturbation",

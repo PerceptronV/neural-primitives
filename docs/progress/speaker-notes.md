@@ -70,9 +70,9 @@ Follow the highlighted pair. Symbol 433 preserves the argmax list. Symbol 56 the
 
 On one-hot lists, 80 adds one. A value-three tail revealed context dependence in 445 of 2,048 surrounding-list replacements. Here only input eleven changes. Repeating that exact edit changes output five in 77 percent of pairs. Sometimes it tracks input eleven, and which value we put there matters.
 
-## 3:52–4:24  ·  Seed 0’s 13-symbol executable library
+## 3:52–4:24  ·  Seed 0’s minimum phrase dictionary has 16 entries
 
-The separate label-free phrase screen selected 433 then 56 as one unit. Both symbols belong to the 13-symbol executable library. Repeating 189 rotates by three twice, giving six. Executing 202 then 318 rotates by eight and then one, giving nine. The input to each phrase is a uniform one-hot list, and the intermediate state stays relaxed. The rewritten programs reproduced every original validation output.
+We fit the smallest lookup table that can reconstruct all four slots, including skips, of every observed training program. We tried every contiguous substring. Sixteen entries are necessary, and the tie-break favours shorter entries. The fitted table contains only individual symbols. The program 433, zero, zero, 56 is encoded with four entries. Its two active symbols work together during execution.
 
 ## 4:24–4:55  ·  Hardening between operations preserves accuracy
 

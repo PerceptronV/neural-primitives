@@ -188,26 +188,26 @@ d.text('With one-hot inputs, output 5 stayed at 36 in all 2,048 pairs.',74,414,8
 d.text('In 128 more lists per value, output 5 matched input 11 for 52 in 128/128 lists, for 56 in 0/128, and for 57 in 59/128. The general rule is still unknown.',74,456,812,62,size=19)
 
 topic('Interpretation of entries in the compressed phrasebook')
-page('Seed 0’s 13-symbol executable library', 32, None,
-     'The separate label-free phrase screen selected 433 then 56 as one unit. Both symbols belong to the 13-symbol executable library. Repeating 189 rotates by three twice, giving six. Executing 202 then 318 rotates by eight and then one, giving nine. The input to each phrase is a uniform one-hot list, and the intermediate state stays relaxed. The rewritten programs reproduced every original validation output.')
-d.text('Observed actions on uniform one-hot lists',74,96,812,32,size=22)
+page('Seed 0’s minimum phrase dictionary has 16 entries', 32, None,
+     'We fit the smallest lookup table that can reconstruct all four slots, including skips, of every observed training program. We tried every contiguous substring. Sixteen entries are necessary, and the tie-break favours shorter entries. The fitted table contains only individual symbols. The program 433, zero, zero, 56 is encoded with four entries. Its two active symbols work together during execution.')
+d.text('Minimise dictionary size while reconstructing all 29 distinct four-slot programs exactly.',74,96,812,40,size=21)
 library_columns = [
     [([0],'Skip'), ([17],'Reverse'), ([80],'Add 1'), ([84],'Add 2'),
      ([475],'Add 3'), ([179],'Add 4'), ([56],'Add 5'),
      ([149],'Even indices, then odd (0-based)')],
-    [([318],'Rotate left 1'), ([433,56],'Rotate left 2 (phrase screen)'), ([189],'Rotate left 3'), ([189,189],'Rotate left 6'),
-     ([106],'Rotate left 7'), ([202],'Rotate left 8'), ([202,318],'Rotate left 9'),
-     ([433],'Keep argmax, leave mass on 3')],
+    [([318],'Rotate left 1'), ([189],'Rotate left 3'), ([18],'Rotate left 6'),
+     ([106],'Rotate left 7'), ([202],'Rotate left 8'), ([134],'Rotate left 9'),
+     ([433],'Preserve each argmax'), ([437],'Preserve each argmax')],
 ]
 for x, entries in zip((74,497),library_columns):
     d.text('Phrase',x,144,111,30,size=20,bold=True)
-    d.text('Observed action',x+118,144,277,30,size=20,bold=True)
+    d.text('Action on uniform one-hot lists',x+96,144,299,30,size=19,bold=True)
     d.line(x,173,x+391,173,color='BCCDC7',width=1)
     for row,(phrase,action) in enumerate(entries):
         y=185 + 31*row
-        d.text(str(phrase),x,y,111,29,size=20)
-        d.text(action,x+118,y,278,29,size=19)
-d.text('Rewritten programs matched the original outputs on 15,000/15,000 validation queries and 29,999/30,000 familiar test queries.',74,454,812,59,size=19)
+        d.text(str(phrase),x,y,90,29,size=20)
+        d.text(action,x+96,y,300,29,size=19)
+d.text('Example encoding     [433, 0, 0, 56]  →  [433]  [0]  [0]  [56]',74,454,812,45,size=22)
 
 topic('Quantitative interpretation of composition and phrase boundaries')
 page('Hardening between operations preserves accuracy', 31,

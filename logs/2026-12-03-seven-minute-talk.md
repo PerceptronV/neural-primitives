@@ -150,3 +150,7 @@ Removed the table preamble about the 32 specifications and four slots, and the s
 ## Slide 25 checkpoint-column heading
 
 Centred the requested group heading “Number of input/outputs matched” over the four update columns. The counts give the number of fixed I/O specifications for which the generator emits the program in that row.
+
+## Slide 18 uses the compression dictionary
+
+The previous table mixed entries from the executable rewrite and boundary-discovery experiments. The requested compression table now shows the 16 actual expansions in the saved minimum-cardinality dictionary, each a singleton. Its 29 calibration program types retain all four slots including skips. The rank-16 certificate proves the lower bound. The saved witness [433, 0, 0, 56] illustrates how four entries reconstruct a program. The release check compares all displayed expansions to the fitted dictionary. No model or dictionary was refitted.

@@ -122,3 +122,7 @@ Slide 20 now shows the original fixed-bank interpreter consistency heatmap inste
 ## Phrase sequences as slide 18 row labels
 
 Replaced alias notation with the actual executed sequences. The table includes all 13 singleton instructions and the two distinct multi-symbol replacements. The identical single-symbol expansion for 437 shares the existing [433] row. The verifier checks the displayed phrase set and both composed rotation labels.
+
+## Final shape-selection slide removed
+
+Removed the shape-selection acquisition slide and its narration. The deck now ends with the list meta-learning pilot. Redistributed the 19 seconds in the timed script to retain the seven-minute slot.

@@ -1,8 +1,8 @@
 {
   "passed": true,
-  "pdf_pages": 26,
-  "powerpoint_slides": 26,
-  "embedded_notes": 26,
+  "pdf_pages": 25,
+  "powerpoint_slides": 25,
+  "embedded_notes": 25,
   "parts": [
     "Problem and Motivation",
     "Hardening",
@@ -46,24 +46,24 @@
     }
   ],
   "seconds": 420,
-  "spoken_words": 808,
+  "spoken_words": 763,
   "exports_sha256": {
-    "presentation.pdf": "a238f87d543fbd6de120094d5a6e4d5fb4adb1a66a806b8a1d1cb438bc3dd699",
-    "presentation.pptx": "7f00b27a80fdbebead41635c7ad05a722f7d9ba62a8057d8802c11ddd666432b",
-    "speaker-notes.md": "a4c6b745ac6578ccba4a6d333d3053cfffbf6af75dd646b3cb40d7409a4a9768",
-    "previews/contact-sheet.png": "5d692cc17decf3ed3f5f6d6f54c260161a3aca34656ad0387f664a397496903e"
+    "presentation.pdf": "4e2642233641ef1e7629a90051caa5b3f19b9c81fd24c56ec1d515288dd4f46c",
+    "presentation.pptx": "224980b1a0e324703e3189bba49442818747f8efeac4a728e66fcd6aa815b08d",
+    "speaker-notes.md": "c0ac90bebc7b85e7aee24ab0eff617b0626c78be9470c30dfb32d215098174ba",
+    "previews/contact-sheet.png": "d01f7e6e8bb15e6e164cf2a324b4461b7b7fb2804c6686dda2c66cab9397b46e"
   },
   "source_sha256": {
-    "build.py": "d94e72da0b055cfb6d9285bfeeb983f3b612b091f54e58e46a29180fe4d8cf78",
-    "slides.py": "f723fae6a296ee39e7396b1aba37a1412a66b4f3524b8caee8994278e7753470",
+    "build.py": "c3c11e8a2c75984f83a430961de1cf76a19bcfe7a3587a2b5bd28901d022ad0b",
+    "slides.py": "4be14199f49dd470c281c086733679ca810231c5618ab8539f1557f27943b12e",
     "deck.py": "f390167d808c49e7e1e2d45ed9c320f1859b4802235e983f80dc3c683b3a7c7e",
     "make_talk_figures.py": "a8e36b5dcc68c81523befe0d5393d73756634835ebc03762a6fe04b669e33dfd",
     "original_slides.py": "8ee8fe8cbec131494ed932ae2070d68c2bce579977bddfde347cebfbf4082683",
-    "verify_release.py": "00a97770f3eed6477f414d2f07128139a1423118746123516e6b539097f052d1"
+    "verify_release.py": "82d2b7d809cb89f8c137ecd561ffeded45280d158cd4f6f0f878f39cca5f5525"
   },
   "evidence_sha256": {
-    "docs/progress/storyline.json": "addc8dbc78b8e8b97c5adb597570cb4be47e6e101ff4679ee76314d7c0e6c221",
-    "docs/progress/slide-manifest.json": "5c5402a90727249fe84f6b553d0175aaf1ed9353e14fda2b5a4228ec639486f8",
+    "docs/progress/storyline.json": "deaed903756ef3c7079f006522b46776175e92214b49fe66327e47ee9a5d4d04",
+    "docs/progress/slide-manifest.json": "070ef03aac28963e094e8a969e3d9d665ccaff9f630a2ca6d3fa32abb3d33313",
     "docs/progress/presentation.original-fidelity.json": "ce28e9317d9bca285084812eac4e274ad8b6b67cbcd2b7e74ce7315f33bfa3e0",
     "docs/progress/assets/talk/numbers.json": "69e08b78fe7b6c04a2c8b276f06f30d75c3ae953869ea648bb4883353c707230",
     "runs/nli-hardening-factorial-20261116-v1/figures-20261117-v2/final-validation.json": "3ec3f8087c73c7f98a21634690f6b55d2922f85213d5430eeb665777509d5eed",

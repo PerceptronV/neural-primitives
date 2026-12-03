@@ -66,42 +66,38 @@ Both states display the same list. Above, each entry puts all its mass on one in
 
 Follow the highlighted pair. Symbol 433 preserves the argmax list. Symbol 56 then moves the first two values to the end. Both examples execute the learned symbols with relaxed states.
 
-## 3:25–3:47  ·  Symbol 80 responds to values at other positions
+## 3:25–3:52  ·  Symbol 80 responds to values at other positions
 
 On one-hot lists, 80 adds one. A value-three tail revealed context dependence in 445 of 2,048 surrounding-list replacements. Here only input eleven changes. Repeating that exact edit changes output five in 77 percent of pairs. Sometimes it tracks input eleven, and which value we put there matters.
 
-## 3:47–4:19  ·  Executable phrases in the 13-symbol library
+## 3:52–4:24  ·  Executable phrases in the 13-symbol library
 
 Read each phrase from left to right. Repeating 189 rotates by three twice, giving six. Executing 202 then 318 rotates by eight and then one, giving nine. The input to each phrase is a uniform one-hot list, and the intermediate state stays relaxed. The rewritten programs reproduced every original validation output.
 
-## 4:19–4:50  ·  Hardening between operations preserves accuracy
+## 4:24–4:55  ·  Hardening between operations preserves accuracy
 
 Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programs. Direct inference on held-out compositions solved just two of thirty thousand queries.
 
-## 4:50–5:10  ·  Program meaning across interpreter checkpoints
+## 4:55–5:19  ·  Program meaning across interpreter checkpoints
 
 Both axes are interpreter checkpoints. We execute the same hard program on the same input at each checkpoint and compare the entire output list. Agreement is 85 percent between 60k and 70k, and 52 percent between 80k and 90k. A match counts even when both outputs are wrong.
 
-## 5:10–5:12  ·  Perturbation
+## 5:19–5:21  ·  Perturbation
 
 Finally, perturbation.
 
-## 5:12–5:27  ·  Left rotations in NLI and our first seed
+## 5:21–5:36  ·  Left rotations in NLI and our first seed
 
 The paper reports tokens for shifts by one and two. Our seed uses a single instruction for one place. For two, a prefix changes what the next instruction does.
 
-## 5:27–5:52  ·  Two seeds encode the same operations differently
+## 5:36–6:01  ·  Two seeds encode the same operations differently
 
 The second seed uses one token for rotate-two, and repeats 31 for add-five. After the first 31, probability is split between plus two and plus three. Hardening that state drops exact accuracy from 1,021 out of 1,024 to zero.
 
-## 5:52–6:16  ·  Meta-training with a fresh interpreter each episode
+## 6:01–6:30  ·  Meta-training with a fresh interpreter each episode
 
 In the list pilot, a fresh interpreter takes four SGD steps. The generator reads three examples per task. On eight separate queries we average the negative log probability of the correct integer over all 160 positions, differentiating through all four updates to train the generator.
 
-## 6:16–6:41  ·  Code reassignment and interpreter acquisition
+## 6:30–7:00  ·  Code reassignment and interpreter acquisition
 
 Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy.
-
-## 6:41–7:00  ·  Early gains and late losses in shape selection
-
-In shape selection, we trained fresh interpreters on codes from either the original generator or its meta-trained version. Both parents showed an advantage at 32 updates. By 16,384 updates both meta-trained generators lagged their respective baselines, even though their interpreters had improved in absolute accuracy.

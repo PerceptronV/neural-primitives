@@ -41,15 +41,15 @@ def check_text(page, strings):
 
 plan = source(HERE / 'storyline.json')
 slides = source(HERE / 'slide-manifest.json')
-assert len(slides) == len(plan['seconds']) == plan['main_slides'] == 26
+assert len(slides) == len(plan['seconds']) == plan['main_slides'] == 25
 assert sum(plan['seconds']) == 420 and min(plan['seconds']) > 0
 assert [row['title'] for row in slides] == plan['order']
 assert all('?' not in row['title'] for row in slides if row['kind'] != 'original')
 assert [row['number'] for row in slides if row['kind']=='divider'] == [2,8,13,21]
 assert slides[0]['title'] == 'Learning Neurally-Interpreted Programmatic Primitives'
 assert [row['title'] for row in slides if row['kind'] == 'divider'] == plan['parts'] == PARTS
-assert Counter(row['kind'] for row in slides) == {'cover': 1, 'divider': 4, 'content': 18, 'original': 3}
-expected_content_pages = [[3],[4,5,6],[7],[9],[10],[11,12],[14],[15,16],[17],[18],[19],[20],[22],[23],[24],[25,26]]
+assert Counter(row['kind'] for row in slides) == {'cover': 1, 'divider': 4, 'content': 17, 'original': 3}
+expected_content_pages = [[3],[4,5,6],[7],[9],[10],[11,12],[14],[15,16],[17],[18],[19],[20],[22],[23],[24],[25]]
 assert [item['slides'] for item in plan['outline']] == expected_content_pages
 assert [row['original_slide'] for row in slides if row['kind']=='original'] == [11,14,37]
 fidelity = verify_original_fidelity(HERE/'presentation.pdf', HERE/'presentation.pptx', slides)

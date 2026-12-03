@@ -27,7 +27,7 @@ A seven-minute research talk on learning programmatic primitives from list input
 | | Comparison with primitives reported in the NLI paper | 22 |
 | | Comparison of primitives across independent training seeds | 23 |
 | | Meta-learning objective with a fresh interpreter | 24 |
-| | Known primitives across meta-learning episodes and additional acquisition results | 25–26 |
+| | Known primitives across meta-learning episodes and additional acquisition results | 25 |
 
 ## Reading the evidence
 
@@ -39,7 +39,7 @@ A seven-minute research talk on learning programmatic primitives from list input
 
 **Composition and coherence.** The composition experiment supplies the two inferred component programs before testing execution. Boundary accuracy is above 99.8% on the 441 pairs of individually competent operations in each seed. Across all 529 pairs it is 83.73% and 83.64%. Direct generator inference in seed 0 solves 2/30,000 held-out composition queries. The checkpoint heatmap compares exact output lists from two interpreters on the same fixed bank of 2,121 input/program pairs and temperature 1. The same-query, same-code comparisons include wrong answers that agree. [Composition audit](semantic-replication-audit.json) · [Episode agreement](assets/talk/episode-agreement.csv) · [Interpreter consistency](../../logs/2026-12-02-nli-output-consistency.md)
 
-**Perturbation.** The paper comparison uses the authors’ Shift-L example in Figure 2 and Appendix G. The two local seeds were independently trained, under the same schedule, with checkpoint selection on seed 0 and a prospectively fixed evaluation step on seed 1. The exploratory list meta-learning test uses two streams from one parent generator. Both streams reproduce bitwise. All 16 paired held-out fresh interpreters achieve zero exact accuracy after four SGD steps in every condition. The longer seven-way shape-selection study supplies the acquisition comparison across two parent generators. Slide 26 shows absolute accuracy over all nine measured ages for each parent. Lines average the three paired interpreter seeds and shading spans their range. For the first parent, the comparison averages its two meta-training streams before subtracting the paired baseline. [NLI paper](https://arxiv.org/html/2604.18907v1) · [List replay and held-out learners](../../runs/meta-structure-nli-quick-audit-20261203-v1/report-v2/verification.json) · [Shape acquisition measurements](assets/talk/acquisition.csv)
+**Perturbation.** The paper comparison uses the authors’ Shift-L example in Figure 2 and Appendix G. The two local seeds were independently trained, under the same schedule, with checkpoint selection on seed 0 and a prospectively fixed evaluation step on seed 1. The exploratory list meta-learning test uses two streams from one parent generator. Both streams reproduce bitwise. All 16 paired held-out fresh interpreters achieve zero exact accuracy after four SGD steps in every condition. [NLI paper](https://arxiv.org/html/2604.18907v1) · [List replay and held-out learners](../../runs/meta-structure-nli-quick-audit-20261203-v1/report-v2/verification.json) · [Shape acquisition measurements](assets/talk/acquisition.csv)
 
 ## Rebuild
 

@@ -231,13 +231,5 @@
     "notes": "Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent\u2019s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy.",
     "section": "Perturbation",
     "kind": "content"
-  },
-  {
-    "number": 26,
-    "title": "Early gains and late losses in shape selection",
-    "source": null,
-    "notes": "In shape selection, we trained fresh interpreters on codes from either the original generator or its meta-trained version. Both parents showed an advantage at 32 updates. By 16,384 updates both meta-trained generators lagged their respective baselines, even though their interpreters had improved in absolute accuracy.",
-    "section": "Perturbation",
-    "kind": "content"
   }
 ]

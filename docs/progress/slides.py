@@ -157,7 +157,7 @@ for label, y, values_row in [
 line('Both examples start with a one-hot list and keep the intermediate state relaxed.',448,20,MUTED)
 
 topic('A context-dependent primitive with an unresolved rule')
-page('Symbol 80 responds to values at other positions', 22,
+page('Symbol 80 responds to values at other positions', 27,
      None,
      'On one-hot lists, 80 adds one. A value-three tail revealed context dependence in 445 of 2,048 surrounding-list replacements. Here only input eleven changes. Repeating that exact edit changes output five in 77 percent of pairs. Sometimes it tracks input eleven, and which value we put there matters.')
 d.text('Program [80] with a 0.686% tail on value 3. Only input 11 changes (59 → 57).',74,92,812,34,size=22)
@@ -224,7 +224,7 @@ d.text('Across all 529 pairs, boundary accuracy is 83.73% and 83.64%, including 
 d.text('Seed 0 directly infers the answer on 2 / 30,000 held-out composition queries.',74,477,812,24,size=16,color=MUTED)
 
 topic('Program meaning across interpreter checkpoints')
-page('Program meaning across interpreter checkpoints', 20, None,
+page('Program meaning across interpreter checkpoints', 24, None,
      'Both axes are interpreter checkpoints. We execute the same hard program on the same input at each checkpoint and compare the entire output list. Agreement is 85 percent between 60k and 70k, and 52 percent between 80k and 90k. A match counts even when both outputs are wrong.')
 d.vector(A/'interpreter-self-consistency.pdf',47,88,507,432)
 d.text('Same input, same hard program',566,136,325,66,size=26,bold=True)
@@ -258,7 +258,7 @@ d.text('Applying 31 twice adds five on 1,021 / 1,024 lists. Hardening between st
 d.text('Both models use 16 symbols and score about 91% on ID lists.',74,481,812,35,size=18,color=MUTED)
 
 topic('Meta-learning objective with a fresh interpreter')
-page('Meta-training with a fresh interpreter each episode', 24,
+page('Meta-training with a fresh interpreter each episode', 29,
      None,
      'In the list pilot, a fresh interpreter takes four SGD steps. The generator reads three examples per task. On eight separate queries we average the negative log probability of the correct integer over all 160 positions, differentiating through all four updates to train the generator.')
 for x,w,label,fill in [(74,193,'Initialise D',BLUE),(323,248,'Teach D for 4 steps',GREEN),(623,260,'Score on new queries',YELLOW)]:
@@ -270,7 +270,7 @@ d.math(r'\hat{p}_{ij}(v)=\left[D_\theta\!\left(x_i,G_\phi(S_i)\right)\right]_{j,
 d.text('For each of 8 new queries, score the probability of the correct integer at each of its 20 positions.',74,450,812,64,size=21)
 
 topic('Known primitives across meta-learning episodes and additional acquisition results')
-page('Code reassignment and interpreter acquisition', 25,
+page('Code reassignment and interpreter acquisition', 30,
      None,
      'Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy.')
 d.text('List specifications retaining the original code (out of 32)',74,101,812,41,size=24)
@@ -281,7 +281,3 @@ table(['Operation / stream','Start','8 episodes','16','32'],[
 d.text('In stream B, rotate-one changes from [318] to the parent’s pair-swap phrase [433, 84].',74,331,812,43,size=20)
 d.text('Fresh-interpreter accuracy',74,390,812,37,size=23,bold=True)
 d.text('Lists     0% exact after four updates in all three conditions (16 paired interpreters).',74,432,812,30,size=18)
-page('Early gains and late losses in shape selection', 19, None,
-     'In shape selection, we trained fresh interpreters on codes from either the original generator or its meta-trained version. Both parents showed an advantage at 32 updates. By 16,384 updates both meta-trained generators lagged their respective baselines, even though their interpreters had improved in absolute accuracy.')
-d.vector(A/'shape-acquisition-curves.pdf',52,102,856,320)
-d.text('At 32 updates, meta-training leads by 10.5 and 2.6 points. At 16,384, it trails by 2.5 and 8.5.',74,445,812,60,size=20)

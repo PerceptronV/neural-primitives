@@ -1,0 +1,114 @@
+{
+  "runs/primitive-semantics-figures-20261203-v1/composition.pdf": {
+    "sha256": "48b47920cec55d7c512566a68738e2a6690a369f103fdfdbd8a9496801d72e9d",
+    "copied_to": "assets/figures/new-composition.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/composition.titled.pdf": {
+    "sha256": "2335b4f646ff2c7ea7c19a07991dcde5ce100c63c159c30aa1aeb73606323ca9",
+    "copied_to": "assets/figures/new-composition.titled.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/composition.csv": {
+    "sha256": "a427f4e874f016fbf76e9a14cefda197bdef101a92676db0acc8215a2b1baf4a",
+    "copied_to": "assets/figures/new-composition.csv"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/composition.png": {
+    "sha256": "04869ae6913540ad580fe693437158fc7f82995f1dc5c195bbec680a2f444be4",
+    "copied_to": "assets/figures/new-composition.png"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/causal-flag.pdf": {
+    "sha256": "ad3702867db8577441ccf6126b46c3e93f00406cd6510a688f46b4c98df0bb40",
+    "copied_to": "assets/figures/new-causal-flag.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/causal-flag.titled.pdf": {
+    "sha256": "687a46dfc8d0ccec9fa28674ac6455d84595ec72a9edc4570932b313b4c548f6",
+    "copied_to": "assets/figures/new-causal-flag.titled.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/causal-flag.csv": {
+    "sha256": "530d6ecc212ed410b8e9b992f183381213b79ee98f95d153b96ad62a2bb5403c",
+    "copied_to": "assets/figures/new-causal-flag.csv"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/causal-flag.png": {
+    "sha256": "a5fae561b06d119c068fd193aba7b94c7b9fa0f7e0038ef8f86315a73121eddc",
+    "copied_to": "assets/figures/new-causal-flag.png"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/flag-dose.pdf": {
+    "sha256": "f6309c223b5f1e0fda8d9d2b0076b2e2b7c10c6c5ef7ca0edb69e6cde7d17827",
+    "copied_to": "assets/figures/new-flag-dose.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/flag-dose.titled.pdf": {
+    "sha256": "3c2cabe3594936fb6d4c0a197207b9cbaae48beeb573c4fbe74cf42e5d32b0c4",
+    "copied_to": "assets/figures/new-flag-dose.titled.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/flag-dose.csv": {
+    "sha256": "c7474a74fa5542e84ca35ede7346ba074d5452d455a6a6d1730939b2bcebb33e",
+    "copied_to": "assets/figures/new-flag-dose.csv"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/flag-dose.png": {
+    "sha256": "456f7d5e62b7361afd137812b9cb7e38865db1b46decb4a1251566d9da0d73b3",
+    "copied_to": "assets/figures/new-flag-dose.png"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/input-shift.pdf": {
+    "sha256": "6d1766dcce70232f7bb4f0df786146daca0cfa30f9835767baff03ddf2243ea5",
+    "copied_to": "assets/figures/new-input-shift.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/input-shift.titled.pdf": {
+    "sha256": "cb725fe065e80a196b3383c814687785eb1373f9c4f2f71a535d2c5817e8ba48",
+    "copied_to": "assets/figures/new-input-shift.titled.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/input-shift.csv": {
+    "sha256": "b0a24532dfa0426d89b4abe8a2d030762455c4a6152f74b6ea6e301cd45c4b33",
+    "copied_to": "assets/figures/new-input-shift.csv"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/input-shift.png": {
+    "sha256": "bdd83f4ef1a389f61ae5c0040a1d1d52001529c4fb668cc799349f0b39d9e5c7",
+    "copied_to": "assets/figures/new-input-shift.png"
+  },
+  "runs/meta-structure-frozen-20261203-v1/edit-transfer.pdf": {
+    "sha256": "79dd9b5b978a039c641cf9cf024aacd6f429d2fe1ae2bcf582d13d8af545011d",
+    "copied_to": "assets/figures/new-edit-transfer.pdf"
+  },
+  "runs/meta-structure-frozen-20261203-v1/edit-transfer.titled.pdf": {
+    "sha256": "5a9f53ef1f0df6f94112a00021989c0f717edd187979122ce8595102960ed3dd",
+    "copied_to": "assets/figures/new-edit-transfer.titled.pdf"
+  },
+  "runs/meta-structure-frozen-20261203-v1/edit-transfer.csv": {
+    "sha256": "f0e504aa57bbefc8e8a756fe7daf117095c2b1a0b7698f623be928136bf05dab",
+    "copied_to": "assets/figures/new-edit-transfer.csv"
+  },
+  "runs/meta-structure-frozen-20261203-v1/edit-transfer.png": {
+    "sha256": "a14c4a1d075032f5cd78cab05f3e51f1ee595e176a4edaf621df78874fe8517d",
+    "copied_to": "assets/figures/new-edit-transfer.png"
+  },
+  "runs/meta-structure-frozen-20261203-v1/information-structure.pdf": {
+    "sha256": "b2f84e8bf10718693ef931c00bd262f01d01276c0b35c8759a769bb0ecaf6fa1",
+    "copied_to": "assets/figures/new-information-structure.pdf"
+  },
+  "runs/meta-structure-frozen-20261203-v1/information-structure.titled.pdf": {
+    "sha256": "88a17b6ba12c10601725526066fda0212e9872ea93b54abd06e6160f4d808ca5",
+    "copied_to": "assets/figures/new-information-structure.titled.pdf"
+  },
+  "runs/meta-structure-frozen-20261203-v1/information-structure.csv": {
+    "sha256": "6533d58f5a00a49dea1478cf473dd032c6c7042f594d87764fa279b45d1c7be1",
+    "copied_to": "assets/figures/new-information-structure.csv"
+  },
+  "runs/meta-structure-frozen-20261203-v1/information-structure.png": {
+    "sha256": "0d4757b456d6e45d2022f1e0325299a7b64c74ebb5cafd970aea274d024f6a28",
+    "copied_to": "assets/figures/new-information-structure.png"
+  },
+  "runs/meta-structure-frozen-20261203-v1/code-overlap.pdf": {
+    "sha256": "fa125771cddddd6ddfd2198d9af01e91ded04b0bb43b2fa6a4cc6cfe5113f178",
+    "copied_to": "assets/figures/new-code-overlap.pdf"
+  },
+  "runs/meta-structure-frozen-20261203-v1/code-overlap.titled.pdf": {
+    "sha256": "26b549b693828bbf784ae499d089fdea5b296b3bc744947cb281999cbbb112da",
+    "copied_to": "assets/figures/new-code-overlap.titled.pdf"
+  },
+  "runs/meta-structure-frozen-20261203-v1/code-overlap.csv": {
+    "sha256": "7b5057ff18ae60c6c69797ffc22e278e079263930e90a085816ceafc6436d521",
+    "copied_to": "assets/figures/new-code-overlap.csv"
+  },
+  "runs/meta-structure-frozen-20261203-v1/code-overlap.png": {
+    "sha256": "4abca6e60303b8da8a1f8dcf4748e3d16cb2bf0f62eaf8338e6a0764775b883b",
+    "copied_to": "assets/figures/new-code-overlap.png"
+  }
+}

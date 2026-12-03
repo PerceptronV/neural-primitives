@@ -1,0 +1,17 @@
+"""Copy completed, audited scientific assets into the portable presentation."""
+from pathlib import Path
+import hashlib,json,shutil
+ROOT=Path(__file__).resolve().parents[2];HERE=Path(__file__).resolve().parent
+sources={
+'runs/primitive-semantics-figures-20261203-v1':['composition','causal-flag','flag-dose','input-shift'],
+'runs/meta-structure-frozen-20261203-v1':['edit-transfer','information-structure','code-overlap'],
+}
+manifest={}
+for base,stems in sources.items():
+ for stem in stems:
+  for ext in ['pdf','titled.pdf','csv','png']:
+   p=ROOT/base/f'{stem}.{ext}';assert p.exists(),p
+   dest=HERE/'assets/figures'/f'new-{stem}.{ext}';shutil.copyfile(p,dest)
+   manifest[str(p.relative_to(ROOT))]={'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'copied_to':str(dest.relative_to(HERE))}
+(HERE/'new-evidence-sources.json').write_text(json.dumps(manifest,indent=2)+'\n')
+print(f'Copied {len(manifest)} audited scientific figure assets')

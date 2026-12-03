@@ -1,0 +1,109 @@
+{
+  "passed": true,
+  "results": {
+    "categorical": {
+      "val_id/hard_code": {
+        "correct": 10297,
+        "queries": 15000
+      },
+      "val_id/identity": {
+        "correct": 11214,
+        "queries": 15000
+      },
+      "val_id/no_code": {
+        "correct": 0,
+        "queries": 15000
+      },
+      "val_id/shuffled": {
+        "correct": 399,
+        "queries": 15000
+      },
+      "test_id/hard_code": {
+        "correct": 20901,
+        "queries": 30000
+      },
+      "test_id/identity": {
+        "correct": 22795,
+        "queries": 30000
+      },
+      "test_id/no_code": {
+        "correct": 0,
+        "queries": 30000
+      },
+      "test_id/shuffled": {
+        "correct": 1024,
+        "queries": 30000
+      },
+      "test_ood/hard_code": {
+        "correct": 4,
+        "queries": 30000
+      },
+      "test_ood/identity": {
+        "correct": 12,
+        "queries": 30000
+      },
+      "test_ood/no_code": {
+        "correct": 0,
+        "queries": 30000
+      },
+      "test_ood/shuffled": {
+        "correct": 0,
+        "queries": 30000
+      }
+    },
+    "continuous": {
+      "val_id/identity": {
+        "correct": 12807,
+        "queries": 15000
+      },
+      "val_id/no_code": {
+        "correct": 0,
+        "queries": 15000
+      },
+      "val_id/shuffled": {
+        "correct": 417,
+        "queries": 15000
+      },
+      "test_id/identity": {
+        "correct": 25895,
+        "queries": 30000
+      },
+      "test_id/no_code": {
+        "correct": 0,
+        "queries": 30000
+      },
+      "test_id/shuffled": {
+        "correct": 1082,
+        "queries": 30000
+      },
+      "test_ood/identity": {
+        "correct": 2,
+        "queries": 30000
+      },
+      "test_ood/no_code": {
+        "correct": 0,
+        "queries": 30000
+      },
+      "test_ood/shuffled": {
+        "correct": 0,
+        "queries": 30000
+      }
+    },
+    "flag": {
+      "records_verified": 168,
+      "inputs_per_record": 1024,
+      "modal_prefix_identity": true,
+      "tag_integer_value": 3,
+      "calibrated_epsilon": 0.006860881578177214
+    }
+  },
+  "sources_sha256": {
+    "runs/nli-matched-continuous-20261203-v1/categorical/assessment/summary.json": "9dc395b727d23cf7d6f78307355d0b2804ff2ac0a6580ab45ed49aff7fd35915",
+    "runs/nli-matched-continuous-20261203-v1/categorical/assessment/verification.json": "1c9acf111ee570dab9dd8434edaa7dff91811404e8bfd8eff082694663b55a25",
+    "runs/nli-matched-continuous-20261203-v1/continuous/assessment/summary.json": "e178e26d521eff2f14402b1f011e8982a3e3f41de76486205681628432ef7cbe",
+    "runs/nli-matched-continuous-20261203-v1/continuous/assessment/verification.json": "b04ebd7621a98cfbd1a6c2a24671dcce7b39288cb8ff3e0ad27a62c11f427832",
+    "runs/primitive-semantics-flag-20261203-v1/summary.json": "87087308548c84f07cc0fc30ebf0d76aac0a6f9d63db21267da59dadb8071f4b",
+    "runs/primitive-semantics-flag-20261203-v1/arrays.npz": "57ae1315d1a6abe3e35c74a6b4d8e54f64a5aec603ff101122abe025a4678233"
+  },
+  "scope": "Independent saved-prediction reconstruction; does not rerun training or establish across-training-seed uncertainty."
+}

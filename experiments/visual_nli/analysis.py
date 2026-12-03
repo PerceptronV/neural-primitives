@@ -167,10 +167,23 @@ def audit_bank(root):
     plt.close(fig)
 
 
+def permitted_diagnostic_indices(manifest):
+    """Exclude sealed final-ID pixels before any model inference, including unused caches."""
+    allowed = {"train_fit", "train_outer_query", "val_id", "test_ood", "confirmation"}
+    goals, candidates = [], []
+    for index, row in enumerate(manifest["images"]):
+        partition, role = row["id"].split("/")[:2]
+        if partition == "test_id":
+            continue
+        if partition not in allowed or role not in ("goal", "candidate"):
+            raise ValueError(f"Undeclared diagnostic image partition/role: {row['id']}")
+        (goals if role == "goal" else candidates).append(index)
+    return goals, candidates
+
+
 @torch.inference_mode()
 def encode_all(g, d, bank, manifest):
-    goals = [i for i, r in enumerate(manifest["images"]) if "/goal/" in r["id"]]
-    candidates = [i for i, r in enumerate(manifest["images"]) if "/candidate/" in r["id"]]
+    goals, candidates = permitted_diagnostic_indices(manifest)
     codes = np.full((len(bank), g.slots), -1, dtype=np.int64)
     visual = torch.zeros(len(bank), 64, device=bank.device)
     for start in range(0, len(goals), 128):
@@ -385,6 +398,7 @@ def run(root, device):
             "edit_fit_train_images_even_id_contexts_only": True,
             "edit_evaluation_odd_contexts": True,
             "shared_bag_collision_ceiling_enforced": True,
+            "sealed_test_id_inference_excluded": True,
             "all_seeds_and_conditions_retained": True,
         },
     )

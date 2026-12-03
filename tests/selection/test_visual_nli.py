@@ -116,3 +116,47 @@ def test_hard_forward_exact_values_soft_gradients_and_temperature_rank():
         torch.testing.assert_close(actual_grad, soft_grad, atol=0, rtol=0)
         winners.append(hard.detach())
     assert all(torch.equal(winners[0], w) for w in winners)
+
+
+def test_diagnostics_never_infer_sealed_pixels_even_for_unused_caches():
+    import numpy as np
+    import pytest
+
+    from experiments.visual_nli.analysis import encode_all, permitted_diagnostic_indices
+
+    seen_g, seen_d = [], []
+
+    class RecordingGenerator:
+        slots = 4
+        vocabulary = 16
+
+        def __call__(self, images, *args):
+            seen_g.extend(images[:, 0, 0, 0].tolist())
+            return torch.nn.functional.one_hot(
+                torch.zeros(len(images), 4, dtype=torch.long), 16
+            ).float()
+
+    class RecordingInterpreter:
+        def vision(self, images):
+            seen_d.extend(images[:, 0, 0, 0].tolist())
+            return torch.ones(len(images), 64)
+
+    manifest = {
+        "images": [
+            {"id": s}
+            for s in [
+                "train_fit/goal/a/0",
+                "test_id/goal/a/0",
+                "val_id/candidate/a/0",
+                "test_id/candidate/a/0",
+                "confirmation/goal/a/0",
+            ]
+        ]
+    }
+    bank = torch.arange(5).reshape(5, 1, 1, 1)
+    codes, features = encode_all(RecordingGenerator(), RecordingInterpreter(), bank, manifest)
+    assert seen_g == [0, 4] and seen_d == [2]
+    assert np.all(codes[[1, 3]] == -1)
+    assert torch.equal(features[[1, 3]], torch.zeros(2, 64))
+    with pytest.raises(ValueError, match="Undeclared"):
+        permitted_diagnostic_indices({"images": [{"id": "foreign/goal/a/0"}]})

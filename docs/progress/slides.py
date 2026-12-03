@@ -187,27 +187,29 @@ for x, label, value in [
 d.text('With one-hot inputs, output 5 stayed at 36 in all 2,048 pairs.',74,414,812,32,size=20)
 d.text('In 128 more lists per value, output 5 matched input 11 for 52 in 128/128 lists, for 56 in 0/128, and for 57 in 59/128. The general rule is still unknown.',74,456,812,62,size=19)
 
-topic('Interpretation of entries in the compressed phrasebook')
-page('Seed 0’s minimum phrase dictionary has 16 entries', 32, None,
-     'Many specifications elicit the same program. Reconstructing every observed four-slot sequence exactly requires sixteen dictionary entries. A separate experiment reused thirteen symbols, including skip, by changing the program itself. For example, it replaced symbol 18 with two copies of 189. The frozen interpreter gave the same output on all fifteen thousand validation queries and on all but one of thirty thousand familiar test queries.')
-d.text('Across 10,000 calibration specifications, the generator emitted 29 distinct four-slot programs.',74,96,812,40,size=21)
+topic('The 13-symbol executable library')
+page('Seed 0’s 13-symbol executable library', 32, None,
+     'Twelve active symbols plus skip suffice to execute the rewritten programs. For example, symbol 189 rotates left three positions. Using it twice replaces symbol 18, which rotates left six. We applied all three substitutions before running the frozen interpreter. Every validation output matched the original, and one previously correct familiar-test answer changed.')
+d.text('Standalone actions on uniform one-hot lists',74,94,812,35,size=22)
 library_columns = [
     [([0],'Skip'), ([17],'Reverse'), ([80],'Add 1'), ([84],'Add 2'),
-     ([475],'Add 3'), ([179],'Add 4'), ([56],'Add 5'),
-     ([149],'Even indices, then odd (0-based)')],
-    [([318],'Rotate left 1'), ([189],'Rotate left 3'), ([18],'Rotate left 6'),
-     ([106],'Rotate left 7'), ([202],'Rotate left 8'), ([134],'Rotate left 9'),
-     ([433],'Preserve each argmax'), ([437],'Preserve each argmax')],
+     ([475],'Add 3'), ([179],'Add 4'), ([56],'Add 5')],
+    [([318],'Rotate left 1'), ([189],'Rotate left 3'), ([106],'Rotate left 7'),
+     ([202],'Rotate left 8'), ([149],'Even indices, then odd (0-based)'),
+     ([433],'Keep argmax, leave mass on 3')],
 ]
 for x, entries in zip((74,497),library_columns):
-    d.text('Phrase',x,144,111,30,size=20,bold=True)
-    d.text('Action on uniform one-hot lists',x+96,144,299,30,size=19,bold=True)
-    d.line(x,173,x+391,173,color='BCCDC7',width=1)
+    d.text('Symbol',x,138,90,27,size=20,bold=True)
+    d.text('Observed action',x+96,138,299,27,size=20,bold=True)
+    d.line(x,165,x+391,165,color='BCCDC7',width=1)
     for row,(phrase,action) in enumerate(entries):
-        y=185 + 31*row
-        d.text(str(phrase),x,y,90,29,size=20)
-        d.text(action,x+96,y,300,29,size=19)
-d.text('Example encoding     [433, 0, 0, 56]  →  [433]  [0]  [0]  [56]',74,454,812,45,size=22)
+        y=174 + 28*row
+        d.text(str(phrase),x,y,90,27,size=20)
+        d.text(action,x+96,y,300,27,size=19)
+d.text('Substitutions',74,390,138,30,size=20,bold=True)
+for x,rule in [(220,'[18] → [189, 189]'),(451,'[134] → [202, 318]'),(700,'[437] → [433]')]:
+    d.text(rule,x,390,218,30,size=20)
+d.text('Rewritten programs matched the original outputs on 15,000/15,000 validation queries and 29,999/30,000 familiar test queries.',74,448,812,64,size=19)
 
 topic('Quantitative interpretation of composition and phrase boundaries')
 page('Hardening between operations preserves accuracy', 31,

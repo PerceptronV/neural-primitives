@@ -112,19 +112,21 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     rows = [r for r in probe['counts'].values() if r['binary']['agreement'] == 24]
     assert len(rows) == 1 and rows[0]['iid']['agreement'] == 1024
     assert (rows[0]['binary']['original_correct'], rows[0]['binary']['replacement_correct']) == (17,158)
-    calibration = source(dictionary/'summary.json')['partitions']['train_calibration']
-    check_text(pdf[17], [f"{calibration['programmes']:,} calibration specifications",
-                         f"{calibration['distinct_programmes']} distinct four-slot programs"])
-    fitted_phrases = []
-    for x in (74,497):
-        for i in range(8):
-            y = 185 + 31*i
-            cell = pdf[17].get_textbox(pymupdf.Rect(x,y-4,x+90,y+24)).strip()
-            fitted_phrases.append(ast.literal_eval(cell))
-    assert sorted(fitted_phrases) == sorted(entries)
-    certificate = source(dictionary/'rank-certificate.json')
-    assert [433,0,0,56] in certificate['witness_programmes']
-    check_text(pdf[17], ['[433, 0, 0, 56]  →  [433]  [0]  [0]  [56]'])
+    retained = []
+    for x,count in [(74,7),(497,6)]:
+        for i in range(count):
+            y = 174 + 28*i
+            cell = pdf[17].get_textbox(pymupdf.Rect(x,y-3,x+90,y+24)).strip()
+            symbol, = ast.literal_eval(cell)
+            retained.append(symbol)
+    assert sorted(retained) == [0,*rewrites['retained_non_skip_ids']]
+    for old,new in rewrites['mapping'].items():
+        if int(old) not in retained:
+            check_text(pdf[17], [f'[{old}] → {new}'])
+    for split in ('val_id','test_id'):
+        result = rewrites['partitions'][split]
+        total = result['queries']
+        check_text(pdf[17], [f"{total-result['changed_predictions']:,}/{total:,}"])
     contextual = source(RUN/'primitive-semantics-seven-minute-audit-20261203-v1/summary.json')
     assert contextual['weights_unchanged'] and contextual['saved_metrics_exact']
     assert len(contextual['full_checkpoint_replays']) == 13

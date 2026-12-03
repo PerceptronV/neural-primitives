@@ -158,3 +158,7 @@ The previous table mixed entries from the executable rewrite and boundary-discov
 ## Calibration counts and the 13-symbol rewrite
 
 Slide 18 now gives the denominator for the 29 distinct four-slot sequences emitted by the frozen generator across 10,000 calibration specifications. The speaker notes explain how the separate 13-symbol library rewrites instructions and report the measured output agreement. The table remains the exact reconstruction dictionary.
+
+## Slide 18 now presents only the 13-symbol executable library
+
+At the user's request, replaced the compression dictionary and its narration with the twelve retained active instructions plus skip, the three substitutions, and original-versus-rewritten output agreement from the seed-0 depth-two rewrite experiment. The release check compares the rendered inventory, all three substitutions and both agreement counts with the saved run.

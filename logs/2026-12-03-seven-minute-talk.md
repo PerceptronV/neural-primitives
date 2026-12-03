@@ -42,3 +42,7 @@ The PDF source pages 11/14/37 correspond to native PowerPoint positions 12/15/42
 ## Roadmap arrows and computing terminology
 
 Slide 7 now connects hardening to interpretation and interpretation to perturbation with two downward arrows. The updated deck and speaker notes use “program” and “programs” throughout. The PDF, editable PowerPoint, previews and accompanying outline were regenerated and checked.
+
+## Visual example of hardening
+
+Removed the four-position illustration caption from slide 3. Slide 9 now gives two side-by-side toy probability grids. Each of three program slots has a distribution over four symbols, and each of three list positions has a distribution over four integers. Each column sums to 100%. The highlighted maxima and arrows lead to B, D, A and 2, 0, 1 respectively. The matching speaker note identifies the state projection after an interpreter step. The two rendered slides were visually inspected, and the 23-page release checks passed.

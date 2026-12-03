@@ -18,7 +18,7 @@
   {
     "number": 3,
     "title": "Learning list primitives from input\u2013output pairs",
-    "source": "Four-position illustration  \u00b7  Training lists have 20 positions and values 0\u201399",
+    "source": null,
     "notes": "These pairs show the same two-place rotation. The model sees the lists, invents an instruction and applies it to another input.",
     "section": "Problem and Motivation",
     "kind": "content"
@@ -98,9 +98,9 @@
   },
   {
     "number": 9,
-    "title": "Two argmax projections during execution",
+    "title": "Hardening program slots and list positions",
     "source": null,
-    "notes": "Program hardening chooses one symbol at each slot. State hardening chooses one integer at each list position after every complete transition.",
+    "notes": "Each column is a distribution. On the left, selecting the most likely symbol gives the program B, D, A. On the right, the same operation gives the list two, zero, one after an interpreter step.",
     "section": "Hardening",
     "kind": "content"
   },

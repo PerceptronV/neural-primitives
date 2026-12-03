@@ -34,9 +34,9 @@ We choose one symbol per slot, execute individual symbols to identify operations
 
 First, hardening.
 
-## 1:29–1:42  ·  Two argmax projections during execution
+## 1:29–1:42  ·  Hardening program slots and list positions
 
-Program hardening chooses one symbol at each slot. State hardening chooses one integer at each list position after every complete transition.
+Each column is a distribution. On the left, selecting the most likely symbol gives the program B, D, A. On the right, the same operation gives the list two, zero, one after an interpreter step.
 
 ## 1:42–2:12  ·  Validation accuracy after hardening
 

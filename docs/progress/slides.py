@@ -7,7 +7,7 @@ timings.append(3)
 part('Problem and Motivation','Start with examples.')
 topic('Learn neurally-interpreted primitives from task data alone')
 page('Learning list primitives from input–output pairs', 13,
-     'Four-position illustration  ·  Training lists have 20 positions and values 0–99',
+     None,
      'These pairs show the same two-place rotation. The model sees the lists, invents an instruction and applies it to another input.')
 d.math(r'[2,7,1,8]\mapsto[1,8,2,7]',150,174,660,61)
 d.math(r'[5,3,9,4]\mapsto[9,4,5,3]',150,292,660,61)
@@ -38,12 +38,45 @@ for top in (186, 278):
 
 part('Hardening','First, hardening.')
 topic('Program hardening versus state hardening')
-page('Two argmax projections during execution', 13, None,
-     'Program hardening chooses one symbol at each slot. State hardening chooses one integer at each list position after every complete transition.')
-d.text('Program slot',74,141,300,43,size=26)
-d.math(r'z_\ell=\arg\max_{a}\;G_\phi(S)_{\ell,a}',365,126,477,62,size=28)
-d.text('List position after step ℓ',74,294,310,54,size=25)
-d.math(r'H(s_{\ell,j})=\delta_{\arg\max_v s_{\ell,j}(v)}',365,278,477,65,size=28)
+page('Hardening program slots and list positions', 13, None,
+     'Each column is a distribution. On the left, selecting the most likely symbol gives the program B, D, A. On the right, the same operation gives the list two, zero, one after an interpreter step.')
+
+def hardening_example(x, heading, subheading, axis, columns, labels, probabilities, output_label, colour):
+    d.text(heading,x,102,386,37,size=27,bold=True)
+    d.text(subheading,x,148,393,35,size=19,color=MUTED)
+    label_width, cell_width = 76, 99
+    grid_y, row_height = 231, 37
+    d.text(axis,x,197,label_width,29,size=19)
+    for col, name in enumerate(columns):
+        left = x + label_width + col * cell_width
+        d.text(name,left,197,cell_width-4,29,size=19,align='center')
+    for row, name in enumerate(labels):
+        d.text(name,x+6,grid_y+row*row_height+6,51,28,size=20)
+    for col, distribution in enumerate(probabilities):
+        assert len(distribution) == len(labels) and sum(distribution) == 100
+        peak = max(distribution)
+        assert distribution.count(peak) == 1
+        left = x + label_width + col * cell_width
+        for row, probability in enumerate(distribution):
+            top = grid_y + row * row_height
+            selected = probability == peak
+            fill = colour if selected else 'F3F4F3'
+            d.box(left,top,cell_width-5,row_height-4,fill,border=fill,rounded=False)
+            d.text(f'{probability}%',left,top+5,cell_width-5,27,size=19,
+                   bold=selected,color='FFFFFF' if selected else '454B4D',align='center')
+        center = left + (cell_width-5)/2
+        d.line(center,386,center,409,color=colour,width=1.5,arrow=True)
+        d.box(left,419,cell_width-5,45,colour,border=colour)
+        d.text(labels[distribution.index(peak)],left,425,cell_width-5,33,
+               size=25,bold=True,color='FFFFFF',align='center')
+    d.text(output_label,x,419,label_width-3,54,size=17,bold=True)
+
+hardening_example(74,'Program','Choose one symbol for each slot.','Symbol',
+                  ['Slot 1','Slot 2','Slot 3'],['A','B','C','D'],
+                  [[10,60,20,10],[5,15,10,70],[55,10,25,10]],'Hard\nprogram','356780')
+hardening_example(511,'List state','Choose one integer per position after each step.','Value',
+                  ['Pos. 1','Pos. 2','Pos. 3'],['0','1','2','3'],
+                  [[10,20,60,10],[70,5,15,10],[10,55,10,25]],'Hard\nstate','2F725A')
 
 topic('Four training schedules and four validation modes')
 page('Validation accuracy after hardening', 30,

@@ -146,3 +146,7 @@ Included the rotate-left-two program in the seed-0 table and identified its sour
 ## Slide 25 caption edit
 
 Removed the table preamble about the 32 specifications and four slots, and the sentence about rotate-left-one in run B.
+
+## Slide 25 checkpoint-column heading
+
+Centred the requested group heading “Number of input/outputs matched” over the four update columns. The counts give the number of fixed I/O specifications for which the generator emits the program in that row.

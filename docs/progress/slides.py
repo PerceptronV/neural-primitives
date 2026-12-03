@@ -277,6 +277,7 @@ topic('Known primitives across meta-learning episodes and additional acquisition
 page('Generator codes during meta-training', 30,
      None,
      'Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy.')
+d.text('Number of input/outputs matched',426,107,460,33,size=22,bold=True,align='center')
 table(['Task / run','Program','Start','8 updates','16 updates','32 updates'],[
     ('Add 5 · A and B','[0, 0, 56, 0]','32','32','32','32'),
     ('Rotate 2 · A','[433, 0, 0, 56]','32','29','29','29'),

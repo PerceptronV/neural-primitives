@@ -130,3 +130,7 @@ Removed the shape-selection acquisition slide and its narration. The deck now en
 ## Boundary construction and generator-code counts
 
 Slide 19 now shows the prespecified join between two separately identified task-modal programs and marks the exact projection in the example. Slide 25 identifies the two runs, fixed 32 validation specifications per operation, and generator update counts. The rotate-one example now reports the actual 31/32 frequency, and the distinct fresh-interpreter comparison names all three generator conditions.
+
+## Full four-slot programs on slide 25
+
+Show the emitted hard programs, including skip slots, and the number of fixed specifications producing each one at every measured outer update. Add-five is shared by both runs; each rotate-two run shows all three observed programs. The release check compares every displayed program and frequency against the saved per-specification codes. The rotate-one example also retains its four slots.

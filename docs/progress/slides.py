@@ -278,11 +278,15 @@ topic('Known primitives across meta-learning episodes and additional acquisition
 page('Generator codes during meta-training', 30,
      None,
      'Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy.')
-d.text('Runs A and B start from the same generator. At each checkpoint we give it the same 32 sets of examples per operation and count how many retain their original program.',74,93,812,66,size=20)
-table(['Operation / run','Start','8 updates','16 updates','32 updates'],[
-    ('Add 5  ·  both runs','32','32','32','32'),
-    ('Rotate 2  ·  run A','32','29','29','29'),
-    ('Rotate 2  ·  run B','32','31','28','28')],[300,118,145,123,126],169,39,20)
-d.text('Rotate left 1 in run B used [318] for 32/32 at the start, then [433, 84] for 31/32 at update 32.',74,344,812,54,size=20)
-d.text('Separate test with 16 paired interpreters',74,407,812,33,size=22,bold=True)
-d.text('After four training steps, all three generators (parent, A and B) gave 0% exact list accuracy with fresh interpreters.',74,449,812,59,size=19)
+d.text('Counts out of 32 fixed specifications per run. Each list shows all four program slots (0 = skip).',74,94,812,49,size=20)
+table(['Task / run','Program','Start','8 updates','16 updates','32 updates'],[
+    ('Add 5 · A and B','[0, 0, 56, 0]','32','32','32','32'),
+    ('Rotate 2 · A','[433, 0, 0, 56]','32','29','29','29'),
+    ('','[0, 0, 0, 56]','0','2','2','2'),
+    ('','[437, 0, 0, 56]','0','1','1','1'),
+    ('Rotate 2 · B','[433, 0, 0, 56]','32','31','28','28'),
+    ('','[0, 0, 0, 56]','0','1','3','3'),
+    ('','[437, 0, 0, 56]','0','0','1','1'),
+],[174,178,91,117,125,127],148,31,20)
+d.text('Rotate left 1 in run B used [0, 0, 0, 318] for 32/32 at the start and [433, 0, 0, 84] for 31/32 at update 32.',74,404,812,54,size=19)
+d.text('With 16 paired interpreters, all three generators gave 0% exact list accuracy after four learner updates.',74,470,812,52,size=18)

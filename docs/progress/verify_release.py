@@ -198,13 +198,19 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     check_text(pdf[21], ['231','476','[318]','[433, 56]'])
     check_text(pdf[22], ['[433, 56]','[144]','[31, 31]','[88]'])
     check_text(pdf[24], ['0% exact','16 paired interpreters'])
-    for stream, expected in enumerate(([32,29,29,29],[32,31,28,28])):
+    for stream in (0,1):
         records = source(RUN/f'seven-minute-nli-meta-20261203-v1/seed{stream}/results.json')
-        for task, counts in [('I5',[32]*4),('R2',expected)]:
+        for task, first_row in [('I5',1),('R2',2+3*stream)]:
             rows = [r for r in records if r['task']==[task]]
-            assert [r['age'] for r in rows] == [0,8,16,32]
-            initial = rows[0]['codes']
-            assert [sum(a==b for a,b in zip(initial,r['codes'],strict=True)) for r in rows] == counts
+            assert [r['age'] for r in rows]==[0,8,16,32]
+            counts = [Counter(tuple(c) for c in r['codes']) for r in rows]
+            assert all(sum(counter.values())==32 for counter in counts)
+            programs = sorted(set().union(*counts),key=lambda c:(-counts[0][c],c))
+            for offset,program in enumerate(programs):
+                y=148+31*(first_row+offset)
+                for left,right,value in zip([248,426,517,634,759],[426,517,634,759,886],
+                                             [str(list(program)),*[str(c[program]) for c in counts]],strict=True):
+                    assert pdf[24].get_textbox(pymupdf.Rect(left,y-5,right,y+24)).strip()==value
     audit = RUN/'meta-structure-nli-quick-audit-20261203-v1'
     assert source(audit/'report-v2/verification.json')['all96_prediction_arrays_reconstruct_metrics']
     endpoints = [r for r in source(audit/'metrics.json') if r['updates']==4]

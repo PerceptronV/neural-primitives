@@ -188,7 +188,7 @@ d.text('With one-hot inputs, output 5 stayed at 36 in all 2,048 pairs.',74,414,8
 d.text('In 128 more lists per value, output 5 matched input 11 for 52 in 128/128 lists, for 56 in 0/128, and for 57 in 59/128. The general rule is still unknown.',74,456,812,62,size=19)
 
 topic('The 13-symbol executable library')
-page('A 13-symbol executable library', 32, None,
+page('A 13-symbol executable library', 20, None,
      'Twelve active symbols plus skip suffice to execute the rewritten programs. For example, symbol 189 rotates left three positions. Using it twice replaces symbol 18, which rotates left six. We applied all three substitutions before running the frozen interpreter. Every validation output matched the original, and one previously correct familiar-test answer changed.')
 d.text('12 active symbols plus skip. Actions observed on uniform one-hot lists.',74,94,812,35,size=22)
 library_columns = [
@@ -216,8 +216,19 @@ for x,entries in library_columns:
 d.text('Old → replacement',681,138,205,27,size=19,bold=True)
 d.text('Rewritten programs matched the original outputs on 15,000/15,000 validation queries and 29,999/30,000 familiar test queries.',74,448,812,64,size=19)
 
+page('A phrasebook shortens seed 0’s programs', 20, None,
+     'We fitted a phrasebook to ten thousand generated programs, using only their symbol sequences. Repeated skips account for much of the shortening. Removing skips first makes active phrases visible. With eight extra entries the fit selects 433 followed by 56, the same rotation we identified by execution.')
+d.text('Mean phrase entries per program on 10,000 familiar-test specifications',74,96,812,40,size=23)
+table(['Input to phrasebook','Literals only','+4 phrases','+8 phrases'],[
+    ('All four slots','4.000','2.348','1.965'),
+    ('Skips removed','1.256','1.083','0.914'),
+], [282,189,170,171],145,row_height=48,font=22)
+d.text('With skips, the four fitted phrases are [0, 0], [0, 0, 0], [56, 0] and [433, 0, 0].',74,319,812,45,size=21)
+d.text('Without skips, [433, 56] earns an entry at the eight-phrase budget.',74,376,812,45,size=21)
+d.text('Every encoding expands exactly to its input. An all-skip program becomes empty when skips are removed.',74,444,812,59,size=18,color=MUTED)
+
 topic('Quantitative interpretation of composition and phrase boundaries')
-page('Hardening between operations preserves accuracy', 31,
+page('Hardening between operations preserves accuracy', 26,
      None,
      'Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programs. Direct inference on held-out compositions solved just two of thirty thousand queries.')
 d.text('For each labelled operation, take its most frequent program after removing skips.',74,91,812,34,size=22)
@@ -281,7 +292,7 @@ d.math(r'\hat{p}_{ij}(v)=\left[D_\theta\!\left(x_i,G_\phi(S_i)\right)\right]_{j,
 d.text('For each of 8 new queries, score the probability of the correct integer at each of its 20 positions.',74,450,812,64,size=21)
 
 topic('Known primitives across meta-learning episodes and additional acquisition results')
-page('Generator codes during meta-training', 30,
+page('Generator codes during meta-training', 27,
      None,
      'Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy.')
 d.text('Number of input/outputs matched',426,107,460,33,size=22,bold=True,align='center')

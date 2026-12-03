@@ -41,15 +41,15 @@ def check_text(page, strings):
 
 plan = source(HERE / 'storyline.json')
 slides = source(HERE / 'slide-manifest.json')
-assert len(slides) == len(plan['seconds']) == plan['main_slides'] == 25
+assert len(slides) == len(plan['seconds']) == plan['main_slides'] == 26
 assert sum(plan['seconds']) == 420 and min(plan['seconds']) > 0
 assert [row['title'] for row in slides] == plan['order']
 assert all('?' not in row['title'] for row in slides if row['kind'] != 'original')
-assert [row['number'] for row in slides if row['kind']=='divider'] == [2,8,13,21]
+assert [row['number'] for row in slides if row['kind']=='divider'] == [2,8,13,22]
 assert slides[0]['title'] == 'Learning Neurally-Interpreted Programmatic Primitives'
 assert [row['title'] for row in slides if row['kind'] == 'divider'] == plan['parts'] == PARTS
-assert Counter(row['kind'] for row in slides) == {'cover': 1, 'divider': 4, 'content': 17, 'original': 3}
-expected_content_pages = [[3],[4,5,6],[7],[9],[10],[11,12],[14],[15,16],[17],[18],[19],[20],[22],[23],[24],[25]]
+assert Counter(row['kind'] for row in slides) == {'cover': 1, 'divider': 4, 'content': 18, 'original': 3}
+expected_content_pages = [[3],[4,5,6],[7],[9],[10],[11,12],[14],[15,16],[17],[18,19],[20],[21],[23],[24],[25],[26]]
 assert [item['slides'] for item in plan['outline']] == expected_content_pages
 assert [row['original_slide'] for row in slides if row['kind']=='original'] == [11,14,37]
 fidelity = verify_original_fidelity(HERE/'presentation.pdf', HERE/'presentation.pptx', slides)
@@ -134,6 +134,17 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
         result = rewrites['partitions'][split]
         total = result['queries']
         check_text(pdf[17], [f"{total-result['changed_predictions']:,}/{total:,}"])
+    length_fit = source(RUN/'nli-minimum-encoded-length-seed0-20261203-v1/summary.json')['conditions']
+    for row,variant in enumerate(('four_slots','skips_removed'),1):
+        for left,right,budget in [(356,545,'0'),(545,715,'4'),(715,886,'8')]:
+            result = length_fit[variant][budget]['partitions']['test_id']
+            y = 145 + 48*row
+            value = pdf[18].get_textbox(pymupdf.Rect(left,y-6,right,y+34)).strip()
+            assert value == f"{result['mean_entries']:.3f}" and result['exact_reconstructions']==10000
+    macros = [p for p in length_fit['four_slots']['4']['phrases'] if len(p)>1]
+    check_text(pdf[18], [str(p) for p in macros])
+    assert [433,56] in length_fit['skips_removed']['8']['phrases']
+    check_text(pdf[18], ['[433, 56]'])
     contextual = source(RUN/'primitive-semantics-seven-minute-audit-20261203-v1/summary.json')
     assert contextual['weights_unchanged'] and contextual['saved_metrics_exact']
     assert len(contextual['full_checkpoint_replays']) == 13
@@ -168,7 +179,7 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
         for mode in ('soft','boundary_hard','every_token_hard'):
             rows = [r for r in composition[field] if r['condition']==mode and r['eligible']]
             assert len(rows) == 441 and all(r['lists']==128 for r in rows)
-            check_text(pdf[18], [f"{100*sum(r['correct'] for r in rows)/(441*128):.2f}%"])
+            check_text(pdf[19], [f"{100*sum(r['correct'] for r in rows)/(441*128):.2f}%"])
     with (RUN/'nli-4x512-gen01-int05-20261117-v1/figures-four-accuracy-20261117-v1/four-validation-accuracies.csv').open() as stream:
         checkpoint = {r['condition']: float(r['exact_accuracy_percent']) for r in csv.DictReader(stream) if r['update']=='63000'}
     check_text(pdf[11], ['Exact validation accuracy (%)','Generator temperature','Interpreter temperature',
@@ -198,11 +209,11 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     check_text(pdf[6], ['Hardening','Interpretation','Perturbation'])
     heatmap = 'interpreter-self-consistency.pdf'
     assert digest(HERE/'assets/talk'/heatmap) == digest(RUN/'nli-checkpoint-consistency-20261202-v1'/heatmap)
-    check_text(pdf[19], ['Identical complete output lists (%)','85.38','52.15','2,121'])
+    check_text(pdf[20], ['Identical complete output lists (%)','85.38','52.15','2,121'])
 
-    check_text(pdf[21], ['231','476','[318]','[433, 56]'])
-    check_text(pdf[22], ['[433, 56]','[144]','[31, 31]','[88]'])
-    check_text(pdf[24], ['0% exact','16 paired interpreters'])
+    check_text(pdf[22], ['231','476','[318]','[433, 56]'])
+    check_text(pdf[23], ['[433, 56]','[144]','[31, 31]','[88]'])
+    check_text(pdf[25], ['0% exact','16 paired interpreters'])
     for stream in (0,1):
         records = source(RUN/f'seven-minute-nli-meta-20261203-v1/seed{stream}/results.json')
         for task, first_row in [('I5',1),('R2',2+3*stream)]:
@@ -215,7 +226,7 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
                 y=148+31*(first_row+offset)
                 for left,right,value in zip([248,426,517,634,759],[426,517,634,759,886],
                                              [str(list(program)),*[str(c[program]) for c in counts]],strict=True):
-                    assert pdf[24].get_textbox(pymupdf.Rect(left,y-5,right,y+24)).strip()==value
+                    assert pdf[25].get_textbox(pymupdf.Rect(left,y-5,right,y+24)).strip()==value
     audit = RUN/'meta-structure-nli-quick-audit-20261203-v1'
     assert source(audit/'report-v2/verification.json')['all96_prediction_arrays_reconstruct_metrics']
     endpoints = [r for r in source(audit/'metrics.json') if r['updates']==4]

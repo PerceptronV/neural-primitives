@@ -178,6 +178,14 @@
   },
   {
     "number": 19,
+    "title": "A phrasebook shortens seed 0\u2019s programs",
+    "source": null,
+    "notes": "We fitted a phrasebook to ten thousand generated programs, using only their symbol sequences. Repeated skips account for much of the shortening. Removing skips first makes active phrases visible. With eight extra entries the fit selects 433 followed by 56, the same rotation we identified by execution.",
+    "section": "Interpretation",
+    "kind": "content"
+  },
+  {
+    "number": 20,
     "title": "Hardening between operations preserves accuracy",
     "source": null,
     "notes": "Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programs. Direct inference on held-out compositions solved just two of thirty thousand queries.",
@@ -185,7 +193,7 @@
     "kind": "content"
   },
   {
-    "number": 20,
+    "number": 21,
     "title": "Program meaning across interpreter checkpoints",
     "source": null,
     "notes": "Both axes are interpreter checkpoints. We execute the same hard program on the same input at each checkpoint and compare the entire output list. Agreement is 85 percent between 60k and 70k, and 52 percent between 80k and 90k. A match counts even when both outputs are wrong.",
@@ -193,7 +201,7 @@
     "kind": "content"
   },
   {
-    "number": 21,
+    "number": 22,
     "title": "Perturbation",
     "source": null,
     "notes": "Finally, perturbation.",
@@ -201,7 +209,7 @@
     "kind": "divider"
   },
   {
-    "number": 22,
+    "number": 23,
     "title": "Left rotations in NLI and our first seed",
     "source": null,
     "notes": "The paper reports tokens for shifts by one and two. Our seed uses a single instruction for one place. For two, a prefix changes what the next instruction does.",
@@ -209,7 +217,7 @@
     "kind": "content"
   },
   {
-    "number": 23,
+    "number": 24,
     "title": "Two seeds encode the same operations differently",
     "source": null,
     "notes": "The second seed uses one token for rotate-two, and repeats 31 for add-five. After the first 31, probability is split between plus two and plus three. Hardening that state drops exact accuracy from 1,021 out of 1,024 to zero.",
@@ -217,7 +225,7 @@
     "kind": "content"
   },
   {
-    "number": 24,
+    "number": 25,
     "title": "Meta-training with a fresh interpreter each episode",
     "source": null,
     "notes": "In the list pilot, a fresh interpreter takes four SGD steps. The generator reads three examples per task. On eight separate queries we average the negative log probability of the correct integer over all 160 positions, differentiating through all four updates to train the generator.",
@@ -225,7 +233,7 @@
     "kind": "content"
   },
   {
-    "number": 25,
+    "number": 26,
     "title": "Generator codes during meta-training",
     "source": null,
     "notes": "Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent\u2019s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy.",

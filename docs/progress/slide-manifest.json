@@ -147,7 +147,7 @@
   {
     "number": 15,
     "title": "Symbol 56 adds five or rotates left by two",
-    "source": "4 \u00d7 512 model  \u00b7  arithmetic modulo 100",
+    "source": null,
     "notes": "Both states display the same list. Above, each entry puts all its mass on one integer. Below, we move less than one percent to the value three, chosen from the tail naturally left by prefix 433. The same hard symbol now rotates the list instead of adding five. This switch held across all 1,024 fresh lists.",
     "section": "Interpretation",
     "kind": "content"

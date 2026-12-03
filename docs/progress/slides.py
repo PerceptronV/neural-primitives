@@ -124,7 +124,7 @@ line('Each instruction produced the expected output on 1,024 / 1,024 uniform lis
 
 topic('Execution of a hard program on a relaxed state')
 page('Symbol 56 adds five or rotates left by two', 36,
-     '4 × 512 model  ·  arithmetic modulo 100',
+     None,
      'Both states display the same list. Above, each entry puts all its mass on one integer. Below, we move less than one percent to the value three, chosen from the tail naturally left by prefix 433. The same hard symbol now rotates the list instead of adding five. This switch held across all 1,024 fresh lists.')
 line('Both states display the same list   [90, 34, 14, 69, 83, 63, …]',140,25)
 for y,label,tex,output,fill in [
@@ -135,8 +135,8 @@ for y,label,tex,output,fill in [
     d.box(391,y+11,90,58,YELLOW);d.text('56',397,y+23,78,38,size=27,align='center')
     d.line(362,y+40,389,y+40,arrow=True);d.line(482,y+40,522,y+40,arrow=True)
     d.box(527,y+6,356,73,fill);d.text(output,535,y+28,340,40,size=22,align='center')
-d.text('Prefix 433 leaves mass on 3. Injecting ε ≈ 0.00686 reproduces the rotation on 1,024 / 1,024 lists.',74,419,812,42,size=20)
-d.text('Tagging half the positions also rotates 93% of untagged positions where rotation differs from addition.',74,465,812,32,size=17,color=MUTED)
+d.text('Prefix 433 leaves probability mass on 3.',74,419,812,32,size=20)
+d.text('Injecting ε ≈ 0.00686 reproduces the rotation on 1,024 / 1,024 lists.',74,456,812,32,size=20)
 
 topic('A context-dependent primitive with an unresolved rule')
 page('Symbol 80 responds to values at other positions', 22,

@@ -82,3 +82,7 @@ Changed the opening word of the cover title to “Learning” and synchronised t
 ## From-scratch accuracy and temperature trajectories
 
 Inserted slide 12 after the 63k checkpoint table. The four series use the recorded exact validation accuracies for the 4×512 seed-0 run. Generator and interpreter temperatures come directly from its progress log at update 1 and each plotted validation update. Hardening modes have markers at their measured checkpoints. The revised hardening segment retains its time allocation.
+
+## Slide 15 probability-mass wording
+
+Named the probability mass left on value 3 and placed the injection result on its own line. Removed the partial-tagging sentence and model footer from the slide.

@@ -48,14 +48,14 @@
   "seconds": 420,
   "spoken_words": 754,
   "exports_sha256": {
-    "presentation.pdf": "bb010449ec3df413dcc3fabfacca3bd1af5429aa0aa63c1246f1996894dcd860",
-    "presentation.pptx": "c0b33b44f205cbbe11aa67ec057ae63f0e9c2dc5ea1e8b482b8e92b78bfada6f",
+    "presentation.pdf": "b737850235294b9d49318f8884e53f918d16c132bfb634c6e68bad8151461612",
+    "presentation.pptx": "9ce4136182483a210b2767f6b952757fab139d992477af6800a9f15824885ce1",
     "speaker-notes.md": "709013c3d4a926b89ac3d5eed4ac6aec36743f3f4704c26276ec7cc58ebdbc44",
-    "previews/contact-sheet.png": "6461e233c2b0177afc7f0c284977068d00b39a6a10ea9081fa1a3df7dec980d9"
+    "previews/contact-sheet.png": "84cf9c21240b35d22e05989836abb2b6a80e632836529638a1aa409817e5143c"
   },
   "source_sha256": {
     "build.py": "837f0dc3a400ad4fab6f49a14d6c1f8e58297bc10d0dd7cfbd41af6aeb83029e",
-    "slides.py": "410b16bcb2cf0f5a0bcb0f8630c7c759356a7683dda32bfed1ed2b2701045253",
+    "slides.py": "542511a0b1d33613594db9ea108efe5b408ffbb59aba734a01785e6431290b39",
     "deck.py": "f390167d808c49e7e1e2d45ed9c320f1859b4802235e983f80dc3c683b3a7c7e",
     "make_talk_figures.py": "29bbb82da7130bc5ddbe2f85d84676230d39d8609ea6537a48fd45fcd544ff49",
     "original_slides.py": "8ee8fe8cbec131494ed932ae2070d68c2bce579977bddfde347cebfbf4082683",
@@ -63,7 +63,7 @@
   },
   "evidence_sha256": {
     "docs/progress/storyline.json": "18704b937c2986d7f0bf4f151bc8187fef4eece035e1a3a85175fc47fa6246b2",
-    "docs/progress/slide-manifest.json": "1a22c8718bc9c2b7fbcf784f93bef189d2e3c0936c6782a3e8e6c5e471363346",
+    "docs/progress/slide-manifest.json": "3c4e65fdd713e2cf82df80f439adc10af82ebf80a05e244ce55220c1749ce6c0",
     "docs/progress/presentation.original-fidelity.json": "ce28e9317d9bca285084812eac4e274ad8b6b67cbcd2b7e74ce7315f33bfa3e0",
     "docs/progress/assets/talk/numbers.json": "69e08b78fe7b6c04a2c8b276f06f30d75c3ae953869ea648bb4883353c707230",
     "runs/nli-hardening-factorial-20261116-v1/figures-20261117-v2/final-validation.json": "3ec3f8087c73c7f98a21634690f6b55d2922f85213d5430eeb665777509d5eed",

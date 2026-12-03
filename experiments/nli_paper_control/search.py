@@ -146,8 +146,10 @@ def search_support(producer, consumer, support_x, support_y, config, *, seed, pr
 @torch.no_grad()
 def execute_program(consumer, query_x, values, *, hard=False):
     consumer.eval()
+    if hard and consumer.config.channel == "continuous":
+        raise ValueError("Continuous controls have no hard-program projection")
     if hard:
         values = F.one_hot(values.argmax(-1), values.shape[-1]).to(values)
     values = values.to(query_x.device)[None].expand(len(query_x), -1, -1)
-    program = Program(values, torch.ones(values.shape[:2], dtype=torch.bool, device=values.device), 'relaxed')
+    program = Program(values, torch.ones(values.shape[:2], dtype=torch.bool, device=values.device), consumer.config.channel)
     return consumer(query_x, program).argmax(-1)

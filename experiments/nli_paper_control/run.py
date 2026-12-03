@@ -69,6 +69,9 @@ def evaluate(producer, consumer, arrays, batch_size, device, *, condition="ident
     consumer.eval()
     count, correct, all_correct, nll, token_correct = 0, 0, 0, 0., 0
     codes, probabilities, predictions, matches = [], [], [], []
+    continuous = producer.config.channel == "continuous"
+    if continuous and condition == "hard_code":
+        raise ValueError("Argmax symbols are undefined for continuous controls")
     # Derive every code from support only, before any intervention/permutation.
     programs = []
     for start in range(0, len(arrays["x"]), batch_size):
@@ -76,9 +79,10 @@ def evaluate(producer, consumer, arrays, batch_size, device, *, condition="ident
         sy = arrays["y"][start:start + batch_size, :3].to(device).long() + 1
         p = producer(sx, sy)
         programs.append(p.values.cpu())
-        probabilities.append(p.diagnostics["probabilities"].cpu())
+        if not continuous:
+            probabilities.append(p.diagnostics["probabilities"].cpu())
     values = torch.cat(programs)
-    probabilities = torch.cat(probabilities)
+    probabilities = torch.cat(probabilities) if not continuous else None
     if condition == "no_code":
         values.zero_()
         values[..., 0] = 1
@@ -105,22 +109,27 @@ def evaluate(producer, consumer, arrays, batch_size, device, *, condition="ident
         if output is not None:
             predictions.append(pred.cpu().numpy().astype(np.uint8))
             matches.append(exact.cpu().numpy())
-    codes = values.argmax(-1)
-    entropy = -(probabilities * probabilities.clamp_min(1e-38).log2()).sum(-1)
     report = {"correct": correct, "queries": count, "exact_accuracy": correct / count,
               "episodes": len(values), "all_query_accuracy": all_correct / len(values),
               "token_accuracy": token_correct / (count * 20), "loss": nll / count,
-              "distinct_codes": len(torch.unique(codes, dim=0)),
-              "symbols_used": torch.unique(codes).tolist(),
-              "mean_max_probability": float(probabilities.max(-1).values.mean()),
-              "mean_slot_entropy_bits": entropy.mean(0).tolist(), "condition": condition,
-              "code_ids_are": "transmitted symbols" if producer.config.channel == "discrete" or condition in {"no_code", "hard_code"}
-                  else "argmax diagnostics of transmitted soft vectors",
-              "evaluation_sampling": "deterministic; no Gumbel noise"}
+              "condition": condition, "evaluation_sampling": "deterministic; no Gumbel noise"}
+    extra = {}
+    if continuous:
+        report.update(interface="continuous", mean_skip_probability=float(values[..., 0].mean()),
+                      mean_coefficient_norm=float(values[..., 1:].norm(dim=-1).mean()),
+                      code_ids_are="not applicable: continuous coefficients")
+    else:
+        codes = values.argmax(-1)
+        entropy = -(probabilities * probabilities.clamp_min(1e-38).log2()).sum(-1)
+        report.update(distinct_codes=len(torch.unique(codes, dim=0)), symbols_used=torch.unique(codes).tolist(),
+                      mean_max_probability=float(probabilities.max(-1).values.mean()),
+                      mean_slot_entropy_bits=entropy.mean(0).tolist(),
+                      code_ids_are="transmitted symbols" if producer.config.channel == "discrete" or condition in {"no_code", "hard_code"}
+                          else "argmax diagnostics of transmitted soft vectors")
+        extra.update(codes=codes.numpy(), probabilities=probabilities.numpy())
     if output is not None:
         np.savez_compressed(output, predictions=np.concatenate(predictions), correct=np.concatenate(matches),
-                            codes=codes.numpy(), probabilities=probabilities.numpy(),
-                            ordered_episode_indices=np.arange(len(values)), transmitted_values=values.numpy())
+                            ordered_episode_indices=np.arange(len(values)), transmitted_values=values.numpy(), **extra)
     return report
 
 
@@ -299,6 +308,8 @@ def final_assessment(producer, consumer, data, out, config):
         arrays = learner_arrays(data, partition)
         results[partition] = {}
         conditions = ("identity", "no_code", "shuffled", "hard_code") if config.get("annealing") or primary == "hard_code" else ("identity", "no_code", "shuffled")
+        if producer.config.channel == "continuous":
+            conditions = ("identity", "no_code", "shuffled")
         for condition in conditions:
             destination = directory / f"{partition}-{condition}.npz"
             metrics = evaluate(producer, consumer, arrays, config["query_batch_size"], config["device"],
@@ -306,7 +317,7 @@ def final_assessment(producer, consumer, data, out, config):
             results[partition][condition] = metrics
         np.savez_compressed(directory / f"{partition}-evidence.npz",
                             x=arrays["x"].numpy(), y=arrays["y"].numpy())
-        if partition == "val_id":
+        if partition == "val_id" and producer.config.channel != "continuous":
             labels = np.load(data / "val_id.evaluator.npy")
             native = np.load(directory / f"val_id-{primary}.npz")
             groups = defaultdict(list)
@@ -326,19 +337,20 @@ def final_assessment(producer, consumer, data, out, config):
     if (module_hash(producer), module_hash(consumer)) != frozen:
         raise RuntimeError("Assessment changed model values")
     plt = use_headless()
-    fig, ax = plt.subplots(figsize=(8, 9))
-    matrix = np.array([[row[f"slot_{j}"] for j in range(producer.config.program_length)] for row in atlas])
-    ax.imshow(matrix, aspect="auto", cmap="tab20", vmin=0, vmax=producer.config.alphabet_size - 1)
-    for i, row in enumerate(matrix):
-        for j, symbol in enumerate(row):
-            ax.text(j, i, str(symbol), ha="center", va="center", bbox={"facecolor": "white", "alpha": .85, "edgecolor": "none"})
-    ax.set_yticks(range(len(atlas)), [f'{r["operation"]}: exact {r["exact_accuracy"]:.1%}; modal {r["modal_fraction"]:.1%}' for r in atlas])
-    ax.set_xticks(range(producer.config.program_length), [f"Slot {j + 1}" for j in range(producer.config.program_length)])
-    ax.grid(False)
-    fig.tight_layout()
-    save_figure(fig, directory / "code-atlas", title="NLI categorical interpreter: modal program symbols", data=atlas)
-    fig.savefig(directory / "code-atlas.png", bbox_inches="tight", dpi=160)
-    plt.close(fig)
+    if atlas:
+        fig, ax = plt.subplots(figsize=(8, 9))
+        matrix = np.array([[row[f"slot_{j}"] for j in range(producer.config.program_length)] for row in atlas])
+        ax.imshow(matrix, aspect="auto", cmap="tab20", vmin=0, vmax=producer.config.alphabet_size - 1)
+        for i, row in enumerate(matrix):
+            for j, symbol in enumerate(row):
+                ax.text(j, i, str(symbol), ha="center", va="center", bbox={"facecolor": "white", "alpha": .85, "edgecolor": "none"})
+        ax.set_yticks(range(len(atlas)), [f'{r["operation"]}: exact {r["exact_accuracy"]:.1%}; modal {r["modal_fraction"]:.1%}' for r in atlas])
+        ax.set_xticks(range(producer.config.program_length), [f"Slot {j + 1}" for j in range(producer.config.program_length)])
+        ax.grid(False)
+        fig.tight_layout()
+        save_figure(fig, directory / "code-atlas", title="NLI categorical interpreter: modal program symbols", data=atlas)
+        fig.savefig(directory / "code-atlas.png", bbox_inches="tight", dpi=160)
+        plt.close(fig)
     trace = json.loads((out / "validation.json").read_text())
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
     for ax, key in zip(axes, ("exact_accuracy", "loss")):
@@ -431,6 +443,9 @@ def worker(out):
         write_json(out / "status.json", {"status": "loading", "pid": os.getpid()})
         try:
             training(config, request["data"], out, request, request.get("resume_from"))
+            if config.get("post_training_search"):
+                from .search_run import after_training
+                after_training(out, request)
             write_json(out / "exit.json", {"exit_code": 0, "pid": os.getpid()})
         except BaseException as error:
             write_json(out / "failure.json", {"type": type(error).__name__, "message": str(error)})

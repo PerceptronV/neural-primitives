@@ -29,6 +29,27 @@ class NormalisedNLIProducer(NLIProducer):
                        self.config.channel, diagnostics)
 
 
+class ContinuousNLIProducer(NormalisedNLIProducer):
+    """Signed continuous controls, retaining the categorical model's scalar skip gate.
+
+    Coordinate0 is the skip probability. The remaining signed coefficients are
+    projected by the same independent512x128 interpreter matrix as the control.
+    Gumbel sampling affects the shared skip gate, not the continuous vector.
+    """
+
+    def from_embeddings(self, embeddings):
+        scores = self.score_norm(self.head(embeddings))
+        reference, _diagnostics = channel_values(scores, replace(self.config, channel="relaxed"),
+                                                 training=self.training)
+        skip = reference[..., :1]
+        # Match the scale of a near-uniform categorical control at initialisation:
+        # norm(scores[1:]/(V-1)) is approximately 1/sqrt(V-1).
+        coefficients = scores[..., 1:] / (self.config.alphabet_size - 1)
+        values = torch.cat((skip, (1 - skip) * coefficients), -1)
+        return Program(values, torch.ones(values.shape[:2], dtype=torch.bool, device=values.device),
+                       "continuous", {"skip_probability": skip.squeeze(-1), "normalised_scores": scores})
+
+
 def temperatures(annealing, update):
     """Absolute update schedule: first update starts hot, declared last reaches end."""
     if annealing["strategy"] != "exponential" or annealing["steps"] < 2:
@@ -55,6 +76,17 @@ def set_temperatures(producer, consumer, annealing, update):
 def make_pair(config, annealing=None):
     if config.consumer_mode != "categorical":
         raise ValueError("This control requires categorical execution")
+    if config.channel == "continuous":
+        if (annealing is None or not config.sample_relaxed or config.categorical_state != "soft"
+                or config.continuous_dim != config.alphabet_size or config.skip_id != 0
+                or config.alphabet_size < 2):
+            raise ValueError("Continuous control requires matched dimensions, soft states and skip0")
+        producer = ContinuousNLIProducer(config)
+        # Construct the exact same independently initialised parameter tensors as categorical.
+        consumer = CategoricalConsumer(replace(config, channel="relaxed"))
+        consumer.config = config
+        set_temperatures(producer, consumer, annealing, 0)
+        return producer, consumer
     if annealing is None:
         if config.sample_relaxed or config.temperature != 1:
             raise ValueError("The fixed control requires temperature1, no Gumbel")
@@ -96,9 +128,14 @@ def objective(producer, consumer, x, y, reuse_weight=1e-5, *, return_components=
                                 ignore_index=producer.config.pad_id, reduction="none")
     # Eq.2 is sequence negative log-likelihood: sum positions, average specifications/folds.
     nll = token_nll.reshape(batch, count, length).sum(-1).mean()
-    probabilities = program.diagnostics["probabilities"].reshape(
-        batch, count, producer.config.program_length, producer.config.alphabet_size)
-    reuse = torch.stack([expected_unique(probabilities[:, fold]) for fold in range(count)]).mean()
+    if producer.config.channel == "continuous":
+        if reuse_weight != 0:
+            raise ValueError("A continuous interface has no symbol-reuse penalty")
+        reuse = program.values.sum() * 0
+    else:
+        probabilities = program.diagnostics["probabilities"].reshape(
+            batch, count, producer.config.program_length, producer.config.alphabet_size)
+        reuse = torch.stack([expected_unique(probabilities[:, fold]) for fold in range(count)]).mean()
     detail = {"nll": nll.detach(), "reuse": reuse.detach(), "program": program.detached()}
     if return_components:
         detail.update(nll_graph=nll, reuse_graph=reuse)

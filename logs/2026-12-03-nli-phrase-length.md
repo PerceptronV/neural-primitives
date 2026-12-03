@@ -63,3 +63,5 @@ Both ID evaluator sidecars assign a single operation to every episode (5,000 val
 Slide 19 now groups its three numeric columns under “Average program length”, with the unit given as phrasebook entries.
 
 Slide 19 replaces the three explanatory sentences with the complete eight added phrases for each input condition. The release check compares all sixteen rendered cells with their respective saved fits.
+
+Retitled slide 19 “Learning phrases” and removed its subtitle.

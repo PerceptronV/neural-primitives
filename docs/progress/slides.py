@@ -216,9 +216,8 @@ for x,entries in library_columns:
 d.text('Old → replacement',681,138,205,27,size=19,bold=True)
 d.text('Rewritten programs matched the original outputs on 15,000/15,000 validation queries and 29,999/30,000 familiar test queries.',74,448,812,64,size=19)
 
-page('A phrasebook shortens seed 0’s programs', 20, None,
+page('Learning phrases', 20, None,
      'Exact integer programming selected phrases from ten thousand generated symbol sequences. Repeated skips account for much of the shortening. Removing skips first makes active phrases visible. With eight extra entries the fit selects 433 followed by 56, the same rotation we identified by execution.')
-d.text('10,000 familiar-test programs · length in phrasebook entries',74,87,812,29,size=20)
 d.text('Average program length',356,125,530,26,size=20,bold=True,align='center')
 table(['Input to phrasebook','Literals only','+4 phrases','+8 phrases'],[
     ('All four slots','4.000','2.348','1.965'),

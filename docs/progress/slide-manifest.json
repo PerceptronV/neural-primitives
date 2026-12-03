@@ -178,7 +178,7 @@
   },
   {
     "number": 19,
-    "title": "A phrasebook shortens seed 0\u2019s programs",
+    "title": "Learning phrases",
     "source": null,
     "notes": "Exact integer programming selected phrases from ten thousand generated symbol sequences. Repeated skips account for much of the shortening. Removing skips first makes active phrases visible. With eight extra entries the fit selects 433 followed by 56, the same rotation we identified by execution.",
     "section": "Interpretation",

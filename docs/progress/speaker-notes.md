@@ -74,7 +74,7 @@ On one-hot lists, 80 adds one. A value-three tail revealed context dependence in
 
 Twelve active symbols plus skip suffice to execute the rewritten programs. For example, symbol 189 rotates left three positions. Using it twice replaces symbol 18, which rotates left six. We applied all three substitutions before running the frozen interpreter. Every validation output matched the original, and one previously correct familiar-test answer changed.
 
-## 4:06–4:26  ·  A phrasebook shortens seed 0’s programs
+## 4:06–4:26  ·  Learning phrases
 
 Exact integer programming selected phrases from ten thousand generated symbol sequences. Repeated skips account for much of the shortening. Removing skips first makes active phrases visible. With eight extra entries the fit selects 433 followed by 56, the same rotation we identified by execution.
 

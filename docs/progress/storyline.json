@@ -145,7 +145,7 @@
     "Program [433, 56] rotates a list left by two",
     "Symbol 80 responds to values at other positions",
     "A 13-symbol executable library",
-    "A phrasebook shortens seed 0’s programs",
+    "Learning phrases",
     "Accuracy after phrase-boundary hardening",
     "Hardening between operations preserves accuracy",
     "Program meaning across interpreter checkpoints",

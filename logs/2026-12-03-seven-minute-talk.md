@@ -166,3 +166,7 @@ At the user's request, replaced the compression dictionary and its narration wit
 ## Slide 18 places substitutions beside their actions
 
 Moved all three executable rewrites into the table rows alongside their observed actions on uniform one-hot lists. The release check reads each rendered substitution and the action in its adjacent cell.
+
+## Slide 18 title
+
+Retitled slide 18 “A 13-symbol executable library” at the author’s request.

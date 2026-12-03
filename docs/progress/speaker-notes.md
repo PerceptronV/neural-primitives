@@ -70,7 +70,7 @@ Follow the highlighted pair. Symbol 433 preserves the argmax list. Symbol 56 the
 
 On one-hot lists, 80 adds one. A value-three tail revealed context dependence in 445 of 2,048 surrounding-list replacements. Here only input eleven changes. Repeating that exact edit changes output five in 77 percent of pairs. Sometimes it tracks input eleven, and which value we put there matters.
 
-## 3:52–4:24  ·  Seed 0’s 13-symbol executable library
+## 3:52–4:24  ·  A 13-symbol executable library
 
 Twelve active symbols plus skip suffice to execute the rewritten programs. For example, symbol 189 rotates left three positions. Using it twice replaces symbol 18, which rotates left six. We applied all three substitutions before running the frozen interpreter. Every validation output matched the original, and one previously correct familiar-test answer changed.
 

@@ -20,7 +20,7 @@ A seven-minute research talk on learning programmatic primitives from list input
 | | Qualitative examples of interpreted primitives | 14 |
 | | Execution of a hard program on a relaxed state, with two traced examples | 15–16 |
 | | A context-dependent primitive with an unresolved rule | 17 |
-| | Seed 0’s 13-symbol executable library | 18 |
+| | A 13-symbol executable library | 18 |
 | | Quantitative interpretation of composition and phrase boundaries | 19 |
 | | Program meaning across interpreter checkpoints | 20 |
 | **Perturbation** | Part opening | 21 |

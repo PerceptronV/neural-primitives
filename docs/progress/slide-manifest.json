@@ -170,7 +170,7 @@
   },
   {
     "number": 18,
-    "title": "Seed 0\u2019s 13-symbol executable library",
+    "title": "A 13-symbol executable library",
     "source": null,
     "notes": "Twelve active symbols plus skip suffice to execute the rewritten programs. For example, symbol 189 rotates left three positions. Using it twice replaces symbol 18, which rotates left six. We applied all three substitutions before running the frozen interpreter. Every validation output matched the original, and one previously correct familiar-test answer changed.",
     "section": "Interpretation",

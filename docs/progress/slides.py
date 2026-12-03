@@ -188,7 +188,7 @@ d.text('With one-hot inputs, output 5 stayed at 36 in all 2,048 pairs.',74,414,8
 d.text('In 128 more lists per value, output 5 matched input 11 for 52 in 128/128 lists, for 56 in 0/128, and for 57 in 59/128. The general rule is still unknown.',74,456,812,62,size=19)
 
 topic('The 13-symbol executable library')
-page('Seed 0’s 13-symbol executable library', 32, None,
+page('A 13-symbol executable library', 32, None,
      'Twelve active symbols plus skip suffice to execute the rewritten programs. For example, symbol 189 rotates left three positions. Using it twice replaces symbol 18, which rotates left six. We applied all three substitutions before running the frozen interpreter. Every validation output matched the original, and one previously correct familiar-test answer changed.')
 d.text('Standalone actions on uniform one-hot lists',74,94,812,35,size=22)
 library_columns = [

@@ -103,7 +103,6 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     for pair, truth, expected in [('D13_D3','rotate2',1024), ('D13_D5','adjacent_swap',1022)]:
         score = scores[pair]['soft_state'][truth]
         assert score['lists'] * score['list_accuracy'] == expected
-        check_text(pdf[17], [f'{expected:,} / 1,024'])
     rewrites = source(RUN/'nli-joint-library-20261203-v1/depth2/summary.json')
     assert rewrites['mapping']['18'] == [189,189] and rewrites['mapping']['134'] == [202,318]
     assert rewrites['vocabulary_including_skip'] == 13 and rewrites['partitions']['test_id']['lost_correct'] == 1
@@ -112,7 +111,17 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     rows = [r for r in probe['counts'].values() if r['binary']['agreement'] == 24]
     assert len(rows) == 1 and rows[0]['iid']['agreement'] == 1024
     assert (rows[0]['binary']['original_correct'], rows[0]['binary']['replacement_correct']) == (17,158)
-    check_text(pdf[17], ['1,024 / 1,024','24 / 256'])
+    retained = [0, *rewrites['retained_non_skip_ids']]
+    assert len(retained)==13
+    for i,symbol in enumerate(retained):
+        x = 74 if i<7 else 497
+        y = 179 + 28*(i%7)
+        assert pdf[17].get_textbox(pymupdf.Rect(x,y-3,x+85,y+22)).strip()==str(symbol)
+    for token in (18,134,437):
+        check_text(pdf[17], [f'{token} → {rewrites["mapping"][str(token)]}'])
+    for part in ('val_id','test_id'):
+        r = rewrites['partitions'][part]
+        check_text(pdf[17], [f'{r["queries"]-r["changed_predictions"]:,}/{r["queries"]:,}'])
     contextual = source(RUN/'primitive-semantics-seven-minute-audit-20261203-v1/summary.json')
     assert contextual['weights_unchanged'] and contextual['saved_metrics_exact']
     assert len(contextual['full_checkpoint_replays']) == 13

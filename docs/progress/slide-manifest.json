@@ -170,9 +170,9 @@
   },
   {
     "number": 18,
-    "title": "Operations in the compressed phrasebook",
+    "title": "The 13-symbol executable library",
     "source": null,
-    "notes": "The minimum exact codebook has sixteen entries. Compact entry five alone adds two. Put thirteen before it and it swaps adjacent pairs. A separate executable library uses thirteen symbols by substituting phrases. Rotate-nine becomes rotate-eight then rotate-one. The replacement agrees on every uniform list but only 24 binary lists. Those two forms of compression preserve different properties.",
+    "notes": "These are the twelve retained instructions plus skip. The table describes their behaviour on uniform one-hot lists. Three other instructions can be rewritten using these entries. On validation the rewritten programs reproduced every original output. Exact recovery of the original symbol strings requires sixteen dictionary entries.",
     "section": "Interpretation",
     "kind": "content"
   },

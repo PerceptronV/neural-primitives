@@ -110,3 +110,7 @@ Removed the seven marked captions, including both lines on slide 20. Slide 24 no
 ## Shape acquisition curves across learner ages
 
 Slide 26 compares the original and meta-trained generators for each of the two shape-selection parents at all nine measured learner ages. Lines are paired-seed means with learner ranges. The 32- and 16,384-update contrasts are checked against the earlier acquisition table. Slide 25 retains the separate list pilot. Removed the indicated sentence explaining the first mixture weight on slide 23.
+
+## Complete 13-symbol executable library
+
+Replaced the selected codebook examples on slide 18 with the complete retained vocabulary (12 non-skip instructions and skip), standalone behaviours and all three executable rewrites. The validation and familiar-test counts measure prediction agreement with the original. On slide 19 an example marks the distinction between a library symbol and a complete operation in the supplied composition.

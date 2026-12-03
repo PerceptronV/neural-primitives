@@ -188,22 +188,32 @@ d.text('With one-hot inputs, output 5 stayed at 36 in all 2,048 pairs.',74,414,8
 d.text('In 128 more lists per value, output 5 matched input 11 for 52 in 128/128 lists, for 56 in 0/128, and for 57 in 59/128. The general rule is still unknown.',74,456,812,62,size=19)
 
 topic('Interpretation of entries in the compressed phrasebook')
-page('Operations in the compressed phrasebook', 32,
-     None,
-     'The minimum exact codebook has sixteen entries. Compact entry five alone adds two. Put thirteen before it and it swaps adjacent pairs. A separate executable library uses thirteen symbols by substituting phrases. Rotate-nine becomes rotate-eight then rotate-one. The replacement agrees on every uniform list but only 24 binary lists. Those two forms of compression preserve different properties.')
-d.text('16-entry exact codebook',74,105,812,39,size=24,bold=True)
-table(['Compact entry','Alone','After compact entry 13'],[
-    ('3 → [56]','Add 5','Rotate 2  ·  1,024 / 1,024'),
-    ('5 → [84]','Add 2','Swap pairs  ·  1,022 / 1,024')
-],[236,225,351],157,43,21)
-d.text('13-symbol executable library',74,316,812,39,size=24,bold=True)
-d.math(r'[134]\ \longmapsto\ [202,318]\qquad R_9 \longmapsto R_8\ \mathrm{then}\ R_1',100,361,760,43,size=26)
-d.text('Original and rewritten outputs agree on 1,024 / 1,024 uniform lists and 24 / 256 binary lists.',74,437,812,45,size=19,color=MUTED)
+page('The 13-symbol executable library', 32, None,
+     'These are the twelve retained instructions plus skip. The table describes their behaviour on uniform one-hot lists. Three other instructions can be rewritten using these entries. On validation the rewritten programs reproduced every original output. Exact recovery of the original symbol strings requires sixteen dictionary entries.')
+d.text('Standalone behaviour on uniform one-hot lists',74,96,812,32,size=22)
+library_columns = [
+    [(0,'Skip'), (17,'Reverse'), (56,'Add 5'), (80,'Add 1'), (84,'Add 2'),
+     (106,'Rotate left 7'), (149,'Take indices 0, 2, … then 1, 3, …')],
+    [(179,'Add 4'), (189,'Rotate left 3'), (202,'Rotate left 8'), (318,'Rotate left 1'),
+     (433,'Keep argmax, leave mass on 3'), (475,'Add 3')],
+]
+for x, entries in zip((74,497),library_columns):
+    d.text('Symbol',x,140,85,30,size=20,bold=True)
+    d.text('Observed action',x+90,140,305,30,size=20,bold=True)
+    d.line(x,169,x+391,169,color='BCCDC7',width=1)
+    for row,(symbol,action) in enumerate(entries):
+        y=179 + 28*row
+        d.text(str(symbol),x,y,85,28,size=20)
+        d.text(action,x+90,y,310,28,size=19)
+d.text('Rewrites',74,393,106,36,size=22,bold=True)
+d.text('18 → [189, 189]      134 → [202, 318]      437 → [433]',190,393,695,36,size=23)
+d.text('Outputs matched on 15,000/15,000 validation queries and 29,999/30,000 familiar test queries.',74,453,812,57,size=19)
 
 topic('Quantitative interpretation of composition and phrase boundaries')
 page('Hardening between operations preserves accuracy', 31,
      None,
      'Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programs. Direct inference on held-out compositions solved just two of thirty thousand queries.')
+d.text('Join two known operations. [433, 56] rotates left by two and [17] reverses.',74,94,812,34,size=20)
 d.math(r'x\ \longrightarrow\ F_a(x)\ \longrightarrow\ H(F_a(x))\ \longrightarrow\ F_b(H(F_a(x)))',78,134,804,69,size=27)
 table(['State projection','Seed 0','Seed 1'],[
     ('Relaxed throughout','99.97%','99.84%'),

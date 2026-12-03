@@ -223,12 +223,16 @@ table(['State projection','Seed 0','Seed 1'],[
 d.text('Across all 529 pairs, boundary accuracy is 83.73% and 83.64%, including the two failed operations.',74,448,812,26,size=17,color=MUTED)
 d.text('Seed 0 directly infers the answer on 2 / 30,000 held-out composition queries.',74,477,812,24,size=16,color=MUTED)
 
-topic('Language coherence across episodes during training')
-page('Program agreement across task examples', 20,
-     None,
-     'At ten thousand updates, every task has the same code. At 63k, agreement is 99 percent within tasks and half a percent across tasks. Execution can still drift. For fixed codes and inputs, adjacent-checkpoint output agreement falls from 85 to 52 percent.')
-d.vector(A/'episode-agreement.pdf',74,112,812,284)
-line('At fixed (x, z), output agreement falls from 85% to 52%.',424,24)
+topic('Program meaning across interpreter checkpoints')
+page('Program meaning across interpreter checkpoints', 20, None,
+     'Both axes are interpreter checkpoints. We execute the same hard program on the same input at each checkpoint and compare the entire output list. Agreement is 85 percent between 60k and 70k, and 52 percent between 80k and 90k. A match counts even when both outputs are wrong.')
+d.vector(A/'interpreter-self-consistency.pdf',47,88,507,432)
+d.text('Same input, same hard program',566,136,325,66,size=26,bold=True)
+d.text('Each cell gives the percentage of 2,121 fixed input/program pairs with identical 20-value outputs at both checkpoints.',566,210,322,124,size=22)
+d.text('60k and 70k',566,362,191,37,size=22)
+d.text('85.38%',755,358,129,43,size=27,color=ARROW,bold=True)
+d.text('80k and 90k',566,413,191,37,size=22)
+d.text('52.15%',755,409,129,43,size=27,color=ARROW,bold=True)
 
 part('Perturbation','Finally, perturbation.')
 topic('Comparison with primitives reported in the NLI paper')

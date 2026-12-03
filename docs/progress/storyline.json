@@ -90,7 +90,7 @@
     },
     {
       "part": "Interpretation",
-      "item": "Language coherence across episodes during training",
+      "item": "Program meaning across interpreter checkpoints",
       "slides": [
         20
       ]
@@ -145,7 +145,7 @@
     "Symbol 80 responds to values at other positions",
     "The 13-symbol executable library",
     "Hardening between operations preserves accuracy",
-    "Program agreement across task examples",
+    "Program meaning across interpreter checkpoints",
     "Perturbation",
     "Left rotations in NLI and our first seed",
     "Two seeds encode the same operations differently",
@@ -195,7 +195,7 @@
     "assets/math/ee508e0092f3478.pdf",
     "assets/math/fe4923b58e8d2e0.pdf",
     "assets/talk/annealing-accuracy.pdf",
-    "assets/talk/episode-agreement.pdf",
+    "assets/talk/interpreter-self-consistency.pdf",
     "assets/talk/shape-acquisition-curves.pdf"
   ]
 }

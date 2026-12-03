@@ -186,9 +186,9 @@
   },
   {
     "number": 20,
-    "title": "Program agreement across task examples",
+    "title": "Program meaning across interpreter checkpoints",
     "source": null,
-    "notes": "At ten thousand updates, every task has the same code. At 63k, agreement is 99 percent within tasks and half a percent across tasks. Execution can still drift. For fixed codes and inputs, adjacent-checkpoint output agreement falls from 85 to 52 percent.",
+    "notes": "Both axes are interpreter checkpoints. We execute the same hard program on the same input at each checkpoint and compare the entire output list. Agreement is 85 percent between 60k and 70k, and 52 percent between 80k and 90k. A match counts even when both outputs are wrong.",
     "section": "Interpretation",
     "kind": "content"
   },

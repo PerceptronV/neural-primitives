@@ -78,9 +78,9 @@ These are the twelve retained instructions plus skip. The table describes their 
 
 Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programs. Direct inference on held-out compositions solved just two of thirty thousand queries.
 
-## 4:50–5:10  ·  Program agreement across task examples
+## 4:50–5:10  ·  Program meaning across interpreter checkpoints
 
-At ten thousand updates, every task has the same code. At 63k, agreement is 99 percent within tasks and half a percent across tasks. Execution can still drift. For fixed codes and inputs, adjacent-checkpoint output agreement falls from 85 to 52 percent.
+Both axes are interpreter checkpoints. We execute the same hard program on the same input at each checkpoint and compare the entire output list. Agreement is 85 percent between 60k and 70k, and 52 percent between 80k and 90k. A match counts even when both outputs are wrong.
 
 ## 5:10–5:12  ·  Perturbation
 

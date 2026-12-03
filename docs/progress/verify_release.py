@@ -184,6 +184,10 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
             seq = pred[key][0]
             check_text(pdf[13], [','.join(map(str,seq[:4])), ','.join(map(str,seq[-4:]))])
     check_text(pdf[6], ['Hardening','Interpretation','Perturbation'])
+    heatmap = 'interpreter-self-consistency.pdf'
+    assert digest(HERE/'assets/talk'/heatmap) == digest(RUN/'nli-checkpoint-consistency-20261202-v1'/heatmap)
+    check_text(pdf[19], ['Identical complete output lists (%)','85.38','52.15','2,121'])
+
     check_text(pdf[21], ['231','476','[318]','[433, 56]'])
     check_text(pdf[22], ['[433, 56]','[144]','[31, 31]','[88]'])
     check_text(pdf[24], ['0% exact','16 paired interpreters'])

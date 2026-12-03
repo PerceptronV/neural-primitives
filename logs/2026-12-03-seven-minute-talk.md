@@ -114,3 +114,7 @@ Slide 26 compares the original and meta-trained generators for each of the two s
 ## Complete 13-symbol executable library
 
 Replaced the selected codebook examples on slide 18 with the complete retained vocabulary (12 non-skip instructions and skip), standalone behaviours and all three executable rewrites. The validation and familiar-test counts measure prediction agreement with the original. On slide 19 an example marks the distinction between a library symbol and a complete operation in the supplied composition.
+
+## Fixed-program checkpoint heatmap
+
+Slide 20 now shows the original fixed-bank interpreter consistency heatmap instead of generator code agreement across task examples. Each cell compares complete output lists on the same 2,121 input/program pairs. The release verifier checks the embedded source PDF against the archived figure.

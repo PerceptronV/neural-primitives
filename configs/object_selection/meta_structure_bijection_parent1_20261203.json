@@ -1,0 +1,38 @@
+{
+  "experiment": "meta-structure-whole-message-bijection-parent1-20261203-v1",
+  "source": "runs/meta-structure-anchor-parent-seed1-20261203-v1/acquisition",
+  "base_conditions": [
+    "original",
+    "meta_0"
+  ],
+  "permutation_seed": 2026120321,
+  "permutation_domain": "All256 four-slot/four-symbol messages; one fixed random bijection shared by both generators",
+  "consumer_seeds": [
+    3100,
+    3101,
+    3102
+  ],
+  "updates": 16384,
+  "batch_size": 16,
+  "checkpoints": [
+    0,
+    1,
+    8,
+    32,
+    128,
+    512,
+    2048,
+    8192,
+    16384
+  ],
+  "selection": "Fixed permutation and final budget; no seed or checkpoint chosen by outcomes",
+  "launch_gate": "All33 primary plus12 recoding cells projected complete before11:00UTC. Launch only after first six recoding cells train to completion; keep primary queues unchanged.",
+  "scope": "Independent-parent replication of the fixed information-preserving relabelling. Same one permutation and three paired interpreter seeds; no outcome-based choice. Two parent draws do not create independent permutation draws.",
+  "upgrade_binding_guard_only": true,
+  "runtime_identity": {
+    "python_prefix": "/lambda/nfs/vincent-in-georgia/language-regularisation/.venv",
+    "torch_version": "2.9.1+cu128",
+    "torch_cuda_version": "12.8",
+    "numpy_version": "2.5.4"
+  }
+}

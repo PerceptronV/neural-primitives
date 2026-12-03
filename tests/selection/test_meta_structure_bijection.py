@@ -33,3 +33,13 @@ def test_nonzero_same_board_collision_bound_survives_relabelling():
     assert before["unavoidable_errors"] == 1
     for key in ["records", "unique_codes", "conflict_groups", "unavoidable_errors", "ceiling"]:
         assert before[key] == after[key]
+
+
+def test_guard_upgrade_rejects_any_scientific_worker_change():
+    from scripts.meta_structure_bijection import assert_only_binding_guard_changed
+
+    before = "def check_binding(x):\n    return x\n\ndef worker(x):\n    return x + 1\n"
+    guard_only = before.replace("return x\n", "assert x > 0\n    return x\n")
+    assert_only_binding_guard_changed(before, guard_only)
+    with pytest.raises(RuntimeError, match="Scientific worker changed"):
+        assert_only_binding_guard_changed(before, guard_only.replace("x + 1", "x + 2"))

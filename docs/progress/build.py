@@ -78,7 +78,7 @@ d.math(r's_{\ell,j}\in\Delta^{100}',530,240,325,55,size=33)
 d.math(r'H(p)=\operatorname{onehot}(\arg\max p)',190,380,580,55,size=33)
 statement('Hard program + soft state is a distinct computational system.')
 
-d.slide('Discover a large library; execute a small one',source='Frozen best63k NLI diagnostic. Exact active-symbol compaction; 13-entry executable basis uses a rewrite table.')
+d.slide('Discover a large library; execute a small one',source='Frozen best63k NLI diagnostic. Exact active-symbol compaction; 13-entry executable basis uses a rewrite table.',notes='The13-entry basis is empirically equivalent only on the evaluated task distribution, with oneIDregression. Later state-protocol findings warn that equal standalone I/O does not guarantee equal behaviour in arbitrary continuations. No global minimality or contextual equivalence claim.')
 for x,n,label,fill in [(110,'512','Training vocabulary',GREEN),(385,'16','Active hard symbols',YELLOW),(660,'13','Executable basis',BLUE)]:
  d.box(x,165,190,185,fill);d.text(n,x+8,187,174,90,size=64,align='center');d.text(label,x+12,294,166,48,size=21,align='center')
 d.line(300,260,385,260,arrow=True);d.line(575,260,660,260,arrow=True)
@@ -92,6 +92,12 @@ for x,label,a,b in [(74,'Original language','22.2%','99.1%'),(496,'After meta-tr
  d.text(a,x+20,251,150,55,size=40);d.text(b,x+210,251,150,55,size=40)
  d.text('32 updates',x+20,313,150,30,size=21,color=MUTED);d.text('2,048 updates',x+210,313,160,30,size=21,color=MUTED)
 statement('Was the language easier to learn—or less informative?')
+
+d.slide('Easy to learn can mean less to learn',source='Standard conditional cross-entropy decomposition, applied to a learned interface. The identity itself is not a novelty claim.',notes='For fixed trained G and fresh D afterKupdates, expected query cross-entropy equals conditional label entropy plus conditionalKL. The information distribution changes withphi. Our empirical same-board/code entropy is a finite evaluation-distribution floor, not a population estimate or proof allD can attain it. A uniform initialD hasNLLlog7regardlessofG, so higherentropyfloor mechanically reducesinitialexcessNLL; compare totallearningcurves and improvementfrominitialNLL, not lowerexcessalone.')
+d.math(r'\mathcal{L}_K(\phi)=H(Y\mid X,Z_\phi)+\mathbb{E}\!\left[\mathrm{KL}\!\left(p_\phi(Y\mid X,Z_\phi)\,\Vert\,D_{\theta_K}\right)\right]',74,143,812,85,size=27)
+card(74,280,390,137,'Information lost','Distinctions no interpreter can recover.',YELLOW)
+card(496,280,390,137,'Acquisition error','Useful distinctions the new interpreter has not learned.',BLUE)
+statement('A short-horizon objective can trade one term against the other.')
 
 d.slide('A stronger acquisition check',source='Completed: 3 frozen G × 5 paired fresh D; same initial weights/order; 8,192 updates. One historical generator seed.')
 d.vector(F/'shape-acquisition.pdf',74,130,812,300)

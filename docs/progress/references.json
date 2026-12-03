@@ -43,5 +43,30 @@
     "title": "Mitigating Neural Network Overconfidence with Logit Normalization",
     "url": "https://proceedings.mlr.press/v162/wei22d.html",
     "role": "Normalisation limiting confidence has prior study; our bound is used as a specific implementation diagnostic, not a claim to invent this connection."
+  },
+  {
+    "title": "Causal Abstractions of Neural Networks",
+    "url": "https://arxiv.org/abs/2106.02997",
+    "role": "Interchange interventions and formal causal abstraction are established. Our candidate contribution is the concrete data/control-tail mechanisms in learned neural languages, not causal patching itself."
+  },
+  {
+    "title": "Inducing Causal Structure for Interpretable Neural Networks",
+    "url": "https://proceedings.mlr.press/v162/geiger22a.html",
+    "role": "Interchange intervention training supplies causal-structure supervision; a future boundary-consistency objective should be compared with this prior work."
+  },
+  {
+    "title": "Differentiable Functional Program Interpreters",
+    "url": "https://arxiv.org/abs/1611.01988",
+    "role": "Differentiable programme execution and typed/functional architectural biases have substantial prior work; our interpreter learns operation meanings rather than executing a supplied DSL."
+  },
+  {
+    "title": "From Perception to Programs: Regularize, Overparameterize, and Amortize",
+    "url": "https://proceedings.mlr.press/v202/tang23c.html",
+    "role": "Prior joint perception/programme learning with shared neural modules and differentiable search; its graphics DSL supplies unions/intersections and a loop, rather than discovering a general control grammar."
+  },
+  {
+    "title": "Programming with a Differentiable Forth Interpreter",
+    "url": "https://arxiv.org/abs/1605.06640",
+    "role": "Prior test-time memory discretisation for transduction with supplied programme sketches. Our boundary-specific empirical repair is not the first use of state hardening."
   }
 ]

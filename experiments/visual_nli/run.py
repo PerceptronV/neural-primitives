@@ -183,6 +183,9 @@ def evaluate(g, d, bank, rows, tau_g, tau_d, device, *, controls=False):
 
 def worker(out, mode, seed, device, preflight=False):
     cfg, _binding = verify_binding(out)
+    noise_scale = float(cfg.get("gumbel_noise_scale", 1.0))
+    if not math.isfinite(noise_scale) or noise_scale < 0:
+        raise ValueError("gumbel_noise_scale must be finite and nonnegative")
     assert mode in cfg["modes"] and seed in cfg["seeds"]
     dest = out / ("preflight" if preflight else "models") / f"{mode}-seed{seed}"
     dest.mkdir(parents=True, exist_ok=False)
@@ -315,6 +318,9 @@ def worker(out, mode, seed, device, preflight=False):
             if one <= 64:
                 noise_hash.update(u.cpu().numpy().tobytes())
             noise = -torch.log(-torch.log(u))
+            # Consume and hash identical draws even in the declared zero-noise control.
+            if noise_scale != 1.0:
+                noise = noise * noise_scale
             q = g(batch["goal"], tau_g, False, noise)
             if cfg.get("hard_forward", False):
                 q = hard_forward_channel(q)

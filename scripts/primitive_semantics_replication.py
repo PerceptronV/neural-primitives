@@ -13,6 +13,22 @@ from language_regularisation.models.symbolic import SymbolicConfig
 from language_regularisation.common.interfaces import Program
 from language_regularisation.common.provenance import write_json,module_hash
 
+
+def prefix_requires_pairs(active_count, calibration_identity):
+    """Large libraries route by calibration identity before executing suffixes."""
+    return active_count <= 64 or calibration_identity >= .99
+
+
+def identity_protocol_candidate(calibration_identity, calibration_fit, calibration_disagreement):
+    """Selection deliberately has no held-out input or score argument."""
+    return calibration_identity >= .99 and calibration_fit >= .999 and calibration_disagreement >= .5
+
+
+def pair_requires_heldout(active_count, calibration_identity, calibration_fit, calibration_disagreement):
+    return active_count <= 64 or identity_protocol_candidate(
+        calibration_identity, calibration_fit, calibration_disagreement)
+
+
 class FullExecutor(Executor):
     def __init__(self,checkpoint,device):
         saved=torch.load(checkpoint,map_location='cpu',weights_only=False);cfg=SymbolicConfig(**saved['model_config']);self.g,self.d=make_pair(cfg,saved['config']['annealing']);self.g.load_state_dict(saved['producer']);self.d.load_state_dict(saved['consumer']);self.temperatures=set_temperatures(self.g,self.d,saved['config']['annealing'],saved['update']);self.g=self.g.to(device).eval();self.d=self.d.to(device).eval();self.device=device;self.dtype=self.d.embedding.dtype;self.original_ids=list(range(cfg.alphabet_size));self.reverse={i:i for i in self.original_ids};self.hash=module_hash(self.d);self.ghash=module_hash(self.g);self.d.config=replace(self.d.config,program_length=64)
@@ -51,16 +67,16 @@ def main():
     # Probe every active prefix, including nonidentity prefixes; record identity-family eligibility.
     for prefix in [t for t in active if t]:
         pcal=ex.step(ex.state(cal),prefix);modal=pcal.argmax(-1);mask=F.one_hot(modal,101).bool();residual=pcal.masked_fill(mask,0);template=residual.mean((0,1));tag=int(template.argmax());epsilon=float(residual.sum(-1).mean());identity=float((modal==torch.tensor(cal+1,device=ex.device)).all(-1).float().mean())
-        prefix_eligible = len(active) <= 64 or identity >= .99
+        prefix_eligible = prefix_requires_pairs(len(active), identity)
         results['prefix_ledger'].append({'prefix':prefix,'modal_identity':identity,'passes_identity_criterion':identity>=.99,'suffix_pairs_evaluated':prefix_eligible,'tag_categorical_index':tag,'epsilon':epsilon})
         if not prefix_eligible:
             save()
             continue
         ptest=torch.cat([ex.step(ex.state(test[s:s+128]),prefix) for s in range(0,len(test),128)]);hard=ex.harden(ptest);tagged=hard*(1-epsilon)+F.one_hot(torch.tensor(tag,device=ex.device),101)*epsilon;uniform=hard*(1-epsilon)+torch.ones_like(hard)*(epsilon/101)
         for suffix in [t for t in active if t]:
-            composed=ex.step(pcal,suffix).argmax(-1).cpu().numpy()-1;bare=ex.execute(cal,[suffix]);form=normal_form(cal,composed);disagreement=float(np.any(composed!=bare,-1).mean());candidate=identity>=.99 and form['calibration_token_accuracy']>=.999 and disagreement>=.5
+            composed=ex.step(pcal,suffix).argmax(-1).cpu().numpy()-1;bare=ex.execute(cal,[suffix]);form=normal_form(cal,composed);disagreement=float(np.any(composed!=bare,-1).mean());candidate=identity_protocol_candidate(identity, form['calibration_token_accuracy'], disagreement)
             row={'prefix':prefix,'suffix':suffix,'prefix_modal_identity':identity,'tag_integer':tag-1,'tag_categorical_index':tag,'epsilon':epsilon,'fit':form,'bare_suffix_disagreement':disagreement,'identity_protocol_candidate':candidate,'conditions':{}}
-            heldout_eligible = len(active) <= 64 or candidate
+            heldout_eligible = pair_requires_heldout(len(active), identity, form['calibration_token_accuracy'], disagreement)
             row['heldout_evaluated'] = heldout_eligible
             conditions = [('native',ptest),('hard',hard),('fixed_tag',tagged),('uniform',uniform)] if heldout_eligible else []
             for condition,state in conditions:

@@ -135,14 +135,13 @@ def report(primary, hard, out):
                         "standardised_marginal_score": value,
                     }
                 )
+    fig.subplots_adjust(wspace=0.55, right=0.88, bottom=0.13)
+    colourbar_axes = fig.add_axes([0.92, 0.15, 0.02, 0.7])
     fig.colorbar(
         image,
-        ax=axes.ravel().tolist(),
-        fraction=0.025,
-        pad=0.03,
+        cax=colourbar_axes,
         label="Marginal score / within-symbol category SD",
     )
-    fig.subplots_adjust(wspace=0.55, right=0.9, bottom=0.13)
     save_figure(
         fig,
         out / "predicate-marginals",

@@ -100,3 +100,47 @@ statement('At V=16 and unit noise, no symbol can exceed 80.58% reliability.')
 d.slide('The confound is present in our checkpoints',source='Six frozen NLI checkpoints; identical 1,024 training specifications. Analytic Gumbel probabilities; no task-accuracy claim.',notes='Root audit: runs/nli-sampling-reliability-20261203-v1. Unitnoise all4modal agreement:warm512best73.18%,final88.34%;cold512best75.32%,final91.41%;warm16best11.04%,final22.51%. Generator hashes unchanged; LayerNorm assumptions checked. Noise-scale counterfactuals hold logits fixed; they do not show effects of retraining.')
 d.vector(F/'new-sampling-reliability.pdf',74,126,812,308)
 statement('A vocabulary ablation was also a sampling-reliability ablation.')
+
+
+d.slide('Training with 16 is different from retaining 16',source='Exact hard-programme compaction plus the normalised-Gumbel bound. This diagnoses a comparison confound, not a retraining result.',notes='The original generator was trained with512normalisedlogits, although only16symbols remainedactive. Pruning unusedoutputrows preserves hardargmax and consumerlookup on the auditedcorpus, but training a16-logitgenerator changes the normalisation/noise geometry. This does not establish semantically larger vocabulary as necessary.')
+card(74,145,390,222,'Large training vocabulary','512 normalised logits during learning.\n16 active symbols at deployment.',GREEN)
+card(496,145,390,222,'Small training vocabulary','16 normalised logits throughout learning.\nA different attainable sampling margin.',YELLOW)
+statement('A small executable library need not require a small training channel.')
+
+
+d.section(4,'What happened in the visual models','Completed matched controls: twelve primary models and six adaptive hard-forward runs.')
+
+d.slide('Shared predicates did not improve hard accuracy',source='4 architectures ×3 independent seeds, fixed24k updates; matched data/initial components. New images are not a new structural holdout.',notes='All12 terminal endpoints and all18includingSTE independently rescored by root. New-bank hard mean:whole94.10%,shared82.59%,slot-specific94.31%,pooled64.93%with failedseed2retained. Sharedsoft93.08%. OldOODis exposeddevelopment; slot-specificmean76.92%vswhole67.90%is only3seeds and one negativepairedcontrast. No confirmatoryOODclaim.')
+d.vector(F/'slide-visual-primary.pdf',74,127,812,305)
+statement('The shared model’s soft competence does not survive argmax.')
+
+d.slide('Four slots often repeat one symbol',source='512 equal-weight independently rendered goal images; all3 generator seeds shown. Counts refer to IDs, not assigned human meanings.',notes='Shared all-four-identical74–85%,mean distinctIDs1.16–1.28, messageentropy4.23–4.50bits. Whole distinctIDs3.45–3.70. EqualIDdoes not imply equalmeaning acrossposition-specificdictionaries. Repetition is observed; symmetry/noise as its trainingcause remains a hypothesis. Sharedsoft slotJS.0225–.0477bits, farbelowwhole.834–.920.')
+d.vector(F/'slide-visual-repetition.pdf',74,126,812,311)
+statement('Available code capacity is not the capacity the model uses.')
+
+d.slide('Part of the loss cannot be fixed by a new D',source='Shared models on original ID boards; empirical same-board hard-code oracle bound. Means and all3seeds.',notes='Sharedsoft95.23%,nativebaghardceiling87.81%,observedhard84.91%; at least7.42ppof10.32ppsoft-hardgap is unavoidable for a deterministichard-codeinterpreter on thisfiniteinputdistribution. Newbankceiling97.50%versushard82.59%leavesmore residualroom; ceiling is not a guaranteedachievableaccuracy.')
+d.vector(F/'slide-visual-floor.pdf',74,124,812,305)
+statement('Hardening has merged distinctions that soft messages retained.')
+
+d.slide('Soft amplitudes still carry useful information',source='Frozen models; 1,024 new boards,8paired noise draws. All3seeds; category-cluster uncertainty retained. No training updates.',notes='Prospective hypothesis that noisyhard rescuesrepeatedMAPmessages failed: sharednoisyhard−MAP−4.33to−5.58ppoverall and−2.31to−2.92pponrepeatedmessages. Noisysoft88.86%mean is betterthanMAPhard82.26%mean; noisyhardisworse. This diagnoses deploymentchannels, not the cause oftrainingrepetition. Allfourconditions shareexactqueries/checkpoints.')
+d.vector(F/'slide-visual-noise.pdf',74,127,812,310)
+statement('Sampling hard symbols did not recover the soft model’s performance.')
+
+d.slide('Hard-forward training repairs only part of the gap',source='Adaptive6-run follow-up: same initial tensors, data, noise and schedules; exact one-hot forward, relaxed backward. All seeds retained.',notes='Sharednewbankhardgains+5.03,+3.33,+4.83ppoverrelaxedtraining; stillbelowwhole-messagecontrol. OldOODeffectschange sign. The pooledseed2failureisretainedinrelaxedmean; STErecoveryofthatseedisnotconsistentOODimprovement. A234-checkpointaudit verifies sampler/RNGstates andAdamcounts acrossall18models.')
+d.vector(F/'slide-visual-hard-training.pdf',74,127,812,310)
+statement('A smaller deployment gap is not yet better OOD generalisation.')
+
+d.slide('Perfect agreement can hide a collapsed language',source='Retained pooled seed2 failure; guarded audit of2,752 permitted original +512newcandidate images. One failed seed, not a universal claim.',notes='Onehardcode, identicalcandidatefeaturevectors, thirdReLUallzero. Fixed-overwritecodeequality100%; taskaccuracy14.29%oldID,14.26%newbank. Failurebegan beforeReLUdeath, so deadperception is a terminalmechanism, not a proveninitialcause. Priorancillarysealed-pixelinferenceexposure was disclosed; guardedreruns reproduceallreportedmetrics.')
+card(74,148,390,214,'Code equality','',YELLOW)
+card(496,148,390,214,'Selection accuracy','',BLUE)
+d.text('100%',94,236,350,76,size=58,align='center')
+d.text('14.29%',516,236,350,76,size=58,align='center')
+d.text('One code. Identical candidate features.',74,403,812,45,size=29)
+statement('Consistency must be assessed alongside retained information and competence.',y=456)
+
+
+d.slide('A tiny symbolic basis spans this benchmark',source='Exact permutation-group calculation on fitted canonical functions; fixed list length20. This is algebraic expressivity, not a neural execution guarantee.',notes='Among subsets ofR1,V,P,E, unique smallestfullS20generator subsetisR1andE. Eorderszero-basedevenpositionsbeforeoddpositions. AddingglobalincrementI1generatesS20×C100withunrestrictedwordlength. No claimofshort/minimalprogrammes, minimalamongallpossiblecompositebases, or universallycorrectneuralcomposition. SymPywordexpansionwasinterruptedandretained.')
+d.math(r'\langle R_1,E\rangle=S_{20}',165,136,630,75,size=38)
+d.math(r'\langle R_1,E,I_1\rangle=S_{20}\times C_{100}',120,260,720,75,size=34)
+d.text('Rotate one position · even positions first · increment one',74,383,812,45,size=27)
+statement('This algebra does not guarantee reliable neural execution.')

@@ -37,6 +37,10 @@ def configuration():
     return cfg
 
 def audit(out):
+    historical_environment=json.loads((BASE/'request.json').read_text())['environment']
+    historical_launch=json.loads((BASE/'launch.json').read_text())
+    current_environment=environment()
+    write_json(out/'runtime-audit.json',{'historical_environment':historical_environment,'historical_worker_command':historical_launch['command'],'current_environment':current_environment,'current_executable':sys.executable,'current_cuda_runtime':torch.version.cuda,'python_torch_versions_match':all(historical_environment[k]==current_environment[k] for k in ['python','torch']),'literal_worker_executable_matches':historical_launch['command'][0]==sys.executable,'limitation':'Historical versions are launcher-recorded; worker command preserves the identical literal venv path. No historical worker-local version dump exists.'})
     oldpath=BASE/'source/experiments/nli_paper_control/model.py';spec=importlib.util.spec_from_file_location('historical_4x16_model',oldpath);old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
     cfg=configuration();torch.set_num_threads(1);pairs=[];source={}
     for name in ['experiments/nli_paper_control/model.py','src/language_regularisation/models/symbolic/shared/consumers.py','src/language_regularisation/models/symbolic/nli/producer.py','src/language_regularisation/models/symbolic/shared/channel.py','src/language_regularisation/training/core.py','experiments/nli_paper_control/data.py']:
@@ -77,5 +81,6 @@ def main():
     if args.command=='preflight':preflight(out,args.device)
     elif args.command=='launch':launch(out)
     else:
+        write_json(out/'worker-runtime.json',{'pid':os.getpid(),'executable':sys.executable,'python':sys.version,'torch':torch.__version__,'cuda_runtime':torch.version.cuda,'environment':environment()})
         cfg=json.loads((out/'config.json').read_text());install(cfg['generator_gumbel_noise_scale']);run.worker(out)
 if __name__=='__main__':main()

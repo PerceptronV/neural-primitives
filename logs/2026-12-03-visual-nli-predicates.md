@@ -190,3 +190,153 @@ views, two boards and eight draws within each category (2,000 replicates, seed
 describe finite input/noise variation conditional on a fitted model; they do not
 turn repeated draws into independent training replicates or establish training
 causality. `noisy_validation.py` preserves all predictions, NLL and exact draws.
+
+### 08:37 UTC: prospective repetition/noise hypothesis
+
+Root and visual worker independently propose that independently sampled slots may
+act as a finite histogram of a soft code distribution. If several slots share a
+modal symbol, deterministic MAP can erase submodal information while noisy hard
+samples retain it through counts. Before inspecting the queued task-noise results,
+we predict that noisy-hard may outperform MAP-hard especially for programmes whose
+four MAP symbols are identical; this is not guaranteed. Retain the full aggregate
+and stratify the paired difference by that pre-outcome code property. Also compute
+mean pairwise Jensen–Shannon divergence between the four deterministic slot
+distributions on all 512 permitted independent goals: equal argmax is weaker than
+equal distributions. This is a diagnostic of information use, not an intervention
+establishing the cause of training convergence. No additional training.
+
+### 08:41 UTC: all 18 resident models and frozen-noise diagnostics complete
+
+All 12 original fixed endpoints, all six adaptive hard-forward endpoints and their
+independent-bank assessments completed. The guarded ancillary queues passed;
+`full-stream-audit.json` independently verifies 234 saved checkpoints (13 per
+model), matching noise/sampler states within each seed and exact Adam counts.
+On the independent image bank, hard accuracy mean ± between-G sample SD is whole
+94.10 ± 1.33%, slot-specific 94.31 ± 1.99%, shared 82.59 ± 0.62%, pooled
+64.93 ± 43.94%. The pooled failed seed remains included. Shared soft accuracy is
+93.08 ± 1.57%: a reproducible 10.48 percentage-point hardening gap. Old OOD hard
+means are 67.90%, 76.92%, 64.91%, 53.84% respectively, with substantial seed
+variation and prior development exposure. There is no shared-dictionary hard
+competence win. Same-capacity pooled comparison is unstable because of its retained
+failure; untied comparison changes order information and parameter count.
+
+The shared adaptive hard-forward changes improve new-bank hard accuracy in all
+three paired seeds by [5.03, 3.33, 4.83] points, mean 4.40 points, to
+[87.63, 86.54, 86.81]%. They remain below whole-message competence. OOD effects
+[+12.50, −15.92, +11.72] points are not consistently positive. Pooled hard-forward
+new-bank values are [89.54, 88.83, 90.41]%; the large mean gain primarily reflects
+avoiding the failed relaxed seed, not a gain in every seed. All endpoints and raw
+contrasts appear in `hard-forward-followup.json`.
+
+Repeated hard symbols are a concrete correlate: original shared models emit four
+identical MAP symbols on [78.52, 84.96, 73.83]% of new goals; their mean distinct
+symbols per programme are only [1.217, 1.158, 1.277]. Whole-message corresponding
+repeat rates are [0, 3.13, 0]%, with about 3.45–3.70 distinct symbols. Shared
+hard-code entropy is 4.23–4.50 bits, versus whole 5.52–5.63 bits. Shared and pooled
+have identical ordered/bag empirical entropies on these goals, so extra slot-order
+information is not observed there. The shared ID same-board oracle ceiling is
+87.81%, compared with 95.23% soft accuracy: at least 7.42 points of its 10.32-point
+ID hardening loss cannot be repaired by any deterministic hard-code interpreter
+on those observed inputs. On new bidirectional boards the ceiling is 97.50%, so
+most of that accuracy deficit is residual rather than unavoidable code ambiguity.
+These are empirical conditional bounds, not guaranteed achievable accuracies.
+
+The prospective noisy-hard rescue hypothesis failed: all three relaxed shared
+models perform worse with noisy hard programmes than MAP hard programmes, by
+[5.03, 4.33, 5.58] points overall and [2.92, 2.66, 2.31] on repeated-MAP goals.
+Non-repeated goals lose [12.73, 13.80, 14.79] points. Shared hard-forward repeated
+strata lose only [0.65, 0.62, 0.43] points, still no positive rescue. The smaller
+conditional damage is compatible with redundancy but does not establish why the
+models learned it. Shared noiseless slot JS divergence is only
+[0.0477, 0.0225, 0.0418] bits versus whole [0.9205, 0.8340, 0.9170]: distributions
+are nearly repeated, not just their argmax. Shared noisy-soft accuracy remains
+[89.23, 89.95, 87.40]%, above MAP-hard [82.32, 83.01, 81.45]%; preserving soft
+amplitudes matters in this frozen counterfactual. Exact draws, predictions, NLL,
+category-paired bootstrap intervals and failed prospective prediction are retained
+under `runs/visual-nli-noisy-validation-20261203-v1/`. None of this isolates a
+causal effect of noise during training.
+
+The code-level symmetry is explanatory context, not a causal result: pooled
+scoring depends only on the mean slot embedding and therefore supplies identical
+loss gradients to each programme-slot distribution before G's separate softmax
+Jacobians/noise. Shared additive scoring has equal such gradients when slot
+embeddings coincide. Distinct slots in the actual training computation need not
+have identical gradients. No noise-removal or symmetry-breaking training was run.
+
+All primary/ancillary figures have PDF, titled PDF, CSV and PNG counterparts.
+`predicate_report.py` received a layout-only colourbar repair after visual review;
+its scientific values are unchanged. `supplementary-source-audit.json` binds that
+rerender and the separate prospective strata/JS analysis. Complete fresh-D
+acquisition remains queued behind the independent NLI replication; no fresh-D
+result is claimed here.
+
+### 08:43 UTC: D-side gradient identity guard
+
+A double-precision numerical guard now checks that pooled D gives identical
+loss gradients to all q slots for arbitrary slot distributions, and shared D does
+so when the slot distributions are equal. It freezes D parameters and differentiates
+only its input q; this does not assert equal gradients after separate G softmax
+Jacobians/noise or establish a causal explanation for learning. All eight focused
+visual guards pass (0.88 seconds). No bound training implementation changed.
+
+### 08:47 UTC: redundancy/noise prior and unlaunched causal control
+
+Vital, Sardinha and Melo, *Implicit Repair with Reinforcement Learning in Emergent
+Communication* (AAMAS2025), <https://www.ifaamas.org/Proceedings/aamas2025/pdfs/p2115.pdf>,
+report noise-induced redundancy in a referential communication game. In contrast,
+Klamra, Keur and Alhama (IJCNLP2025),
+<https://aclanthology.org/2025.ijcnlp-long.168/>, find that erasure/deletion noise does
+not increase redundancy and can improve compositionality. Noise-induced redundancy
+is therefore neither a new claim nor a universal effect. Our candidate mechanism
+is narrower: shared additive interpreter symmetry plus this specific normalised
+Gumbel interface and its hardening gap.
+
+An unlaunched next causal control was suggested to root: shared/pooled hard-forward
+training with noise amplitude zero, retaining identical consumed random draws,
+all three seeds and every other recipe choice. This would separate deterministic
+architectural symmetry from adaptation to noisy slots. It competes with remaining
+GPU work, so no new job or approval is implied; the original36 fresh-D cells and
+independent audits remain priority.
+
+### 08:50 UTC: zero-noise hard-forward control approved conditionally
+
+Root approved preparing shared/pooled × three seeds with Gumbel amplitude zero,
+otherwise exactly the previous hard-forward recipe. `run.py` now accepts optional
+`gumbel_noise_scale` (default1 follows the identical old path); every random draw
+is still consumed and hashed, then multiplied by the declared scale. Nonfinite
+or negative scales fail. The new config is
+`configs/visual_nli/noiseless_hard_forward_20261203.json`, with immutable prepared
+source at `runs/visual-nli-noiseless-hard-forward-20261203-v1`. All eight focused
+guards pass0.83s. No previous running source snapshot changed.
+
+Full launch is conditional: first complete all36 primary fresh-D cells, then a
+GPU1 resource preflight and conservative full-six-plus-audits ETA must fit11:30UTC.
+If it cannot, retain the proposed but unlaunched comparison; do not shorten its
+24k budget or omit a seed. This adaptive experiment tests contribution of training
+noise to repetition/hard competence. It is not a new claim that noise can induce
+redundancy and will not establish transferable semantics on its own. No new fresh
+consumer acquisitions are added for these six models.
+
+### 08:54 UTC: deferred two-worker deadline gate registered
+
+Root approved two GPU1 workers only after all36 primary acquisitions finish.
+`noise_control.py` runs paired512-update shared/pooled preflights, checks inherited
+initialisation/draw hashes, and projects three24k waves from the slower measured
+median update time with25% margin,60seconds overhead/wave and8minutes of audits.
+It refuses full launch if completion would exceed11:30UTC and also waits for an
+explicit recorded ETA notification to root before starting the first full wave.
+No preflight state is inherited. `noise_training_report.py` compares all six
+endpoints with unit-noise STE, verifies all13 saved RNG/sampler states per pair,
+and reports accuracy/repetition/slot-JS contrasts with every seed retained.
+Training and postprocessing sources have separate immutable bindings. Only the
+waiting supervisor has launched; its PID/command are in `gate-launch.json`.
+
+### 08:56 UTC: optional postprocessor layout rebinding before execution
+
+Seed colours in the planned noise-comparison plot were made consistent across
+both arms. The original report source/postprocessing binding are retained. To
+avoid an in-flight binding change, the verified waiting gate2012547 was stopped
+before any optional preflight or training, and the postprocessor binding was
+rechecked under new waiting supervisor2016670. Exact old process identity and
+interruption reason are in `gate-interruption-before-preflight.json`; original
+launch/log remain. Training source/config and all primary jobs are unchanged.

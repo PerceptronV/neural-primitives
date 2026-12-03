@@ -160,3 +160,24 @@ def test_diagnostics_never_infer_sealed_pixels_even_for_unused_caches():
     assert torch.equal(features[[1, 3]], torch.zeros(2, 64))
     with pytest.raises(ValueError, match="Undeclared"):
         permitted_diagnostic_indices({"images": [{"id": "foreign/goal/a/0"}]})
+
+
+def test_pooled_slot_gradient_identity_and_shared_equal_input_symmetry():
+    """D-side symmetry is exact; this does not assert equal gradients through G."""
+    from experiments.visual_nli.model import Interpreter
+
+    with torch.random.fork_rng():
+        torch.manual_seed(41)
+        visual = torch.randn(5, 7, 64, dtype=torch.float64)
+        target = torch.tensor([0, 3, 6, 2, 1])
+        for mode, equal_slots in [("pooled", False), ("shared", True)]:
+            interpreter = Interpreter(mode, 7).double().requires_grad_(False)
+            q = torch.randn(5, 4, 16, dtype=torch.float64).softmax(-1)
+            if equal_slots:
+                q = q[:, :1].expand(-1, 4, -1).clone()
+            q.requires_grad_(True)
+            loss = torch.nn.functional.cross_entropy(interpreter.from_features(visual, q), target)
+            gradient = torch.autograd.grad(loss, q)[0]
+            torch.testing.assert_close(
+                gradient, gradient[:, :1].expand_as(gradient), atol=1e-12, rtol=1e-12
+            )

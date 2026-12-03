@@ -1,10 +1,170 @@
 {
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-accuracy.pdf": {
+    "sha256": "cea40d689b1c6def76d9e66dad916f3452f8fea58ecb5a38b0251dc3e6bd2525",
+    "copied_to": "assets/figures/new-all-twelve-accuracy.pdf"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-accuracy.titled.pdf": {
+    "sha256": "87d3c6d6cd355a7d293bb138cd5b191faebc93948d4a76b95f5b73eaf006e032",
+    "copied_to": "assets/figures/new-all-twelve-accuracy.titled.pdf"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-accuracy.csv": {
+    "sha256": "5628030049977bb2db06bedebdca876b51e85d106f20d2bfcd85cdf57576b1fd",
+    "copied_to": "assets/figures/new-all-twelve-accuracy.csv"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-accuracy.png": {
+    "sha256": "4c43d700a5526fb04399c851967cceae2f1a034b11712a0c9a7c2f91e2e28270",
+    "copied_to": "assets/figures/new-all-twelve-accuracy.png"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-edits.pdf": {
+    "sha256": "fea763ff7d7ca4636434d224fc452a2157206d7f496af7e8b4ebaf5f1acdf0c9",
+    "copied_to": "assets/figures/new-all-twelve-edits.pdf"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-edits.titled.pdf": {
+    "sha256": "b5b7d75f5beb4a34b9431ddc5135aec82272720eba298871a2c09220a24c1650",
+    "copied_to": "assets/figures/new-all-twelve-edits.titled.pdf"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-edits.csv": {
+    "sha256": "8f10b8559c4fd39919a47f44d8c398f5b66c102f756a6c242c8e4028df4a173e",
+    "copied_to": "assets/figures/new-all-twelve-edits.csv"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-edits.png": {
+    "sha256": "def2d22f17be7f0f82a0a21bf44faba4b8abebf99e2ed344bbe7d36da6bae951",
+    "copied_to": "assets/figures/new-all-twelve-edits.png"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-directional.pdf": {
+    "sha256": "35018962a846847cd25415ca5cb7c83e60811924fef93c75db8ee59fdc738642",
+    "copied_to": "assets/figures/new-all-twelve-directional.pdf"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-directional.titled.pdf": {
+    "sha256": "9249b65ba77c20d957c72f359c08d3e5636db9992f854c0e3d889a585e508ad3",
+    "copied_to": "assets/figures/new-all-twelve-directional.titled.pdf"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-directional.csv": {
+    "sha256": "5628030049977bb2db06bedebdca876b51e85d106f20d2bfcd85cdf57576b1fd",
+    "copied_to": "assets/figures/new-all-twelve-directional.csv"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-directional.png": {
+    "sha256": "6c43642d52df7e1a1cca597cadd456d387d8372dca4969c12eedfbdbc8c8db16",
+    "copied_to": "assets/figures/new-all-twelve-directional.png"
+  },
+  "runs/visual-nli-extras-20261203-v2/hard-forward-followup.pdf": {
+    "sha256": "9c4f15a7a56ab3c57038985cae34c4689655669737f27342f05cf8735bb0dae4",
+    "copied_to": "assets/figures/new-hard-forward-followup.pdf"
+  },
+  "runs/visual-nli-extras-20261203-v2/hard-forward-followup.titled.pdf": {
+    "sha256": "2eafab0fd17cf9f2bad5ebd4fe5281de3ddec86a869508a07293294aa8da7af3",
+    "copied_to": "assets/figures/new-hard-forward-followup.titled.pdf"
+  },
+  "runs/visual-nli-extras-20261203-v2/hard-forward-followup.csv": {
+    "sha256": "cfb3af2ee347c8e1bd8c19e49c4e2cc0829e62257c183a840a2be40219ae2a67",
+    "copied_to": "assets/figures/new-hard-forward-followup.csv"
+  },
+  "runs/visual-nli-extras-20261203-v2/hard-forward-followup.png": {
+    "sha256": "2c2372aa2f371d55935173f5fcb07b71bd5dffbb28757d1f1279b152b79d72e9",
+    "copied_to": "assets/figures/new-hard-forward-followup.png"
+  },
+  "runs/visual-nli-extras-20261203-v2/code-diversity.pdf": {
+    "sha256": "1ae360d8306621403c1f5c81e0b7b46049b613816f7fe461e77198b28e4d868a",
+    "copied_to": "assets/figures/new-code-diversity.pdf"
+  },
+  "runs/visual-nli-extras-20261203-v2/code-diversity.titled.pdf": {
+    "sha256": "34e8d3ecd57361455001b1cc1fdb234998ce2bc970f6885f1d160b61ceab16c6",
+    "copied_to": "assets/figures/new-code-diversity.titled.pdf"
+  },
+  "runs/visual-nli-extras-20261203-v2/code-diversity.csv": {
+    "sha256": "83dfdb5a7bd789faf92e250e72e7f58545e88103af10a55026490e21975e95af",
+    "copied_to": "assets/figures/new-code-diversity.csv"
+  },
+  "runs/visual-nli-extras-20261203-v2/code-diversity.png": {
+    "sha256": "7082d8a1a368e83c5445daf44fae0a681597703693f7c4aee0c042a3c3a6714c",
+    "copied_to": "assets/figures/new-code-diversity.png"
+  },
+  "runs/visual-nli-extras-20261203-v2/native-error-decomposition.pdf": {
+    "sha256": "a599cc708df01883f279f76cc8ff7f78d9b995684ba714fecef68f1ce8957d6c",
+    "copied_to": "assets/figures/new-native-error-decomposition.pdf"
+  },
+  "runs/visual-nli-extras-20261203-v2/native-error-decomposition.titled.pdf": {
+    "sha256": "5bc561ea19418dd7c9c9cdca9dc9c5d24e929dd74b88f7edc79542547c86c151",
+    "copied_to": "assets/figures/new-native-error-decomposition.titled.pdf"
+  },
+  "runs/visual-nli-extras-20261203-v2/native-error-decomposition.csv": {
+    "sha256": "d968c87b34cfea45ab6358d0e9600ee5ce914a05f60e4915541420fcbc805c99",
+    "copied_to": "assets/figures/new-native-error-decomposition.csv"
+  },
+  "runs/visual-nli-extras-20261203-v2/native-error-decomposition.png": {
+    "sha256": "96f77b7ff639d969589c48683b33cffe569ee94c31a743a8ab57d2a18eb1252c",
+    "copied_to": "assets/figures/new-native-error-decomposition.png"
+  },
+  "runs/visual-nli-extras-20261203-v2/predicate-marginals.pdf": {
+    "sha256": "c4700c766cb70d3f5307143e3147204551db2150e48db2c4968b9a6232ddb13d",
+    "copied_to": "assets/figures/new-predicate-marginals.pdf"
+  },
+  "runs/visual-nli-extras-20261203-v2/predicate-marginals.titled.pdf": {
+    "sha256": "3d2aac4dfb54c916cf1207615ca2c7f949ccb8fdef1609cf6c8de870cfbbe77a",
+    "copied_to": "assets/figures/new-predicate-marginals.titled.pdf"
+  },
+  "runs/visual-nli-extras-20261203-v2/predicate-marginals.csv": {
+    "sha256": "8c7a7c9de13bcf64ce0e71dba4086349986974cc0d5c1aa9e58d9896f8d0ff62",
+    "copied_to": "assets/figures/new-predicate-marginals.csv"
+  },
+  "runs/visual-nli-extras-20261203-v2/predicate-marginals.png": {
+    "sha256": "d3cbf95bbdfbb4fe776450ab2847863f4b1b410cf220b3b74d846fb95f634326",
+    "copied_to": "assets/figures/new-predicate-marginals.png"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/noise-task-counterfactual.pdf": {
+    "sha256": "fd95fa7686cc40445b9ab62abd0e5d4abd392c73b72acba6e0f20be6c012c359",
+    "copied_to": "assets/figures/new-noise-task-counterfactual.pdf"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/noise-task-counterfactual.titled.pdf": {
+    "sha256": "72e96979de65eb076ce462d2999735bee240798c776505ea2a4384a16bc9eade",
+    "copied_to": "assets/figures/new-noise-task-counterfactual.titled.pdf"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/noise-task-counterfactual.csv": {
+    "sha256": "0d8ea772925f80b51211cadd81831d94e55ac1669ee0621ec59528f134b1612b",
+    "copied_to": "assets/figures/new-noise-task-counterfactual.csv"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/noise-task-counterfactual.png": {
+    "sha256": "29eadc3bf42a83e99d7d0a983ace9b3d25bf8068e7dfe769e71e1bdd7a07dd28",
+    "copied_to": "assets/figures/new-noise-task-counterfactual.png"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/noise-repeated-map.pdf": {
+    "sha256": "a4053947500ae230879d9971626ec2b8bc371dbe8dd6755b6e64ed5591fd7118",
+    "copied_to": "assets/figures/new-noise-repeated-map.pdf"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/noise-repeated-map.titled.pdf": {
+    "sha256": "1429bc77304ff1ccafab75ecdc4a05bb2b65f0002f157ceff17f11604afc86a3",
+    "copied_to": "assets/figures/new-noise-repeated-map.titled.pdf"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/noise-repeated-map.csv": {
+    "sha256": "8747411436b748dca23f298b48e3ebdfbbcbd9e1366f0c871a258740fc7ac316",
+    "copied_to": "assets/figures/new-noise-repeated-map.csv"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/noise-repeated-map.png": {
+    "sha256": "b658b902c567c12501899da1c1b13bbbfa5be2682b61322a25d91a16e682b4ae",
+    "copied_to": "assets/figures/new-noise-repeated-map.png"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/slot-distribution-similarity.pdf": {
+    "sha256": "7879b72a49043e2f8d895e221d5aa309229e258ff44c5e2adf5e08f5c7ec1a04",
+    "copied_to": "assets/figures/new-slot-distribution-similarity.pdf"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/slot-distribution-similarity.titled.pdf": {
+    "sha256": "77ca6af4098babe39baf2dbabe470dee74316d23c646f0dc426d263ebd80924c",
+    "copied_to": "assets/figures/new-slot-distribution-similarity.titled.pdf"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/slot-distribution-similarity.csv": {
+    "sha256": "d3dac45da54dd94bf46a216decf16df4c43b0a6b4a77e0dd26b7c06653b174a4",
+    "copied_to": "assets/figures/new-slot-distribution-similarity.csv"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/slot-distribution-similarity.png": {
+    "sha256": "329ed497ec16b8720ec09834b4423001d1a60eb2115e023b847db20ece05d332",
+    "copied_to": "assets/figures/new-slot-distribution-similarity.png"
+  },
   "runs/primitive-semantics-trace53-20261203-v1/tail-data.pdf": {
-    "sha256": "0fd22ec6ca5382dc1b957fe7be565976cae885ed0ca592ca698b341462936858",
+    "sha256": "681d399c61326be48ff1cfff8718ad2e8f671e6a54dc24da1eba1067d59c2b89",
     "copied_to": "assets/figures/new-tail-data.pdf"
   },
   "runs/primitive-semantics-trace53-20261203-v1/tail-data.titled.pdf": {
-    "sha256": "986b856d4c829ebbb01e0c13c69775a2e220649d1de60d8a5dccbc1021a32a9a",
+    "sha256": "7804e3758a1edb35347d26b06e8227a5cea3ed8a92af32df87ef644cc313d625",
     "copied_to": "assets/figures/new-tail-data.titled.pdf"
   },
   "runs/primitive-semantics-trace53-20261203-v1/tail-data.csv": {
@@ -12,7 +172,7 @@
     "copied_to": "assets/figures/new-tail-data.csv"
   },
   "runs/primitive-semantics-trace53-20261203-v1/tail-data.png": {
-    "sha256": "e9f5062b1b58b50922627f762d16528d396ce73eb2909c40aa556d03453a0459",
+    "sha256": "4057d5a79effc30fdc7d53ba18623b19b723180372ae32b453ff585158f6aac7",
     "copied_to": "assets/figures/new-tail-data.png"
   },
   "runs/primitive-semantics-temperature-20261203-v1/prefix-temperature.pdf": {
@@ -204,8 +364,24 @@
     "copied_to": "assets/figures/new-comparison-with-family-control.csv"
   },
   "runs/primitive-semantics-figures-20261203-v1/comparison-with-family-control.png": {
-    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sha256": "6042c2301466280a7e7a14287f887cc9d4f3f69eab0df39b8a2c48be15e338a4",
     "copied_to": "assets/figures/new-comparison-with-family-control.png"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/all-symbol-fingerprints.pdf": {
+    "sha256": "204d47682214ea012b573107de83c2957802895c218ab22e861c8226595265ac",
+    "copied_to": "assets/figures/new-all-symbol-fingerprints.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/all-symbol-fingerprints.titled.pdf": {
+    "sha256": "9682cb32615033ee01f232eaed9acfe1b18b7a891e8eed6d0cb907f19da6919b",
+    "copied_to": "assets/figures/new-all-symbol-fingerprints.titled.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/all-symbol-fingerprints.csv": {
+    "sha256": "69d3a351112bfa17b804ded516417dedf5179c8271af06ce7b4d7e1424de8853",
+    "copied_to": "assets/figures/new-all-symbol-fingerprints.csv"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/all-symbol-fingerprints.png": {
+    "sha256": "9e141ad7bee55d7a46287a90293286e441198eb4c321766dfe5a73ea2bfb5e6d",
+    "copied_to": "assets/figures/new-all-symbol-fingerprints.png"
   },
   "runs/meta-structure-frozen-20261203-v1/edit-transfer.pdf": {
     "sha256": "79dd9b5b978a039c641cf9cf024aacd6f429d2fe1ae2bcf582d13d8af545011d",

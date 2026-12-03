@@ -21,6 +21,7 @@ def main():
     ap = argparse.ArgumentParser(__doc__)
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--device", default="cuda:0")
+    ap.add_argument("--after-controls", type=Path)
     a = ap.parse_args()
     out = a.output.resolve()
     check_binding(out)
@@ -30,6 +31,29 @@ def main():
     env["OMP_NUM_THREADS"] = "1"
     env["MKL_NUM_THREADS"] = "1"
     try:
+        if a.after_controls is not None:
+            prior = a.after_controls.resolve()
+            prior_cfg = read(prior / "config.json")
+            while not all(
+                (prior / "learners" / f"{label}-{seed}" / "status.json").exists()
+                and read(prior / "learners" / f"{label}-{seed}" / "status.json")["stage"]
+                == "complete"
+                for label in prior_cfg["conditions"]
+                for seed in prior_cfg["consumer_seeds"]
+            ):
+                if read(prior / "status.json")["stage"] == "failed":
+                    raise RuntimeError(
+                        "Previous control queue failed; independent replication held"
+                    )
+                write_json(
+                    out / "status.json",
+                    {
+                        "stage": "waiting_previous_six_controls",
+                        "pid": os.getpid(),
+                        "previous": str(prior),
+                    },
+                )
+                time.sleep(10)
         for seed in cfg["consumer_seeds"]:
             for label in cfg["conditions"]:
                 cmd = [

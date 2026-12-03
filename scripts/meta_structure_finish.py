@@ -65,6 +65,8 @@ def main():
                 raise RuntimeError(f"Failed {name}")
 
     def check_failure():
+        if not (out / "status.json").exists():
+            return  # The scheduler creates its first atomic status after launch.
         st = read(out / "status.json")
         if st.get("stage") == "failed":
             raise RuntimeError(f"Upstream failed: {st}")

@@ -1,9 +1,11 @@
 """Information-preserving whole-message relabelling for paired fresh-interpreter acquisition."""
 
 import argparse
+import ast
 import hashlib
 import json
 import shutil
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +23,20 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def read(p):
     return json.loads(Path(p).read_text())
+
+
+def assert_only_binding_guard_changed(before, after):
+    def stripped(text):
+        tree = ast.parse(text)
+        tree.body = [
+            node
+            for node in tree.body
+            if not (isinstance(node, ast.FunctionDef) and node.name == "check_binding")
+        ]
+        return ast.dump(tree, include_attributes=False)
+
+    if stripped(before) != stripped(after):
+        raise RuntimeError("Scientific worker changed outside the binding guard")
 
 
 def message_permutation(seed):
@@ -51,7 +67,16 @@ def prepare(protocol, out):
     source = (ROOT / spec["source"]).resolve()
     base = check_binding(source)
     cfg = read(source / "config.json")
-    assert cfg["runtime_identity"]["torch_version"] == torch.__version__
+    actual_runtime = {
+        "python_prefix": sys.prefix,
+        "torch_version": torch.__version__,
+        "torch_cuda_version": torch.version.cuda,
+        "numpy_version": np.__version__,
+    }
+    expected_runtime = cfg.get("runtime_identity", spec.get("runtime_identity"))
+    if expected_runtime is None or any(expected_runtime[k] != v for k, v in actual_runtime.items()):
+        raise RuntimeError("Explicit matching runtime required for control preparation")
+    cfg["runtime_identity"] = expected_runtime
     for key in ["updates", "batch_size", "checkpoints", "consumer_seeds"]:
         assert cfg[key] == spec[key]
     manifest = read(Path(cfg["dataset"]) / "manifest.json")
@@ -62,6 +87,21 @@ def prepare(protocol, out):
     for filename in ["meta_structure_bijection.py", "meta_structure_frozen.py"]:
         shutil.copy2(ROOT / "scripts" / filename, out / "source/scripts" / filename)
     bindings = dict(base["sources"])
+    if spec.get("upgrade_binding_guard_only", False):
+        previous = source / "source/scripts/run_shape_teachability.py"
+        current = ROOT / "scripts/run_shape_teachability.py"
+        assert_only_binding_guard_changed(previous.read_text(), current.read_text())
+        shutil.copy2(current, out / "source/scripts/run_shape_teachability.py")
+        bindings["scripts/run_shape_teachability.py"] = digest(current)
+        write_json(
+            out / "binding-guard-upgrade.json",
+            {
+                "scientific_ast_identical_excluding_check_binding": True,
+                "previous_sha256": digest(previous),
+                "guarded_sha256": digest(current),
+                "reason": "Independent-parent source predates the runtime guard; neural worker, optimisation, evaluation and all other functions are AST-identical.",
+            },
+        )
     for filename in ["meta_structure_bijection.py", "meta_structure_frozen.py"]:
         bindings[f"scripts/{filename}"] = digest(out / "source/scripts" / filename)
     permutation = message_permutation(spec["permutation_seed"])

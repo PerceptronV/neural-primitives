@@ -3,12 +3,15 @@ from pathlib import Path
 import hashlib,json,shutil
 ROOT=Path(__file__).resolve().parents[2];HERE=Path(__file__).resolve().parent
 sources={
+'runs/visual-nli-analysis-20261203-v2':['all-twelve-accuracy','all-twelve-edits','all-twelve-directional'],
+'runs/visual-nli-extras-20261203-v2':['hard-forward-followup','code-diversity','native-error-decomposition','predicate-marginals'],
+'runs/visual-nli-noisy-validation-20261203-v1':['noise-task-counterfactual','noise-repeated-map','slot-distribution-similarity'],
 'runs/primitive-semantics-trace53-20261203-v1':['tail-data'],
 'runs/primitive-semantics-temperature-20261203-v1':['prefix-temperature'],
 'runs/primitive-semantics-search-audit-20261203-v2':['inference-comparison'],
 'runs/visual-nli-noise-bound-20261203-v1':['normalised-gumbel-bound'],
 'runs/nli-sampling-reliability-20261203-v1':['sampling-reliability'],
-'runs/primitive-semantics-figures-20261203-v1':['composition','causal-flag','flag-dose','input-shift','two-mode-fidelity','boundary-repair','boundary-all47','comparison-with-family-control'],
+'runs/primitive-semantics-figures-20261203-v1':['composition','causal-flag','flag-dose','input-shift','two-mode-fidelity','boundary-repair','boundary-all47','comparison-with-family-control','all-symbol-fingerprints'],
 'runs/meta-structure-frozen-20261203-v1':['edit-transfer','information-structure','code-overlap','local-map-decomposition'],
 }
 manifest={}

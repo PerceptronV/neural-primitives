@@ -115,7 +115,7 @@
   {
     "number": 11,
     "title": "Hard programs reach 90.18% at 63k updates",
-    "source": "From-scratch run  \u00b7  temperatures at this checkpoint: G \u2248 0.506, D \u2248 0.835  \u00b7  15,000 validation queries",
+    "source": "Temperatures at this checkpoint: G \u2248 0.506, D \u2248 0.835  \u00b7  15,000 validation queries",
     "notes": "This run annealed from scratch. At the selected 63k checkpoint, hard programs scored 90.18 percent with relaxed states. At its final temperatures at 100k, that same validation mode scored 57.81 percent.",
     "section": "Hardening",
     "kind": "content"

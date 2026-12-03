@@ -66,3 +66,7 @@ Each symbol ID now precedes its observed action with a colon. Both output rows s
 ## Slide 10 caption edit
 
 Removed the blue sentence about the separate 63k run from the temperature comparison slide at the user’s request. Slide 11 presents that result.
+
+## Slide 11 schedule layout
+
+Placed the generator and interpreter annealing schedules on separate lines and removed “From-scratch run” from the footer.

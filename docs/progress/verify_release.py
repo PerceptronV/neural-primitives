@@ -114,19 +114,20 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     assert (rows[0]['binary']['original_correct'], rows[0]['binary']['replacement_correct']) == (17,158)
     retained = []
     shown_rules = {}
-    rule_actions = {18:'Rotate left 6',134:'Rotate left 9',437:'Keep argmax, leave mass on 3'}
-    for x,width in [(74,95),(485,185)]:
-        for i in range(8):
+    for x,count in [(74,8),(425,5)]:
+        for i in range(count):
             y = 174 + 31*i
-            cell = pdf[17].get_textbox(pymupdf.Rect(x,y-3,x+width-1,y+25)).strip()
-            original,arrow,replacement = cell.partition('→')
-            symbol, = ast.literal_eval(original.strip())
-            if arrow:
-                shown_rules[str(symbol)] = ast.literal_eval(replacement.strip())
-                action = pdf[17].get_textbox(pymupdf.Rect(x+width,y-3,x+400,y+25)).strip()
-                assert action == rule_actions[symbol]
-            else:
-                retained.append(symbol)
+            cell = pdf[17].get_textbox(pymupdf.Rect(x,y-3,x+68,y+25)).strip()
+            symbol, = ast.literal_eval(cell)
+            retained.append(symbol)
+            if x == 425:
+                rule = pdf[17].get_textbox(pymupdf.Rect(681,y-3,886,y+25)).strip()
+                if rule:
+                    original,replacement = rule.split('→')
+                    old, = ast.literal_eval(original.strip())
+                    shown_rules[str(old)] = ast.literal_eval(replacement.strip())
+                    assert symbol == shown_rules[str(old)][0]
+    assert len(retained) == 13
     assert sorted(retained) == [0,*rewrites['retained_non_skip_ids']]
     assert shown_rules == {k:v for k,v in rewrites['mapping'].items() if int(k) not in retained}
     for split in ('val_id','test_id'):

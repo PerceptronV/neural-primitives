@@ -170,3 +170,7 @@ Moved all three executable rewrites into the table rows alongside their observed
 ## Slide 18 title
 
 Retitled slide 18 “A 13-symbol executable library” at the author’s request.
+
+## Slide 18 distinguishes retained symbols from replaced IDs
+
+The previous inventory gave three replaced IDs their own rows, making sixteen rows under a thirteen-symbol title. The table now lists each retained ID once and shows the substitutions in an adjacent column. The verifier checks all thirteen entries against the executable library.

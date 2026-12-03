@@ -22,13 +22,14 @@ A seven-minute research talk on learning programmatic primitives from list input
 | | A context-dependent primitive with an unresolved rule | 17 |
 | | A 13-symbol executable library | 18 |
 | | Minimum encoded program length on seed 0 | 19 |
-| | Quantitative interpretation of composition and phrase boundaries | 20 |
-| | Program meaning across interpreter checkpoints | 21 |
-| **Perturbation** | Part opening | 22 |
-| | Comparison with primitives reported in the NLI paper | 23 |
-| | Comparison of primitives across independent training seeds | 24 |
-| | Meta-learning objective with a fresh interpreter | 25 |
-| | Known primitives across meta-learning episodes and additional acquisition results | 26 |
+| | Hardening at unsupervised compression phrase boundaries | 20 |
+| | Quantitative interpretation of composition and phrase boundaries | 21 |
+| | Program meaning across interpreter checkpoints | 22 |
+| **Perturbation** | Part opening | 23 |
+| | Comparison with primitives reported in the NLI paper | 24 |
+| | Comparison of primitives across independent training seeds | 25 |
+| | Meta-learning objective with a fresh interpreter | 26 |
+| | Known primitives across meta-learning episodes and additional acquisition results | 27 |
 
 ## Reading the evidence
 

@@ -30,3 +30,28 @@ The solver uses SciPy/HiGHS and the existing PhraseDictionary shortest-parse enc
     PYTHONPATH=. python scripts/nli_minimum_encoded_length.py runs/nli-minimum-phrase-vocabulary-20261202-v1 NEW_OUTPUT_DIRECTORY
 
 The saved run is runs/nli-minimum-encoded-length-seed0-20261203-v1. Its summary binds the source script, checkpoint and original corpus archives by checksum and records every fitted dictionary, per-split length distribution and entry usage.
+
+## Accuracy after projection at the fitted boundaries
+
+We evaluated the frozen 63k seed-0 interpreter on the archived hard programs and all validation and familiar-test query lists at checkpoint temperatures. The phrase dictionaries had already been fitted using training codes only. Each dictionary chooses its shortest exact parse. We project each list position to its one-hot argmax after a phrase. Projections before the first active instruction, after the last active instruction and duplicate projections separated solely by skip cannot change the final argmax. Relaxed-state predictions matched the archived original outputs exactly. Every-symbol validation accuracy reproduced the original hard-state result. The weights were unchanged.
+
+| Projection | Validation correct / 15,000 | Familiar test correct / 30,000 |
+|---|---:|---:|
+| every_symbol | 10,741 | 22,197 |
+| four_slots-0 | 10,741 | 22,197 |
+| four_slots-1 | 10,741 | 22,197 |
+| four_slots-16 | 13,515 | 27,257 |
+| four_slots-29 | 13,527 | 27,275 |
+| four_slots-4 | 10,741 | 22,197 |
+| four_slots-8 | 10,741 | 22,197 |
+| relaxed | 13,527 | 27,275 |
+| skips_removed-0 | 10,741 | 22,197 |
+| skips_removed-1 | 11,440 | 23,426 |
+| skips_removed-11 | 13,527 | 27,275 |
+| skips_removed-16 | 13,527 | 27,275 |
+| skips_removed-4 | 12,102 | 24,725 |
+| skips_removed-8 | 13,515 | 27,257 |
+
+With eight skip-removed phrases, hardening fell between active instructions on 12 validation queries and 18 familiar-test queries. In each split all these previously correct queries were lost. Consequently the near-baseline aggregate reflects how rarely this parse interrupts active instructions. All conditions, including the literal-only comparator, remain in the archive. Slide 20 shows only exact accuracy, as requested.
+
+Reproduce with PYTHONPATH=.:src .venv/bin/python scripts/nli_phrase_boundary_accuracy.py runs/nli-minimum-encoded-length-seed0-20261203-v1 NEW_OUTPUT_DIRECTORY. Saved per-query predictions and targets are in runs/nli-phrase-boundary-accuracy-seed0-20261203-v1. The presentation release check independently rescores every cell from these arrays.

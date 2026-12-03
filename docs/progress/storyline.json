@@ -1,5 +1,5 @@
 {
-  "main_slides": 26,
+  "main_slides": 27,
   "parts": [
     "Problem and Motivation",
     "Hardening",
@@ -79,49 +79,50 @@
       "item": "The 13-symbol executable library",
       "slides": [
         18,
-        19
+        19,
+        20
       ]
     },
     {
       "part": "Interpretation",
       "item": "Quantitative interpretation of composition and phrase boundaries",
       "slides": [
-        20
+        21
       ]
     },
     {
       "part": "Interpretation",
       "item": "Program meaning across interpreter checkpoints",
       "slides": [
-        21
+        22
       ]
     },
     {
       "part": "Perturbation",
       "item": "Comparison with primitives reported in the NLI paper",
       "slides": [
-        23
+        24
       ]
     },
     {
       "part": "Perturbation",
       "item": "Comparison of primitives across independent training seeds",
       "slides": [
-        24
+        25
       ]
     },
     {
       "part": "Perturbation",
       "item": "Meta-learning objective with a fresh interpreter",
       "slides": [
-        25
+        26
       ]
     },
     {
       "part": "Perturbation",
       "item": "Known primitives across meta-learning episodes and additional acquisition results",
       "slides": [
-        26
+        27
       ]
     }
   ],
@@ -145,6 +146,7 @@
     "Symbol 80 responds to values at other positions",
     "A 13-symbol executable library",
     "A phrasebook shortens seed 0’s programs",
+    "Accuracy after phrase-boundary hardening",
     "Hardening between operations preserves accuracy",
     "Program meaning across interpreter checkpoints",
     "Perturbation",
@@ -163,23 +165,24 @@
     12,
     2,
     13,
-    24,
+    21,
     9,
     12,
     2,
-    20,
+    17,
     23,
     13,
     27,
     20,
     20,
+    20,
     26,
-    24,
+    20,
     2,
     15,
+    22,
     25,
-    29,
-    27
+    24
   ],
   "vector_assets": [
     "assets/math/0f5fb4227464a40.pdf",

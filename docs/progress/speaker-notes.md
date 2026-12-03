@@ -68,7 +68,7 @@ Follow the highlighted pair. Symbol 433 preserves the argmax list. Symbol 56 the
 
 ## 3:25–3:47  ·  Symbol 80 responds to values at other positions
 
-Execute the single hard instruction 80 on both relaxed inputs. The value at position five stays 35. Change only position eleven from 59 to 57, and output five changes from 36 to 57. We know the instruction can depend on another position. Its full rule remains open.
+On one-hot lists, 80 adds one. A value-three tail revealed context dependence in 445 of 2,048 surrounding-list replacements. Here only input eleven changes. Repeating that exact edit changes output five in 77 percent of pairs. Sometimes it tracks input eleven, and which value we put there matters.
 
 ## 3:47–4:19  ·  Operations in the compressed phrasebook
 

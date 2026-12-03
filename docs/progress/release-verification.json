@@ -48,22 +48,22 @@
   "seconds": 420,
   "spoken_words": 788,
   "exports_sha256": {
-    "presentation.pdf": "ae7e48b4f79c39962ec83e2440b81e45ae477353328133e01522e135ff455f45",
-    "presentation.pptx": "16b1e220a79a8e60e9a4b22a46541f4f5a1c6693836d5b5942d15dc760ecd73d",
-    "speaker-notes.md": "b788725353a610687f37410106f6ec49febafa886839c0fdfc5639e3fd624477",
-    "previews/contact-sheet.png": "a9b00f3df973a73c1af92679d4baeaabe236cf4725959d43bd242ff84df994ea"
+    "presentation.pdf": "6f2253502059daeb0bf0440dd103aa3d0e73db282939e39fb77b8cef9ad5e109",
+    "presentation.pptx": "4267879c30d347937e4172a423998ed8d6790c00d1dfcf1115abc8ad655f035f",
+    "speaker-notes.md": "bdf68217772d8f630a577e3ff8ea3a8f6c7ef7e207a1dafb0c34e518885b9b3d",
+    "previews/contact-sheet.png": "d09f0328cc871fc6f3a667f667d2778dc38b8e9240bc82083ba74faedf68f9cd"
   },
   "source_sha256": {
     "build.py": "c3c11e8a2c75984f83a430961de1cf76a19bcfe7a3587a2b5bd28901d022ad0b",
-    "slides.py": "0da003b019b407ead92473d716b514c1677cad10d7d6d013aab993765807d860",
+    "slides.py": "204266b9b7efb567f77e985b5f20e825d4e0d0e80e3ea24cc6d8166aae89fc24",
     "deck.py": "f390167d808c49e7e1e2d45ed9c320f1859b4802235e983f80dc3c683b3a7c7e",
     "make_talk_figures.py": "29bbb82da7130bc5ddbe2f85d84676230d39d8609ea6537a48fd45fcd544ff49",
     "original_slides.py": "8ee8fe8cbec131494ed932ae2070d68c2bce579977bddfde347cebfbf4082683",
-    "verify_release.py": "8cedc9114d74e5d1e3c94633ee6116dc54c9ed9634bcf272e23a13cce996e039"
+    "verify_release.py": "01335cf738e2752a8fb7ae1449fdf22e59e422b1d218c00de6a5466398c1cb8e"
   },
   "evidence_sha256": {
     "docs/progress/storyline.json": "6d36af4b9c50481d9f4fa2d98f678f1b2518e858c7bcd2de43c0fa3d13c9c250",
-    "docs/progress/slide-manifest.json": "c367da4893bc93d6527c6e78b763856a16b0ba7e82450359e24174475d08567b",
+    "docs/progress/slide-manifest.json": "214af4377a4c94c9c396df89021d0fabaf91981ae12a2b01e29504937d861661",
     "docs/progress/presentation.original-fidelity.json": "ce28e9317d9bca285084812eac4e274ad8b6b67cbcd2b7e74ce7315f33bfa3e0",
     "docs/progress/assets/talk/numbers.json": "69e08b78fe7b6c04a2c8b276f06f30d75c3ae953869ea648bb4883353c707230",
     "runs/nli-hardening-factorial-20261116-v1/figures-20261117-v2/final-validation.json": "3ec3f8087c73c7f98a21634690f6b55d2922f85213d5430eeb665777509d5eed",
@@ -74,6 +74,7 @@
     "runs/nli-joint-library-20261203-v1/depth2/summary.json": "49346aec8572a0dec28deb6b4e6aea1e22afe2f8af3697e4326371dd59b72f00",
     "runs/primitive-semantics-executable-phrasebook-20261203-v1/independent-score-audit.json": "fb7dd66ae8f3c679bb46f7cf1f51a45685f0f3a2becda8d56c34e23ba30e4e65",
     "runs/primitive-semantics-seven-minute-audit-20261203-v1/summary.json": "e8fce4f62cd3ff4737bae82535bc1d24ddeb74bcd45da921aac6a22ec41b3dba",
+    "runs/symbol80-single-edit-20261203-v1/results.json": "4cc9a0d119db92d9d78981d5500bd82297dadf2d05e75bf7de685ac2f4a262f2",
     "docs/progress/semantic-replication-audit.json": "d5fe079e71fc14e7af0ca5be6c2cb3e5a5bc37841cd47e2d822b1576399191de",
     "runs/seven-minute-nli-meta-20261203-v1/seed0/results.json": "58a99251836acb356b74b70aa8607701971937fedf3159db64d871ae00c7190e",
     "runs/seven-minute-nli-meta-20261203-v1/seed1/results.json": "b3ac047c82b4ae221900d537bed275d1df6e73f9deeb6ea76aa90d4e7215a6c6",

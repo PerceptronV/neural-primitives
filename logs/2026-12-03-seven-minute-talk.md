@@ -98,3 +98,7 @@ Removed the evaluation-frequency caption below the accuracy and annealing plot a
 ## Executing [433, 56] on two lists
 
 Inserted slide 16 immediately after the value-3 intervention. It shows the first two saved uniform inputs, the per-position argmax after 433, and the final argmax after 56, using the relaxed-state phrasebook probe. Highlighting tracks the two entries that wrap to the end. The release check verifies all 120 cells against the saved prediction arrays.
+
+## Symbol 80 replication on slide 17
+
+Retained the two full list traces and updated the slide to show how often the same single-position edit recurs, its one-hot control, and how matching varies with the source value in 128 other backgrounds. The original whole-context assay is distinguished in the notes. The release check reads the saved single-edit and sweep arrays.

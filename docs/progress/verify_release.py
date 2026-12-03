@@ -120,15 +120,26 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     witness = next(r for r in contextual['counterfactuals'] if r['kind']=='single_transplant' and r['changed']==[10])
     assert witness['bare_output'] == 36 and witness['output'] == 57
     assert contextual['context_metrics']['tagged']['changed_context_count'] == 445
-    check_text(pdf[16], ['445 / 2,048','Program [80]','0 / 2,048'])
+    single_edit = RUN/'symbol80-single-edit-20261203-v1'
+    edit_report = source(single_edit/'results.json')
+    with np.load(single_edit/'predictions.npz') as runs:
+        before, after = runs['tagged_before'][:,4], runs['tagged_after'][:,4]
+        assert len(before) == edit_report['pairs'] == 2048
+        assert (runs['one_hot_before'][:,4] == 36).all() and (runs['one_hot_after'][:,4] == 36).all()
+        changes = [before != after, (before == 59) & (after == 57), (before == 36) & (after == 57)]
+        sweep = runs['sweep_outputs']
+        assert sweep.shape == (128,100)
+        check_text(pdf[16], ['Program [80]', '2,048 fresh list pairs',
+                             *[f'{100*mask.mean():.1f}%' for mask in changes],
+                             *[f'for {v} in {(sweep[:,v]==v).sum()}/128' for v in (52,56,57)]])
     cases = contextual['counterfactuals']
     with np.load(RUN/'primitive-semantics-seven-minute-audit-20261203-v1/counterfactuals.npz') as probes:
-        for case, input_y, output_y in [(next(r for r in cases if r['kind']=='original'), 204, 240),
-                                         (witness, 283, 319)]:
+        for case, input_y, output_y in [(next(r for r in cases if r['kind']=='original'), 165, 192),
+                                         (witness, 226, 253)]:
             for field, y in [('inputs', input_y), ('predictions', output_y)]:
                 for j,value in enumerate(probes[field][cases.index(case)]):
                     x = 185 + j*35
-                    cell = pdf[16].get_textbox(pymupdf.Rect(x,y-6,x+35,y+28))
+                    cell = pdf[16].get_textbox(pymupdf.Rect(x,y-3.5,x+35,y+23))
                     assert cell.strip() == str(value), (field,j,cell,value)
     composition = source(HERE/'semantic-replication-audit.json')
     assert composition['passed'] and composition['matched_composition_inputs_identical']

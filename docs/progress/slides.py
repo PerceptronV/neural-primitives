@@ -159,25 +159,33 @@ line('Both examples start with a one-hot list and keep the intermediate state re
 topic('A context-dependent primitive with an unresolved rule')
 page('Symbol 80 responds to values at other positions', 22,
      None,
-     'Execute the single hard instruction 80 on both relaxed inputs. The value at position five stays 35. Change only position eleven from 59 to 57, and output five changes from 36 to 57. We know the instruction can depend on another position. Its full rule remains open.')
-line('Program [80]   ·   Each input position carries 0.686% probability mass on value 3.',103,22)
-d.text('Position',74,164,112,24,size=16,color=MUTED)
+     'On one-hot lists, 80 adds one. A value-three tail revealed context dependence in 445 of 2,048 surrounding-list replacements. Here only input eleven changes. Repeating that exact edit changes output five in 77 percent of pairs. Sometimes it tracks input eleven, and which value we put there matters.')
+d.text('Program [80] with a 0.686% tail on value 3. Only input 11 changes (59 → 57).',74,92,812,34,size=22)
+d.text('Position',74,141,112,24,size=16,color=MUTED)
 for pos in range(1,21):
     x = 185 + (pos-1)*35
     if pos in (5,11):
-        d.box(x,157,35,202,BLUE if pos==5 else YELLOW,border='FFFFFF',rounded=False)
-    d.text(str(pos),x,164,35,24,size=16,align='center',color=MUTED)
+        d.box(x,138,35,142,BLUE if pos==5 else YELLOW,border='FFFFFF',rounded=False)
+    d.text(str(pos),x,141,35,24,size=16,align='center',color=MUTED)
 for label, y, seq in [
-    ('Input A',204,[16,1,14,61,35,84,28,29,89,81,59,22,38,39,23,5,51,65,33,31]),
-    ('Output A',240,[17,2,15,62,36,85,29,30,90,82,59,23,39,40,26,6,52,66,34,32]),
-    ('Input B',283,[16,1,14,61,35,84,28,29,89,81,57,22,38,39,23,5,51,65,33,31]),
-    ('Output B',319,[17,2,15,62,57,85,29,30,90,82,58,23,39,40,26,6,52,66,34,32]),
+    ('Input A',165,[16,1,14,61,35,84,28,29,89,81,59,22,38,39,23,5,51,65,33,31]),
+    ('Output A',192,[17,2,15,62,36,85,29,30,90,82,59,23,39,40,26,6,52,66,34,32]),
+    ('Input B',226,[16,1,14,61,35,84,28,29,89,81,57,22,38,39,23,5,51,65,33,31]),
+    ('Output B',253,[17,2,15,62,57,85,29,30,90,82,58,23,39,40,26,6,52,66,34,32]),
 ]:
     d.text(label,74,y,110,29,size=20)
     for j,value in enumerate(seq):
         d.text(str(value),185+j*35,y,35,29,size=20,bold=j in (4,10),align='center')
-line('Only input 11 changes (59 → 57). Output 5 changes from 36 to 57.',378,23)
-d.text('Changing the surrounding inputs changed the focal output in 445 / 2,048 pairs with the value-3 tail and 0 / 2,048 pairs with one-hot inputs.',74,436,812,58,size=19,color=MUTED)
+d.text('Same edit in 2,048 fresh list pairs',74,295,812,32,size=24,bold=True)
+for x, label, value in [
+    (74, 'Output 5 changed', '76.7%'),
+    (342, 'Output 5 followed 59 → 57', '36.2%'),
+    (621, 'Output 5 switched 36 → 57', '13.7%'),
+]:
+    d.text(value,x,333,264,40,size=32,color=ARROW,bold=True)
+    d.text(label,x,375,268,30,size=19)
+d.text('With one-hot inputs, output 5 stayed at 36 in all 2,048 pairs.',74,414,812,32,size=20)
+d.text('In 128 more lists per value, output 5 matched input 11 for 52 in 128/128 lists, for 56 in 0/128, and for 57 in 59/128. The general rule is still unknown.',74,456,812,62,size=19)
 
 topic('Interpretation of entries in the compressed phrasebook')
 page('Operations in the compressed phrasebook', 32,

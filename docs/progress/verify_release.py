@@ -45,7 +45,7 @@ assert sum(plan['seconds']) == 420 and min(plan['seconds']) > 0
 assert [row['title'] for row in slides] == plan['order']
 assert all('?' not in row['title'] for row in slides if row['kind'] != 'original')
 assert [row['number'] for row in slides if row['kind']=='divider'] == [2,8,12,19]
-assert slides[0]['title'] == 'Learn Neurally-Interpreted Programmatic Primitives'
+assert slides[0]['title'] == 'Learning Neurally-Interpreted Programmatic Primitives'
 assert [row['title'] for row in slides if row['kind'] == 'divider'] == plan['parts'] == PARTS
 assert Counter(row['kind'] for row in slides) == {'cover': 1, 'divider': 4, 'content': 15, 'original': 3}
 expected_content_pages = [[3],[4,5,6],[7],[9],[10],[11],[13],[14],[15],[16],[17],[18],[20],[21],[22],[23]]

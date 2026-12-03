@@ -1,4 +1,4 @@
-# Learn Neurally-Interpreted Programmatic Primitives
+# Learning Neurally-Interpreted Programmatic Primitives
 
 A seven-minute research talk on learning programmatic primitives from list input–output examples. The PDF has four bookmarks. PowerPoint contains the same part-opening slides and a timed script in its speaker notes.
 

@@ -74,3 +74,7 @@ Placed the generator and interpreter annealing schedules on separate lines and r
 ## Slide 13 title
 
 Shortened the heading to “Two learnt instructions”. The labelled examples give the two operations.
+
+## Presentation title
+
+Changed the opening word of the cover title to “Learning” and synchronised the release title check and deck documentation.

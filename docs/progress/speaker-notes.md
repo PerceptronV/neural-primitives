@@ -1,8 +1,8 @@
-# Learn Neurally-Interpreted Programmatic Primitives
+# Learning Neurally-Interpreted Programmatic Primitives
 
 Seven-minute speaking script.
 
-## 0:00–0:03  ·  Learn Neurally-Interpreted Programmatic Primitives
+## 0:00–0:03  ·  Learning Neurally-Interpreted Programmatic Primitives
 
 We train a model to invent instructions for transforming lists.
 

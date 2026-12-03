@@ -1,7 +1,7 @@
 [
   {
     "number": 1,
-    "title": "Learn Neurally-Interpreted Programmatic Primitives",
+    "title": "Learning Neurally-Interpreted Programmatic Primitives",
     "source": null,
     "notes": "We train a model to invent instructions for transforming lists.",
     "section": null,

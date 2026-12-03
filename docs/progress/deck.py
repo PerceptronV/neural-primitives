@@ -22,7 +22,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
 
 HERE=Path(__file__).resolve().parent
-TITLE = 'Learn Neurally-Interpreted Programmatic Primitives'
+TITLE = 'Learning Neurally-Interpreted Programmatic Primitives'
 W,H=960,540
 INK='111111'; MUTED='666666'; GREEN='E8F5EF'; BLUE='E8F0F6'; YELLOW='FCF3DF'; BORDER='AFC5BB'; ARROW='335B74'; RED='A54343'
 for alias,file in [('Garamond','Regular'),('GaramondBold','Bold'),('GaramondItalic','Italic')]:

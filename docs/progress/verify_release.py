@@ -1,38 +1,169 @@
-"""Check the exported presentation, assets and completed evidence ledgers."""
-from datetime import datetime, timezone
-import hashlib,json,re,unicodedata
+"""Verify the seven-minute exports against their notes, figures and research evidence."""
+from collections import Counter
+from hashlib import sha256
 from pathlib import Path
+import csv
+import json
+import unicodedata
 from zipfile import ZipFile
-import fitz
-HERE=Path(__file__).resolve().parent
 
-def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-def normalise(s):return ''.join(unicodedata.normalize('NFKC',s).split())
-plan=json.loads((HERE/'storyline.json').read_text());manifest=json.loads((HERE/'slide-manifest.json').read_text());assert len(plan['order'])==len(manifest)==82 and plan['main_slides']==47
-assert [r['title'] or r['section'] for r in manifest]==plan['order']
-with fitz.open(HERE/'presentation.pdf') as pdf:
- assert len(pdf)==82
- for row,page in zip(manifest,pdf):
-  assert normalise(row['title'] or row['section']) in normalise(page.get_text()),row['title'] or row['section']
-  assert page.rect.width>page.rect.height
-with ZipFile(HERE/'presentation.pptx') as z:
- names=z.namelist();assert len([n for n in names if re.fullmatch(r'ppt/slides/slide\d+\.xml',n)])==82
- notes_count=len([n for n in names if re.fullmatch(r'ppt/notesSlides/notesSlide\d+\.xml',n)])
- assert notes_count==sum(bool(r['notes']) for r in manifest)
- external=[n for n in names if n.endswith('.rels') and b'TargetMode="External"' in z.read(n)]
- assert not external,external
-for i in range(1,83):assert (HERE/'previews'/f'slide-{i:02}.png').is_file()
-audits={}
-for p in sorted(HERE.glob('*audit.json')):
- a=json.loads(p.read_text());assert a.get('passed',a.get('complete',False)),p.name
- audits[p.name]=digest(p)
-assert len(audits)==7
-figures={}
-for p in sorted((HERE/'assets/figures').glob('*.csv')):
- assert p.with_suffix('.pdf').is_file() and p.with_suffix('.titled.pdf').is_file(),p.name
- figures[p.name]=digest(p)
-sources={p.name:digest(p) for p in sorted(HERE.glob('*.py'))}
-sources.update({name:digest(HERE/name) for name in ['storyline.json','slide-manifest.json','references.json']})
-result={'passed':True,'verified_utc':datetime.now(timezone.utc).isoformat(),'main_slides':47,'appendix_slides':35,'pdf_pages':82,'pptx_slides':82,'pptx_notes':notes_count,'all_titles_match':True,'no_external_pptx_dependencies':True,'scientific_figures_with_csv_and_two_pdfs':len(figures),'audits_sha256':audits,'figure_csv_sha256':figures,'source_sha256':sources,'exports_sha256':{n:digest(HERE/n) for n in ['presentation.pdf','presentation.pptx']},'scope':'Export/integrity verification, plus seven complete independent saved-data audit ledgers. This does not rerun training or certify publication novelty.'}
-(HERE/'release-verification.json').write_text(json.dumps(result,indent=2)+'\n')
-print(json.dumps({k:v for k,v in result.items() if not k.endswith('sha256')}))
+import pymupdf
+from pptx import Presentation
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+RUN = ROOT / 'runs'
+PARTS = ['Problem and Motivation', 'Hardening', 'Interpretation', 'Perturbation']
+sources = {}
+
+
+def digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def source(path):
+    sources[str(path.relative_to(ROOT))] = digest(path)
+    return json.loads(path.read_text())
+
+
+def normalise(value):
+    return ''.join(unicodedata.normalize('NFKC', value).split())
+
+
+def check_text(page, strings):
+    page_text = normalise(page.get_text())
+    for text in strings:
+        assert normalise(text) in page_text, (page.number + 1, text)
+
+
+plan = source(HERE / 'storyline.json')
+slides = source(HERE / 'slide-manifest.json')
+assert len(slides) == len(plan['seconds']) == plan['main_slides'] == 20
+assert sum(plan['seconds']) == 420 and min(plan['seconds']) > 0
+assert [row['title'] for row in slides] == plan['order']
+assert [row['title'] for row in slides if row['kind'] == 'divider'] == plan['parts'] == PARTS
+assert Counter(row['kind'] for row in slides) == {'cover': 1, 'divider': 4, 'content': 15}
+notes = (HERE/'speaker-notes.md').read_text()
+assert '7:00' in notes
+
+pptx = Presentation(HERE/'presentation.pptx')
+assert len(pptx.slides) == len(slides)
+with ZipFile(HERE/'presentation.pptx') as archive:
+    assert not any(b'TargetMode="External"' in archive.read(rel)
+                   for rel in archive.namelist() if rel.endswith('.rels'))
+with pymupdf.open(HERE/'presentation.pdf') as pdf:
+    assert len(pdf) == len(slides)
+    assert [name for _, name, _ in pdf.get_toc()] == PARTS
+    active_part = None
+    for page, editable, row in zip(pdf, pptx.slides, slides, strict=True):
+        assert tuple(page.rect)[2:] == (960.0, 540.0)
+        check_text(page, [row['title']])
+        assert row['notes'] in notes
+        assert editable.notes_slide.notes_text_frame.text == row['notes']
+        assert normalise(row['title']) in normalise(' '.join(
+            shape.text for shape in editable.shapes if shape.has_text_frame))
+        if row['kind'] == 'divider':
+            active_part = row['title']
+            check_text(page, [f'Part {PARTS.index(active_part) + 1}'])
+        assert row['section'] == active_part
+    counts = source(HERE/'assets/talk/numbers.json')['hardening_correct']
+    factorial = source(RUN/'nli-hardening-factorial-20261116-v1/figures-20261117-v2/final-validation.json')
+    modes = ('soft_program_soft_state', 'hard_program_soft_state', 'soft_program_hard_state', 'hard_program_hard_state')
+    for i, group in enumerate(('baseline', 'program_hardening', 'state_hardening', 'all_hardening')):
+        cells = factorial[group]['conditions']
+        for j, mode in enumerate(modes):
+            n = cells[mode]['correct']
+            assert n == counts[group][j] and cells[mode]['queries'] == 15000
+            # Inspect the individual table cell to guard against transposed modes.
+            x = 327 + 140 * j
+            y = 215 + 44 * (i + 1)
+            value = pdf[5].get_textbox(pymupdf.Rect(x, y - 7, x + 138, y + 32))
+            assert f'{100*n/15000:.2f}' in value, (group, mode, value)
+    dictionary = RUN/'nli-minimum-phrase-vocabulary-20261202-v1'
+    entries = source(dictionary/'dictionary.json')['phrases']
+    assert source(dictionary/'rank-certificate.json')['rank'] == len(entries) == 16
+    assert [entries[i] for i in (0, 3, 5, 13)] == [[0], [56], [84], [433]]
+    probe = RUN/'primitive-semantics-phrasebook-20261203-v1'
+    assert source(probe/'independent-score-audit.json')['all_saved_metrics_reproduced']
+    scores = source(probe/'summary.json')['conditions']
+    for pair, truth, expected in [('D13_D3','rotate2',1024), ('D13_D5','adjacent_swap',1022)]:
+        score = scores[pair]['soft_state'][truth]
+        assert score['lists'] * score['list_accuracy'] == expected
+        check_text(pdf[10], [f'{expected:,} / 1,024'])
+    rewrites = source(RUN/'nli-joint-library-20261203-v1/depth2/summary.json')
+    assert rewrites['mapping']['18'] == [189,189] and rewrites['mapping']['134'] == [202,318]
+    assert rewrites['vocabulary_including_skip'] == 13 and rewrites['partitions']['test_id']['lost_correct'] == 1
+    probe = source(RUN/'primitive-semantics-executable-phrasebook-20261203-v1/independent-score-audit.json')
+    assert probe['all_saved_scores_reproduced']
+    rows = [r for r in probe['counts'].values() if r['binary']['agreement'] == 24]
+    assert len(rows) == 1 and rows[0]['iid']['agreement'] == 1024
+    assert (rows[0]['binary']['original_correct'], rows[0]['binary']['replacement_correct']) == (17,158)
+    check_text(pdf[11], ['24 / 256','17 to 158 / 256'])
+    contextual = source(RUN/'primitive-semantics-seven-minute-audit-20261203-v1/summary.json')
+    assert contextual['weights_unchanged'] and contextual['saved_metrics_exact']
+    assert len(contextual['full_checkpoint_replays']) == 13
+    assert all(r['differing_positions'] == 0 for r in contextual['full_checkpoint_replays'])
+    witness = next(r for r in contextual['counterfactuals'] if r['kind']=='single_transplant' and r['changed']==[10])
+    assert witness['bare_output'] == 36 and witness['output'] == 57
+    assert contextual['context_metrics']['tagged']['changed_context_count'] == 445
+    check_text(pdf[9], ['445 / 2,048'])
+    composition = source(HERE/'semantic-replication-audit.json')
+    assert composition['passed'] and composition['matched_composition_inputs_identical']
+    for field in ('matched_original_composition','composition'):
+        for mode in ('soft','boundary_hard','every_token_hard'):
+            rows = [r for r in composition[field] if r['condition']==mode and r['eligible']]
+            assert len(rows) == 441 and all(r['lists']==128 for r in rows)
+            check_text(pdf[12], [f"{100*sum(r['correct'] for r in rows)/(441*128):.2f}%"])
+    boundaries = source(RUN/'primitive-semantics-boundary-discovery-20261203-v1/summary.json')['models']
+    for group in ('seed0','seed1'):
+        row = boundaries[group]
+        check_text(pdf[13], [f"{row['covered_training_episodes']:,} / {row['training_episodes']:,}"])
+    for stream, expected in enumerate(([32,29,29,29],[32,31,28,28])):
+        records = source(RUN/f'seven-minute-nli-meta-20261203-v1/seed{stream}/results.json')
+        for task, counts in [('I5',[32]*4),('R2',expected)]:
+            rows = [r for r in records if r['task']==[task]]
+            assert [r['age'] for r in rows] == [0,8,16,32]
+            initial = rows[0]['modal_code']
+            assert [r['codes'].count(initial) for r in rows] == counts
+    audit = RUN/'meta-structure-nli-quick-audit-20261203-v1'
+    assert source(audit/'report-v2/verification.json')['all96_prediction_arrays_reconstruct_metrics']
+    endpoints = [r for r in source(audit/'metrics.json') if r['updates']==4]
+    assert len(endpoints)==48 and all(r['query_accuracy']==0 for r in endpoints)
+    assert len({r['seed'] for r in endpoints}) == 16
+
+figures = {}
+for name in ['acquisition','episode-agreement','partial-tag']:
+    assets = HERE/'assets/talk'
+    figures[name] = {suffix:digest(assets/(name+suffix)) for suffix in ('.csv','.pdf','.titled.pdf')}
+    with (assets/f'{name}.csv').open() as file:
+        assert list(csv.DictReader(file))
+with (HERE/'assets/talk/episode-agreement.csv').open() as file:
+    rows = [r for r in csv.DictReader(file) if int(r['step']) == 63000]
+    assert [(int(r['matched']),int(r['total'])) for r in rows]==[(5522,5564),(650,125252)]
+with (HERE/'assets/talk/partial-tag.csv').open() as file:
+    rows = [r for r in csv.DictReader(file) if r['tagged_count']=='10' and r['at_tagged_position']=='False']
+    assert len(rows) == 1 and (int(rows[0]['rotate']),int(rows[0]['n']))==(9460,10129)
+mapping = source(RUN/'primitive-semantics-phrasebook-20261203-v1/annotated-phrasebook.json')
+with (HERE/'assets/talk/phrasebook.csv').open() as file:
+    rows = list(csv.DictReader(file))
+assert len(rows) == len(mapping) == 16
+for row, full in zip(rows, mapping, strict=True):
+    assert (int(row['compact_id']),int(row['original_symbol'])) == (full['dictionary_id'],full['expansion'][0])
+    for prefix, part in [('uniform','iid'),('binary','binary')]:
+        m = full['scores'][part]
+        assert (int(row[prefix+'_exact']),int(row[prefix+'_lists'])) == (round(m['list_accuracy']*m['lists']),m['lists'])
+drift = source(RUN/'nli-checkpoint-consistency-20261202-v1/summary.json')
+assert drift['fixed_bank_pairs']==2121 and drift['interpreter_temperature']==1
+assert [round(r['consistency_percent'],2) for r in drift['fixed_bank_cells']
+        if (r['reference_interpreter_update'],r['comparison_interpreter_update']) in [(60000,70000),(80000,90000)]] == [85.38,52.15]
+expected = {f'slide-{n:02d}.png' for n in range(1,len(slides)+1)}
+assert {p.name for p in (HERE/'previews').glob('slide-*.png')} == expected
+outputs = ['presentation.pdf', 'presentation.pptx', 'speaker-notes.md', 'previews/contact-sheet.png']
+scripts = ['build.py','slides.py','deck.py','make_talk_figures.py','verify_release.py']
+report = {'passed':True,'pdf_pages':len(slides),'powerpoint_slides':len(pptx.slides),'embedded_notes':len(slides),
+          'parts':PARTS,'seconds':sum(plan['seconds']),'spoken_words':sum(len(r['notes'].split()) for r in slides),
+          'exports_sha256':{name:digest(HERE/name) for name in outputs},
+          'source_sha256':{name:digest(HERE/name) for name in scripts},'evidence_sha256':sources,
+          'figures':figures,'scope':'Export, timing, source and measurement checks. Individual speaker pace can vary.'}
+(HERE/'release-verification.json').write_text(json.dumps(report,indent=2)+'\n')
+print(f"{report['pdf_pages']} pages, four matching parts, {report['spoken_words']} scripted words, 7:00. Verification passed.")

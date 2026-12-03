@@ -1,74 +1,36 @@
-# Research progress presentation
+# What does a learned instruction do?
 
-Completed presentation for the three investigations authorised on 3 December 2026: meta-learning and language structure, NLI-inspired visual interfaces, and the semantics of learned programme components. It contains a 47-slide main talk and 35-slide appendix, with completed results, failed hypotheses, causal controls and close prior work.
+A seven-minute research talk on learning programmatic primitives from list input–output examples. The PDF has four bookmarks. PowerPoint contains the same part-opening slides and a timed script in its speaker notes.
 
-- `presentation.pdf`: portable vector PDF with embedded EB Garamond.
-- `presentation.pptx`: editable text, with equations and figures as image assets; uses Garamond to match the reference deck.
-- `previews/contact-sheet.png`: visual layout overview; individual slide previews are alongside it.
-- `slides.py` and `storyline.json`: canonical slide cells and explicit main-talk/appendix order. The builder rejects missing or duplicated cells.
-- `slide-manifest.json`: titles, source captions and speaker notes, including detailed limitations.
-- `references.json`: primary literature and the limits it places on novelty claims.
-- `assets/figures/`: every scientific figure has a plain PDF, titled PDF and data CSV. PNG previews are additional.
-- `*-audit.json` and `*-figure-provenance.json`: independent saved-prediction checks and source hashes.
+**[Presentation PDF](presentation.pdf) · [Editable PowerPoint](presentation.pptx) · [Timed script](speaker-notes.md) · [Slide overview](previews/contact-sheet.png)**
 
-The user-owned reference `../NLI/` was not changed. EB Garamond is bundled under its OFL licence in `assets/fonts/`; Microsoft Garamond is not redistributed. Use the PDF when Garamond is unavailable in the presentation application.
+| Part | Pages | Question |
+|---|---|---|
+| 1. Problem and Motivation | 2–4 | Can a generator propose a sequence of instructions that an interpreter can run on a fresh input? |
+| 2. Hardening | 5–6 | How much accuracy survives taking the argmax of the programme or the interpreter state? |
+| 3. Interpretation | 7–15 | Which operations do individual tokens and compressed phrases perform? Where can we safely harden a state? |
+| 4. Perturbation | 16–20 | Which behaviours recur across seeds, and which programme assignments change when the interpreter must learn from scratch? |
 
-## Research judgement
+## Reading the evidence
 
-The strongest potential paper lead is **where a learned programme admits a faithful discrete execution boundary**. Two NLI seeds reach similar task competence but use different continuous internal protocols. Causal interventions demonstrate that an argmax list can omit information needed for future execution. On matched inputs, hardening at complete operation boundaries preserves over 99.8% accuracy for the 441 competent operation pairs; hardening after every token falls to roughly 58–66%. A separate unlabelled finite-continuation procedure identifies safe phrase boundaries with 100% and 86.95% training-code coverage. Neither the particular control flag nor every phrase transfers across seeds.
+**Hardening.** The table uses the completed 4×512 factorial experiment. The baseline is the 100k-update parent. Each other row adds 100k updates. Within a row, all four conditions share weights and the same 15,000 validation queries. The interpretation study uses a separate from-scratch run with generator temperature 8→0.1 and interpreter temperature 2→0.5. At its selected 63k checkpoint, validation exact accuracy was 90.50% soft/soft, 90.18% hard/soft and 71.61% with hard states under either programme mode. Familiar-test hard/soft accuracy was 27,275/30,000. We chose this extensively probed checkpoint for the causal analysis. A separate reuse-penalty run peaked at 90.49% with 17 active validation symbols. [Hardening experiment](../../runs/nli-hardening-factorial-20261116-v1/figures-20261117-v2/final-validation.json) · [Matched 63k validation](../../runs/nli-4x512-gen01-int05-20261117-v1/figures-four-accuracy-20261117-v1/four-validation-accuracies.csv)
 
-The visual study supplies a clean competence repair and a useful negative semantic result. Within the same hard-forward recipe, removing generator Gumbel noise raises shared-interpreter hard ID accuracy from 89.61% to 99.97% and new-render accuracy from 86.99% to 96.67%. All three paired seeds improve, but mean old OOD accuracy stays approximately 67.6%, and simple symbol substitutions remain weak. Repeated-symbol messages decrease and category information increases despite fewer observed active IDs. This supports a channel-design mechanism, not learned grammar or architecture superiority.
+**Tail probabilities.** Symbol 56 adds five on one-hot inputs. Injecting the calibrated value-3 tail produces a two-place rotation even though every input argmax remains the same. With ten of twenty positions tagged, 9,460/10,129 untagged positions follow rotation where rotation and addition disagree. Symbol 80 has a partially understood response to the same intervention. Paired contexts change 445/2,048 focal answers. In the displayed single-coordinate witness, changing position 11 from 59 to 57 changes the output at position 5 from 36 to 57. All 13 sets of original-checkpoint predictions agree exactly with the compact executor. [Mechanistic diagnostics](../../logs/2026-12-03-primitive-semantics.md)
 
-The meta-learning study supports a diagnosis rather than a successful new method. Unconstrained short-horizon meta-learning improves early acquisition across two parents while losing distinctions and final accuracy. Exact lossless recoding separates organisation from information; learning such a recoding gives no reliable early improvement and reduces final OOD accuracy by 27.41 and 9.34 percentage points. All outcomes are retained.
+**Three dictionary questions.** The certified minimum for exact reconstruction of 29 observed four-slot programmes is 16 entries. The fitted dictionary selects 16 singletons under its tie-break. Fresh experiments map every entry on 1,024 uniform lists and 256 binary lists. A separate interpreter-level rewrite search retains 13 symbols including skip. Replacing original 134 by [202, 318] agrees on 1,024/1,024 uniform lists and 24/256 binary lists. The fixed phrase-boundary screen asks a third question about how much subsequent execution changes when the state is projected after a phrase. Its dictionary covers 10,000/10,000 and 8,695/10,000 sampled training episodes. Its calibration continuations are drawn from each model’s training vocabulary. [Full compact phrasebook with counts](assets/talk/phrasebook.csv) · [Exact dictionary certificate](../../runs/nli-minimum-phrase-vocabulary-20261202-v1/rank-certificate.json) · [Executable rewrite audit](../../runs/primitive-semantics-executable-phrasebook-20261203-v1/independent-score-audit.json) · [Boundary discovery](../../runs/primitive-semantics-boundary-discovery-20261203-v1/summary.json)
 
-These are plausible ingredients for a focused mechanistic paper. A broader claim needs new task families, more independent training seeds, prespecified unseen-continuation tests and comparison with causal-abstraction/library methods. Prior work already establishes teachability optimisation, neural libraries, lossless recoding and state discretisation; those generic ideas are not claimed as novel here.
+**Composition and coherence.** The composition experiment supplies the two inferred component programmes before testing execution. Boundary accuracy is above 99.8% on the 441 pairs of individually competent operations in each seed. Across all 529 pairs it is 83.73% and 83.64%. Direct generator inference in seed 0 solves 2/30,000 held-out composition queries. The coherence plot compares exact four-slot programmes between different specifications, with different-operation pairs as a control. Interpreter consistency uses a separate fixed bank of 2,121 input/programme pairs and temperature 1. The same-query, same-code comparisons include wrong answers that agree. [Composition audit](semantic-replication-audit.json) · [Episode agreement](assets/talk/episode-agreement.csv) · [Interpreter consistency](../../logs/2026-12-02-nli-output-consistency.md)
 
-## Evidence and limitations
-
-The new work includes 24 visual resident models, 36 visual fresh-interpreter assessments, 51 meta-learning/recoding fresh-interpreter assessments, and an independent NLI training seed plus frozen causal diagnostics. Nested interpreter seeds are not independent generator replications.
-
-The root audits reconstruct saved predictions against declared manifests; they do not independently rerun training. The meta audit covers all 45 primary/random-recoding cells and 1,215 partition metrics. The learned-recoding audit adds six learned cells and checks all 486 comparative partition metrics, paired initialisation/order and exact empirical information preservation. Visual audits cover all resident channels, all 36 fresh interpreters, the six paired noise interventions and their held-context edits. The matched-input NLI composition comparison is distinguished from earlier probe banks.
-
-Important limits are retained in the deck and run ledgers:
-
-- These are exploratory development studies. New visual renders change nuisance seeds, not the structural task family; earlier OOD combinations have already informed development.
-- An ancillary visual diagnostic transiently encoded 448 withheld goal images and 448 withheld candidate images before its partition guard was repaired. No such rows entered training, fitting, selection or task metrics. Corrected diagnostics reproduce the results. Do not describe that original partition as untouched.
-- Two collapsed, chance-level visual consumers exceed an ideal deterministic-input collision ceiling by one/two correct rows because near-tied GPU argmaxes varied with batch shape. Fixed-group CPU replay restores the bound. Original scores and signed residuals remain unchanged.
-- The original NLI checkpoint was selected at 63k; the independent seed was assessed at a prespecified 63k. Two seeds support state-abstraction failure, not the prevalence of one particular internal protocol.
-- Macro composition uses evaluator-known operations. Unlabelled boundary discovery has a separate fixed criterion, failures and coverage; neither establishes universal contextual equivalence or minimum vocabulary. A known-family support solver solves the current list benchmark exactly.
-- Shared visual execution is commutative by construction. Ordered-message capacity, parameter counts and compute are separate controls. There is no zero-noise whole-message control and no fresh-consumer extension of the zero-noise intervention.
-- The exact-information meta intervention is a finite 256-entry permutation learned through a 65,536-parameter assignment table. It is neither a scalable grammar learner nor a vocabulary compressor. Its hard forward is exact; its straight-through gradient is a surrogate.
-- The optional full NLI half-noise run was not launched. Its standalone preflight measured 18.535 updates/s; the fixed 5% runtime margin plus 300-second overhead projected 11:40:38 UTC, beyond the predeclared 11:30 completion gate. All three preflights are retained without usable trained weights.
-
-The latest root focused guard selection passed 21 tests. This is not a claim to rerun the full repository suite. All newly launched training and assessment workers have exited.
+**Perturbation.** The paper comparison uses the authors’ Shift-L example in Figure 2 and Appendix G. The two local seeds were independently trained, under the same schedule, with checkpoint selection on seed 0 and a prospectively fixed evaluation step on seed 1. The exploratory list meta-learning test uses two streams from one parent generator. Both streams reproduce bitwise. All 16 paired held-out fresh interpreters achieve zero exact accuracy after four SGD steps in every condition. The longer seven-way shape-selection study supplies the acquisition comparison across two parent generators. Points on the final plot are paired fresh interpreter seeds. For the first parent, each point averages its two meta-training streams before subtracting the paired baseline. [NLI paper](https://arxiv.org/html/2604.18907v1) · [List replay and held-out learners](../../runs/meta-structure-nli-quick-audit-20261203-v1/report-v2/verification.json) · [Shape acquisition measurements](assets/talk/acquisition.csv)
 
 ## Rebuild
 
-The PDF/PPTX and committed figure assets are standalone. Regenerating scientific figures and audits requires the retained cluster `runs/` evidence. Python needs NumPy, Matplotlib, Pillow, PyMuPDF, reportlab and python-pptx; the development host keeps presentation-only packages in `/tmp/progress-presentation-deps`.
-
-From the repository root:
+The committed assets suffice to render the talk. Regenerating the figures and verifying their original measurements require the cluster run archives. The three new scientific plots each include plain and titled vector PDFs and a data CSV. The source diagrams are cropped from the reference talk’s formalism, recurrent architecture and future-work slides. EB Garamond accompanies the PDF assets under its OFL licence. The editable deck uses Garamond.
 
 ```sh
-PYTHONPATH=src python docs/progress/make_figures.py
-python docs/progress/sync_results.py
-PYTHONPATH=src python docs/progress/make_new_figures.py
-PYTHONPATH=src python docs/progress/make_visual_figures.py
-python docs/progress/audit_evidence.py
-python docs/progress/audit_visual_evidence.py
-python docs/progress/audit_meta_evidence.py
-python docs/progress/audit_semantic_replication.py
-python docs/progress/audit_visual_acquisition.py
-python docs/progress/audit_learned_recoding.py
-python docs/progress/audit_visual_noise_training.py
-PYTHONPATH=src python docs/progress/make_meta_figures.py
-PYTHONPATH=src python docs/progress/make_replication_figures.py
-PYTHONPATH=src python docs/progress/make_visual_acquisition_figures.py
-PYTHONPATH=src python docs/progress/make_learned_recoding_figures.py
-PYTHONPATH=src python docs/progress/make_visual_noise_figures.py
+PYTHONPATH=/tmp/progress-presentation-deps:src python docs/progress/make_talk_figures.py
 PYTHONPATH=/tmp/progress-presentation-deps:src python docs/progress/build.py
 PYTHONPATH=/tmp/progress-presentation-deps:src python docs/progress/verify_release.py
 ```
 
-Scientific plots use `language_regularisation.analysis.figures.save_figure`. These commands do not launch model training or evaluation; audits read already-saved arrays. The optional `--partial` mode in the primary meta audit is only for interim diagnosis; the final deck uses complete audits.
-
-`release-verification.json` binds the final PDF/PPTX, all 82 slide titles, 51 declared speaker-note pages, seven complete audit ledgers and 59 scientific CSVs with paired PDFs. Local `.gitattributes` marks presentation artefacts as binary for meaningful diffs.
+The release check covers the PDF and PowerPoint, every page title, every embedded note, four part openings, seven-minute timing, the sixteen hardening cells and the cited causal results. Earlier experiments and their audit ledgers remain available. The previous 82-page presentation is at commit `d70c8a0`. [Release verification](release-verification.json) · [Dated research record](../../logs/2026-12-03-seven-minute-talk.md)

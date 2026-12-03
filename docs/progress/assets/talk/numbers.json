@@ -1,0 +1,125 @@
+{
+  "hardening_correct": {
+    "all_hardening": [
+      7661,
+      7672,
+      7660,
+      7672
+    ],
+    "baseline": [
+      14525,
+      9940,
+      6883,
+      6884
+    ],
+    "program_hardening": [
+      10669,
+      10669,
+      7480,
+      7480
+    ],
+    "state_hardening": [
+      11006,
+      7721,
+      7716,
+      7721
+    ]
+  },
+  "meta": [
+    {
+      "stream": 0,
+      "age": 0,
+      "kept": 736,
+      "correct": 669,
+      "modal_tasks": 23
+    },
+    {
+      "stream": 0,
+      "age": 8,
+      "kept": 731,
+      "correct": 669,
+      "modal_tasks": 23
+    },
+    {
+      "stream": 0,
+      "age": 16,
+      "kept": 716,
+      "correct": 656,
+      "modal_tasks": 23
+    },
+    {
+      "stream": 0,
+      "age": 32,
+      "kept": 716,
+      "correct": 652,
+      "modal_tasks": 23
+    },
+    {
+      "stream": 1,
+      "age": 0,
+      "kept": 736,
+      "correct": 669,
+      "modal_tasks": 23
+    },
+    {
+      "stream": 1,
+      "age": 8,
+      "kept": 676,
+      "correct": 619,
+      "modal_tasks": 21
+    },
+    {
+      "stream": 1,
+      "age": 16,
+      "kept": 682,
+      "correct": 621,
+      "modal_tasks": 22
+    },
+    {
+      "stream": 1,
+      "age": 32,
+      "kept": 680,
+      "correct": 618,
+      "modal_tasks": 22
+    }
+  ],
+  "probe80": {
+    "bare": {
+      "increment": {
+        "exact_lists": 2048,
+        "correct_positions": 40960
+      },
+      "value": {
+        "exact_lists": 2048,
+        "correct_positions": 40960
+      },
+      "position_value": {
+        "exact_lists": 2048,
+        "correct_positions": 40960
+      },
+      "changed_context_count": 0
+    },
+    "tagged": {
+      "increment": {
+        "exact_lists": 42,
+        "correct_positions": 33606
+      },
+      "value": {
+        "exact_lists": 57,
+        "correct_positions": 33970
+      },
+      "position_value": {
+        "exact_lists": 84,
+        "correct_positions": 34815
+      },
+      "changed_context_count": 445,
+      "first_witness": {
+        "row": 4,
+        "position": 4,
+        "input": 35,
+        "original": 36,
+        "replaced": 57
+      }
+    }
+  }
+}

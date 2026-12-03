@@ -1,0 +1,17 @@
+compact_id,original_symbol,interpretation_on_uniform_inputs,uniform_exact,uniform_lists,binary_exact,binary_lists
+0,0,skip,1024,1024,256,256
+1,17,reverse,1024,1024,256,256
+2,18,rotate_left6,1024,1024,256,256
+3,56,increment5_mod100,1024,1024,0,256
+4,80,increment1_mod100,1024,1024,0,256
+5,84,increment2_mod100,1024,1024,0,256
+6,106,rotate_left7,1024,1024,256,256
+7,134,rotate_left9,1024,1024,17,256
+8,149,even_positions_then_odd_positions,1022,1024,248,256
+9,179,increment4_mod100,1024,1024,0,256
+10,189,rotate_left3,1024,1024,256,256
+11,202,rotate_left8,1024,1024,158,256
+12,318,rotate_left1,1022,1024,256,256
+13,433,modal_identity_with_control_tail,1024,1024,13,256
+14,437,modal_identity_with_control_tail,1024,1024,13,256
+15,475,increment3_mod100,1024,1024,0,256

@@ -44,17 +44,19 @@ class Deck:
         self.filename=filename
         self.prs=Presentation();self.prs.slide_width=Pt(W);self.prs.slide_height=Pt(H)
         self.pdf=canvas.Canvas(str(HERE/f'{filename}.base.pdf'),pagesize=(W,H))
-        self.pdf.setTitle('Learning languages worth learning — research progress')
+        self.pdf.setTitle('What does a learned instruction do?')
         self.pdf.setAuthor('Language regularisation research')
+        self.prs.core_properties.title = 'What does a learned instruction do?'
+        self.prs.core_properties.author = 'Language regularisation research'
         self.overlays=[];self.records=[];self.s=None;self.page=-1
-    def slide(self,title,subtitle=None,source=None,notes=None,section=None):
+    def slide(self,title,subtitle=None,source=None,notes=None,section=None,kind="content"):
         if self.page>=0:self.pdf.showPage()
         self.page+=1;self.s=self.prs.slides.add_slide(self.prs.slide_layouts[6])
-        self.records.append({'number':self.page+1,'title':title,'source':source,'notes':notes,'section':section})
-        self.text(title,72,35,820,48,size=40)
+        self.records.append({'number':self.page+1,'title':title,'source':source,'notes':notes,'section':section,'kind':kind})
+        if kind=='content':self.text(title,72,35,820,48,size=40)
         if subtitle:self.text(subtitle,74,91,812,48,size=23,color=MUTED)
         if source:self.text(source,74,508,790,20,size=10,color=MUTED)
-        self.text(str(self.page+1),892,507,25,20,size=12,color=MUTED,align='right')
+        if kind=='content':self.text(str(self.page+1),892,507,25,20,size=12,color=MUTED,align='right')
         if notes:self.s.notes_slide.notes_text_frame.text=notes
         return self
     def text(self,text,x,y,w,h,size=26,color=INK,bold=False,italic=False,align='left',linespace=1.12):
@@ -103,9 +105,10 @@ class Deck:
     def vector(self,path,x,y,w,h):
         path=Path(path);doc=fitz.open(path);r=doc[0].rect
         scale=min(w/r.width,h/r.height);ww,hh=r.width*scale,r.height*scale;xx=x+(w-ww)/2;yy=y+(h-hh)/2
-        png=HERE/'assets/figures'/('render-'+hashlib.sha256(str(path).encode()).hexdigest()[:12]+'.png')
-        doc[0].get_pixmap(matrix=fitz.Matrix(2.4,2.4),alpha=False).save(str(png));doc.close()
-        self.s.shapes.add_picture(str(png),Pt(xx),Pt(yy),width=Pt(ww),height=Pt(hh))
+        from io import BytesIO
+        raster=BytesIO(doc[0].get_pixmap(matrix=fitz.Matrix(2.4,2.4),alpha=False).tobytes('png'))
+        doc.close()
+        self.s.shapes.add_picture(raster,Pt(xx),Pt(yy),width=Pt(ww),height=Pt(hh))
         self.overlays.append((self.page,path,fitz.Rect(xx,yy,xx+ww,yy+hh)))
     def math(self,tex,x,y,w,h,size=32):
         key=hashlib.sha256((tex+str(size)).encode()).hexdigest()[:15]
@@ -115,18 +118,19 @@ class Deck:
                 fig=plt.figure(figsize=(12,2));fig.text(.5,.5,'$'+tex+'$',ha='center',va='center',fontsize=size)
                 fig.savefig(p,bbox_inches='tight',pad_inches=.03,transparent=True);plt.close(fig)
         self.vector(p,x,y,w,h)
-    def section(self,number,title,subtitle=''):
-        self.slide('',section=title)
-        self.text('Appendix' if number is None else f'Part {number}',74,135,812,55,size=38)
-        self.text(title,74,205,812,130,size=48)
-        if subtitle:self.text(subtitle,74,360,812,70,size=24,color=MUTED)
+    def section(self, number, name, notes):
+        self.slide(name, section=name, notes=notes, kind='divider')
+        self.text(f'Part {number}', 74, 216, 812, 85, size=60, align='center')
+        self.text(name, 74, 303, 812, 45, size=24, align='center')
+
     def save(self):
         import json
         self.pdf.save();self.prs.save(HERE/f'{self.filename}.pptx')
         doc=fitz.open(HERE/f'{self.filename}.base.pdf')
         for page,path,rect in self.overlays:
             asset=fitz.open(path);doc[page].show_pdf_page(rect,asset,0,overlay=True);asset.close()
-        doc.set_metadata({'title':'Learning languages worth learning — research progress','author':'Language regularisation research','subject':'Evidence, methods and limitations; 3 December 2026'})
+        doc.set_toc([[1, row['title'], row['number']] for row in self.records if row['kind']=='divider'])
+        doc.set_metadata({'title':'What does a learned instruction do?','author':'Language regularisation research','subject':'Evidence, methods and limitations; 3 December 2026'})
         doc.save(HERE/f'{self.filename}.pdf',garbage=4,deflate=True);doc.close()
         (HERE/f'{self.filename}.base.pdf').unlink()
         (HERE/'slide-manifest.json').write_text(json.dumps(self.records,indent=2)+'\n')
@@ -136,6 +140,10 @@ class Deck:
         for i,p in enumerate(doc):
             pix=p.get_pixmap(matrix=fitz.Matrix(.5,.5));pix.save(str(HERE/f'previews/slide-{i+1:02d}.png'))
             im=Image.open(HERE/f'previews/slide-{i+1:02d}.png').convert('RGB');thumbs.append(im)
+        for path in (HERE/'previews').glob('slide-*.png'):
+            number=path.stem.removeprefix('slide-')
+            if number.isdecimal() and int(number)>len(thumbs):
+                path.unlink()
         cols=3;rows=(len(thumbs)+cols-1)//cols;sheet=Image.new('RGB',(cols*480,rows*292),'#dddddd');draw=ImageDraw.Draw(sheet)
         for i,im in enumerate(thumbs):
             xx=(i%cols)*480;yy=(i//cols)*292;sheet.paste(im,(xx,yy));draw.text((xx+8,yy+271),f'{i+1}: {self.records[i]["title"][:60]}',fill='black')

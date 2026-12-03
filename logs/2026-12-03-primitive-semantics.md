@@ -168,3 +168,25 @@ Seed1 accepts22/30 candidates. Crucially,31,31 fails the unchanged99% rule: cali
 The independent audit rescored all candidate/input/continuation arrays, recomputed the fixed decisions, exhaustively checked DP segmentations, and verified retained segmentation outputs. The original consumer independently checked25,600 seed0 and20,480 seed1 programme/input cases during execution. Evidence: runs/primitive-semantics-boundary-discovery-20261203-v1/{request.json,summary.json,independent-audit.json,boundary-discovery.pdf}, with complete per-candidate arrays and rejected/unsafe programme ledgers. This is useful unit discovery without operation labels, not an optimal small vocabulary or grammar proof; the seed0 dictionary is larger than its raw active-token alphabet.
 
 Untried idea: ordinary increments after31,31 pass the boundary test where some programmes ending in31,31 fail. Semantics-preserving reordering or canonicalisation might improve interface closure, but no such rewrite was tested. No further experiment expansion follows from this observation. The optional full4x16 generator-noise intervention remains unlaunched after two failed resource checks; the hypothesis and both failures are preserved.
+
+## Prepared final standalone noise-resource gate — no benchmark yet
+
+At the parent's request, inspect complete historical timing before the one remaining optional standalone preflight. The historical4x16 100k run records5,489.46 seconds of optimiser work and5,571.45 seconds from launch to exit, leaving82.0 seconds of measured/inferred non-training overhead. It validates initially and every1k updates (101 checks;25.47 seconds total), writes recovery every1k and retains recovery every10k; final checkpoint-to-completion assessment/figures take9.52 seconds. The final progress ledger includes66.0 seconds of validation/checkpoint/logging overhead. Today's shared4x512 63k run has156.35 seconds total non-training overhead; its final assessment takes49.14 seconds. Startup/terminal components use retained filesystem timestamps; the internal training/validation/loop durations use monotonic ledgers.
+
+Parent fixed the conservative gate before the final benchmark: projected finish equals actual launch time plus1.05×100,000/steady_updates_per_second plus300 seconds for startup, periodic validation, checkpoint writes, final assessment and independent audit. Require completion by11:30UTC and an idle GPU0. At10:05 this requires at least21.88 updates/s, versus the historical standalone18.22/s. Do not shorten the100k budget, change the11:30 gate or sweep noise. The final benchmark must wait for explicit GPU0-idle confirmation. Evidence and executable gate: runs/primitive-semantics-noise05-resource-gate-20261203-v1/preparation.json and scripts/primitive_semantics_resource_gate.py. No new benchmark or full job has been launched at this entry.
+
+## Final standalone noise preflight — failed gate, optional branch stopped
+
+After the parent explicitly confirmed GPU0 idle at approximately10:00:25UTC, the single authorised v3 standalone100-update preflight completed normally. It measured18.5351085 steady updates/s. At the10:01:12.782UTC gate, the unchanged1.05×100,000/rate+300-second rule projects5,964.925 seconds and finish11:40:37.707UTC, exceeding the fixed11:30 deadline. The required rate was20.8863 updates/s. GPU0 was independently idle when the gate ran.
+
+The full100k counterfactual was not launched, no usable checkpoint was saved, and this optional branch is stopped. No shortened run, deadline relaxation or further benchmark is permitted by this decision. All three preflights and the historical overhead evidence remain retained. The final gate includes source hashes, runtime provenance, the exact calculation, actual occupancy and full_training_launched=false: runs/primitive-semantics-noise05-preflight-20261203-v3/resource-gate.json. This establishes resource infeasibility within the authorised window, not an outcome for the proposed generator-noise intervention.
+
+Final resource ledger (all preflights completed their100 updates normally; no usable weights retained):
+
+| Preflight | GPU0 load | Steady updates/s | Decision |
+|---|---|---:|---|
+| v1 | Four exact-meta workers plus a CNN | 3.5227 | Full run unlaunched: original completion window infeasible |
+| v2 | Three fresh-consumer workers | 8.3230 | Full run unlaunched: original completion window infeasible |
+| v3 | Explicitly confirmed standalone | 18.5351 | Full run unlaunched: final fixed5%+300s gate predicts11:40:38, after11:30 |
+
+The final gate was set prospectively before v3 and was not retroactively used to relabel earlier decisions. No further preflight or full run is planned. scripts/primitive_semantics_resource_gate.py is stable; remaining changes in this strand are this log and that helper only.

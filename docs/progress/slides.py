@@ -1,7 +1,7 @@
 """Canonical slide cells; build.py executes them in storyline.json order."""
 
 # %% Learning languages worth learning
-d.slide('Learning languages worth learning',source='Research progress · 3 December 2026 · language-regularisation / autoresearch',notes='Working synthesis. Reported historical results are exploratory unless explicitly identified otherwise. All new studies will be updated from terminal verified artifacts.')
+d.slide('Learning languages worth learning',source='Research progress · 3 December 2026 · language-regularisation / autoresearch',notes='Completed exploratory synthesis. New primary studies, fixed adaptive controls and retained negative outcomes are verified; seed scope and close precedents limit publication claims.')
 d.text('Can a learned interface become reusable computation?',74,113,800,80,size=31)
 d.math(r'\hat y=D_\theta\!\left(x,G_\phi(S)\right)',110,215,740,105,size=44)
 d.text('Learn it. Execute it. Teach it to someone new.',74,370,812,50,size=29)
@@ -369,9 +369,9 @@ d.text('Rotate one position · even positions first · increment one',74,383,812
 statement('This algebra does not guarantee reliable neural execution.')
 
 # %% What would make this a paper?
-d.slide('What would make this a paper?',source='Candidate claims require replication and controls; a good-looking program alone is insufficient.')
-for y,a,b in [(135,'Learning pressure','Changes structure while retaining useful distinctions.'),(245,'Execution bias','Improves unseen combinations under matched controls.'),(355,'Discovered operations','Have causal, reusable behaviour—not just evocative names.')]:
- d.text(a,74,y,240,55,size=28,bold=True);d.text(b,350,y,535,85,size=27)
+d.slide('What would make this a paper?',source='Research judgement from completed controls; no claim of learned grammar or a successful new meta-learning method.',notes='Strongest lead: a mechanistic paper on discrete programmes with continuous execution protocols and finite boundary discovery. A convincing broader submission needs additional task families, more independent training seeds and prespecified unseen-continuation tests against causal-abstraction/library baselines. Meta-learning supplies an informative negative control; visual channel repair separates competence from semantics. These are next scientific requirements, not completed or launched experiments.')
+for y,a,b in [(130,'Lead with mechanisms','Two seeds; causal state edits; executable phrase boundaries.'),(245,'Keep the negative controls','Lossless meta-recoding and simple visual symbol edits fail.'),(360,'Confirm beyond this setting','New task families, unseen continuations, independent seeds.')]:
+ d.text(a,74,y,265,70,size=27,bold=True);d.text(b,370,y,515,90,size=27)
 
 # %% The question we are trying to answer
 d.slide('The question we are trying to answer',source='Full evidence, figures and reproducible presentation source: docs/progress/')
@@ -401,7 +401,7 @@ for y,name,a,b in [(212,'Increment 5','[56]','[31, 31]'),(290,'Rotate left 2','[
 statement('Similar task competence does not identify a unique primitive library.')
 
 # %% Another seed learns a soft arithmetic step
-d.slide('Another seed learns a soft arithmetic step',source='Fresh1,024 IID inputs; prefix-only calibration. Native31,31:1,021 correct; intermediate argmax:0. The original value-3 flag did not replicate.',notes='The first31 places99.99915% mean mass on offsets+2/+3. Fixed equal mixture followed by31 gives1,024/1,024; its target probability99.919%, versus50% for an analytic linear binomial blur. Both have correct finalargmax. Equal-mixture intervention generally changes prefixargmax; native-versus-hard supplies the equal-argmax counterexample. Shifted failures remain: nativebinary0/256; equalmixture250/256; nativeconstants35/100, equalmixture82/100. No claim of exotic control or a universal fractional operator.')
+d.slide('Another seed learns a soft arithmetic step',source='Fresh1,024 IID inputs; arithmetic modulo100. Native31,31:1,021 correct; intermediate argmax:0. The original value-3 flag did not replicate.',notes='The first31 places99.99915% mean mass on offsets+2/+3. Fixed equal mixture followed by31 gives1,024/1,024; its target probability99.919%, versus50% for an analytic linear binomial blur. Both have correct finalargmax. Equal-mixture intervention generally changes prefixargmax; native-versus-hard supplies the equal-argmax counterexample. Shifted failures remain: nativebinary0/256; equalmixture250/256; nativeconstants35/100, equalmixture82/100. No claim of exotic control or a universal fractional operator.')
 d.math(r'F_{31}(x)_j\approx p_j\,\delta_{x_j+2}+(1-p_j)\,\delta_{x_j+3}',92,135,776,70,size=32)
 d.math(r'\tilde{s}_j=\frac{1}{2}\delta_{x_j+2}+\frac{1}{2}\delta_{x_j+3},\qquad F_{31}(\tilde{s})_j\approx\delta_{x_j+5}',92,245,776,75,size=30)
 for x,title,value,fill in [(74,'Native intermediate','1,021 / 1,024',BLUE),(496,'Hard intermediate','0 / 1,024',YELLOW)]:
@@ -463,3 +463,52 @@ statement('Changing the reader cannot restore information the message lost.')
 d.slide('Transfer can help one context and hurt another',source='Shared language; independent render bank; evaluator-only category groups. Each fresh point averages3D;3independentGseeds.',notes='Shared new-bank overallresident82.59→fresh84.00 hides an ID-target increase84.516→87.266 and OOD-target decrease69.982→60.494. This is a descriptive paired endpoint comparison, not a compute-matched continuation. Everycategory/trial is retained. The oldID fresh score87.693% nearly reaches its87.809%hard-code oracleceiling. New-renderceiling97.50% remains well above84.00%, so codecollisions alone do not explain all transferfailure.')
 d.vector(F/'slide-visual-fresh-context.pdf',74,125,812,318)
 statement('The overall mean hides a worse result on held-out targets.')
+
+# %% What is the unit of abstraction?
+d.slide('What is the unit of abstraction?',source='Synthesis of measured interventions, not a claim that both domains learn the same semantics.',notes='A token label, whole message, phrase and interpreter state are different candidate abstractions. In NLI, causal state interventions and finite phrase-boundary tests identify where the argmax-list representation preserves future outputs. In shape selection, coordinate renaming is a decoder parameter symmetry whereas whole-message recoding changes acquisition despite identical information. These are different tests of an operational interface, not proof of a unified grammar.')
+card(74,135,390,210,'Execution: a phrase','Which boundary preserves future behaviour?',BLUE)
+card(496,135,390,210,'Acquisition: a message','Which organisation transfers to a new interpreter?',GREEN)
+d.math(r'H\!\left(F_u(F_c(x))\right)\approx H\!\left(F_u(H(F_c(x)))\right)',92,355,776,65,size=28)
+statement('Choose the unit by its behaviour under intervention.')
+
+# %% Prior work already establishes the broad ideas
+d.slide('Prior work already establishes the broad ideas',source='Primary links and detailed scope: docs/progress/references.json. These precedents narrow the novelty claim.',notes='Li & Bowling2019; Kharitonov & Baroni2020 arXiv2004.03420§4.1/4.2; Galke,Ram&Raviv2024NatureCommunications; Mena etal2018Gumbel-Sinkhorn. Do not claim first teachability optimisation, first lossless language recoding or first differentiable assignment method.')
+for y,title,body in [(125,'Learning from a new listener','Li & Bowling, 2019; Galke et al., 2024'),(235,'Lossless recoding and learner bias','Kharitonov & Baroni, 2020, §4'),(345,'Learning a permutation','Mena et al., 2018: Gumbel–Sinkhorn')]:
+ d.text(title,74,y,812,43,size=28,bold=True);d.text(body,74,y+45,812,45,size=24,color=MUTED)
+
+# %% Causal interpretation has its own precedents
+d.slide('Causal interpretation has its own precedents',source='Geiger etal2021/2022; Bošnjak/Gaunt etal2017; DreamCoder/Stitch. Links in references.json.',notes='Interchange interventions/causal abstraction and differentiable interpreter state discretisation are established. Gaunt etal2017jointly induces source controllers and shared neural functions; DreamCoder/Stitch induce reusable libraries from supplied executable languages. Our potential contribution is the particular learned execution protocols, their independent-seed limits and a finite boundary diagnostic; no claim to invent causal patching, discretisation or library learning.')
+for y,title,body in [(125,'Interchange interventions','Geiger et al.: causal abstraction and its training'),(235,'Discrete execution states','Differentiable Forth: supplied sketches and memory'),(345,'Reusable programme libraries','Neural libraries; DreamCoder / Stitch abstractions')]:
+ d.text(title,74,y,812,43,size=28,bold=True);d.text(body,74,y+45,812,45,size=24,color=MUTED)
+
+# %% Noise is a mechanism, not a universal explanation
+d.slide('Noise is a mechanism, not a universal explanation',source='Jang etal2017; Wei etal2022; Vital etal2025; Klamra etal2025. Primary links in references.json.',notes='The Gumbel categorical sampling law and confidence effects of logit normalisation are established. Emergent-communication noise studies report different redundancy/composition effects by channel and task. Our frozen-logit bound is not a task-accuracy bound; only paired training interventions identify effects of the changed recipe. Old cube straight-through training had no Gumbel noise, so this mechanism cannot explain all historical visual failures.')
+d.math(r'\arg\max_i\frac{\ell_i+\eta g_i}{\tau}=\arg\max_i(\ell_i+\eta g_i)',100,133,760,70,size=32)
+d.text('Relaxation temperature and sampling noise are different controls.',74,255,812,70,size=29)
+d.text('Prior noisy-language results depend on the channel and task.',74,367,812,70,size=27,color=MUTED)
+
+# %% Learning the recoding did not preserve OOD
+d.slide('Learning the recoding did not preserve OOD',source='Adaptive follow-up: frozenG, exact256-message bijection in every forward;128meta updates;2parents×3freshD. All fixed endpoints.',notes='Hungarian assignments enforce exact hard bijections; Sinkhorn is only the surrogate derivative.65,536optimisationparameters deploy as a256-entry lookup. Same initialD, sampler and32-update objective as the primary meta study. Root independently audits486comparative partition metrics and finite-information invariance. Earlybidirectional changes+0.72/−1.35pp; totalearlyNLL is slightly worse for bothparents. FinalID changes−0.21/+0.12pp; finalOOD−27.41/−9.34pp, all6pairednegative. This fixed intervention did not establish a useful new method. The negative result does not rule out other information-preserving objectives or optimisers.')
+d.math(r'\min_{\pi\ {\rm bijective}}\;\mathbb{E}_{\theta_0}\,\mathcal{L}_{\rm query}\!\left(D_{\theta_{32}},\pi\circ G_\phi\right)',100,100,760,45,size=29)
+d.vector(F/'slide-meta-learned-recoding.pdf',74,150,812,295)
+statement('Information was preserved; final OOD fell for every paired learner.')
+
+# %% Removing noise repairs hard visual competence
+d.slide('Removing noise repairs hard visual competence',source='Adaptive paired intervention: unit→zero generator noise; hard-forward training, fixed24k,3seeds per architecture. All other recipe settings matched.',notes='All6zero-noise and6unit-noise endpoint arrays independently audited. Initialweights, dataorder, consumednoise draws, temperature schedules and budgets match;78saved RNG/sampler pairs checked by agent. SharedhardID89.612→99.971%, new-render86.993→96.665%, oldOOD67.676→67.611%. Pooled shows the same competence repair without consistent OODgain. Whole/slot-specific zero-noise controls were not trained, so no architecture-superiority claim. This identifies an effect of noise within the LayerNorm recipe, not a causal proof that the normalisation bound alone explains it. Original cubeSTE had noGumbel.')
+d.vector(F/'slide-visual-noise-training.pdf',74,121,812,320)
+statement('The improvement is clear on ID; semantic OOD remains unresolved.')
+
+# %% More information with fewer active symbols
+d.slide('More information with fewer active symbols',source='Same512 new-bank goals,64 equally weighted categories; plug-in information over unordered messages, matching shared/pooled permutation invariance.',notes='Sharednoise1→0 reducesall-identicalmessages71.549→11.263%; mean distinctsymbols1.285→2.217; empiricalcategory–bagMI4.334→5.814bits. ObservedactiveIDs drop13–15→10–11 acrossseeds at fixednominalV16; this is neither a minimum dictionary nor a whole-corpus census. Individualmessages use more distinct symbols despite fewer IDs globally. Categoryinformation is descriptive and computed with evaluatorlabels only. Repetitionmay be robust to noise, but no error-correcting-code mechanism was proved.')
+d.vector(F/'slide-visual-noise-information.pdf',74,121,812,320)
+statement('Shared: 13–15 observed IDs → 10–11, with richer messages.')
+
+# %% High accuracy, weak symbol substitutions
+d.slide('High accuracy, weak symbol substitutions',source='Zero-noise endpoints; fixed A→B replacement fitted on training-only contexts, tested on2,304held-out-context edits; all3seeds and controls.',notes='Onecontext-independent symbol replacement is selected separately for each semanticfactorchange by bagcodeagreement on evenparityIDcontexts. Alloddcontextsaretested,includingOODtouch. Root independently rescored bothfitcriteria and allgroups for all6models. Sharedreplacement5.599/7.422/2.734% vsrandom3.277/4.488/2.956%; true-target-code execution remains high. Fixedoverwrite is also weak. These results reject a simple interchangeable-symbol account; they do not exclude richer multi-symbol/context-dependent editors or prove no latent structure.')
+d.vector(F/'slide-visual-noise-edits.pdf',74,121,812,320)
+statement('Competence improved; simple semantic substitution is still weak.')
+
+# %% Lossless recoding: the complete NLL curves
+d.slide('Lossless recoding: the complete NLL curves',source='All fixed ages and3pairedD per parent. Same empirical conditional-entropy floor under identity, random and learned bijections.',notes='TotalNLL and classificationaccuracy answer different questions. The learnedmap gives no consistent32-update NLLimprovement overidentity. LaterNLL comparisons also depend on confidence in rareerrors; allcurves and theirinitialvalues are retained. Nothing is selected by lateOODperformance.')
+d.vector(F/'slide-meta-learned-nll.pdf',74,125,812,318)
+statement('Report the full curves alongside endpoint accuracy.')

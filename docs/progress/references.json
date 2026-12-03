@@ -103,5 +103,10 @@
     "title": "Deep neural networks and humans both benefit from compositional language structure",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11685529/",
     "role": "Galke, Ram and Raviv, Nature Communications2024: structure-dependent learnability and generalisation benefits have direct neural/human evidence. Avoid claiming those benefits themselves as new."
+  },
+  {
+    "title": "Differentiable Programs with Neural Libraries",
+    "url": "https://arxiv.org/abs/1611.02109",
+    "role": "Gaunt et al., ICML2017: jointly induces source-code controllers and shared neural functions, including perceptual transfer. Learned neural libraries and programme/perception hybrids are established; our candidate contribution is causal analysis of unsupervised execution-state protocols and finite boundary discovery, not first modular neural programme learning."
   }
 ]

@@ -440,3 +440,92 @@ hashes versus unit-noise controls. The conservative three-wave projection includ
 audits was37.6min, finishing by10:16UTC. Parent was notified before releasing the
 six full24k runs at09:38. Intermediate shared-seed0 hard-ID competence is promising,
 but no endpoint, OOD or all-seed conclusion is drawn before the fixed final results.
+
+A saved-array layout check further localises all near-tie prediction variation to
+the final192-row evaluation batch versus the preceding256-row batches: within each
+batch-size class identical board/code inputs give identical predictions. There
+are17/13 changed predictions, with net1/2 extra correct rows. The exact script,
+source/prediction hashes and witnesses are retained in
+`numerical-tie-batch-layout-audit.json`; this remains an ancillary diagnosis and
+changes no reported primary accuracy.
+
+### 09:53 UTC: requested frozen category-information report
+
+Parent requested category information alongside repetition and distinct symbols
+for all six zero-noise endpoints. The existing code-statistics helper is label-free;
+`noise_category_report.py` reuses its entropy calculation but explicitly reads
+only evaluator-side category metadata and the already saved new-bank hard codes.
+It reports empirical plug-in \(I(C;Z)\), \(H(Z\mid C)\), \(H(C\mid Z)\), and
+majority-category oracle accuracy for both ordered programmes and bags, equally
+weighting64 categories×8 goal views. These are finite-bank descriptive statistics,
+not held-out decoding or evidence of invariant semantics. Synthetic perfect,
+constant and nuisance-code entropy identities passed before running the report.
+All12 matched unit/zero-noise STE models will be retained; no neural fitting or
+additional training is authorised or performed. The source is separate from the
+immutable running training/postprocessing snapshot.
+
+### 10:04 UTC: all six zero-noise endpoints and frozen probes complete
+
+All six fixed24k zero-noise hard-forward runs completed. The paired report verifies
+identical initial parameters, full sample order, consumed-noise hashes and all13
+saved RNG/sampler checkpoints against the unit-noise STE controls; Adam ages are
+exact. All new-bank assessments, guarded overwrite analysis, unchanged A→B symbol
+substitutions and empirical category-information reports completed. The first
+background launch of the final ancillary supervisor disappeared before writing
+status; its empty log/absent-process observation is retained in
+`final-frozen-audits-launch.json`. The identical replacement (PID2196016, execution
+session53306) completed normally. Training supervisor2016670 was unaffected.
+
+Means across the three independent G/D training seeds:
+
+| Architecture | Noise | Hard ID | Hard old OOD | Hard new bank | Four identical symbols | Distinct symbols/programme | Empirical category–bag MI |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Shared | 1 | 89.612% | 67.676% | 86.993% | 71.549% | 1.285 | 4.334 bits |
+| Shared | 0 | 99.971% | 67.611% | 96.665% | 11.263% | 2.217 | 5.814 bits |
+| Pooled | 1 | 91.335% | 70.443% | 89.594% | 66.341% | 1.337 | 4.492 bits |
+| Pooled | 0 | 99.674% | 68.848% | 96.687% | 12.956% | 2.179 | 5.668 bits |
+
+All six paired noise-removal comparisons improve ID/new-bank hard competence and
+reduce repetition. Shared zero-noise hard-ID seeds are99.966/100/99.948%; its
+new-bank seeds are96.664/96.794/96.537%. This is a substantial competence repair.
+However, old-OOD changes have mixed signs and the mean does not improve. A retained
+saved-array context decomposition (`audit-noise-context.py` with source hash and
+`noise-context-audit.json`) confirms new-bank gains are dominated by ID targets:
+shared ID-target/ID-board89.030→99.926%, ID-target/OOD-board88.960→98.940%, OOD-target
+72.793→74.719%. The last group's paired seed changes are−5.98/+8.06/+3.70pp. Pooled
+OOD-target mean77.943→77.670%, also mixed signs. New images are not new semantic
+families, and this intervention is adaptive development, not a new confirmatory
+benchmark.
+
+The simpler interchangeable-component hypothesis remains unsupported. On the
+unchanged held-context A→B symbol-substitution probe, shared bag-calibrated target
+selection is5.599/7.422/2.734%, versus random3.277/4.488/2.956%; pooled is
+10.851/6.293/6.424%, versus5.477/5.126/3.872%. Fixed-overwrite shared performance is
+13.759/16.276/15.495%, while supplying the target G code yields94.705/94.141/94.661%
+over the same trials (ID positive control≈100%). These restricted code-equality-
+fitted probe families do not rule out every possible abstraction, but repaired
+competence clearly does not establish portable factor edits, control flow or
+higher-order grammar.
+
+Final figure sources are `noise-training-comparison.json`,
+`noise-category-information.json`, `symbol-substitution-summary.json`, and
+per-model `edits.json` in `runs/visual-nli-noiseless-hard-forward-20261203-v1/`.
+Figures `noise-training-accuracy`, `noise-training-repetition`,
+`noise-category-information`, `symbol-substitutions`, and `causal-edits` each have
+plain/titled PDFs, CSV and PNG. The main accuracy, category-information and
+substitution PNGs were visually inspected. All primary predictions/failures are
+retained, including the collapsed earlier pooled seed. No additional training
+was launched.
+
+Narrow publication interpretation: a learned interface's normalisation/noise and
+deployment choices can alter its hard-code information and competence without
+producing reusable semantics. The paired intervention establishes a contribution
+of noise within this normalised recipe, not that the analytical bound alone is
+the cause. Noise-induced redundancy, module execution, STE and normalised-logit
+confidence limits have prior art; none is a standalone novelty claim. No whole-
+message zero-noise control was trained, so architecture superiority is not shown.
+The shared mechanism is commutative predicate-score accumulation, not a learned
+loop. The earlier prospective noisy-hard rescue hypothesis failed and remains in
+the record. A stronger next claim would need matched whole-message/noise controls,
+independent tasks and successful held-context component interventions; these are
+unlaunched future work, not omitted conditions filled by interpretation.

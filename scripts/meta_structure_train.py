@@ -28,6 +28,27 @@ def read(path):
     return json.loads(Path(path).read_text())
 
 
+def runtime_identity():
+    return {
+        "python_executable": sys.executable,
+        "python_prefix": sys.prefix,
+        "torch_version": torch.__version__,
+        "torch_cuda_version": torch.version.cuda,
+        "torch_file": torch.__file__,
+        "numpy_version": np.__version__,
+    }
+
+
+def assert_runtime(expected, actual=None):
+    actual = runtime_identity() if actual is None else actual
+    keys = ["python_prefix", "torch_version", "torch_cuda_version", "numpy_version"]
+    mismatch = {
+        k: {"expected": expected[k], "actual": actual[k]} for k in keys if expected[k] != actual[k]
+    }
+    if mismatch:
+        raise RuntimeError(f"Scientific runtime mismatch: {mismatch}")
+
+
 def runtime():
     torch.set_num_threads(1)
     torch.backends.cuda.matmul.allow_tf32 = False
@@ -39,6 +60,7 @@ def runtime():
 def snapshot(out, cfg):
     out.mkdir(parents=True, exist_ok=False)
     cfg = dict(cfg)
+    cfg["runtime_identity"] = runtime_identity()
     for key in ["parent", "dataset", "evaluation"]:
         cfg[key] = str((ROOT / cfg[key]).resolve())
     write_json(out / "config.json", cfg)
@@ -77,6 +99,8 @@ def snapshot(out, cfg):
 
 def verify(out):
     cfg, binding = read(out / "config.json"), read(out / "binding.json")
+    if "runtime_identity" in cfg:
+        assert_runtime(cfg["runtime_identity"])
     assert digest(cfg["parent"]) == cfg["parent_sha256"] == binding["parent_sha256"]
     assert digest(Path(cfg["dataset"]) / "complete.json") == binding["dataset_complete_sha256"]
     for rel, sha in binding["sources"].items():
@@ -206,6 +230,7 @@ def train(out, condition, seed, device):
             "initial_producer_hash": module_hash(p),
             "fixed_resident_hash": module_hash(c),
             "anchor_weight": weight,
+            "runtime_identity": runtime_identity(),
         },
     )
     started = time.perf_counter()
@@ -363,6 +388,7 @@ def assessment_config(cfg, out, old):
         "checkpoints": cfg["assessment_ages"],
         "batch_size": cfg["assessment_batch"],
         "expected_original_resident_id": expected,
+        "runtime_identity": cfg.get("runtime_identity", runtime_identity()),
         "selection": "Fixed16384-update assessment; same batch16 as meta inner loop; no G selection",
     }
 

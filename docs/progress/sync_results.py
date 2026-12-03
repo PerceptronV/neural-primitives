@@ -3,8 +3,13 @@ from pathlib import Path
 import hashlib,json,shutil
 ROOT=Path(__file__).resolve().parents[2];HERE=Path(__file__).resolve().parent
 sources={
-'runs/primitive-semantics-figures-20261203-v1':['composition','causal-flag','flag-dose','input-shift'],
-'runs/meta-structure-frozen-20261203-v1':['edit-transfer','information-structure','code-overlap'],
+'runs/primitive-semantics-trace53-20261203-v1':['tail-data'],
+'runs/primitive-semantics-temperature-20261203-v1':['prefix-temperature'],
+'runs/primitive-semantics-search-audit-20261203-v2':['inference-comparison'],
+'runs/visual-nli-noise-bound-20261203-v1':['normalised-gumbel-bound'],
+'runs/nli-sampling-reliability-20261203-v1':['sampling-reliability'],
+'runs/primitive-semantics-figures-20261203-v1':['composition','causal-flag','flag-dose','input-shift','two-mode-fidelity','boundary-repair','boundary-all47','comparison-with-family-control'],
+'runs/meta-structure-frozen-20261203-v1':['edit-transfer','information-structure','code-overlap','local-map-decomposition'],
 }
 manifest={}
 for base,stems in sources.items():

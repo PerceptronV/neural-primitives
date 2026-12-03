@@ -1,5 +1,8 @@
 {
   "runs/primitive-semantics-flag-20261203-v1/summary.json": "87087308548c84f07cc0fc30ebf0d76aac0a6f9d63db21267da59dadb8071f4b",
   "runs/meta-structure-frozen-20261203-v1/edit-transfer.csv": "f0e504aa57bbefc8e8a756fe7daf117095c2b1a0b7698f623be928136bf05dab",
-  "runs/meta-structure-frozen-20261203-v1/summary.json": "5d1b1eba4be8ead381479b33ff761d5ab06794a290f13d02a95a1f40707cca41"
+  "runs/meta-structure-frozen-20261203-v1/summary.json": "5d1b1eba4be8ead381479b33ff761d5ab06794a290f13d02a95a1f40707cca41",
+  "runs/primitive-semantics-trace53-20261203-v1/summary.json": "24e180ec30be9115c60c0b928e8433b65b657c45040b77e1401bb00fc16e3ad0",
+  "runs/primitive-semantics-search-audit-20261203-v2/summary.json": "70a3c0478016893465937fe69ee9193ad15c710f66921cf2375ef22a0e84f928",
+  "runs/primitive-semantics-family-control-20261203-v1/summary.json": "d63bffa8bee4742f7523f4d41c68eefd7dc9ef7236c8ebd3b1e2543000d737af"
 }

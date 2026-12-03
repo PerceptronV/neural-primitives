@@ -159,6 +159,22 @@ def prepare(config, out):
 
 
 def check_binding(out):
+    cfg = read(out / "config.json")
+    expected = cfg.get("runtime_identity")
+    if expected is not None:
+        actual = {
+            "python_prefix": sys.prefix,
+            "torch_version": torch.__version__,
+            "torch_cuda_version": torch.version.cuda,
+            "numpy_version": np.__version__,
+        }
+        mismatch = {
+            key: {"expected": expected[key], "actual": value}
+            for key, value in actual.items()
+            if expected[key] != value
+        }
+        if mismatch:
+            raise RuntimeError(f"Acquisition runtime mismatch: {mismatch}")
     prepared = read(out / "prepared.json")
     for rel, expected in prepared["sources"].items():
         assert digest(out / "source" / rel) == expected, rel

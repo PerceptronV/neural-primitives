@@ -1,0 +1,13 @@
+partition,method,accuracy_percent
+test_ood,raw4,20.833333333333336
+test_ood,macro4,29.93333333333334
+test_ood,random4,25.23333333333333
+test_ood,compiler_macro4,39.1
+test_ood,compiler_macro8,51.06666666666667
+test_ood,family_only,100.0
+independent,raw4,3.0
+independent,macro4,2.5
+independent,random4,2.5
+independent,compiler_macro4,14.000000000000002
+independent,compiler_macro8,36.5
+independent,family_only,100.0

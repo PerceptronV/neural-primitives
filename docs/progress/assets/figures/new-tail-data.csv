@@ -1,0 +1,15 @@
+condition,distribution,donor_accuracy,donor_correct,donor_position_accuracy,queries,recipient_accuracy,recipient_correct,recipient_position_accuracy
+native,iid,0.0,0,0.010205078125,1024,0.9833984375,1007,0.999169921875
+argmax_state,iid,0.0,0,0.010107421875,1024,0.0,0,0.010107421875
+tail_shape_donor,iid,0.6318359375,647,0.9779296875,1024,0.0,0,0.020556640625
+uniform_tail_same_mass,iid,0.0,0,0.010546875,1024,0.0,0,0.0212890625
+zero_skip_fixed_control,iid,0.0,0,0.010107421875,1024,0.0,0,0.010107421875
+synthetic_skip_data,iid,0.0,0,0.010205078125,1024,0.9833984375,1007,0.999169921875
+hard_program,iid,0.0,0,0.010107421875,1024,0.0,0,0.010107421875
+native,exclude53,0.0,0,0.01005859375,1024,1.0,1024,1.0
+argmax_state,exclude53,0.0,0,0.00908203125,1024,0.0,0,0.00908203125
+tail_shape_donor,exclude53,1.0,1024,1.0,1024,0.0,0,0.01005859375
+uniform_tail_same_mass,exclude53,0.0,0,0.010107421875,1024,0.0,0,0.010107421875
+zero_skip_fixed_control,exclude53,0.0,0,0.00908203125,1024,0.0,0,0.00908203125
+synthetic_skip_data,exclude53,0.0,0,0.01005859375,1024,1.0,1024,1.0
+hard_program,exclude53,0.0,0,0.00908203125,1024,0.0,0,0.00908203125

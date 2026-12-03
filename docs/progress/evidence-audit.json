@@ -95,6 +95,20 @@
       "modal_prefix_identity": true,
       "tag_integer_value": 3,
       "calibrated_epsilon": 0.006860881578177214
+    },
+    "tail_data": {
+      "records_verified": 14,
+      "inputs_per_distribution": 1024,
+      "all_modal_values_are_53": true
+    },
+    "known_family_solver": {
+      "correct_by_partition": {
+        "test_ood": 3000,
+        "test_id": 600,
+        "independent": 600
+      },
+      "support_and_query_replay": true,
+      "episodes": 1400
     }
   },
   "sources_sha256": {
@@ -103,7 +117,11 @@
     "runs/nli-matched-continuous-20261203-v1/continuous/assessment/summary.json": "e178e26d521eff2f14402b1f011e8982a3e3f41de76486205681628432ef7cbe",
     "runs/nli-matched-continuous-20261203-v1/continuous/assessment/verification.json": "b04ebd7621a98cfbd1a6c2a24671dcce7b39288cb8ff3e0ad27a62c11f427832",
     "runs/primitive-semantics-flag-20261203-v1/summary.json": "87087308548c84f07cc0fc30ebf0d76aac0a6f9d63db21267da59dadb8071f4b",
-    "runs/primitive-semantics-flag-20261203-v1/arrays.npz": "57ae1315d1a6abe3e35c74a6b4d8e54f64a5aec603ff101122abe025a4678233"
+    "runs/primitive-semantics-flag-20261203-v1/arrays.npz": "57ae1315d1a6abe3e35c74a6b4d8e54f64a5aec603ff101122abe025a4678233",
+    "runs/primitive-semantics-trace53-20261203-v1/summary.json": "24e180ec30be9115c60c0b928e8433b65b657c45040b77e1401bb00fc16e3ad0",
+    "runs/primitive-semantics-trace53-20261203-v1/arrays.npz": "1571f0a17a7028cbc912e4f04273ba4d3d612923808efa13eda745ef7ffdb9c5",
+    "runs/primitive-semantics-family-control-20261203-v1/records.json": "0444c0aa9c28e745d6355570a3b535b6e10b9eb12dfe3e0416422c8e8f8238af",
+    "runs/primitive-semantics-family-control-20261203-v1/summary.json": "d63bffa8bee4742f7523f4d41c68eefd7dc9ef7236c8ebd3b1e2543000d737af"
   },
   "scope": "Independent saved-prediction reconstruction; does not rerun training or establish across-training-seed uncertainty."
 }

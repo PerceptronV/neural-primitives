@@ -33,5 +33,15 @@
     "title": "Compressing programmatic abstractions with version space algebras (Stitch)",
     "url": "https://arxiv.org/abs/2211.16605",
     "role": "Efficient program abstraction/library extraction is relevant to phrase dictionaries."
+  },
+  {
+    "title": "Categorical Reparameterization with Gumbel-Softmax",
+    "url": "https://arxiv.org/abs/1611.01144",
+    "role": "The categorical argmax sampling law and its distinction from relaxation temperature are established results."
+  },
+  {
+    "title": "Mitigating Neural Network Overconfidence with Logit Normalization",
+    "url": "https://proceedings.mlr.press/v162/wei22d.html",
+    "role": "Normalisation limiting confidence has prior study; our bound is used as a specific implementation diagnostic, not a claim to invent this connection."
   }
 ]

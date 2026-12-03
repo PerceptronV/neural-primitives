@@ -24,7 +24,7 @@ for ax,cohort,distribution,title in zip(axes,['original_training','new_HT','new_
  conditions=['soft','boundary_hard','every_token_hard' if cohort=='original_training' else 'internal_HT_hard']
  for j,subset in enumerate(['all','competent']):
   selected=[next(r for r in aggregate if r['cohort']==cohort and r['distribution']==distribution and r['condition']==c and r['subset']==subset) for c in conditions];values=[100*r['accuracy'] for r in selected];bars=ax.bar(np.arange(3)+(j-.5)*.35,values,.35,label=f"{subset}: {selected[0]['pairs']} pairs",color=['#97b3ce','#245b85'][j])
-  for bar,v in zip(bars,values):ax.text(bar.get_x()+bar.get_width()/2,v+1,f'{v:.1f}',ha='center',fontsize=8)
+  for bar,v in zip(bars,values):ax.text(bar.get_x()+bar.get_width()/2,v+1,(f'{v:.2f}' if 99<v<100 else f'{v:.1f}'),ha='center',fontsize=8)
  ax.set_title(title);ax.set_xticks(range(3),['No projection','At macro\nboundary','Every token' if cohort=='original_training' else 'Inside HT\n(one projection)']);ax.set_ylim(0,111);ax.legend(loc='upper center',bbox_to_anchor=(.5,-.18),frameon=False,fontsize=8)
 axes[0].set_ylabel('Exact-list accuracy (%)');save_figure(fig,OUT/'boundary-repair',title='Grounding the discovered HT macro repairs IID reuse; low-diversity failures remain',data=aggregate);fig.savefig(OUT/'boundary-repair.png',bbox_inches='tight',dpi=200);plt.close(fig)
 

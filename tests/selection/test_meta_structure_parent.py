@@ -49,3 +49,33 @@ def test_original_resident_replay_checks_explicit_parent_and_retains_old_default
         check_original_resident(5810 / 5824, {"expected_original_resident_id": 0.91})
     with pytest.raises(RuntimeError, match="Non-finite"):
         check_original_resident(float("nan"), {"expected_original_resident_id": 0.91})
+
+
+def test_runtime_guard_rejects_dereferenced_venv_even_if_versions_match():
+    from scripts.meta_structure_train import assert_runtime
+
+    expected = {
+        "python_prefix": "/repo/.venv",
+        "torch_version": "2.9.1",
+        "torch_cuda_version": "12.8",
+        "numpy_version": "2.3.1",
+    }
+    assert_runtime(expected, dict(expected))
+    system = {**expected, "python_prefix": "/usr"}
+    with pytest.raises(RuntimeError, match="Scientific runtime mismatch"):
+        assert_runtime(expected, system)
+    other_torch = {**expected, "torch_version": "2.7.0"}
+    with pytest.raises(RuntimeError, match="Scientific runtime mismatch"):
+        assert_runtime(expected, other_torch)
+
+
+def test_acquisition_rejects_runtime_mismatch_before_reading_models(tmp_path):
+    from scripts.meta_structure_train import runtime_identity
+    from scripts.run_shape_teachability import check_binding
+
+    runtime = runtime_identity()
+    runtime["python_prefix"] = "/wrong/environment"
+    (tmp_path / "config.json").write_text(json.dumps({"runtime_identity": runtime}))
+    # There is deliberately no model/prepared file: fail on runtime identity first.
+    with pytest.raises(RuntimeError, match="Acquisition runtime mismatch"):
+        check_binding(tmp_path)

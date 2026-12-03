@@ -60,6 +60,32 @@ def main():
                 "mean_pp": float(d.mean()),
             }
     write_json(out / "paired-editor-contrasts.json", paired)
+    decomposition = {}
+    for label in labels:
+        decomposition[label] = {}
+        for condition in ["primary", "null"]:
+            values = []
+            for seed in seeds:
+                v = b[label][str(seed)]
+                selected = (
+                    [v["symbol_lookup__0"]]
+                    if condition == "primary"
+                    else [v[f"symbol_lookup__{j}"] for j in range(1, 11)]
+                )
+                values.append(
+                    {
+                        key: float(np.mean([r[key] for r in selected]))
+                        for key in ["accuracy", "intended", "preserved"]
+                    }
+                )
+            decomposition[label][condition] = {
+                "per_seed": values,
+                "mean": {
+                    key: float(np.mean([r[key] for r in values]))
+                    for key in ["accuracy", "intended", "preserved"]
+                },
+            }
+    write_json(out / "map-decomposition.json", decomposition)
     per = {}
     safe = np.ones(64, dtype=bool)
     for label in labels:

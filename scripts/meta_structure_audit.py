@@ -82,7 +82,8 @@ def main():
         out / "training-verification.json",
         {
             "passed": True,
-            "all_six_final_checkpoints_and_adam_steps_verified": True,
+            "all_final_checkpoints_and_adam_steps_verified": True,
+            "completed_training_arms": len(histories),
             "paired_query_indices_all_iterations": True,
             "paired_learner_seeds_and_sample_counts_all_iterations": True,
             "initial_producer_hash": initials[0],

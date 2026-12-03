@@ -94,3 +94,7 @@ Slide 16 shows both complete saved input and argmax output lists from the single
 ## Slide 12 footer
 
 Removed the evaluation-frequency caption below the accuracy and annealing plot at the user’s request.
+
+## Executing [433, 56] on two lists
+
+Inserted slide 16 immediately after the value-3 intervention. It shows the first two saved uniform inputs, the per-position argmax after 433, and the final argmax after 56, using the relaxed-state phrasebook probe. Highlighting tracks the two entries that wrap to the end. The release check verifies all 120 cells against the saved prediction arrays.

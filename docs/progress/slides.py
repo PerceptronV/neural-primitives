@@ -123,7 +123,7 @@ for label, seq, y in [
 line('Each instruction produced the expected output on 1,024 / 1,024 uniform lists.',441,21,MUTED)
 
 topic('Execution of a hard program on a relaxed state')
-page('Symbol 56 adds five or rotates left by two', 36,
+page('Symbol 56 adds five or rotates left by two', 23,
      None,
      'Both states display the same list. Above, each entry puts all its mass on one integer. Below, we move less than one percent to the value three, chosen from the tail naturally left by prefix 433. The same hard symbol now rotates the list instead of adding five. This switch held across all 1,024 fresh lists.')
 line('Both states display the same list   [90, 34, 14, 69, 83, 63, …]',140,25)
@@ -137,6 +137,24 @@ for y,label,tex,output,fill in [
     d.box(527,y+6,356,73,fill);d.text(output,535,y+28,340,40,size=22,align='center')
 d.text('Prefix 433 leaves probability mass on 3.',74,419,812,32,size=20)
 d.text('Injecting ε ≈ 0.00686 reproduces the rotation on 1,024 / 1,024 lists.',74,456,812,32,size=20)
+
+page('Program [433, 56] rotates a list left by two', 13, None,
+     'Follow the highlighted pair. Symbol 433 preserves the argmax list. Symbol 56 then moves the first two values to the end. Both examples execute the learned symbols with relaxed states.')
+d.text('Per-position argmax',74,101,812,36,size=22,color=MUTED)
+for label, y, values_row in [
+    ('Input', 150, [22, 3, 90, 51, 44, 22, 25, 19, 43, 68, 97, 92, 33, 57, 66, 34, 57, 39, 51, 57]),
+    ('After 433', 189, [22, 3, 90, 51, 44, 22, 25, 19, 43, 68, 97, 92, 33, 57, 66, 34, 57, 39, 51, 57]),
+    ('After 56', 228, [90, 51, 44, 22, 25, 19, 43, 68, 97, 92, 33, 57, 66, 34, 57, 39, 51, 57, 22, 3]),
+    ('Input', 307, [12, 99, 76, 54, 27, 48, 30, 62, 46, 71, 30, 54, 88, 13, 97, 73, 49, 50, 85, 8]),
+    ('After 433', 346, [12, 99, 76, 54, 27, 48, 30, 62, 46, 71, 30, 54, 88, 13, 97, 73, 49, 50, 85, 8]),
+    ('After 56', 385, [76, 54, 27, 48, 30, 62, 46, 71, 30, 54, 88, 13, 97, 73, 49, 50, 85, 8, 12, 99]),
+]:
+    d.text(label,74,y,112,31,size=21,bold=True)
+    wrap_start = 18 if label=='After 56' else 0
+    d.box(188+35*wrap_start,y-3,70,31,BLUE,border=BLUE,rounded=False)
+    for j,value in enumerate(values_row):
+        d.text(str(value),188+35*j,y,35,31,size=21,align='center')
+line('Both examples start with a one-hot list and keep the intermediate state relaxed.',448,20,MUTED)
 
 topic('A context-dependent primitive with an unresolved rule')
 page('Symbol 80 responds to values at other positions', 22,

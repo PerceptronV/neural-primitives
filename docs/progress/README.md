@@ -18,16 +18,16 @@ A seven-minute research talk on learning programmatic primitives from list input
 | | Selected checkpoint and accuracy during annealing | 11–12 |
 | **Interpretation** | Part opening | 13 |
 | | Qualitative examples of interpreted primitives | 14 |
-| | Execution of a hard program on a relaxed state | 15 |
-| | A context-dependent primitive with an unresolved rule | 16 |
-| | Interpretation of entries in the compressed phrasebook | 17 |
-| | Quantitative interpretation of composition and phrase boundaries | 18 |
-| | Language coherence across episodes during training | 19 |
-| **Perturbation** | Part opening | 20 |
-| | Comparison with primitives reported in the NLI paper | 21 |
-| | Comparison of primitives across independent training seeds | 22 |
-| | Meta-learning objective with a fresh interpreter | 23 |
-| | Known primitives across meta-learning episodes and additional acquisition results | 24 |
+| | Execution of a hard program on a relaxed state, with two traced examples | 15–16 |
+| | A context-dependent primitive with an unresolved rule | 17 |
+| | Interpretation of entries in the compressed phrasebook | 18 |
+| | Quantitative interpretation of composition and phrase boundaries | 19 |
+| | Language coherence across episodes during training | 20 |
+| **Perturbation** | Part opening | 21 |
+| | Comparison with primitives reported in the NLI paper | 22 |
+| | Comparison of primitives across independent training seeds | 23 |
+| | Meta-learning objective with a fresh interpreter | 24 |
+| | Known primitives across meta-learning episodes and additional acquisition results | 25 |
 
 ## Reading the evidence
 

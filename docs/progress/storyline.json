@@ -1,5 +1,5 @@
 {
-  "main_slides": 24,
+  "main_slides": 25,
   "parts": [
     "Problem and Motivation",
     "Hardening",
@@ -63,63 +63,64 @@
       "part": "Interpretation",
       "item": "Execution of a hard program on a relaxed state",
       "slides": [
-        15
+        15,
+        16
       ]
     },
     {
       "part": "Interpretation",
       "item": "A context-dependent primitive with an unresolved rule",
       "slides": [
-        16
+        17
       ]
     },
     {
       "part": "Interpretation",
       "item": "Interpretation of entries in the compressed phrasebook",
       "slides": [
-        17
+        18
       ]
     },
     {
       "part": "Interpretation",
       "item": "Quantitative interpretation of composition and phrase boundaries",
       "slides": [
-        18
+        19
       ]
     },
     {
       "part": "Interpretation",
       "item": "Language coherence across episodes during training",
       "slides": [
-        19
+        20
       ]
     },
     {
       "part": "Perturbation",
       "item": "Comparison with primitives reported in the NLI paper",
       "slides": [
-        21
+        22
       ]
     },
     {
       "part": "Perturbation",
       "item": "Comparison of primitives across independent training seeds",
       "slides": [
-        22
+        23
       ]
     },
     {
       "part": "Perturbation",
       "item": "Meta-learning objective with a fresh interpreter",
       "slides": [
-        23
+        24
       ]
     },
     {
       "part": "Perturbation",
       "item": "Known primitives across meta-learning episodes and additional acquisition results",
       "slides": [
-        24
+        25
       ]
     }
   ],
@@ -139,6 +140,7 @@
     "Interpretation",
     "Two learnt instructions",
     "Symbol 56 adds five or rotates left by two",
+    "Program [433, 56] rotates a list left by two",
     "Symbol 80 responds to values at other positions",
     "Operations in the compressed phrasebook",
     "Hardening between operations preserves accuracy",
@@ -164,7 +166,8 @@
     12,
     2,
     20,
-    36,
+    23,
+    13,
     22,
     32,
     31,

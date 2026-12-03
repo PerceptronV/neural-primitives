@@ -154,6 +154,14 @@
   },
   {
     "number": 16,
+    "title": "Program [433, 56] rotates a list left by two",
+    "source": null,
+    "notes": "Follow the highlighted pair. Symbol 433 preserves the argmax list. Symbol 56 then moves the first two values to the end. Both examples execute the learned symbols with relaxed states.",
+    "section": "Interpretation",
+    "kind": "content"
+  },
+  {
+    "number": 17,
     "title": "Symbol 80 responds to values at other positions",
     "source": null,
     "notes": "Execute the single hard instruction 80 on both relaxed inputs. The value at position five stays 35. Change only position eleven from 59 to 57, and output five changes from 36 to 57. We know the instruction can depend on another position. Its full rule remains open.",
@@ -161,7 +169,7 @@
     "kind": "content"
   },
   {
-    "number": 17,
+    "number": 18,
     "title": "Operations in the compressed phrasebook",
     "source": "Frozen hard program / relaxed state  \u00b7  1,024 uniform lists  \u00b7  256 binary lists",
     "notes": "The minimum exact codebook has sixteen entries. Compact entry five alone adds two. Put thirteen before it and it swaps adjacent pairs. A separate executable library uses thirteen symbols by substituting phrases. Rotate-nine becomes rotate-eight then rotate-one. The replacement agrees on every uniform list but only 24 binary lists. Those two forms of compression preserve different properties.",
@@ -169,7 +177,7 @@
     "kind": "content"
   },
   {
-    "number": 18,
+    "number": 19,
     "title": "Hardening between operations preserves accuracy",
     "source": "21 individually competent operations \u00d7 21 ordered pairs \u00d7 128 common inputs per seed  \u00b7  known operation boundaries",
     "notes": "Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programs. Direct inference on held-out compositions solved just two of thirty thousand queries.",
@@ -177,7 +185,7 @@
     "kind": "content"
   },
   {
-    "number": 19,
+    "number": 20,
     "title": "Program agreement across task examples",
     "source": "512 fixed training episodes  \u00b7  5,564 same-operation pairs and 125,252 different-operation pairs  \u00b7  4\u00d7512 run",
     "notes": "At ten thousand updates, every task has the same code. At 63k, agreement is 99 percent within tasks and half a percent across tasks. Execution can still drift. For fixed codes and inputs, adjacent-checkpoint output agreement falls from 85 to 52 percent.",
@@ -185,7 +193,7 @@
     "kind": "content"
   },
   {
-    "number": 20,
+    "number": 21,
     "title": "Perturbation",
     "source": null,
     "notes": "Finally, perturbation.",
@@ -193,7 +201,7 @@
     "kind": "divider"
   },
   {
-    "number": 21,
+    "number": 22,
     "title": "Left rotations in NLI and our first seed",
     "source": "Macfarlane et al., Shift-L, Fig. 2 and Appendix G  \u00b7  our 63k interpreter  \u00b7  skips omitted",
     "notes": "The paper reports tokens for shifts by one and two. Our seed uses a single instruction for one place. For two, a prefix changes what the next instruction does.",
@@ -201,7 +209,7 @@
     "kind": "content"
   },
   {
-    "number": 22,
+    "number": 23,
     "title": "Two seeds encode the same operations differently",
     "source": "Two independently trained list interpreters  \u00b7  63k updates  \u00b7  skips omitted",
     "notes": "The second seed uses one token for rotate-two, and repeats 31 for add-five. After the first 31, probability is split between plus two and plus three. Hardening that state drops exact accuracy from 1,021 out of 1,024 to zero.",
@@ -209,7 +217,7 @@
     "kind": "content"
   },
   {
-    "number": 23,
+    "number": 24,
     "title": "Meta-training with a fresh interpreter each episode",
     "source": "Outer loss evaluated on queries separate from the inner teaching examples",
     "notes": "Each outer episode starts a fresh interpreter. It learns for K steps from the current generator. We score its loss on separate queries and differentiate through the K learner updates to change the generator.",
@@ -217,7 +225,7 @@
     "kind": "content"
   },
   {
-    "number": 24,
+    "number": 25,
     "title": "Code reassignment and interpreter acquisition",
     "source": "List pilot, two streams from one generator  \u00b7  Shape selection, two parent generators and three paired learners per parent",
     "notes": "Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent\u2019s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy. The longer shape study shows why learner age matters. Meta-training helped at 32 updates for both parents, but both advantages reversed at 16,384. We have evidence of code movement, and the list acquisition benefit remains open.",

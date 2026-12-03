@@ -58,9 +58,13 @@ Now, interpretation.
 
 Here are two instructions on the same query. Symbol 17 reverses the list. Symbol 56 adds five to each integer on these one-hot inputs. Both operations match every uniform test list. Relaxed states keep accuracy high while the hard program lets us name the instruction.
 
-## 2:49–3:25  ·  Symbol 56 adds five or rotates left by two
+## 2:49–3:12  ·  Symbol 56 adds five or rotates left by two
 
 Both states display the same list. Above, each entry puts all its mass on one integer. Below, we move less than one percent to the value three, chosen from the tail naturally left by prefix 433. The same hard symbol now rotates the list instead of adding five. This switch held across all 1,024 fresh lists.
+
+## 3:12–3:25  ·  Program [433, 56] rotates a list left by two
+
+Follow the highlighted pair. Symbol 433 preserves the argmax list. Symbol 56 then moves the first two values to the end. Both examples execute the learned symbols with relaxed states.
 
 ## 3:25–3:47  ·  Symbol 80 responds to values at other positions
 

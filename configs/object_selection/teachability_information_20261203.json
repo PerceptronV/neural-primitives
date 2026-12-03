@@ -45,5 +45,6 @@
   "edit_test": "odd-sum other-factor contexts only; eight held-out goal views; source/target plus five distractors on same board; final8192 decoder; true target code, unedited, selected edit and ten seeded random edits with same overwritten slots",
   "selection": "fixed final8192, all declared learning ages retained; no new G training; one original G training seed, five paired fresh D seeds",
   "primary": "paired acquisition accuracy AUC against example count on bidirectional boards; final8192 accuracy and collision ceiling; final selective-edit success",
-  "device_policy": "one additional sequential worker on GPU0, preserving both existing NLI workers; assess memory with 8-update preflight before full queue"
+  "device_policy": "one additional sequential worker on GPU0, preserving both existing NLI workers; assess memory with 8-update preflight before full queue",
+  "determinism": "Paired initial tensors and exact sampled index streams; deterministic algorithms warn_only because adaptive_avg_pool2d CUDA backward has no deterministic implementation; no bitwise learning-trajectory guarantee"
 }

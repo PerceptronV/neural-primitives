@@ -1,0 +1,48 @@
+{
+  "assessment_ages": [
+    0,
+    1,
+    8,
+    32,
+    128,
+    512,
+    2048,
+    8192,
+    16384
+  ],
+  "assessment_batch": 16,
+  "assessment_lr": 0.001,
+  "assessment_seeds": [
+    3100,
+    3101,
+    3102
+  ],
+  "assessment_updates": 16384,
+  "conditions": [
+    "learned_bijection"
+  ],
+  "dataset": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/object-selection-20261024-pair-cover-balanced-k7-v1/dataset",
+  "evaluation": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/shape-teachability-information-20261203-v3",
+  "experiment": "meta-structure-learned-bijection-adaptive-20261203-v1",
+  "gradient_clip": 1.0,
+  "inner_batch": 16,
+  "inner_lr": 0.001,
+  "inner_updates": 32,
+  "meta_learners": 4,
+  "outer_seeds": [
+    0
+  ],
+  "outer_updates": 128,
+  "parent": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/object-selection-20261024-balanced-discrete-slots4-24k-v1/learned-seed0/checkpoint.pt",
+  "parent_sha256": "70a7df283e5ea8115651808303adb7043605c11d48ee1c03dbda321c68be94fd",
+  "precision": "float32, TF32 disabled, deterministic warn_only for unchanged adaptive average pooling",
+  "producer_lr": 0.0002,
+  "query_records": 64,
+  "scope": "Adaptive mechanistic follow-up: freezeG0 and optimise only a total whole-message bijection. Exact Hungarian one-hot forward on every inner/query step; log-Sinkhorn20/temp1 as STE derivative only. SameK32/fourfreshD/batch16/128outer/Adam2e-4/clip1/seed0. Two parents, final-only3freshD each after separately approved full launch. No tuning; retain identity/no benefit as a result.",
+  "selection": "Fixed128outerupdates; no checkpoint/permutation/seed selection by outcomes; disposable2outerupdate preflight not inherited.",
+  "assignment_initial_diagonal": 0.001,
+  "assignment_temperature": 1.0,
+  "sinkhorn_iterations": 20,
+  "baseline_acquisition": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/meta-structure-anchor-20261203-v2/acquisition",
+  "parent_replication_checkpoint": "runs/meta-structure-parent-seed1-20261203-v1/learned-seed1/checkpoint.pt"
+}

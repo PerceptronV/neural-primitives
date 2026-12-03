@@ -8,8 +8,7 @@ def read(path):
  p=ROOT/path;files[str(path)]=hashlib.sha256(p.read_bytes()).hexdigest()
  return json.loads(p.read_text())
 results={}
-for arm in ['categorical','continuous']:
- base=Path('runs/nli-matched-continuous-20261203-v1')/arm/'assessment'
+for arm,base in [(a,Path('runs/nli-matched-continuous-20261203-v1')/a/'assessment') for a in ['categorical','continuous']] + [('nli_independent_seed1',Path('runs/primitive-semantics-seed1-20261203-v1/assessment'))]:
  s=read(base/'summary.json');v=read(base/'verification.json');out={}
  for part in ['val_id','test_id','test_ood']:
   with np.load(ROOT/base/f'{part}-evidence.npz') as e:target=e['y'][:,-3:]+1  # predictions retain categorical index0=padding; raw evidence is0..99
@@ -23,6 +22,18 @@ for arm in ['categorical','continuous']:
     assert abs(correct.mean()-q['exact_accuracy'])<1e-12
    out[f'{part}/{cond}']={'correct':int(correct.sum()),'queries':int(correct.size)}
  results[arm]=out
+# Original selected63k model: independently recheck the compaction-preserved predictions.
+base=Path('runs/nli-vocabulary-diagnostic-20261201-v1');v=read(base/'compact-verification.json');original={}
+for part in ['val_id','test_id','test_ood']:
+ p=ROOT/base/f'compact-{part}.npz';files[str(base/f'compact-{part}.npz')]=hashlib.sha256(p.read_bytes()).hexdigest()
+ with np.load(p) as z:
+  y=np.load(ROOT/'runs/nli-paper-control-20261103-v1/dataset'/f'{part}.y.npy',mmap_mode='r')[z['ordered_episode_indices'],-3:]+1
+  hit=(z['original_predictions']==y).all(-1)
+  assert np.array_equal(hit,z['original_correct']) and np.array_equal(z['original_predictions'],z['compact_predictions'])
+  assert int(hit.sum())==v['partitions'][part]['original_correct']
+  original[part]={'correct':int(hit.sum()),'queries':int(hit.size)}
+results['nli_original_selected63k']=original
+
 base=Path('runs/primitive-semantics-flag-20261203-v1')
 s=read(base/'summary.json');p=ROOT/base/'arrays.npz';files[str(base/'arrays.npz')]=hashlib.sha256(p.read_bytes()).hexdigest()
 with np.load(p) as a:

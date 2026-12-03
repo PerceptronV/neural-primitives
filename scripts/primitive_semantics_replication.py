@@ -31,9 +31,20 @@ def pair_requires_heldout(active_count, calibration_identity, calibration_fit, c
 
 class FullExecutor(Executor):
     def __init__(self,checkpoint,device):
-        saved=torch.load(checkpoint,map_location='cpu',weights_only=False);cfg=SymbolicConfig(**saved['model_config']);self.g,self.d=make_pair(cfg,saved['config']['annealing']);self.g.load_state_dict(saved['producer']);self.d.load_state_dict(saved['consumer']);self.temperatures=set_temperatures(self.g,self.d,saved['config']['annealing'],saved['update']);self.g=self.g.to(device).eval();self.d=self.d.to(device).eval();self.device=device;self.dtype=self.d.embedding.dtype;self.original_ids=list(range(cfg.alphabet_size));self.reverse={i:i for i in self.original_ids};self.hash=module_hash(self.d);self.ghash=module_hash(self.g);self.d.config=replace(self.d.config,program_length=64)
+        saved=torch.load(checkpoint,map_location='cpu',weights_only=False);self.update=saved['update'];cfg=SymbolicConfig(**saved['model_config']);self.g,self.d=make_pair(cfg,saved['config']['annealing']);self.g.load_state_dict(saved['producer']);self.d.load_state_dict(saved['consumer']);self.temperatures=set_temperatures(self.g,self.d,saved['config']['annealing'],saved['update']);self.g=self.g.to(device).eval();self.d=self.d.to(device).eval();self.device=device;self.dtype=self.d.embedding.dtype;self.original_ids=list(range(cfg.alphabet_size));self.reverse={i:i for i in self.original_ids};self.hash=module_hash(self.d);self.ghash=module_hash(self.g);self.d.config=replace(self.d.config,program_length=64)
+    def step(self,state,original_token):
+        if original_token == 0:
+            return state
+        hidden = self.d.positions(state @ self.d.embedding)
+        # Match official values@embedding layout; zero-stride broadcasts can select
+        # different CUDA reduction kernels despite algebraically equal controls.
+        control = self.d.control.embedding[original_token][None,None].expand(len(state),1,-1).contiguous()
+        for layer in self.d.transition:
+            hidden = layer(hidden,memory=control)
+        return (self.d.readout(hidden)/self.d.config.temperature).softmax(-1)
+
     def verify(self,x,code):
-        ids=torch.tensor([code or [0]],device=self.device).expand(len(x),-1);values=F.one_hot(ids,len(self.original_ids)).float();p=Program(values,torch.ones(values.shape[:2],device=self.device,dtype=torch.bool),'relaxed');a=self.d(torch.tensor(x,device=self.device).long()+1,p).exp();b=self.macro(self.state(x),code);torch.testing.assert_close(a,b,atol=2e-7,rtol=2e-6)
+        ids=torch.tensor([code or [0]],device=self.device).expand(len(x),-1);values=F.one_hot(ids,len(self.original_ids)).float();p=Program(values,torch.ones(values.shape[:2],device=self.device,dtype=torch.bool),'relaxed');a=self.d(torch.tensor(x,device=self.device).long()+1,p).exp();b=self.macro(self.state(x),code);torch.testing.assert_close(a,b,atol=2e-7,rtol=2e-6);assert torch.equal(a.argmax(-1),b.argmax(-1));return {'code':code,'max_abs_probability_difference':float((a-b).abs().max()),'argmax_equal':True}
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--checkpoint',type=Path,required=True);ap.add_argument('--output',type=Path,required=True);ap.add_argument('--device',default='cuda:0');args=ap.parse_args();args.output.mkdir(exist_ok=False,parents=True);torch.set_num_threads(2);torch.set_grad_enabled(False);torch.backends.cuda.matmul.allow_tf32=False;ex=FullExecutor(args.checkpoint,args.device)
@@ -45,8 +56,9 @@ def main():
         counts=Counter(tuple(int(t) for t in row if t) for row in codes[labels==task]);code,n=counts.most_common(1)[0];p,k=json.loads(functions[int(task)]['canonical_source']);taskmacros[functions[int(task)]['witness'][0]]={'task_id':int(task),'code':code,'count':n,'permutation':p,'offset':k}
     rng=np.random.default_rng(2026120315);cal=rng.integers(0,100,(256,20));test=rng.integers(0,100,(1024,20));binary=rng.choice([0,99],size=(256,20));sets={'iid':test,'binary':binary,'constants':np.repeat(np.arange(100)[:,None],20,axis=1)}
     np.savez_compressed(args.output/'training-codes.npz',indices=calibration_indices,codes=codes);np.savez_compressed(args.output/'inputs.npz',calibration=cal,**sets)
-    write_json(args.output/'request.json',{'checkpoint':str(args.checkpoint),'checkpoint_sha256':checksum(args.checkpoint),'source_sha256':checksum(__file__),'seed':2026120315,'temperatures':ex.temperatures,'active_symbols':active,'unlabelled_library':library,'task_macros_for_annotation_only':taskmacros,'heldout_pair_policy': 'All pairs when <=64 active symbols. Above64, test all suffixes only after a prefix passes calibration modal identity>=.99, then held-out causal tests for all qualified pairs. All prefix criteria and evaluated pairs retained.', 'protocol_detection':'All active non-skip prefixes/suffixes. Candidate requires prefix calibration modal identity>=.99, composed permutation-offset fit>=.999, and composed versus bare suffix disagreement>=.5. Tag index and epsilon estimated only from prefix residual calibration distributions.'})
-    for code in library[:4]:ex.verify(cal[:8],list(code))
+    write_json(args.output/'request.json',{'checkpoint':str(args.checkpoint),'checkpoint_update':ex.update,'checkpoint_sha256':checksum(args.checkpoint),'source_sha256':checksum(__file__),'seed':2026120315,'temperatures':ex.temperatures,'active_symbols':active,'unlabelled_library':library,'task_macros_for_annotation_only':taskmacros,'heldout_pair_policy': 'All pairs when <=64 active symbols. Above64, test all suffixes only after a prefix passes calibration modal identity>=.99, then held-out causal tests for all qualified pairs. All prefix criteria and evaluated pairs retained.', 'protocol_detection':'All active non-skip prefixes/suffixes. Candidate requires prefix calibration modal identity>=.99, composed permutation-offset fit>=.999, and composed versus bare suffix disagreement>=.5. Tag index and epsilon estimated only from prefix residual calibration distributions.'})
+    checks=[ex.verify(cal[:8],list(code)) for code in library]
+    write_json(args.output/'forward-audit.json',{'checks':checks,'absolute_tolerance':2e-7,'relative_tolerance':2e-6,'exact_argmax_required':True,'control_layout':'Contiguous, matching official dense control embedding output.'})
     results={'symbols':{},'task_macros':{},'prefix_ledger':[],'protocols':[]};arrays={};starttime=time.time()
     def save():
         results.update(elapsed_seconds=time.time()-starttime,weights_unchanged=module_hash(ex.d)==ex.hash and module_hash(ex.g)==ex.ghash);write_json(args.output/'summary.json',results)

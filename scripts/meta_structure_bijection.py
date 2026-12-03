@@ -104,7 +104,14 @@ def prepare(protocol, out):
         )
     for filename in ["meta_structure_bijection.py", "meta_structure_frozen.py"]:
         bindings[f"scripts/{filename}"] = digest(out / "source/scripts" / filename)
-    permutation = message_permutation(spec["permutation_seed"])
+    if "permutation_file" in spec:
+        assert digest(spec["permutation_file"]) == spec["permutation_sha256"]
+        permutation = np.asarray(read(spec["permutation_file"])["mapping"], dtype=np.int64)
+        if permutation.shape != (256,) or not np.array_equal(np.sort(permutation), np.arange(256)):
+            raise ValueError("Learnt assignment must be an exact256-message bijection")
+    else:
+        permutation = message_permutation(spec["permutation_seed"])
+    suffix = spec.get("condition_suffix", "scrambled")
     inverse = np.argsort(permutation)
     write_json(
         out / "permutation.json",
@@ -113,7 +120,9 @@ def prepare(protocol, out):
             "mapping": permutation.tolist(),
             "inverse": inverse.tolist(),
             "domain": "All256four-slot/four-symbol messages",
-            "chosen_without_labels": True,
+            "chosen_without_labels": "permutation_file" not in spec,
+            "chosen_without_semantic_factor_labels": True,
+            "selection": spec["selection"],
         },
     )
     for name in ["bidirectional.json", "edit-trials.json"]:
@@ -122,7 +131,7 @@ def prepare(protocol, out):
         **cfg,
         "experiment": spec["experiment"],
         "conditions": {
-            f"{name}_scrambled": {
+            f"{name}_{suffix}": {
                 **cfg["conditions"][name],
                 "base_condition": name,
                 "post_generator_transform": "permutation.json",
@@ -138,7 +147,7 @@ def prepare(protocol, out):
     conditions = {}
     invariance = {}
     for original in spec["base_conditions"]:
-        label = original + "_scrambled"
+        label = original + "_" + suffix
         before = np.load(source / f"{original}-codes.npy")
         after = relabel(before, permutation)
         assert np.array_equal(relabel(after, inverse), before)
@@ -207,7 +216,8 @@ def prepare(protocol, out):
             "passed": True,
             "conditions": invariance,
             "all_message_hamming_distance_pearson": float(np.corrcoef(d0, d1)[0, 1]),
-            "seed_chosen_without_information_or_performance_scores": True,
+            "seed_chosen_without_information_or_performance_scores": "permutation_file" not in spec,
+            "training_only_meta_assignment": "permutation_file" in spec,
             "one_permutation_only": True,
         },
     )

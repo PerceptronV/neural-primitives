@@ -334,9 +334,52 @@ waiting supervisor has launched; its PID/command are in `gate-launch.json`.
 ### 08:56 UTC: optional postprocessor layout rebinding before execution
 
 Seed colours in the planned noise-comparison plot were made consistent across
-both arms. The original report source/postprocessing binding are retained. To
-avoid an in-flight binding change, the verified waiting gate2012547 was stopped
-before any optional preflight or training, and the postprocessor binding was
-rechecked under new waiting supervisor2016670. Exact old process identity and
+both arms. The original report source/postprocessing binding are retained. The
+postprocessor was first edited while gate2012547 was waiting; recognising that
+its startup check had used the previous binding, we stopped that verified waiting
+gate before any optional preflight or training and rechecked the new binding under
+replacement waiting supervisor2016670. Exact old process identity and
 interruption reason are in `gate-interruption-before-preflight.json`; original
 launch/log remain. Training source/config and all primary jobs are unchanged.
+
+### 09:08 UTC: fresh-D mechanistic prediction before shared acquisition outcomes
+
+The first two whole-G fresh-D cells completed in102.36/102.20seconds, each8192
+updates with G unchanged; no shared-G acquisition result has been inspected.
+The shared hard-code ceiling is high on new bidirectional boards (97.50%) but low
+on original ID boards (87.81%). We therefore predict that a fresh D trained on
+hard codes may recover some shared-G bidirectional competence by learning each
+collided code as a set of possible categories, while original ID remains bounded.
+This is an interpretation to test against all predeclared cells, not a change to
+training/evaluation or evidence that an arbitrary decoder attains the oracle.
+The fixed same-D acquisition remains primary; no seed selection is permitted.
+
+### 09:12 UTC: connection to the earlier library-compression question
+
+The user previously distinguished a large nominal programme vocabulary from a
+small number of actually emitted hard symbols. The normalised-Gumbel bound makes
+this distinction experimentally consequential: post-hoc lossless dictionary
+compression of emitted hard codes preserves the trained predictor, whereas
+shrinking the logit dimension changes attainable stochastic concentration under
+unit-variance normalisation. An overcomplete logit space may supply useful norm
+geometry while the used hard library stays small. This links earlier symbol-use
+penalties/compression ideas to the vocabulary/noise confound; it is a hypothesis
+about optimisation, not a demonstrated cause of earlier small-vocabulary failure.
+A future matched vocabulary × noise/normalisation study would be needed.
+
+### 09:19 UTC: supplementary fresh-D context readout prepared
+
+After the first complete Gseed0 set, `acquisition_context.py` was prepared to
+report every fixed cell on ID-goal/ID-board, ID-goal/OOD-containing-board, OOD-goal
+and both-target-directions groups. It only reads existing predictions and evaluator
+sidecars, preserves the full aggregate and averages D seeds within each G. This
+is a supplementary diagnostic, not a new primary endpoint or neural fitting. The
+first shared-Gseed0 cells show partial new-bank recovery (83.70–85.45% versus
+resident82.60%) and approach their ID hard-code ceiling; all other Gseeds are
+still running, so no aggregate conclusion is drawn from that prefix.
+
+The existing noisy counterfactual also cautions against using modal agreement as
+a task bound: whole-model four-symbol exact agreement is only15.89–20.92%, while
+noisy-hard task accuracy is80.42–84.90%. Shared exact agreement10.23–12.08% coexists
+with75.87–78.67% task accuracy. Changed codes can remain behaviourally adequate on
+these boards; this is not proof of global synonymy or context-independent meaning.

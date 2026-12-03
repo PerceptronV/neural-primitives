@@ -116,8 +116,8 @@ class Deck:
                 fig.savefig(p,bbox_inches='tight',pad_inches=.03,transparent=True);plt.close(fig)
         self.vector(p,x,y,w,h)
     def section(self,number,title,subtitle=''):
-        self.slide('')
-        self.text(f'Part {number}',74,135,812,55,size=38)
+        self.slide('',section=title)
+        self.text('Appendix' if number is None else f'Part {number}',74,135,812,55,size=38)
         self.text(title,74,205,812,130,size=48)
         if subtitle:self.text(subtitle,74,360,812,70,size=24,color=MUTED)
     def save(self):

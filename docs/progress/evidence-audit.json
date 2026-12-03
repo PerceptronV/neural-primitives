@@ -89,6 +89,70 @@
         "queries": 30000
       }
     },
+    "nli_independent_seed1": {
+      "val_id/hard_code": {
+        "correct": 13543,
+        "queries": 15000
+      },
+      "val_id/identity": {
+        "correct": 13540,
+        "queries": 15000
+      },
+      "val_id/no_code": {
+        "correct": 0,
+        "queries": 15000
+      },
+      "val_id/shuffled": {
+        "correct": 591,
+        "queries": 15000
+      },
+      "test_id/hard_code": {
+        "correct": 27300,
+        "queries": 30000
+      },
+      "test_id/identity": {
+        "correct": 27297,
+        "queries": 30000
+      },
+      "test_id/no_code": {
+        "correct": 0,
+        "queries": 30000
+      },
+      "test_id/shuffled": {
+        "correct": 1024,
+        "queries": 30000
+      },
+      "test_ood/hard_code": {
+        "correct": 2,
+        "queries": 30000
+      },
+      "test_ood/identity": {
+        "correct": 2,
+        "queries": 30000
+      },
+      "test_ood/no_code": {
+        "correct": 0,
+        "queries": 30000
+      },
+      "test_ood/shuffled": {
+        "correct": 0,
+        "queries": 30000
+      }
+    },
+    "nli_original_selected63k": {
+      "val_id": {
+        "correct": 13527,
+        "queries": 15000
+      },
+      "test_id": {
+        "correct": 27275,
+        "queries": 30000
+      },
+      "test_ood": {
+        "correct": 2,
+        "queries": 30000
+      }
+    },
     "flag": {
       "records_verified": 168,
       "inputs_per_record": 1024,
@@ -116,6 +180,12 @@
     "runs/nli-matched-continuous-20261203-v1/categorical/assessment/verification.json": "1c9acf111ee570dab9dd8434edaa7dff91811404e8bfd8eff082694663b55a25",
     "runs/nli-matched-continuous-20261203-v1/continuous/assessment/summary.json": "e178e26d521eff2f14402b1f011e8982a3e3f41de76486205681628432ef7cbe",
     "runs/nli-matched-continuous-20261203-v1/continuous/assessment/verification.json": "b04ebd7621a98cfbd1a6c2a24671dcce7b39288cb8ff3e0ad27a62c11f427832",
+    "runs/primitive-semantics-seed1-20261203-v1/assessment/summary.json": "263c8ecf1fb26720b00a297a6582b3728033480ee2208eb24d971c46ca1c4a5c",
+    "runs/primitive-semantics-seed1-20261203-v1/assessment/verification.json": "dea005467869b0d131685c4d92d93c342e44b2c57d6b0937b6971ae256d3a777",
+    "runs/nli-vocabulary-diagnostic-20261201-v1/compact-verification.json": "6e3889e755905da668ab9db01548a40f664f9f87a97ce97a4191558f94917181",
+    "runs/nli-vocabulary-diagnostic-20261201-v1/compact-val_id.npz": "6b83693535b4e5913c71d466e8ea2bf5210c13f7fcaf6e886f71b513016b3663",
+    "runs/nli-vocabulary-diagnostic-20261201-v1/compact-test_id.npz": "e1ddc032ba242807327b4357e2190c4ea414d070f3430893ce32d5671dda0b22",
+    "runs/nli-vocabulary-diagnostic-20261201-v1/compact-test_ood.npz": "299e433106dd0613593305082c8c15fb4d1a79466190eb449b2bcd8f6464c661",
     "runs/primitive-semantics-flag-20261203-v1/summary.json": "87087308548c84f07cc0fc30ebf0d76aac0a6f9d63db21267da59dadb8071f4b",
     "runs/primitive-semantics-flag-20261203-v1/arrays.npz": "57ae1315d1a6abe3e35c74a6b4d8e54f64a5aec603ff101122abe025a4678233",
     "runs/primitive-semantics-trace53-20261203-v1/summary.json": "24e180ec30be9115c60c0b928e8433b65b657c45040b77e1401bb00fc16e3ad0",

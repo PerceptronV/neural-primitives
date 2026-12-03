@@ -68,5 +68,20 @@
     "title": "Programming with a Differentiable Forth Interpreter",
     "url": "https://arxiv.org/abs/1605.06640",
     "role": "Prior test-time memory discretisation for transduction with supplied programme sketches. Our boundary-specific empirical repair is not the first use of state hardening."
+  },
+  {
+    "title": "Learning Latent Permutations with Gumbel-Sinkhorn Networks",
+    "url": "https://arxiv.org/abs/1802.08665",
+    "role": "Mena et al., ICLR 2018: learning latent assignments through Sinkhorn relaxation is established. Any learned-bijection follow-up here tests information-preserving teachability, not a new permutation estimator."
+  },
+  {
+    "title": "Noise May Drown Out Words but Foster Compositionality: The Advantage of the Erasure and Deletion Noisy Channels on Emergent Communication",
+    "url": "https://aclanthology.org/2025.ijcnlp-long.168/",
+    "role": "Klamra et al., IJCNLP-AACL 2025: channel noise did not universally increase redundancy; effects depended on noise and input representation. Our Gumbel-sampling/architecture intervention is a different setting and must be measured rather than assumed."
+  },
+  {
+    "title": "Implicit Repair with Reinforcement Learning in Emergent Communication",
+    "url": "https://www.ifaamas.org/Proceedings/aamas2025/pdfs/p2115.pdf",
+    "role": "Vital et al., AAMAS 2025: masked-message reinforcement-learning agents developed redundancy. Noise-induced redundancy is prior work; our architectural/Gumbel setting differs, and contrasting published results caution against a universal law."
   }
 ]

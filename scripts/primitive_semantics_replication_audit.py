@@ -74,6 +74,10 @@ def audit(directory):
               'errors': errors, 'active_symbols': request['active_symbols'],
               'calibration_competent_tasks': summary['composition']['eligible'],
               'all_heldout_pairs': protocol_rows, 'qualified_pairs': qualified,
+              'all_heldout_native_hard_disagreements': sum(r['native_hard_output_disagreement_count'] for r in protocol_rows),
+              'all_heldout_pair_list_evaluations': sum(r['heldout_lists'] for r in protocol_rows),
+              'all_heldout_pairs_with_any_counterexample': sum(r['native_hard_output_disagreement_count'] > 0 for r in protocol_rows),
+              'qualified_tag_modal_preservation_rates': sorted(set(r['tag_input_modals_preserved'] for r in qualified)),
               'qualified_native_hard_disagreements': sum(r['native_hard_output_disagreement_count'] for r in qualified),
               'qualified_pair_list_evaluations': sum(r['heldout_lists'] for r in qualified),
               'qualified_correct_counts': {c: sum(r['correct_counts'][c] for r in qualified)

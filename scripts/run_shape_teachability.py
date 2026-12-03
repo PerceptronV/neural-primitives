@@ -446,7 +446,7 @@ def supervise(out, device):
     write_json(out / "campaign-status.json", {"stage": "running", "pid": os.getpid()})
     try:
         for seed in cfg["consumer_seeds"]:
-            for label in cfg["conditions"]:
+            for label in ("original", "meta32", "meta128"):
                 destination = out / "learners" / f"{label}-{seed}"
                 if destination.exists():
                     raise RuntimeError(f"Refusing implicit restart: {destination}")

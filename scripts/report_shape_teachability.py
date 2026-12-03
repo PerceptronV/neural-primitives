@@ -39,7 +39,7 @@ def main():
         "old_ood": manifest["splits"]["test_ood"],
         "bidirectional": pairs,
     }
-    labels, seeds, ages = list(cfg["conditions"]), cfg["consumer_seeds"], cfg["checkpoints"]
+    labels, seeds, ages = ["original", "meta32", "meta128"], cfg["consumer_seeds"], cfg["checkpoints"]
     evidence, metrics, curves, initials, orders = {}, [], {}, {}, {}
     edit_rows = []
     aucs = {label: [] for label in labels}

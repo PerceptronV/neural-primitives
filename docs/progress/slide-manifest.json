@@ -123,7 +123,7 @@
   {
     "number": 12,
     "title": "Validation accuracy during annealing",
-    "source": "Relaxed program / relaxed state every 1k updates. Other modes at saved checkpoints every 10k and at 63k.",
+    "source": null,
     "notes": "All four modes lose accuracy late in training as both temperatures fall. The markers show where we measured the three hardening modes.",
     "section": "Hardening",
     "kind": "content"

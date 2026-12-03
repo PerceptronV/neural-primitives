@@ -104,7 +104,7 @@ line('Generator schedule 8 → 0.1',350,21,MUTED)
 line('Interpreter schedule 2 → 0.5',389,21,MUTED)
 
 page('Validation accuracy during annealing', 12,
-     'Relaxed program / relaxed state every 1k updates. Other modes at saved checkpoints every 10k and at 63k.',
+     None,
      'All four modes lose accuracy late in training as both temperatures fall. The markers show where we measured the three hardening modes.')
 d.vector(A/'annealing-accuracy.pdf',50,95,860,395)
 

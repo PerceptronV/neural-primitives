@@ -90,3 +90,7 @@ Named the probability mass left on value 3 and placed the injection result on it
 ## Symbol 80 paired list example
 
 Slide 16 shows both complete saved input and argmax output lists from the single-position edit. It identifies the one-step program [80], the injected tail, the edited input position, and the focal output. The deck verifier compares all 80 displayed values with the saved counterfactual arrays. The aggregate count comes from the separate paired-context assay.
+
+## Slide 12 footer
+
+Removed the evaluation-frequency caption below the accuracy and annealing plot at the user’s request.

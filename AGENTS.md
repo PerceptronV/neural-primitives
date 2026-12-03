@@ -3077,3 +3077,18 @@ The user authorised both GPUs for a fresh categorical/continuous comparison. `mo
 Matched continuous comparison preflight passed:84 focused tests, both real-data20-update runs plus reduced queued searches exited0. Exact initial parameter hashes/count1,096,933 and sampler/CPU/CUDA RNG states agree after20 updates;93 Adam states per arm and complete direct/search readbacks verified. Evidence `runs/nli-matched-continuous-20261203-v1/preflight-verification.json`. These are implementation/resource checks, not accuracy results; full launch is recorded separately in the dated continuous-control log.
 
 Matched full runs launched from9977149 (implementationa99b55b): categorical PID1222664/GPU0 and continuous PID1222869/GPU1 in `runs/nli-matched-continuous-20261203-v1/{categorical,continuous}`. Both live beyond300/100k with identical fresh initial hashes, finite losses and verified frozen source; full1200-task8192-start100-step searches are queued. `launch-verification.json` binds requests/handles. No completed comparison outcome exists. Revalidate actual processes and training/campaign/search terminal states before acting; both GPUs are explicitly authorised for these runs.
+
+
+### 3 December 2026 — cross-domain research review (recommendations only)
+
+`logs/2026-12-03-research-synthesis.md` reviews NLI, MLMP/Brainfuck and shape
+acquisition/geometry and proposes testing whether learning pressure creates reusable
+executable structure at preserved competence. Actual shape meta-training was already
+run:32/128-step versions did not establish an overall acquisition gain; do not call
+that idea wholly untested or repeat a longer horizon as though it were new. Replicated
+colour-conditioned geometry and wide-to-small neural library compaction are leads,
+not causal conclusions. Existing grid3 reverse-query/disambiguation limitations must
+be repaired in a separately versioned evaluation before stronger visual claims.
+Listener-reset/teachability and co-adaptation precedents are cited; generic claims of
+novelty are unsupported. This is advice, not an adopted protocol: no new training,
+benchmark migration, paused-goal resumption or active-worker modification occurred.

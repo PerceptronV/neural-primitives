@@ -110,3 +110,83 @@ The main training/evaluation paths, all calibration rule fits and all reported t
 Immediately verified and stopped only the two **waiting analysis supervisors**1788350 and1849268; no training, NLI or36-acquisition worker was stopped or changed. Their prior statuses/commands are preserved in analysis-interruption.json. Added `permitted_diagnostic_indices` before any encoder call; test-ID arrays stay sentinel/zero, and unknown partitions fail. A recording-model guard tests that protected pixels never reach either G or D, including unused caches.
 
 Original pooled ancillary outputs are archived with hashes under `runs/visual-nli-extras-20261203-v1/before-sealed-index-guard/`; `sealed-exposure-audit.json` enumerates exposure contexts and verifies unaffected fitting/task rows. Rerun ancillary analyses under a new source binding and compare permitted predictions/rules. Replace the presentation's complete-bank collapse claim with the independently rechecked **2,752permitted original candidates plus512new candidates**; retain the older3,200-image aggregate solely as disclosed history. Task-accuracy and noise-bound figures do not depend on protected encodings; causal-edit/symbol figures will receive guarded rerun provenance.
+
+### 08:25 UTC: guarded recheck and slot-order transfer caveat
+
+The guarded pooled rerun reproduced all 24 archived scientific JSON, NPZ and CSV
+files exactly (the new exclusion flag is the only verification-field addition).
+See `runs/visual-nli-extras-20261203-v2/guarded-rerun-verification.json`.
+The permitted-bank collapse audit confirms zero third-ReLU activation and a single
+final candidate feature vector for all 2,752 permitted original candidates and all
+512 independent candidates, with unchanged model parameters. This replaces the
+presentation's earlier whole-bank aggregate; the earlier protected-image inference
+and all artifacts remain disclosed and retained.
+
+The common fresh whole-message interpreter can read slot order that native shared
+and pooled interpreters ignore. This is a valid fixed-interface acquisition test,
+but a gain can use formerly invisible information. `order_information.py` therefore
+reports both ordered and bag same-board oracle ceilings, the native ceiling, and
+whether fresh accuracy exceeds it. Exceeding the bag ceiling demonstrates reliance
+on slot order on these observed boards; staying below does not establish invariance.
+No training, examples or endpoint selection changes. This supplementary analysis is
+prepared before any fresh acquisition result exists; three D seeds are averaged
+within each of the three independent G seeds.
+
+Additional verified prior: Tang and Ellis, *From Perception to Programs: Regularize,
+Overparameterize, and Amortize* (ICML 2023),
+<https://proceedings.mlr.press/v202/tang23c.html>, already jointly learns continuous
+perception and discrete symbolic computation through relaxations. The perception–
+program connection itself is not a novelty claim. Our narrower evidence concerns
+matched shared/pooled controls, deployment discreteness, new consumer acquisition,
+and the vocabulary-dependent normalisation/noise constraint.
+
+### 08:25 UTC: complete-stream and code-diversity audits prepared
+
+`audit_streams.py` independently compares all 13 saved checkpoints in each of the
+18 fixed final models: dedicated noise RNG state, sampler RNG/order/offset,
+accumulated sampling hashes, and exact Adam update counts. This strengthens the
+first-64-draw pairing audit without changing any training source.
+`code_statistics.py` measures label-free hard-code diversity on the 512 independent
+goal images with equal image weighting: repeated slots, symbol entropy, ordered
+and bag code entropy, and conditional slot-order entropy. The shared additive
+interpreter can encourage redundant slot use; these descriptive quantities test
+that possibility without calling redundancy a task error or assigning factors to
+slots. Both audits are prepared before complete all-seed result inspection and
+will preserve every seed, including the collapsed pooled model.
+
+### 08:26 UTC: normalised-logit prior narrows the theoretical novelty
+
+Wei et al., *Mitigating Neural Network Overconfidence with Logit Normalization*
+(ICML 2022), <https://proceedings.mlr.press/v162/wei22d.html>, Proposition 3.3 and
+Appendix C already derive a class-count-dependent cross-entropy lower bound
+\(\log[1+(K-1)e^{-2/\tau}]\) for unit-L2 logits scaled by \(1/\tau\), and discuss
+optimisation difficulty from that bound. Our centred unit-variance bound is tight
+and materially sharper for this constraint; the general fact that normalisation
+limits softmax confidence is established prior, not a new finding.
+The anonymous ICLR2023 *NormSoftmax* manuscript, Equation 9,
+<https://openreview.net/references/pdf?id=9dghs27pz>, explicitly relates zero-mean
+variance normalisation to LogitNorm at \(\tau=K^{-1/2}\). Its finite cap changes
+semantics; the equivalence is stated for the unbounded-cap variant. The specific
+application here is the interaction with unit Gumbel noise and vocabulary
+ablations, not invention of normalised logits or temperature/noise separation.
+No claim of priority follows from this bounded literature search.
+
+### 08:29 UTC: bounded frozen noisy-validation protocol
+
+Root approved a CPU-only readout to separate modal code disagreement from task
+impact. Before complete all-seed inspection, the request in
+`runs/visual-nli-noisy-validation-20261203-v1/request.json` fixes 1,024 new-bank rows:
+two per each of 512 goal images, selected by a namespace-plus-row-ID hash without
+using targets or outcomes. All 18 final models receive the same eight Gumbel draws
+per goal (one programme reused on its two boards), draw seed 2026120317. Compare
+noiseless soft, noiseless hard/MAP, noisy soft, noisy hard at endpoint temperatures
+0.5/0.5. Twelve original models trained with noisy-soft forwards, six adaptive
+models with noisy-hard forwards. Cache only new-bank logits and candidate features;
+parameters and direct/cached inference equivalence are checked.
+
+Uncertainty is a paired bootstrap over 64 goal categories, retaining all eight
+views, two boards and eight draws within each category (2,000 replicates, seed
+2026120318). All three independently trained seeds remain separate. These intervals
+describe finite input/noise variation conditional on a fitted model; they do not
+turn repeated draws into independent training replicates or establish training
+causality. `noisy_validation.py` preserves all predictions, NLL and exact draws.

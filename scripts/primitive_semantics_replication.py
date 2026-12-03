@@ -29,9 +29,9 @@ def main():
         counts=Counter(tuple(int(t) for t in row if t) for row in codes[labels==task]);code,n=counts.most_common(1)[0];p,k=json.loads(functions[int(task)]['canonical_source']);taskmacros[functions[int(task)]['witness'][0]]={'task_id':int(task),'code':code,'count':n,'permutation':p,'offset':k}
     rng=np.random.default_rng(2026120315);cal=rng.integers(0,100,(256,20));test=rng.integers(0,100,(1024,20));binary=rng.choice([0,99],size=(256,20));sets={'iid':test,'binary':binary,'constants':np.repeat(np.arange(100)[:,None],20,axis=1)}
     np.savez_compressed(args.output/'training-codes.npz',indices=calibration_indices,codes=codes);np.savez_compressed(args.output/'inputs.npz',calibration=cal,**sets)
-    write_json(args.output/'request.json',{'checkpoint':str(args.checkpoint),'checkpoint_sha256':checksum(args.checkpoint),'source_sha256':checksum(__file__),'seed':2026120315,'temperatures':ex.temperatures,'active_symbols':active,'unlabelled_library':library,'task_macros_for_annotation_only':taskmacros,'protocol_detection':'All active non-skip prefixes/suffixes. Candidate requires prefix calibration modal identity>=.99, composed permutation-offset fit>=.999, and composed versus bare suffix disagreement>=.5. Tag index and epsilon estimated only from prefix residual calibration distributions.'})
+    write_json(args.output/'request.json',{'checkpoint':str(args.checkpoint),'checkpoint_sha256':checksum(args.checkpoint),'source_sha256':checksum(__file__),'seed':2026120315,'temperatures':ex.temperatures,'active_symbols':active,'unlabelled_library':library,'task_macros_for_annotation_only':taskmacros,'heldout_pair_policy': 'All pairs when <=64 active symbols. Above64, test all suffixes only after a prefix passes calibration modal identity>=.99, then held-out causal tests for all qualified pairs. All prefix criteria and evaluated pairs retained.', 'protocol_detection':'All active non-skip prefixes/suffixes. Candidate requires prefix calibration modal identity>=.99, composed permutation-offset fit>=.999, and composed versus bare suffix disagreement>=.5. Tag index and epsilon estimated only from prefix residual calibration distributions.'})
     for code in library[:4]:ex.verify(cal[:8],list(code))
-    results={'symbols':{},'task_macros':{},'protocols':[]};arrays={};starttime=time.time()
+    results={'symbols':{},'task_macros':{},'prefix_ledger':[],'protocols':[]};arrays={};starttime=time.time()
     def save():
         results.update(elapsed_seconds=time.time()-starttime,weights_unchanged=module_hash(ex.d)==ex.hash and module_hash(ex.g)==ex.ghash);write_json(args.output/'summary.json',results)
     for token in active:
@@ -51,11 +51,19 @@ def main():
     # Probe every active prefix, including nonidentity prefixes; record identity-family eligibility.
     for prefix in [t for t in active if t]:
         pcal=ex.step(ex.state(cal),prefix);modal=pcal.argmax(-1);mask=F.one_hot(modal,101).bool();residual=pcal.masked_fill(mask,0);template=residual.mean((0,1));tag=int(template.argmax());epsilon=float(residual.sum(-1).mean());identity=float((modal==torch.tensor(cal+1,device=ex.device)).all(-1).float().mean())
+        prefix_eligible = len(active) <= 64 or identity >= .99
+        results['prefix_ledger'].append({'prefix':prefix,'modal_identity':identity,'passes_identity_criterion':identity>=.99,'suffix_pairs_evaluated':prefix_eligible,'tag_categorical_index':tag,'epsilon':epsilon})
+        if not prefix_eligible:
+            save()
+            continue
         ptest=torch.cat([ex.step(ex.state(test[s:s+128]),prefix) for s in range(0,len(test),128)]);hard=ex.harden(ptest);tagged=hard*(1-epsilon)+F.one_hot(torch.tensor(tag,device=ex.device),101)*epsilon;uniform=hard*(1-epsilon)+torch.ones_like(hard)*(epsilon/101)
         for suffix in [t for t in active if t]:
             composed=ex.step(pcal,suffix).argmax(-1).cpu().numpy()-1;bare=ex.execute(cal,[suffix]);form=normal_form(cal,composed);disagreement=float(np.any(composed!=bare,-1).mean());candidate=identity>=.99 and form['calibration_token_accuracy']>=.999 and disagreement>=.5
             row={'prefix':prefix,'suffix':suffix,'prefix_modal_identity':identity,'tag_integer':tag-1,'tag_categorical_index':tag,'epsilon':epsilon,'fit':form,'bare_suffix_disagreement':disagreement,'identity_protocol_candidate':candidate,'conditions':{}}
-            for condition,state in [('native',ptest),('hard',hard),('fixed_tag',tagged),('uniform',uniform)]:
+            heldout_eligible = len(active) <= 64 or candidate
+            row['heldout_evaluated'] = heldout_eligible
+            conditions = [('native',ptest),('hard',hard),('fixed_tag',tagged),('uniform',uniform)] if heldout_eligible else []
+            for condition,state in conditions:
                 pred=torch.cat([ex.step(state[s:s+128],suffix).argmax(-1) for s in range(0,len(test),128)]).cpu().numpy()-1;arrays[f'pair_{prefix}_{suffix}_{condition}']=pred;row['conditions'][condition]={'fitted_function':score(pred,apply_form(test,form)),'modal_preserved_vs_prefix':float((state.argmax(-1)==ptest.argmax(-1)).all(-1).float().mean())}
             results['protocols'].append(row)
         save();print('prefix',prefix,'identity',identity,'tag',tag-1,'epsilon',epsilon,flush=True)
@@ -68,6 +76,6 @@ def main():
             for condition,state,each in [('soft',first,False),('boundary_hard',ex.harden(first),False),('every_token_hard',firsthard,True)]:
                 pred=ex.macro(state,taskmacros[b]['code'],each).argmax(-1).cpu().numpy()-1;arrays[f'composition_{a}_{b}_{condition}']=pred;row[condition]=score(pred,target)
             composition.append(row)
-    arrays['composition_input']=x;np.savez_compressed(args.output/'predictions.npz',**arrays);results.update(composition={'eligible':eligible,'rows':composition},status='complete');save();shutil.copy(__file__,args.output/'executed_source.py')
+    arrays['composition_input']=x;np.savez_compressed(args.output/'predictions.npz',**arrays);results.update(composition={'eligible':eligible,'rows':composition},status='complete',protocol_ledger={'potential_pairs':len([t for t in active if t])**2,'calibration_pairs_evaluated':len(results['protocols']),'prefixes_rejected_without_pair_execution':sum(not r['suffix_pairs_evaluated'] for r in results['prefix_ledger']),'calibration_qualified':sum(r['identity_protocol_candidate'] for r in results['protocols']),'heldout_evaluated':sum(r['heldout_evaluated'] for r in results['protocols']),'calibration_rejected':sum(not r['identity_protocol_candidate'] for r in results['protocols']),'scope':'Identity-protocol detector, not an exhaustive guarantee of no other mechanisms.'});save();shutil.copy(__file__,args.output/'executed_source.py')
     print(json.dumps({'active':active,'eligible':eligible,'protocol_candidates':[(r['prefix'],r['suffix']) for r in results['protocols'] if r['identity_protocol_candidate']]}))
 if __name__=='__main__':main()

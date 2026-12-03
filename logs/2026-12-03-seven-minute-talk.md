@@ -118,3 +118,7 @@ Replaced the selected codebook examples on slide 18 with the complete retained v
 ## Fixed-program checkpoint heatmap
 
 Slide 20 now shows the original fixed-bank interpreter consistency heatmap instead of generator code agreement across task examples. Each cell compares complete output lists on the same 2,121 input/program pairs. The release verifier checks the embedded source PDF against the archived figure.
+
+## Phrase sequences as slide 18 row labels
+
+Replaced alias notation with the actual executed sequences. The table includes all 13 singleton instructions and the two distinct multi-symbol replacements. The identical single-symbol expansion for 437 shares the existing [433] row. The verifier checks the displayed phrase set and both composed rotation labels.

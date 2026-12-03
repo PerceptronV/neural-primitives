@@ -1,4 +1,5 @@
 """Verify the seven-minute exports against their notes, figures and research evidence."""
+import ast
 from collections import Counter
 from hashlib import sha256
 from pathlib import Path
@@ -113,12 +114,18 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     assert (rows[0]['binary']['original_correct'], rows[0]['binary']['replacement_correct']) == (17,158)
     retained = [0, *rewrites['retained_non_skip_ids']]
     assert len(retained)==13
-    for i,symbol in enumerate(retained):
-        x = 74 if i<7 else 497
-        y = 179 + 28*(i%7)
-        assert pdf[17].get_textbox(pymupdf.Rect(x,y-3,x+85,y+22)).strip()==str(symbol)
-    for token in (18,134,437):
-        check_text(pdf[17], [f'{token} → {rewrites["mapping"][str(token)]}'])
+    expected_phrases = {(i,) for i in retained} | {tuple(rewrites['mapping'][i]) for i in ('18','134','437')}
+    actual_phrases = set()
+    for x,nrows in [(74,8),(497,7)]:
+        for i in range(nrows):
+            y = 185 + 31*i
+            cell = pdf[17].get_textbox(pymupdf.Rect(x,y-4,x+111,y+24)).strip()
+            actual_phrases.add(tuple(ast.literal_eval(cell)))
+    assert actual_phrases == expected_phrases
+    for i,(key,action) in enumerate([('18','Rotate left 6'),('134','Rotate left 9')]):
+        y = 185 + 31*(2 if i==0 else 5)
+        check_text(pdf[17], [str(rewrites['mapping'][key])])
+        assert pdf[17].get_textbox(pymupdf.Rect(615,y-4,891,y+24)).strip()==action
     for part in ('val_id','test_id'):
         r = rewrites['partitions'][part]
         check_text(pdf[17], [f'{r["queries"]-r["changed_predictions"]:,}/{r["queries"]:,}'])

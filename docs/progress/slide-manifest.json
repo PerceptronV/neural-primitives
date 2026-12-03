@@ -170,9 +170,9 @@
   },
   {
     "number": 18,
-    "title": "The 13-symbol executable library",
+    "title": "Executable phrases in the 13-symbol library",
     "source": null,
-    "notes": "These are the twelve retained instructions plus skip. The table describes their behaviour on uniform one-hot lists. Three other instructions can be rewritten using these entries. On validation the rewritten programs reproduced every original output. Exact recovery of the original symbol strings requires sixteen dictionary entries.",
+    "notes": "Read each phrase from left to right. Repeating 189 rotates by three twice, giving six. Executing 202 then 318 rotates by eight and then one, giving nine. The input to each phrase is a uniform one-hot list, and the intermediate state stays relaxed. The rewritten programs reproduced every original validation output.",
     "section": "Interpretation",
     "kind": "content"
   },

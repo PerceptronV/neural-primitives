@@ -188,26 +188,26 @@ d.text('With one-hot inputs, output 5 stayed at 36 in all 2,048 pairs.',74,414,8
 d.text('In 128 more lists per value, output 5 matched input 11 for 52 in 128/128 lists, for 56 in 0/128, and for 57 in 59/128. The general rule is still unknown.',74,456,812,62,size=19)
 
 topic('Interpretation of entries in the compressed phrasebook')
-page('The 13-symbol executable library', 32, None,
-     'These are the twelve retained instructions plus skip. The table describes their behaviour on uniform one-hot lists. Three other instructions can be rewritten using these entries. On validation the rewritten programs reproduced every original output. Exact recovery of the original symbol strings requires sixteen dictionary entries.')
-d.text('Standalone behaviour on uniform one-hot lists',74,96,812,32,size=22)
+page('Executable phrases in the 13-symbol library', 32, None,
+     'Read each phrase from left to right. Repeating 189 rotates by three twice, giving six. Executing 202 then 318 rotates by eight and then one, giving nine. The input to each phrase is a uniform one-hot list, and the intermediate state stays relaxed. The rewritten programs reproduced every original validation output.')
+d.text('Observed actions on uniform one-hot lists',74,96,812,32,size=22)
 library_columns = [
-    [(0,'Skip'), (17,'Reverse'), (56,'Add 5'), (80,'Add 1'), (84,'Add 2'),
-     (106,'Rotate left 7'), (149,'Take indices 0, 2, … then 1, 3, …')],
-    [(179,'Add 4'), (189,'Rotate left 3'), (202,'Rotate left 8'), (318,'Rotate left 1'),
-     (433,'Keep argmax, leave mass on 3'), (475,'Add 3')],
+    [([0],'Skip'), ([17],'Reverse'), ([80],'Add 1'), ([84],'Add 2'),
+     ([475],'Add 3'), ([179],'Add 4'), ([56],'Add 5'),
+     ([149],'Even indices, then odd (0-based)')],
+    [([318],'Rotate left 1'), ([189],'Rotate left 3'), ([189,189],'Rotate left 6'),
+     ([106],'Rotate left 7'), ([202],'Rotate left 8'), ([202,318],'Rotate left 9'),
+     ([433],'Keep argmax, leave mass on 3')],
 ]
 for x, entries in zip((74,497),library_columns):
-    d.text('Symbol',x,140,85,30,size=20,bold=True)
-    d.text('Observed action',x+90,140,305,30,size=20,bold=True)
-    d.line(x,169,x+391,169,color='BCCDC7',width=1)
-    for row,(symbol,action) in enumerate(entries):
-        y=179 + 28*row
-        d.text(str(symbol),x,y,85,28,size=20)
-        d.text(action,x+90,y,310,28,size=19)
-d.text('Rewrites',74,393,106,36,size=22,bold=True)
-d.text('18 → [189, 189]      134 → [202, 318]      437 → [433]',190,393,695,36,size=23)
-d.text('Outputs matched on 15,000/15,000 validation queries and 29,999/30,000 familiar test queries.',74,453,812,57,size=19)
+    d.text('Phrase',x,144,111,30,size=20,bold=True)
+    d.text('Observed action',x+118,144,277,30,size=20,bold=True)
+    d.line(x,173,x+391,173,color='BCCDC7',width=1)
+    for row,(phrase,action) in enumerate(entries):
+        y=185 + 31*row
+        d.text(str(phrase),x,y,111,29,size=20)
+        d.text(action,x+118,y,278,29,size=19)
+d.text('Rewritten programs matched the original outputs on 15,000/15,000 validation queries and 29,999/30,000 familiar test queries.',74,454,812,59,size=19)
 
 topic('Quantitative interpretation of composition and phrase boundaries')
 page('Hardening between operations preserves accuracy', 31,

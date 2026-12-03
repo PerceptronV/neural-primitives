@@ -70,9 +70,9 @@ Follow the highlighted pair. Symbol 433 preserves the argmax list. Symbol 56 the
 
 On one-hot lists, 80 adds one. A value-three tail revealed context dependence in 445 of 2,048 surrounding-list replacements. Here only input eleven changes. Repeating that exact edit changes output five in 77 percent of pairs. Sometimes it tracks input eleven, and which value we put there matters.
 
-## 3:47–4:19  ·  The 13-symbol executable library
+## 3:47–4:19  ·  Executable phrases in the 13-symbol library
 
-These are the twelve retained instructions plus skip. The table describes their behaviour on uniform one-hot lists. Three other instructions can be rewritten using these entries. On validation the rewritten programs reproduced every original output. Exact recovery of the original symbol strings requires sixteen dictionary entries.
+Read each phrase from left to right. Repeating 189 rotates by three twice, giving six. Executing 202 then 318 rotates by eight and then one, giving nine. The input to each phrase is a uniform one-hot list, and the intermediate state stays relaxed. The rewritten programs reproduced every original validation output.
 
 ## 4:19–4:50  ·  Hardening between operations preserves accuracy
 

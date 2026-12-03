@@ -32,7 +32,7 @@
     },
     {
       "part": "Hardening",
-      "item": "Programme hardening versus state hardening",
+      "item": "Program hardening versus state hardening",
       "slides": [
         9
       ]
@@ -60,7 +60,7 @@
     },
     {
       "part": "Interpretation",
-      "item": "Execution of a hard programme on a soft state",
+      "item": "Execution of a hard program on a soft state",
       "slides": [
         14
       ]
@@ -133,14 +133,14 @@
     "Hardening",
     "Two argmax projections during execution",
     "Validation accuracy after hardening",
-    "Hard programmes retain 90.18% validation accuracy",
+    "Hard programs retain 90.18% validation accuracy",
     "Interpretation",
     "Two learned instructions reverse or increment a list",
     "Symbol 56 adds five or rotates left by two",
     "Symbol 80 responds to values at other positions",
     "Operations in the compressed phrasebook",
     "Hardening between operations preserves accuracy",
-    "Programme agreement across task examples",
+    "Program agreement across task examples",
     "Perturbation",
     "Left rotations in NLI and our first seed",
     "Two seeds encode the same operations differently",

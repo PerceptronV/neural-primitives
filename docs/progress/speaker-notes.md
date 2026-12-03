@@ -16,11 +16,11 @@ These pairs show the same two-place rotation. The model sees the lists, invents 
 
 ## 0:18–0:37  ·  Aside: a common formalism
 
-The generator reads a specification. In our experiment that means three input–output pairs. It emits four symbols. The interpreter sees the query and those symbols, and the loss scores its output list. Neither network sees a programme label.
+The generator reads a specification. In our experiment that means three input–output pairs. It emits four symbols. The interpreter sees the query and those symbols, and the loss scores its output list. Neither network sees a program label.
 
 ## 0:37–0:56  ·  You’d expect to have…
 
-The generator proposes the whole programme at once. The interpreter reads one symbol per step and reuses the same transition. Each step can therefore change the state that the next instruction receives.
+The generator proposes the whole program at once. The interpreter reads one symbol per step and reuses the same transition. Each step can therefore change the state that the next instruction receives.
 
 ## 0:56–1:15  ·  Ways to extend NLI, concretely?
 
@@ -36,15 +36,15 @@ First, hardening.
 
 ## 1:29–1:42  ·  Two argmax projections during execution
 
-Programme hardening chooses one symbol at each slot. State hardening chooses one integer at each list position after every complete transition.
+Program hardening chooses one symbol at each slot. State hardening chooses one integer at each list position after every complete transition.
 
 ## 1:42–2:12  ·  Validation accuracy after hardening
 
-Each row holds weights fixed. Cooling only the generator gives 71 percent accuracy with either soft or hard programmes. Hardening the state costs another 21 points. The parent trained for 100k updates, its continuations for 200k in total.
+Each row holds weights fixed. Cooling only the generator gives 71 percent accuracy with either soft or hard programs. Hardening the state costs another 21 points. The parent trained for 100k updates, its continuations for 200k in total.
 
-## 2:12–2:27  ·  Hard programmes retain 90.18% validation accuracy
+## 2:12–2:27  ·  Hard programs retain 90.18% validation accuracy
 
-A separate run cooled the generator towards 0.1 from the start. At 63k, programme projection costs just 0.32 points. Projecting the states costs another 18.57.
+A separate run cooled the generator towards 0.1 from the start. At 63k, program projection costs just 0.32 points. Projecting the states costs another 18.57.
 
 ## 2:27–2:29  ·  Interpretation
 
@@ -52,7 +52,7 @@ Now, interpretation.
 
 ## 2:29–2:49  ·  Two learned instructions reverse or increment a list
 
-Here are two instructions on the same query. Symbol 17 reverses the list. Symbol 56 adds five to each integer on these one-hot inputs. Both operations match every uniform test list. Soft states keep accuracy high while the hard programme lets us name the instruction.
+Here are two instructions on the same query. Symbol 17 reverses the list. Symbol 56 adds five to each integer on these one-hot inputs. Both operations match every uniform test list. Soft states keep accuracy high while the hard program lets us name the instruction.
 
 ## 2:49–3:25  ·  Symbol 56 adds five or rotates left by two
 
@@ -68,9 +68,9 @@ The minimum exact codebook has sixteen entries. Compact entry five alone adds tw
 
 ## 4:19–4:50  ·  Hardening between operations preserves accuracy
 
-Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programmes. Direct inference on held-out compositions solved just two of thirty thousand queries.
+Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programs. Direct inference on held-out compositions solved just two of thirty thousand queries.
 
-## 4:50–5:10  ·  Programme agreement across task examples
+## 4:50–5:10  ·  Program agreement across task examples
 
 At ten thousand updates, every task has the same code. At 63k, agreement is 99 percent within tasks and half a percent across tasks. Execution can still drift. For fixed codes and inputs, adjacent-checkpoint output agreement falls from 85 to 52 percent.
 
@@ -92,4 +92,4 @@ Each outer episode starts a fresh interpreter. It learns for K steps from the cu
 
 ## 6:16–7:00  ·  Code reassignment and interpreter acquisition
 
-Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original programme. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy. The longer shape study shows why learner age matters. Meta-training helped at 32 updates for both parents, but both advantages reversed at 16,384. We have evidence of code movement, and the list acquisition benefit remains open.
+Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy. The longer shape study shows why learner age matters. Meta-training helped at 32 updates for both parents, but both advantages reversed at 16,384. We have evidence of code movement, and the list acquisition benefit remains open.

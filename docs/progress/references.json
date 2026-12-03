@@ -57,17 +57,17 @@
   {
     "title": "Differentiable Functional Program Interpreters",
     "url": "https://arxiv.org/abs/1611.01988",
-    "role": "Differentiable programme execution and typed/functional architectural biases have substantial prior work; our interpreter learns operation meanings rather than executing a supplied DSL."
+    "role": "Differentiable program execution and typed/functional architectural biases have substantial prior work; our interpreter learns operation meanings rather than executing a supplied DSL."
   },
   {
     "title": "From Perception to Programs: Regularize, Overparameterize, and Amortize",
     "url": "https://proceedings.mlr.press/v202/tang23c.html",
-    "role": "Prior joint perception/programme learning with shared neural modules and differentiable search; its graphics DSL supplies unions/intersections and a loop, rather than discovering a general control grammar."
+    "role": "Prior joint perception/program learning with shared neural modules and differentiable search; its graphics DSL supplies unions/intersections and a loop, rather than discovering a general control grammar."
   },
   {
     "title": "Programming with a Differentiable Forth Interpreter",
     "url": "https://arxiv.org/abs/1605.06640",
-    "role": "Prior test-time memory discretisation for transduction with supplied programme sketches. Our boundary-specific empirical repair is not the first use of state hardening."
+    "role": "Prior test-time memory discretisation for transduction with supplied program sketches. Our boundary-specific empirical repair is not the first use of state hardening."
   },
   {
     "title": "Learning Latent Permutations with Gumbel-Sinkhorn Networks",
@@ -107,6 +107,6 @@
   {
     "title": "Differentiable Programs with Neural Libraries",
     "url": "https://arxiv.org/abs/1611.02109",
-    "role": "Gaunt et al., ICML2017: jointly induces source-code controllers and shared neural functions, including perceptual transfer. Learned neural libraries and programme/perception hybrids are established; our candidate contribution is causal analysis of unsupervised execution-state protocols and finite boundary discovery, not first modular neural programme learning."
+    "role": "Gaunt et al., ICML2017: jointly induces source-code controllers and shared neural functions, including perceptual transfer. Learned neural libraries and program/perception hybrids are established; our candidate contribution is causal analysis of unsupervised execution-state protocols and finite boundary discovery, not first modular neural program learning."
   }
 ]

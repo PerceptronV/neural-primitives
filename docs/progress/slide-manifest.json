@@ -27,7 +27,7 @@
     "number": 4,
     "title": "Aside: a common formalism",
     "source": "Exact original slide from docs/NLI/presentation",
-    "notes": "The generator reads a specification. In our experiment that means three input\u2013output pairs. It emits four symbols. The interpreter sees the query and those symbols, and the loss scores its output list. Neither network sees a programme label.",
+    "notes": "The generator reads a specification. In our experiment that means three input\u2013output pairs. It emits four symbols. The interpreter sees the query and those symbols, and the loss scores its output list. Neither network sees a program label.",
     "section": "Problem and Motivation",
     "kind": "original",
     "original_slide": 11,
@@ -46,7 +46,7 @@
     "number": 5,
     "title": "You\u2019d expect to have\u2026",
     "source": "Exact original slide from docs/NLI/presentation",
-    "notes": "The generator proposes the whole programme at once. The interpreter reads one symbol per step and reuses the same transition. Each step can therefore change the state that the next instruction receives.",
+    "notes": "The generator proposes the whole program at once. The interpreter reads one symbol per step and reuses the same transition. Each step can therefore change the state that the next instruction receives.",
     "section": "Problem and Motivation",
     "kind": "original",
     "original_slide": 14,
@@ -100,7 +100,7 @@
     "number": 9,
     "title": "Two argmax projections during execution",
     "source": null,
-    "notes": "Programme hardening chooses one symbol at each slot. State hardening chooses one integer at each list position after every complete transition.",
+    "notes": "Program hardening chooses one symbol at each slot. State hardening chooses one integer at each list position after every complete transition.",
     "section": "Hardening",
     "kind": "content"
   },
@@ -108,15 +108,15 @@
     "number": 10,
     "title": "Validation accuracy after hardening",
     "source": "4 slots \u00d7 512 symbols  \u00b7  15,000 validation queries per cell  \u00b7  exact whole-list accuracy (%)",
-    "notes": "Each row holds weights fixed. Cooling only the generator gives 71 percent accuracy with either soft or hard programmes. Hardening the state costs another 21 points. The parent trained for 100k updates, its continuations for 200k in total.",
+    "notes": "Each row holds weights fixed. Cooling only the generator gives 71 percent accuracy with either soft or hard programs. Hardening the state costs another 21 points. The parent trained for 100k updates, its continuations for 200k in total.",
     "section": "Hardening",
     "kind": "content"
   },
   {
     "number": 11,
-    "title": "Hard programmes retain 90.18% validation accuracy",
+    "title": "Hard programs retain 90.18% validation accuracy",
     "source": "Separate 4 \u00d7 512 run from scratch  \u00b7  selected at 63k  \u00b7  15,000 validation queries",
-    "notes": "A separate run cooled the generator towards 0.1 from the start. At 63k, programme projection costs just 0.32 points. Projecting the states costs another 18.57.",
+    "notes": "A separate run cooled the generator towards 0.1 from the start. At 63k, program projection costs just 0.32 points. Projecting the states costs another 18.57.",
     "section": "Hardening",
     "kind": "content"
   },
@@ -131,8 +131,8 @@
   {
     "number": 13,
     "title": "Two learned instructions reverse or increment a list",
-    "source": "63k checkpoint  \u00b7  hard programme, soft states  \u00b7  first saved uniform query",
-    "notes": "Here are two instructions on the same query. Symbol 17 reverses the list. Symbol 56 adds five to each integer on these one-hot inputs. Both operations match every uniform test list. Soft states keep accuracy high while the hard programme lets us name the instruction.",
+    "source": "63k checkpoint  \u00b7  hard program, soft states  \u00b7  first saved uniform query",
+    "notes": "Here are two instructions on the same query. Symbol 17 reverses the list. Symbol 56 adds five to each integer on these one-hot inputs. Both operations match every uniform test list. Soft states keep accuracy high while the hard program lets us name the instruction.",
     "section": "Interpretation",
     "kind": "content"
   },
@@ -155,7 +155,7 @@
   {
     "number": 16,
     "title": "Operations in the compressed phrasebook",
-    "source": "Frozen hard programme / soft state  \u00b7  1,024 uniform lists  \u00b7  256 binary lists",
+    "source": "Frozen hard program / soft state  \u00b7  1,024 uniform lists  \u00b7  256 binary lists",
     "notes": "The minimum exact codebook has sixteen entries. Compact entry five alone adds two. Put thirteen before it and it swaps adjacent pairs. A separate executable library uses thirteen symbols by substituting phrases. Rotate-nine becomes rotate-eight then rotate-one. The replacement agrees on every uniform list but only 24 binary lists. Those two forms of compression preserve different properties.",
     "section": "Interpretation",
     "kind": "content"
@@ -164,13 +164,13 @@
     "number": 17,
     "title": "Hardening between operations preserves accuracy",
     "source": "21 individually competent operations \u00d7 21 ordered pairs \u00d7 128 common inputs per seed  \u00b7  known operation boundaries",
-    "notes": "Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programmes. Direct inference on held-out compositions solved just two of thirty thousand queries.",
+    "notes": "Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programs. Direct inference on held-out compositions solved just two of thirty thousand queries.",
     "section": "Interpretation",
     "kind": "content"
   },
   {
     "number": 18,
-    "title": "Programme agreement across task examples",
+    "title": "Program agreement across task examples",
     "source": "512 fixed training episodes  \u00b7  5,564 same-operation pairs and 125,252 different-operation pairs  \u00b7  4\u00d7512 run",
     "notes": "At ten thousand updates, every task has the same code. At 63k, agreement is 99 percent within tasks and half a percent across tasks. Execution can still drift. For fixed codes and inputs, adjacent-checkpoint output agreement falls from 85 to 52 percent.",
     "section": "Interpretation",
@@ -212,7 +212,7 @@
     "number": 23,
     "title": "Code reassignment and interpreter acquisition",
     "source": "List pilot, two streams from one generator  \u00b7  Shape selection, two parent generators and three paired learners per parent",
-    "notes": "Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original programme. A few rotate-two examples switch. In stream B, rotate-one takes the parent\u2019s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy. The longer shape study shows why learner age matters. Meta-training helped at 32 updates for both parents, but both advantages reversed at 16,384. We have evidence of code movement, and the list acquisition benefit remains open.",
+    "notes": "Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent\u2019s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy. The longer shape study shows why learner age matters. Meta-training helped at 32 updates for both parents, but both advantages reversed at 16,384. We have evidence of code movement, and the list acquisition benefit remains open.",
     "section": "Perturbation",
     "kind": "content"
   }

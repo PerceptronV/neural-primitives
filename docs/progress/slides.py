@@ -233,35 +233,30 @@ for y,label,phrases in [
         d.text(str(phrase),252+158*(i%4),y+29*(i//4),153,26,size=20)
 
 page('Accuracy after phrase-boundary hardening', 20, None,
-     'Seed zero solves two of thirty thousand held-out composition queries when it must infer the entire program. When we supply both component programs for all 529 ordered pairs, the interpreter reaches 83.73 percent with the labelled join and 83.16 percent with learned phrase boundaries.')
-d.text('Inferred programs',337,116,419,28,size=21,bold=True,align='center')
-d.text('Supplied programs',756,116,130,28,size=17,bold=True,align='center')
-table(['State hardening','Validation','Familiar test','Composition','All held out','All 529 pairs'],[
-    ('Relaxed throughout','90.18%','90.92%','0.007%','54.41%','83.72%'),
-    ('After every symbol','71.61%','73.99%','0.007%','43.92%','55.01%'),
-    ('Supervised operation boundary','90.18%','90.92%','—','—','83.73%'),
-    ('Learned phrases · skips removed · +8','90.10%','90.86%','0.007%','54.37%','83.16%'),
-], [263,99,104,113,103,130],161,row_height=49,font=17)
-d.text('Composition tasks contain 2–4 operations. Their inferred codes have no labelled internal boundaries.',74,434,812,58,size=18,color=MUTED)
+     'We give the frozen seed-zero interpreter the same 529 two-operation programs under every condition. On identical input lists, exact accuracy is 83.73 percent at the labelled operation boundary and 83.16 percent at boundaries selected by the eight-phrase dictionary.')
+pair_benchmark = 'Seed 0 · 529 supplied two-operation programs · 128 input lists per program'
+d.text(pair_benchmark,74,94,812,37,size=21)
+table(['State hardening','Exact list accuracy'],[
+    ('Relaxed throughout','83.72%'),
+    ('After every symbol','55.01%'),
+    ('At the supervised operation boundary','83.73%'),
+    ('At learned phrase boundaries · skips removed · +8','83.16%'),
+], [555,257],162,row_height=55,font=23)
 
 topic('Quantitative interpretation of composition and phrase boundaries')
 page('Hardening between operations preserves accuracy', 26,
      None,
-     'Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programs. Direct inference on held-out compositions solved just two of thirty thousand queries.')
-d.text('For each labelled operation, take its most frequent program after removing skips.',74,91,812,34,size=22)
-d.text('The table covers all 441 ordered pairs of the 21 individually competent operations.',74,130,812,30,size=20)
+     'We join the two saved component programs and supply the sequence directly to the interpreter. For rotate then reverse, symbols 433 and 56 execute with a relaxed state between them. We harden after 56, then execute 17. The table scores those projection policies on every ordered operation pair, including pairs involving either failed operation.')
+d.text(pair_benchmark,74,94,812,37,size=21)
 for x,w,label,fill in [(74,246,'[433, 56]  Rotate left 2',BLUE),(345,250,'Harden the list state',YELLOW),(620,212,'[17]  Reverse',GREEN)]:
     d.box(x,176,w,47,fill)
     d.text(label,x+5,186,w-10,30,size=20,align='center')
 d.line(320,199,344,199,arrow=True)
 d.line(595,199,618,199,arrow=True)
-table(['State projection','Seed 0','Seed 1'],[
-    ('Relaxed throughout','99.97%','99.84%'),
-    ('At the join between programs','99.99%','99.88%'),
-    ('After every symbol','65.53%','57.99%')],[422,195,195],236,50,23)
-
-d.text('Across all 529 pairs, boundary accuracy is 83.73% and 83.64%, including the two failed operations.',74,448,812,26,size=17,color=MUTED)
-d.text('Seed 0 directly infers the answer on 2 / 30,000 held-out composition queries.',74,477,812,24,size=16,color=MUTED)
+table(['State projection','Exact list accuracy'],[
+    ('Relaxed throughout','83.72%'),
+    ('At the join between programs','83.73%'),
+    ('After every symbol','55.01%')],[555,257],252,55,23)
 
 topic('Program meaning across interpreter checkpoints')
 page('Program meaning across interpreter checkpoints', 20, None,

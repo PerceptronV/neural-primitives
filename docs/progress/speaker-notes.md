@@ -80,11 +80,11 @@ Exact integer programming selected phrases from ten thousand generated symbol se
 
 ## 4:26–4:46  ·  Accuracy after phrase-boundary hardening
 
-Seed zero solves two of thirty thousand held-out composition queries when it must infer the entire program. When we supply both component programs for all 529 ordered pairs, the interpreter reaches 83.73 percent with the labelled join and 83.16 percent with learned phrase boundaries.
+We give the frozen seed-zero interpreter the same 529 two-operation programs under every condition. On identical input lists, exact accuracy is 83.73 percent at the labelled operation boundary and 83.16 percent at boundaries selected by the eight-phrase dictionary.
 
 ## 4:46–5:12  ·  Hardening between operations preserves accuracy
 
-Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programs. Direct inference on held-out compositions solved just two of thirty thousand queries.
+We join the two saved component programs and supply the sequence directly to the interpreter. For rotate then reverse, symbols 433 and 56 execute with a relaxed state between them. We harden after 56, then execute 17. The table scores those projection policies on every ordered operation pair, including pairs involving either failed operation.
 
 ## 5:12–5:32  ·  Program meaning across interpreter checkpoints
 

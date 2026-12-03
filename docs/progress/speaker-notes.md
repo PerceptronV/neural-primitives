@@ -98,6 +98,6 @@ The second seed uses one token for rotate-two, and repeats 31 for add-five. Afte
 
 In the list pilot, a fresh interpreter takes four SGD steps. The generator reads three examples per task. On eight separate queries we average the negative log probability of the correct integer over all 160 positions, differentiating through all four updates to train the generator.
 
-## 6:30–7:00  ·  Code reassignment and interpreter acquisition
+## 6:30–7:00  ·  Generator codes during meta-training
 
 Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy.

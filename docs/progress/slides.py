@@ -213,11 +213,16 @@ topic('Quantitative interpretation of composition and phrase boundaries')
 page('Hardening between operations preserves accuracy', 31,
      None,
      'Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programs. Direct inference on held-out compositions solved just two of thirty thousand queries.')
-d.text('Join two known operations. [433, 56] rotates left by two and [17] reverses.',74,94,812,34,size=20)
-d.math(r'x\ \longrightarrow\ F_a(x)\ \longrightarrow\ H(F_a(x))\ \longrightarrow\ F_b(H(F_a(x)))',78,134,804,69,size=27)
+d.text('For each labelled operation, take its most frequent program after removing skips.',74,91,812,34,size=22)
+d.text('Join two such programs. We place the boundary where the first program ends.',74,128,812,34,size=22)
+for x,w,label,fill in [(74,246,'[433, 56]  Rotate left 2',BLUE),(345,250,'Harden the list state',YELLOW),(620,212,'[17]  Reverse',GREEN)]:
+    d.box(x,176,w,47,fill)
+    d.text(label,x+5,186,w-10,30,size=20,align='center')
+d.line(320,199,344,199,arrow=True)
+d.line(595,199,618,199,arrow=True)
 table(['State projection','Seed 0','Seed 1'],[
     ('Relaxed throughout','99.97%','99.84%'),
-    ('After each complete operation','99.99%','99.88%'),
+    ('At the join between programs','99.99%','99.88%'),
     ('After every symbol','65.53%','57.99%')],[422,195,195],236,50,23)
 
 d.text('Across all 529 pairs, boundary accuracy is 83.73% and 83.64%, including the two failed operations.',74,448,812,26,size=17,color=MUTED)
@@ -270,14 +275,14 @@ d.math(r'\hat{p}_{ij}(v)=\left[D_\theta\!\left(x_i,G_\phi(S_i)\right)\right]_{j,
 d.text('For each of 8 new queries, score the probability of the correct integer at each of its 20 positions.',74,450,812,64,size=21)
 
 topic('Known primitives across meta-learning episodes and additional acquisition results')
-page('Code reassignment and interpreter acquisition', 30,
+page('Generator codes during meta-training', 30,
      None,
      'Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy.')
-d.text('List specifications retaining the original code (out of 32)',74,101,812,41,size=24)
-table(['Operation / stream','Start','8 episodes','16','32'],[
-    ('Add 5  ·  both streams','32','32','32','32'),
-    ('Rotate 2  ·  stream A','32','29','29','29'),
-    ('Rotate 2  ·  stream B','32','31','28','28')],[300,118,145,123,126],159,39,20)
-d.text('In stream B, rotate-one changes from [318] to the parent’s pair-swap phrase [433, 84].',74,331,812,43,size=20)
-d.text('Fresh-interpreter accuracy',74,390,812,37,size=23,bold=True)
-d.text('Lists     0% exact after four updates in all three conditions (16 paired interpreters).',74,432,812,30,size=18)
+d.text('Runs A and B start from the same generator. At each checkpoint we give it the same 32 sets of examples per operation and count how many retain their original program.',74,93,812,66,size=20)
+table(['Operation / run','Start','8 updates','16 updates','32 updates'],[
+    ('Add 5  ·  both runs','32','32','32','32'),
+    ('Rotate 2  ·  run A','32','29','29','29'),
+    ('Rotate 2  ·  run B','32','31','28','28')],[300,118,145,123,126],169,39,20)
+d.text('Rotate left 1 in run B used [318] for 32/32 at the start, then [433, 84] for 31/32 at update 32.',74,344,812,54,size=20)
+d.text('Separate test with 16 paired interpreters',74,407,812,33,size=22,bold=True)
+d.text('After four training steps, all three generators (parent, A and B) gave 0% exact list accuracy with fresh interpreters.',74,449,812,59,size=19)

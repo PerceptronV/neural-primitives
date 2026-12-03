@@ -48,22 +48,22 @@
   "seconds": 420,
   "spoken_words": 763,
   "exports_sha256": {
-    "presentation.pdf": "4e2642233641ef1e7629a90051caa5b3f19b9c81fd24c56ec1d515288dd4f46c",
-    "presentation.pptx": "224980b1a0e324703e3189bba49442818747f8efeac4a728e66fcd6aa815b08d",
-    "speaker-notes.md": "c0ac90bebc7b85e7aee24ab0eff617b0626c78be9470c30dfb32d215098174ba",
-    "previews/contact-sheet.png": "d01f7e6e8bb15e6e164cf2a324b4461b7b7fb2804c6686dda2c66cab9397b46e"
+    "presentation.pdf": "b1fb24db8432e05701a0f3068becc964e0abc791681be08592730c0c49bc308b",
+    "presentation.pptx": "5a4c9611e910a403cd65dce671ef2f7301365a1baed2ca377aa540d7ca408c7a",
+    "speaker-notes.md": "6262e7692a11a8bc3d65111689655ecc36ead44071e80ef4cf89769054c95b2c",
+    "previews/contact-sheet.png": "d21294ae20921ff97c61498bd9b749190d034e164ce5cd5f46d015316afb6525"
   },
   "source_sha256": {
     "build.py": "c3c11e8a2c75984f83a430961de1cf76a19bcfe7a3587a2b5bd28901d022ad0b",
-    "slides.py": "4be14199f49dd470c281c086733679ca810231c5618ab8539f1557f27943b12e",
+    "slides.py": "6e244d6f584c6e1951e9d3bb2d0775a36f88c998423bf3f8d21146d52e393e50",
     "deck.py": "f390167d808c49e7e1e2d45ed9c320f1859b4802235e983f80dc3c683b3a7c7e",
     "make_talk_figures.py": "a8e36b5dcc68c81523befe0d5393d73756634835ebc03762a6fe04b669e33dfd",
     "original_slides.py": "8ee8fe8cbec131494ed932ae2070d68c2bce579977bddfde347cebfbf4082683",
-    "verify_release.py": "82d2b7d809cb89f8c137ecd561ffeded45280d158cd4f6f0f878f39cca5f5525"
+    "verify_release.py": "c44b911ece90a5e75a1ed359b6b5c47c158d60c52e67126479657840236577f6"
   },
   "evidence_sha256": {
-    "docs/progress/storyline.json": "deaed903756ef3c7079f006522b46776175e92214b49fe66327e47ee9a5d4d04",
-    "docs/progress/slide-manifest.json": "070ef03aac28963e094e8a969e3d9d665ccaff9f630a2ca6d3fa32abb3d33313",
+    "docs/progress/storyline.json": "5dbb8d8e6f946330bc49e63c0bb388fd8a6cb699e1d26279b71210f9d0f8c895",
+    "docs/progress/slide-manifest.json": "b7b73c44bc9ead89dc10fb83024f60fa079521ef9e1d13826a0100b250642aa6",
     "docs/progress/presentation.original-fidelity.json": "ce28e9317d9bca285084812eac4e274ad8b6b67cbcd2b7e74ce7315f33bfa3e0",
     "docs/progress/assets/talk/numbers.json": "69e08b78fe7b6c04a2c8b276f06f30d75c3ae953869ea648bb4883353c707230",
     "runs/nli-hardening-factorial-20261116-v1/figures-20261117-v2/final-validation.json": "3ec3f8087c73c7f98a21634690f6b55d2922f85213d5430eeb665777509d5eed",

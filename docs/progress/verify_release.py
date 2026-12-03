@@ -203,8 +203,8 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
         for task, counts in [('I5',[32]*4),('R2',expected)]:
             rows = [r for r in records if r['task']==[task]]
             assert [r['age'] for r in rows] == [0,8,16,32]
-            initial = rows[0]['modal_code']
-            assert [r['codes'].count(initial) for r in rows] == counts
+            initial = rows[0]['codes']
+            assert [sum(a==b for a,b in zip(initial,r['codes'],strict=True)) for r in rows] == counts
     audit = RUN/'meta-structure-nli-quick-audit-20261203-v1'
     assert source(audit/'report-v2/verification.json')['all96_prediction_arrays_reconstruct_metrics']
     endpoints = [r for r in source(audit/'metrics.json') if r['updates']==4]

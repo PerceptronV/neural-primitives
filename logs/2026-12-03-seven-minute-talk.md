@@ -126,3 +126,7 @@ Replaced alias notation with the actual executed sequences. The table includes a
 ## Final shape-selection slide removed
 
 Removed the shape-selection acquisition slide and its narration. The deck now ends with the list meta-learning pilot. Redistributed the 19 seconds in the timed script to retain the seven-minute slot.
+
+## Boundary construction and generator-code counts
+
+Slide 19 now shows the prespecified join between two separately identified task-modal programs and marks the exact projection in the example. Slide 25 identifies the two runs, fixed 32 validation specifications per operation, and generator update counts. The rotate-one example now reports the actual 31/32 frequency, and the distinct fresh-interpreter comparison names all three generator conditions.

@@ -149,7 +149,7 @@
     "Left rotations in NLI and our first seed",
     "Two seeds encode the same operations differently",
     "Meta-training with a fresh interpreter each episode",
-    "Code reassignment and interpreter acquisition"
+    "Generator codes during meta-training"
   ],
   "seconds": [
     3,
@@ -182,7 +182,6 @@
     "assets/math/0f5fb4227464a40.pdf",
     "assets/math/23a0253c3f231c6.pdf",
     "assets/math/4f24712c114ed63.pdf",
-    "assets/math/5128adff65baede.pdf",
     "assets/math/565eea51424513d.pdf",
     "assets/math/59a719e5150ec0d.pdf",
     "assets/math/6c8c90eef545898.pdf",

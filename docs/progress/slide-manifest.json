@@ -226,7 +226,7 @@
   },
   {
     "number": 25,
-    "title": "Code reassignment and interpreter acquisition",
+    "title": "Generator codes during meta-training",
     "source": null,
     "notes": "Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent\u2019s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy.",
     "section": "Perturbation",

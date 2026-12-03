@@ -54,5 +54,22 @@ for name,r in s['task_macros'].items():
    assert abs(hit.all(-1).mean()-score['list_accuracy'])<1e-12;checks+=1
 checkpoint=ROOT/req['checkpoint'];assert hashlib.sha256(checkpoint.read_bytes()).hexdigest()==req['checkpoint_sha256']
 result={'passed':True,'saved_score_comparisons':checks,'qualified_identity_protocols':sum(r['identity_protocol_candidate'] for r in s['protocols']),'nonclosure_pairs':len(counterexamples),'disagreeing_pair_lists':sum(r['disagreeing_lists'] for r in counterexamples),'tested_pair_lists':len(s['protocols'])*len(x['iid']),'counterexamples':counterexamples,'composition':composition,'sources_sha256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [base/'summary.json',base/'request.json',base/'inputs.npz',base/'predictions.npz',checkpoint]},'scope':'Saved-prediction rescoring and checkpoint provenance; no model update or independent forward replay.'}
+# The previously retained positive-control run uses the identical128 composition inputs.
+oldbase=ROOT/'runs/primitive-semantics-replication-methodcheck-20261203-v2'
+olds=json.loads((oldbase/'summary.json').read_text());oldp=np.load(oldbase/'predictions.npz')
+np.testing.assert_array_equal(oldp['composition_input'],inputs)
+oldrows=[]
+for r in olds['composition']['rows']:
+ target=apply(apply(inputs,r['first']),r['second'])
+ for condition in ['soft','boundary_hard','every_token_hard']:
+  y=oldp[f"composition_{r['first']}_{r['second']}_{condition}"];hit=(y==target).all(-1)
+  assert abs(hit.mean()-r[condition]['list_accuracy'])<1e-12
+  oldrows.append({'first':r['first'],'second':r['second'],'condition':condition,'eligible':r['eligible'],'correct':int(hit.sum()),'lists':len(hit)})
+result['matched_original_composition']=oldrows
+result['matched_composition_inputs_identical']=True
+result['additional_original_composition_checks']=len(oldrows)
+for pp in [oldbase/'summary.json',oldbase/'predictions.npz',oldbase/'request.json']:
+ result['sources_sha256'][str(pp.relative_to(ROOT))]=hashlib.sha256(pp.read_bytes()).hexdigest()
+
 (HERE/'semantic-replication-audit.json').write_text(json.dumps(result,indent=2)+'\n')
-print(json.dumps({k:v for k,v in result.items() if k not in ['counterexamples','composition','sources_sha256']}))
+print(json.dumps({k:v for k,v in result.items() if k not in ['counterexamples','composition','sources_sha256','matched_original_composition']}))

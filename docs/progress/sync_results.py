@@ -3,7 +3,10 @@ from pathlib import Path
 import hashlib,json,shutil
 ROOT=Path(__file__).resolve().parents[2];HERE=Path(__file__).resolve().parent
 sources={
-'runs/visual-nli-analysis-20261203-v2':['all-twelve-accuracy','all-twelve-edits','all-twelve-directional'],
+'runs/primitive-semantics-seed1-fractional-20261203-v1':['fractional-protocol'],
+'runs/primitive-semantics-boundary-discovery-20261203-v1':['boundary-discovery'],
+'runs/meta-structure-information-20261203-v1':['information-loss-decomposition'],
+'runs/visual-nli-analysis-20261203-v2':['all-twelve-accuracy','all-twelve-edits','all-twelve-directional','fixed-execution-trace'],
 'runs/visual-nli-extras-20261203-v2':['hard-forward-followup','code-diversity','native-error-decomposition','predicate-marginals'],
 'runs/visual-nli-noisy-validation-20261203-v1':['noise-task-counterfactual','noise-repeated-map','slot-distribution-similarity'],
 'runs/primitive-semantics-trace53-20261203-v1':['tail-data'],

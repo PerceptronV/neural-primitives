@@ -83,5 +83,25 @@
     "title": "Implicit Repair with Reinforcement Learning in Emergent Communication",
     "url": "https://www.ifaamas.org/Proceedings/aamas2025/pdfs/p2115.pdf",
     "role": "Vital et al., AAMAS 2025: masked-message reinforcement-learning agents developed redundancy. Noise-induced redundancy is prior work; our architectural/Gumbel setting differs, and contrasting published results caution against a universal law."
+  },
+  {
+    "title": "Entropy Minimization In Emergent Languages",
+    "url": "https://proceedings.mlr.press/v119/kharitonov20a.html",
+    "role": "Kharitonov et al., ICML2020: entropy/information compression pressure in emergent communication, amplified by discreteness, is established. Our measured acquisition-versus-information trade-off is not the first observation of compression pressure."
+  },
+  {
+    "title": "Searching for Structure: Investigating Emergent Communication with Large Language Models",
+    "url": "https://arxiv.org/abs/2412.07646",
+    "role": "Kouwenhoven et al., COLING2025: increased learnability can coexist with degenerate vocabularies. The generic learnability/expressivity tension is prior work."
+  },
+  {
+    "title": "Emergent Language Generalization and Acquisition Speed are not tied to Compositionality",
+    "url": "https://arxiv.org/abs/2004.03420",
+    "role": "Kharitonov and Baroni2020 compare invertible entangled recodings and analyse task/learner alignment. Information-preserving recoding and architectural invariance are close precedents; our learned-visual-language controls are a diagnostic here, not a first discovery of the general principle."
+  },
+  {
+    "title": "Deep neural networks and humans both benefit from compositional language structure",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11685529/",
+    "role": "Galke, Ram and Raviv, Nature Communications2024: structure-dependent learnability and generalisation benefits have direct neural/human evidence. Avoid claiming those benefits themselves as new."
   }
 ]

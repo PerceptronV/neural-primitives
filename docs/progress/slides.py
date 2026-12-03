@@ -138,7 +138,7 @@ statement('“Increase size” need not be one global latent direction.')
 d.section(2,'Learning a language for a new interpreter','Information, acquisition speed, and the organisation of a learned code.')
 
 # %% Study 1: preserve competence while teaching
-d.slide('Study 1: preserve competence while teaching',source='New paired experiment: exact higher-order meta-gradient; frozen resident anchor; no factor labels in training.')
+d.slide('Study 1: preserve competence while teaching',source='New paired experiment: full higher-order unroll with a hard-forward surrogate; frozen resident anchor; no factor labels in training.')
 d.math(r'\theta_0\sim P_0,\qquad \theta_K=U_K(\theta_0;G_\phi)',110,128,740,64,size=32)
 d.math(r'\mathcal{L}_{\rm meta}(\phi)=\mathbb{E}_{\theta_0}\,\mathcal{L}_Q\!\left(D_{\theta_K},G_\phi\right)',95,220,770,64,size=32)
 d.box(96,327,768,82,YELLOW)
@@ -250,10 +250,9 @@ d.box(105,390,750,74,YELLOW)
 d.text('The value-3 intervention is a counterexample.',122,410,716,48,size=29,align='center')
 
 # %% Learned fragments really can compose
-d.slide('Learned fragments really can compose',source='All 23 training-task macros retained. Headline conditional on 21 individually competent macros: 441 ordered pairs ×128 fresh inputs.',notes='Source: runs/primitive-semantics-20261203-v1 and primitive-semantics-figures-20261203-v1/audit.json. 56,423/56,448 correct for competent pairs; boundary-hard predictions identical to soft. Every-token hardening65.53%. H and T learned identity and fail; all 529pairs are visible. Oracle-selected composition is not support-only programme inference.')
-d.vector(F/'new-composition.pdf',74,129,812,269)
-d.text('99.96% with soft states or hard macro boundaries',74,415,812,42,size=28,bold=True)
-d.text('Hardening inside a macro destroys some behaviours.',74,463,812,32,size=23,color=MUTED)
+d.slide('Learned fragments really can compose',source='Two independently trained interpreters, same128probeinputs per orderedpair. H/T failures retained. Macro selection is oracle-labelled.',notes='Root independently rescored both matched-input banks. Original selected63k and independent fixed63k competent-pairsoft accuracy99.9717%/99.8441%; every-tokenhard65.5276%/57.9879%. Macro-boundary hardening99.9858%/99.8813%. Earlier original-probe bank99.9557% is retained separately. These are execution diagnostics, not support-only inference or universal continuation closure.')
+d.vector(F/'slide-nli-composition-replication.pdf',74,118,812,328)
+statement('Complete task programmes transfer better than isolated hard-state steps.')
 
 # %% But the operation is not universally stable
 d.slide('But the operation is not universally stable',source='Independent probe families; all 23 macros retained. This is input-distribution shift, separate from programme composition.')
@@ -393,3 +392,74 @@ statement('Then test whether the same component survives a causal edit.')
 d.slide('The evidence has explicit boundaries',source='All failures and censored work remain in the run ledgers. New render seeds are not a new task family.',notes='Historical evaluations were reused as development data. Ancillary visual analysis transiently encoded448sealedgoal and448sealedcandidateimages before a guard repair; no sealedrows entered fitting, optimisation, selection or taskmetrics. Corrected diagnostics exclude them before encoding and reproduce reported metrics. Superseded Torch2.7 meta jobs are retained separately; corrected comparisons useTorch2.9.1. Nested interpreter seeds are not independent generator seeds. These disclosures belong in a paper methods/limitations section.')
 for y,a,b in [(130,'Task scope','Fixed-length list algebra and visual object selection.'),(245,'Replication','Independent generators are the unit of language replication.'),(360,'Held-out evidence','New images and reused development tasks have different roles.')]:
  d.text(a,74,y,240,65,size=28,bold=True);d.text(b,350,y,535,92,size=27)
+
+# %% The same task gets a different factorisation
+d.slide('The same task gets a different factorisation',source='Two 4×512 models, both with16 active symbols. Original selected63k versus independent fixed63k; hard-programme ID90.92% /91.00%.',notes='Training-only modal programmes are named using evaluator labels for this diagnostic; labels never train G or D. Skip tokens are omitted for readability. Original full assessment27,275/30,000 versus independent27,300/30,000; both directOOD2/30,000. Root independently reconstructed the full saved predictions. Symbol IDs have no shared meaning across models.')
+for text,x,w in [('Task',74,245),('Original model',365,230),('Independent model',650,235)]:d.text(text,x,135,w,40,size=26,bold=True)
+for y,name,a,b in [(212,'Increment 5','[56]','[31, 31]'),(290,'Rotate left 2','[433, 56]','[144]'),(368,'Swap adjacent pairs','[433, 84]','[84]')]:
+ d.text(name,74,y,275,55,size=26);d.text(a,365,y,230,55,size=29);d.text(b,650,y,235,55,size=29)
+statement('Similar task competence does not identify a unique primitive library.')
+
+# %% Another seed learns a soft arithmetic step
+d.slide('Another seed learns a soft arithmetic step',source='Fresh1,024 IID inputs; prefix-only calibration. Native31,31:1,021 correct; intermediate argmax:0. The original value-3 flag did not replicate.',notes='The first31 places99.99915% mean mass on offsets+2/+3. Fixed equal mixture followed by31 gives1,024/1,024; its target probability99.919%, versus50% for an analytic linear binomial blur. Both have correct finalargmax. Equal-mixture intervention generally changes prefixargmax; native-versus-hard supplies the equal-argmax counterexample. Shifted failures remain: nativebinary0/256; equalmixture250/256; nativeconstants35/100, equalmixture82/100. No claim of exotic control or a universal fractional operator.')
+d.math(r'F_{31}(x)_j\approx p_j\,\delta_{x_j+2}+(1-p_j)\,\delta_{x_j+3}',92,135,776,70,size=32)
+d.math(r'\tilde{s}_j=\frac{1}{2}\delta_{x_j+2}+\frac{1}{2}\delta_{x_j+3},\qquad F_{31}(\tilde{s})_j\approx\delta_{x_j+5}',92,245,776,75,size=30)
+for x,title,value,fill in [(74,'Native intermediate','1,021 / 1,024',BLUE),(496,'Hard intermediate','0 / 1,024',YELLOW)]:
+ d.box(x,355,390,83,fill);d.text(title,x+15,363,360,28,size=21,align='center');d.text(value,x+15,397,360,37,size=31,align='center')
+statement('A simple blur also gets the final argmax right.',y=458)
+
+# %% Can we discover the phrase boundaries?
+d.slide('Can we discover the phrase boundaries?',source='Unlabelled training-code substrings; fixed99% calibration rule; all accepted/rejected candidates tested on fresh inputs. Finite continuation family.',notes='Candidates26/30 and continuations26/23 across the two models.256calibrationinputs,1,024heldout. Mean exact-list continuation agreement≥99% defines acceptance; worst-continuation scores retained. Dictionaries20/16 entries cover10,000/10,000 and8,695/10,000 sampledtrainingcodes. Seed1[31,31]fails:98.709%calibration,98.960%heldout,worst84.473%; no threshold tuning. Every covered segmented programme preserves outputs; nontrivial boundary cases4,096/5,120. Not a minimal dictionary, universal closure, or grammar proof.')
+d.math(r'a(c)=\Pr_{x,u}\!\left[H(F_u(F_c(x)))=H(F_u(H(F_c(x))))\right]',80,127,800,70,size=28)
+for x,title,value,fill in [(74,'Original: code coverage','100%',GREEN),(496,'Independent: code coverage','86.95%',YELLOW)]:
+ d.box(x,260,390,150,fill);d.text(title,x+15,277,360,40,size=25,align='center');d.text(value,x+15,333,360,62,size=49,align='center')
+statement('The arithmetic phrase [31, 31] fails the fixed rule.',y=451)
+
+# %% Faster early learning can cost later accuracy
+d.slide('Faster early learning can cost later accuracy',source='Two independently trained parents; fixed128 outer updates; three paired fresh D per endpoint. All training/assessment inner batches16.',notes='Root audits all45primary/randomcontrol cells and1,215partition metrics. Meta-only early32 bidirectional gain:parent0meanoverouterseeds+10.537pp,parent1+2.606pp. Latebidirectional−2.468/−8.482pp. Every paired early accuracy/NLL contrast favours meta; every late accuracy contrast opposes it. Anchor preserves information and finalID, but no replicated free early gain. Parent0lambda0.974/1.963,parent1lambda76.09 from the same training-gradient rule. Fullhigher-order unroll uses a hard-forward surrogate, not an exact derivative of a discrete objective.')
+d.vector(F/'slide-meta-tradeoff.pdf',74,119,812,327)
+statement('The competence anchor preserves accuracy; its early benefit varies.')
+
+# %% Preserve information; change the code
+d.slide('Preserve information; change the code',source='One fixed label-free bijection over all256 four-slot/four-symbol messages, reused across both parent draws. D is retrained from scratch.',notes='This transformation preserves the whole code partition exactly, including all empirical collisions and conditional entropy. It can change slot geometry and the induction problem for a fixed decoder. The control is not an unfamiliar message fed to a frozen D. Within-slot symbol renaming can be absorbed by permuting D input-weight columns; the actual CNN/scorer and all neural gradients pass the naming-symmetry guard. One whole-message permutation is not a distribution over permutations.')
+d.math(r"z'=\pi(z),\qquad\pi:\mathcal{A}^L\leftrightarrow\mathcal{A}^L",110,135,740,65,size=34)
+d.math(r'I(C;\pi(Z))=I(C;Z)',120,250,720,65,size=34)
+d.math(r'H(Y\mid X,\pi(Z))=H(Y\mid X,Z)',95,345,770,65,size=33)
+statement('Any performance difference must survive these information controls.')
+
+# %% ID and OOD respond differently to recoding
+d.slide('ID and OOD respond differently to recoding',source='Three paired fresh interpreters per language;16,384updates ×batch16. Same one permutation for both parents; exposed OOD distribution.',notes='Original-language finalID recodingchanges+0.034pp(parent0)/−0.252pp(parent1); finalOOD−40.20/−17.71pp. All information/collision floors unchanged. The fixed decoder architecture can relearn ID while losing useful generalisation structure. This does not establish performance for all bijections or prove a unique geometric mechanism. Within-slot relabelling is a separate architectural symmetry.')
+d.vector(F/'slide-meta-lossless.pdf',74,120,812,325)
+statement('The organisation of a message matters beyond the information it contains.')
+
+# %% Relabelling also changes early acquisition
+d.slide('Relabelling also changes early acquisition',source='Three paired fresh interpreters per curve; original and meta outerseed0; exact information preservation, fixed32-update objective.',notes='Recoding hurts earlymeta acquisition in allsix paired D acrossbothparents. But meta-specific interaction is not uniform: originalmeta advantage10.82→0.48pp inparent0,2.61→2.03pp inparent1. Do not infer that one geometry explanation accounts for everymeta gain. Fullcurves, data and all paired contrasts retained.')
+d.vector(F/'slide-meta-early-recoding.pdf',74,120,812,325)
+statement('The meta-specific interaction differs between the two parents.')
+
+# %% Information loss has two sources
+d.slide('Information loss has two sources',source='Equal-weight64-category render bank, eight goal views/category. Exact empirical entropy identity; root independently reconstructed all quantities.',notes='Category-information loss can combine reduced messageentropy with increased viewvariability. Parent1meta loss1.254bits splits0.585 lowerH(Z) plus0.669 higherH(Z|C). Increased variability is not universal: parent0outerseed1 has a small decrease in within-categoryentropy. Category recovery fromcodealone is not selectionaccuracy, because D also sees the queryboard.')
+d.math(r'I(C;Z)=H(Z)-H(Z\mid C)',130,113,700,50,size=32)
+d.vector(F/'new-information-loss-decomposition.pdf',74,193,812,269)
+
+# %% Lower NLL can coexist with lower accuracy
+d.slide('Lower NLL can coexist with lower accuracy',source='Independent parent1; three fresh interpreters at16,384updates; identical bidirectional boards. All outcomes retained.',notes='Mean bidirectionalNLL original1.52934 versusmeta0.34384 despite95.68%→87.20%accuracy. The top1%records account for58.48%versus25.62%ofloss. Saved targetprobabilities show catastrophic true-target tails in the original D, concentrated in shiftedpairgroups; winning-class probabilities were not saved, so this is not an ECE/max-confidence claim. IDNLL worsens instead0.01726→0.22151. Aggregates depend on which distribution and metric is used.')
+for text,x,w in [('Metric',74,365),('Original',485,165),('Meta',700,165)]:d.text(text,x,132,w,40,size=28,bold=True)
+for y,name,a,b in [(213,'Exact selection accuracy','95.68%','87.20%'),(294,'Mean NLL','1.529','0.344'),(375,'Loss from worst 1% of records','58.48%','25.62%')]:
+ d.text(name,74,y,395,60,size=24);d.text(a,485,y,165,50,size=28);d.text(b,700,y,165,50,size=28)
+statement('A few extremely unlikely true targets can dominate mean loss.')
+
+# %% Repetition sharpens one predicate
+d.slide('Repetition sharpens one predicate',source='Predetermined first-query trace: shared modelseed0, hardprogramme[2,2,2,2]. Its selection is correct; this is one illustrative example.',notes='Targetprobability14.3→84.1→99.0→99.93→99.995%. Sharedexecution averagesfouridentical potentials, so its finalscoreequalsone copy at fullstrength. Intermediate rows sharpen the same ranking; they do not demonstrate fourdifferentattributeconstraints or a learnedloop. Record/seed were fixed before outcomes.')
+d.vector(F/'new-fixed-execution-trace.pdf',74,119,812,326)
+statement('Four execution steps need not mean four different constraints.')
+
+# %% A fresh interpreter does not remove the deficit
+d.slide('A fresh interpreter does not remove the deficit',source='All36 fixed fresh-interpreter endpoints:4architectures×3G×3D. Hard frozenG; fresh CNN, scorer and Adam;8,192updates×128.',notes='Root independently rescored576endpoint and576learning-curve metrics against manifests. Finalnew-rendermeans whole93.760%,slot-specific93.717%,shared83.998%,pooled65.400%; failedpooledGseed2retained. Three Gseeds are the replication units, with three D averaged within each. FreshD always uses the same whole-message architecture; resident/fresh budgets differ, so no compute-matched benefit claim. Two chance-levelpooledoldIDcells exceed the idealcodeceiling by1/2rows due to documentednear-tie numericalargmax variation; primaryscoresremainunaltered.')
+d.vector(F/'slide-visual-fresh.pdf',74,121,812,320)
+statement('Changing the reader cannot restore information the message lost.')
+
+# %% Transfer can help one context and hurt another
+d.slide('Transfer can help one context and hurt another',source='Shared language; independent render bank; evaluator-only category groups. Each fresh point averages3D;3independentGseeds.',notes='Shared new-bank overallresident82.59→fresh84.00 hides an ID-target increase84.516→87.266 and OOD-target decrease69.982→60.494. This is a descriptive paired endpoint comparison, not a compute-matched continuation. Everycategory/trial is retained. The oldID fresh score87.693% nearly reaches its87.809%hard-code oracleceiling. New-renderceiling97.50% remains well above84.00%, so codecollisions alone do not explain all transferfailure.')
+d.vector(F/'slide-visual-fresh-context.pdf',74,125,812,318)
+statement('The overall mean hides a worse result on held-out targets.')

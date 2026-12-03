@@ -1,4 +1,52 @@
 {
+  "runs/primitive-semantics-seed1-fractional-20261203-v1/fractional-protocol.pdf": {
+    "sha256": "c34b92141be7c875777ef45df97e1a931ce0785d52d92173634e406ae8f14125",
+    "copied_to": "assets/figures/new-fractional-protocol.pdf"
+  },
+  "runs/primitive-semantics-seed1-fractional-20261203-v1/fractional-protocol.titled.pdf": {
+    "sha256": "b6ef8689e4e92f1f39ad2b8eb478ed1a3d16984449ad1560115c15b527c69e02",
+    "copied_to": "assets/figures/new-fractional-protocol.titled.pdf"
+  },
+  "runs/primitive-semantics-seed1-fractional-20261203-v1/fractional-protocol.csv": {
+    "sha256": "a8f696f09ef6122ac07d6813534aef804b0ec2c796c49b7930fffa851540c7a3",
+    "copied_to": "assets/figures/new-fractional-protocol.csv"
+  },
+  "runs/primitive-semantics-seed1-fractional-20261203-v1/fractional-protocol.png": {
+    "sha256": "052e604f000559c90fe7ea14409d4a40422219b0fe01795bee0b4357300218cd",
+    "copied_to": "assets/figures/new-fractional-protocol.png"
+  },
+  "runs/primitive-semantics-boundary-discovery-20261203-v1/boundary-discovery.pdf": {
+    "sha256": "56b9a6fb0f25aeca425fb0facc836c18812209c0e8abdf67efe7d0dbfbb600d8",
+    "copied_to": "assets/figures/new-boundary-discovery.pdf"
+  },
+  "runs/primitive-semantics-boundary-discovery-20261203-v1/boundary-discovery.titled.pdf": {
+    "sha256": "23f21dab8ba4a295e579ba51db4c69a16011bc88db4415b664e911a1bdd212a0",
+    "copied_to": "assets/figures/new-boundary-discovery.titled.pdf"
+  },
+  "runs/primitive-semantics-boundary-discovery-20261203-v1/boundary-discovery.csv": {
+    "sha256": "2a3ceb585947bc8130ef7b18adbdee365d44c33142643c12054c9591813e8c1e",
+    "copied_to": "assets/figures/new-boundary-discovery.csv"
+  },
+  "runs/primitive-semantics-boundary-discovery-20261203-v1/boundary-discovery.png": {
+    "sha256": "26c7da227fb9a4319c9b7f9f97ec84ecf4574da9c40e5a96462a1b8afb8c44df",
+    "copied_to": "assets/figures/new-boundary-discovery.png"
+  },
+  "runs/meta-structure-information-20261203-v1/information-loss-decomposition.pdf": {
+    "sha256": "f8b8b96cda7b2cc9128817b01ba91e8565627bfd0f9bf24f549dec1b40ad3b0e",
+    "copied_to": "assets/figures/new-information-loss-decomposition.pdf"
+  },
+  "runs/meta-structure-information-20261203-v1/information-loss-decomposition.titled.pdf": {
+    "sha256": "7a500f5880263b046ded5622f05ce65ac074209971becf9331f36dc2b64874f3",
+    "copied_to": "assets/figures/new-information-loss-decomposition.titled.pdf"
+  },
+  "runs/meta-structure-information-20261203-v1/information-loss-decomposition.csv": {
+    "sha256": "5659e676a5d48094dca9a462b97bc0685c206e0c9330ea935c3465bd8fa8051e",
+    "copied_to": "assets/figures/new-information-loss-decomposition.csv"
+  },
+  "runs/meta-structure-information-20261203-v1/information-loss-decomposition.png": {
+    "sha256": "40700753a3f87985855600239cad860dfd17d5a090c0d92f1eb34a78c3c0641b",
+    "copied_to": "assets/figures/new-information-loss-decomposition.png"
+  },
   "runs/visual-nli-analysis-20261203-v2/all-twelve-accuracy.pdf": {
     "sha256": "cea40d689b1c6def76d9e66dad916f3452f8fea58ecb5a38b0251dc3e6bd2525",
     "copied_to": "assets/figures/new-all-twelve-accuracy.pdf"
@@ -46,6 +94,22 @@
   "runs/visual-nli-analysis-20261203-v2/all-twelve-directional.png": {
     "sha256": "6c43642d52df7e1a1cca597cadd456d387d8372dca4969c12eedfbdbc8c8db16",
     "copied_to": "assets/figures/new-all-twelve-directional.png"
+  },
+  "runs/visual-nli-analysis-20261203-v2/fixed-execution-trace.pdf": {
+    "sha256": "22ef75df02cdf44bc10735e5cd607b6c58ff54af6b891047c5ffda51018fb1e8",
+    "copied_to": "assets/figures/new-fixed-execution-trace.pdf"
+  },
+  "runs/visual-nli-analysis-20261203-v2/fixed-execution-trace.titled.pdf": {
+    "sha256": "e69c3c0715c9526e847275455d6dd0d1483e46cb4cb665748416400ab86445e6",
+    "copied_to": "assets/figures/new-fixed-execution-trace.titled.pdf"
+  },
+  "runs/visual-nli-analysis-20261203-v2/fixed-execution-trace.csv": {
+    "sha256": "e9b6becd48f885976ea123d903110c75c44b94081d5920159defac1e2a47c673",
+    "copied_to": "assets/figures/new-fixed-execution-trace.csv"
+  },
+  "runs/visual-nli-analysis-20261203-v2/fixed-execution-trace.png": {
+    "sha256": "bc6c70e0e7a3e20b21a99e020b2c3412c5054070014aebbc0df6e0f10280fd19",
+    "copied_to": "assets/figures/new-fixed-execution-trace.png"
   },
   "runs/visual-nli-extras-20261203-v2/hard-forward-followup.pdf": {
     "sha256": "9c4f15a7a56ab3c57038985cae34c4689655669737f27342f05cf8735bb0dae4",

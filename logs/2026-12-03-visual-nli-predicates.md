@@ -383,3 +383,60 @@ a task bound: whole-model four-symbol exact agreement is only15.89–20.92%, whi
 noisy-hard task accuracy is80.42–84.90%. Shared exact agreement10.23–12.08% coexists
 with75.87–78.67% task accuracy. Changed codes can remain behaviourally adequate on
 these boards; this is not proof of global synonymy or context-independent meaning.
+
+### 09:30 UTC: unchanged symbol-edit probe planned for optional endpoints
+
+If the optional zero-noise six-run campaign passes its resource gate, apply the
+already implemented position-free A→B symbol-substitution probe to all six final
+models as well as its queued fixed-overwrite analysis. Fit/evaluation partitions
+and rule classes remain exactly those of the original18-model diagnostics. This
+is declared before any optional preflight or endpoint, adds no neural fitting,
+and fits within the reserved eight-minute audit window. It will run from the
+existing frozen postprocessing snapshot without modifying the waiting supervisor.
+
+### 09:34 UTC: frozen-noise baseline and historical alphabet clarification
+
+All36,864 deterministic CPU baseline predictions (18models ×2conditions ×1024
+selected rows) exactly match the saved full-bank GPU predictions; maximum NLL
+roundoff difference is5.08e−5. `audit-cpu-gpu-baseline.py` and its source hash are
+retained beside `cpu-gpu-baseline-audit.json` in the noisy-validation namespace.
+Root also clarified the historical NLI compression evidence:512 nominal symbols
+to16 active hard symbols had75k exact predictions;13 refers to a rewrite-based
+executable dictionary with one ID regression, not the emitted alphabet. The
+nominal-versus-active-vocabulary hypothesis above does not depend on substituting
+those different counts.
+
+### 09:47 UTC: all36 fresh consumers complete; numerical tie exception retained
+
+All36 fixed8192-update acquisitions completed and the original verification passed:
+G frozen, fresh D/CNN/Adam, paired initialisation and full sample streams, no missing
+cells. New-bank means (three independent G seeds; three D seeds averaged within G)
+are whole93.760%, slot-specific93.717%, shared83.998%, pooled65.400%. Shared improves
+only1.406pp relative to its resident D on this bank; ID reaches87.693%, near its code
+ceiling. In the supplementary new-bank context split, shared ID-target/ID-board
+accuracy rises84.516→87.266%, while OOD-target accuracy falls69.982→60.494%. This is
+not an acquisition or OOD advantage and is not a compute-matched continuation.
+The collapsed pooled Gseed2 remains near chance with fresh D, as expected from its
+constant hard code. Every failed seed remains in the aggregate.
+
+Two ancillary ceiling supervisors failed their strict ideal-deterministic bound
+assertion. Investigation found only pooled Gseed2/Dseeds1,2 old-ID accuracies exceed
+the832/5824 oracle ceiling by one/two correct rows. Saved GPU predictions vary
+within seven groups of exactly identical candidate-image IDs and hard codes in
+each cell; the scores are effectively tied (NLL≈ln7). Frozen CPU float32 and
+float64-head replays both give exactly832/5824, as does evaluating one representative
+per identical-input group. This is consistent with numerical argmax variation,
+not recovered information from the constant code. The original primary arrays and
+accuracies are untouched. `numerical-tie-audit.json` and its exact script are retained
+in the fresh-consumer root; failed supervisor ledgers/logs are retained. Revised
+ancillary reports explicitly require that audit for these exceptions, retain the
+signed residuals and do not interpret the tiny bag-ceiling excess as reliance on
+slot order. No other consumer×partition ceiling violation was found. Sources and
+hashes are in `ancillary-source/` and `ancillary-binding.json`.
+
+The zero-noise adaptive intervention passed its paired512-update gate (16.61/16.47s,
+790.46MiB each), including identical initial tensors and first64 consumed-noise
+hashes versus unit-noise controls. The conservative three-wave projection including
+audits was37.6min, finishing by10:16UTC. Parent was notified before releasing the
+six full24k runs at09:38. Intermediate shared-seed0 hard-ID competence is promising,
+but no endpoint, OOD or all-seed conclusion is drawn before the fixed final results.

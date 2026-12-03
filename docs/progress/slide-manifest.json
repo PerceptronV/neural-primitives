@@ -29,401 +29,485 @@
   },
   {
     "number": 5,
-    "title": "What would a useful language buy us?",
-    "source": "These are separate empirical claims, not consequences of having discrete tokens.",
-    "notes": null,
-    "section": null
-  },
-  {
-    "number": 6,
     "title": "",
     "source": null,
     "notes": null,
     "section": "Inside a learned interpreter"
   },
   {
-    "number": 7,
+    "number": 6,
     "title": "Familiar tasks are learnable",
     "source": "NLI best hard-ID diagnostic checkpoint; shape original G with 5 fresh D at fixed 8,192 updates. Different tasks/budgets.",
     "notes": null,
     "section": null
   },
   {
-    "number": 8,
+    "number": 7,
     "title": "There are two places to discretise",
     "source": "Separate temperatures/distributions: V program symbols; 100 integer values plus one padding category in each list position.",
     "notes": null,
     "section": null
   },
   {
-    "number": 9,
+    "number": 8,
     "title": "The old \u201c53s\u201d trace hid the input",
     "source": "Exact historical programme/checkpoint replay; state differences \u22644.9\u00d710\u207b\u2079. This is a soft searched programme, not the later hard-code model.",
     "notes": "Source: primitive-semantics-trace53-20261203-v1. Modal programme[0,0,85,506]. Slot3 skip coefficient0.0373851917684. Candidate is approximately delta53: largest other-value probability1.23e-9. Skip recurrence reconstructs saved new states exactly. There is no original-query bypass.",
     "section": null
   },
   {
-    "number": 10,
+    "number": 9,
     "title": "Swap the tail, transfer the answer",
     "source": "1,024 fresh IID inputs; separately 1,024 inputs excluding53. Donor swaps preserve every modal value and peak probability.",
     "notes": "Native and synthetic skip mixtures:1007/1024IID,1024/1024no53. Tail transplant:647/1024donor lists,97.79%positions onIID;1024/1024donor lists onno53. AlloriginalIIDfailures retained. Argmax, uniform tail, zero skip and hard programme each0/1024recipient answers. The no53control removes vanishing-tail ambiguity; it is not the population result.",
     "section": null
   },
   {
-    "number": 11,
+    "number": 10,
     "title": "A tiny tail changes a symbol\u2019s meaning",
     "source": "Frozen cold-generator 63k checkpoint; 256 independent calibration lists, 1,024 test lists per condition; one training seed.",
     "notes": "Source: runs/primitive-semantics-flag-20261203-v1. Prefix433 preserves every modal input value on these1024testlists. Residual mean mass0.006860881578177214; template dominant integer3 (categorical index4; index0padding). Root reconstructed all168condition scores from saved predictions.",
     "section": null
   },
   {
-    "number": 12,
+    "number": 11,
     "title": "One visible list, two different operations",
     "source": "First held-out example, first 6 of 20 positions; same frozen interpreter and hard symbol84. Full arrays retained in flag audit.",
     "notes": "Input[84,13,72,37,1,80,...]. Hard state followed by84 increments2; fixedtag state followed by84 pair-swaps. The tag value is integer3, categorical index4. Nativeprefix433 produces the same displayed outputs. This is the firsttestrow, not a success-selected example.",
     "section": null
   },
   {
-    "number": 13,
+    "number": 12,
     "title": "Erase, replace, and shuffle the tail",
     "source": "All four suffixes: fixed value-3 injection gives 100% on 1,024 fresh lists. Equal-mass uniform softening gives 0%.",
     "notes": "Interventions calibrated from prefix state only, without suffix targets. Native prefix pair-swap is1023/1024; other three1024/1024. Hardening removes intended permutation; resulting arithmetic agreement100%. Labelled task forms are used for scoring, not calibration.",
     "section": null
   },
   {
+    "number": 13,
+    "title": "The same task gets a different factorisation",
+    "source": "Two 4\u00d7512 models, both with16 active symbols. Original selected63k versus independent fixed63k; hard-programme ID90.92% /91.00%.",
+    "notes": "Training-only modal programmes are named using evaluator labels for this diagnostic; labels never train G or D. Skip tokens are omitted for readability. Original full assessment27,275/30,000 versus independent27,300/30,000; both directOOD2/30,000. Root independently reconstructed the full saved predictions. Symbol IDs have no shared meaning across models.",
+    "section": null
+  },
+  {
     "number": 14,
+    "title": "Another seed learns a soft arithmetic step",
+    "source": "Fresh1,024 IID inputs; prefix-only calibration. Native31,31:1,021 correct; intermediate argmax:0. The original value-3 flag did not replicate.",
+    "notes": "The first31 places99.99915% mean mass on offsets+2/+3. Fixed equal mixture followed by31 gives1,024/1,024; its target probability99.919%, versus50% for an analytic linear binomial blur. Both have correct finalargmax. Equal-mixture intervention generally changes prefixargmax; native-versus-hard supplies the equal-argmax counterexample. Shifted failures remain: nativebinary0/256; equalmixture250/256; nativeconstants35/100, equalmixture82/100. No claim of exotic control or a universal fractional operator.",
+    "section": null
+  },
+  {
+    "number": 15,
     "title": "Does the displayed list describe the state?",
     "source": "An exact state abstraction must preserve distinctions that affect future execution. This is a diagnostic criterion, not a novelty claim.",
     "notes": null,
     "section": null
   },
   {
-    "number": 15,
+    "number": 16,
     "title": "Learned fragments really can compose",
-    "source": "All 23 training-task macros retained. Headline conditional on 21 individually competent macros: 441 ordered pairs \u00d7128 fresh inputs.",
-    "notes": "Source: runs/primitive-semantics-20261203-v1 and primitive-semantics-figures-20261203-v1/audit.json. 56,423/56,448 correct for competent pairs; boundary-hard predictions identical to soft. Every-token hardening65.53%. H and T learned identity and fail; all 529pairs are visible. Oracle-selected composition is not support-only programme inference.",
+    "source": "Two independently trained interpreters, same128probeinputs per orderedpair. H/T failures retained. Macro selection is oracle-labelled.",
+    "notes": "Root independently rescored both matched-input banks. Original selected63k and independent fixed63k competent-pairsoft accuracy99.9717%/99.8441%; every-tokenhard65.5276%/57.9879%. Macro-boundary hardening99.9858%/99.8813%. Earlier original-probe bank99.9557% is retained separately. These are execution diagnostics, not support-only inference or universal continuation closure.",
     "section": null
   },
   {
-    "number": 16,
+    "number": 17,
+    "title": "Can we discover the phrase boundaries?",
+    "source": "Unlabelled training-code substrings; fixed99% calibration rule; all accepted/rejected candidates tested on fresh inputs. Finite continuation family.",
+    "notes": "Candidates26/30 and continuations26/23 across the two models.256calibrationinputs,1,024heldout. Mean exact-list continuation agreement\u226599% defines acceptance; worst-continuation scores retained. Dictionaries20/16 entries cover10,000/10,000 and8,695/10,000 sampledtrainingcodes. Seed1[31,31]fails:98.709%calibration,98.960%heldout,worst84.473%; no threshold tuning. Every covered segmented programme preserves outputs; nontrivial boundary cases4,096/5,120. Not a minimal dictionary, universal closure, or grammar proof.",
+    "section": null
+  },
+  {
+    "number": 18,
     "title": "Discretise at the right boundary",
     "source": "New macro(433,433) reverses both end blocks; absent from the training-inferred dictionary. Fixed held-out input probes.",
     "notes": "All47orderedpairs:79.7353%soft\u219291.4520%boundaryhard. Conditional43competentpairs:38373/44032=87.1480%\u219244012/44032=99.9546%; inside-HT projection1196/44032=2.7162%. HT,HT counted once. Binary accuracy is not rescued. Original trainingmacro controls have identical soft/boundary-hard predictions.",
     "section": null
   },
   {
-    "number": 17,
+    "number": 19,
     "title": "Search gains depend on the inference bias",
     "source": "One frozen interpreter. All11,200selected programmes audited through the original512-symbol forward. Gradient budgets differ; random phrases are sampled with replacement.",
     "notes": "Historical1000OOD:macro4beam29.93%vsrandom25.23%;macro8beam31.83%vsrandom30.07%;compiler8=51.07%. Independent200functions have27depth3/173depth4, unlike historical321/332/347atdepth2/3/4. Genericsearch fails there; compiler has explicit permutation+offset algebra. No query targets select candidates. Family-only permutation-plus-offset solver4200/4200; compiler results measure learned-library reachability, not a competitive algorithm. Expandedlibrary boundary reset gives no end-to-end gain; retained negative.",
     "section": null
   },
   {
-    "number": 18,
+    "number": 20,
     "title": "",
     "source": null,
     "notes": null,
     "section": "Learning a language for a new interpreter"
   },
   {
-    "number": 19,
-    "title": "Teaching initially looked promising",
-    "source": "Historical shape result: one generator, two assessment decoders; 32-step meta objective. Inner/assessment batch sizes differed.",
-    "notes": null,
-    "section": null
-  },
-  {
-    "number": 20,
+    "number": 21,
     "title": "Easy to learn can mean less to learn",
     "source": "Standard conditional cross-entropy decomposition, applied to a learned interface. The identity itself is not a novelty claim.",
     "notes": "For fixed trained G and fresh D afterKupdates, expected query cross-entropy equals conditional label entropy plus conditionalKL. The information distribution changes withphi. Our empirical same-board/code entropy is a finite evaluation-distribution floor, not a population estimate or proof allD can attain it. A uniform initialD hasNLLlog7regardlessofG, so higherentropyfloor mechanically reducesinitialexcessNLL; compare totallearningcurves and improvementfrominitialNLL, not lowerexcessalone.",
     "section": null
   },
   {
-    "number": 21,
+    "number": 22,
     "title": "Same code, different intended object",
     "source": "Actual Meta-32 collision witness from original ID records. The candidate board is identical for both queries.",
     "notes": null,
     "section": null
   },
   {
-    "number": 22,
+    "number": 23,
     "title": "Study 1: preserve competence while teaching",
-    "source": "New paired experiment: exact higher-order meta-gradient; frozen resident anchor; no factor labels in training.",
+    "source": "New paired experiment: full higher-order unroll with a hard-forward surrogate; frozen resident anchor; no factor labels in training.",
     "notes": null,
     "section": null
   },
   {
-    "number": 23,
+    "number": 24,
     "title": "Change one pressure, keep the comparison paired",
     "source": "Registered before outcomes. Two outer seeds conditional on one competent parent; 3 fresh assessment D per learned G.",
     "notes": null,
     "section": null
   },
   {
-    "number": 24,
-    "title": "The edit family changed the conclusion",
-    "source": "3 frozen languages \u00d7 5 paired fresh interpreters; 36 directions; 2,304 held-out-context trials. One parent-generator seed.",
-    "notes": "Source: runs/meta-structure-frozen-20261203-v1. Train-image/even-context fitted editors, held-out odd-context scoring. Meta32 symbol-map gain+4.84375pp, positive5/5pairedD; null-adjusted+6.07899pp. Shared-target-competence restriction retains gain. This does not establish general grammar or independent base-generator replication.",
-    "section": null
-  },
-  {
     "number": 25,
-    "title": "Structure and information are separate axes",
-    "source": "Finite empirical 64-category distributions across the same image bank. These are language statistics, not decoder accuracies.",
-    "notes": null,
+    "title": "Faster early learning can cost later accuracy",
+    "source": "Two independently trained parents; fixed128 outer updates; three paired fresh D per endpoint. All training/assessment inner batches16.",
+    "notes": "Root audits all45primary/randomcontrol cells and1,215partition metrics. Meta-only early32 bidirectional gain:parent0meanoverouterseeds+10.537pp,parent1+2.606pp. Latebidirectional\u22122.468/\u22128.482pp. Every paired early accuracy/NLL contrast favours meta; every late accuracy contrast opposes it. Anchor preserves information and finalID, but no replicated free early gain. Parent0lambda0.974/1.963,parent1lambda76.09 from the same training-gradient rule. Fullhigher-order unroll uses a hard-forward surrogate, not an exact derivative of a discrete objective.",
     "section": null
   },
   {
     "number": 26,
+    "title": "Preserve information; change the code",
+    "source": "One fixed label-free bijection over all256 four-slot/four-symbol messages, reused across both parent draws. D is retrained from scratch.",
+    "notes": "This transformation preserves the whole code partition exactly, including all empirical collisions and conditional entropy. It can change slot geometry and the induction problem for a fixed decoder. The control is not an unfamiliar message fed to a frozen D. Within-slot symbol renaming can be absorbed by permuting D input-weight columns; the actual CNN/scorer and all neural gradients pass the naming-symmetry guard. One whole-message permutation is not a distribution over permutations.",
+    "section": null
+  },
+  {
+    "number": 27,
+    "title": "ID and OOD respond differently to recoding",
+    "source": "Three paired fresh interpreters per language;16,384updates \u00d7batch16. Same one permutation for both parents; exposed OOD distribution.",
+    "notes": "Original-language finalID recodingchanges+0.034pp(parent0)/\u22120.252pp(parent1); finalOOD\u221240.20/\u221217.71pp. All information/collision floors unchanged. The fixed decoder architecture can relearn ID while losing useful generalisation structure. This does not establish performance for all bijections or prove a unique geometric mechanism. Within-slot relabelling is a separate architectural symmetry.",
+    "section": null
+  },
+  {
+    "number": 28,
     "title": "",
     "source": null,
     "notes": null,
     "section": "From list operations to visual predicates"
   },
   {
-    "number": 27,
+    "number": 29,
     "title": "Study 2: let visual symbols act as predicates",
     "source": "NLI-inspired architectural test. Predicates have learned meanings; factor labels do not enter training.",
     "notes": null,
     "section": null
   },
   {
-    "number": 28,
+    "number": 30,
     "title": "Shared meaning is the controlled hypothesis",
     "source": "3 architectures \u00d7 3 independent seeds; same G/CNN initial tensors, data, noise and schedule. Parameter costs reported separately.",
     "notes": null,
     "section": null
   },
   {
-    "number": 29,
-    "title": "Separate sharing from additive execution",
-    "source": "Additional3-seed control: same shared dictionary, initial tensors, parameter count and permutation invariance.",
-    "notes": "Pooled control proposal preceded inspecting full outcomes. Its config was saved16seconds after the first whole-model final file appeared; no final metrics were consulted. Both bag interfaces have at most C(19,4)=3876multisets, versus16^4orderedcodes for whole/slot-specific.",
-    "section": null
-  },
-  {
-    "number": 30,
+    "number": 31,
     "title": "Shared predicates did not improve hard accuracy",
     "source": "4 architectures \u00d73 independent seeds, fixed24k updates; matched data/initial components. New images are not a new structural holdout.",
     "notes": "All12 terminal endpoints and all18includingSTE independently rescored by root. New-bank hard mean:whole94.10%,shared82.59%,slot-specific94.31%,pooled64.93%with failedseed2retained. Sharedsoft93.08%. OldOODis exposeddevelopment; slot-specificmean76.92%vswhole67.90%is only3seeds and one negativepairedcontrast. No confirmatoryOODclaim.",
     "section": null
   },
   {
-    "number": 31,
+    "number": 32,
     "title": "Four slots often repeat one symbol",
     "source": "512 equal-weight independently rendered goal images; all3 generator seeds shown. Counts refer to IDs, not assigned human meanings.",
     "notes": "Shared all-four-identical74\u201385%,mean distinctIDs1.16\u20131.28, messageentropy4.23\u20134.50bits. Whole distinctIDs3.45\u20133.70. EqualIDdoes not imply equalmeaning acrossposition-specificdictionaries. Repetition is observed; symmetry/noise as its trainingcause remains a hypothesis. Sharedsoft slotJS.0225\u2013.0477bits, farbelowwhole.834\u2013.920.",
     "section": null
   },
   {
-    "number": 32,
+    "number": 33,
+    "title": "Repetition sharpens one predicate",
+    "source": "Predetermined first-query trace: shared modelseed0, hardprogramme[2,2,2,2]. Its selection is correct; this is one illustrative example.",
+    "notes": "Targetprobability14.3\u219284.1\u219299.0\u219299.93\u219299.995%. Sharedexecution averagesfouridentical potentials, so its finalscoreequalsone copy at fullstrength. Intermediate rows sharpen the same ranking; they do not demonstrate fourdifferentattributeconstraints or a learnedloop. Record/seed were fixed before outcomes.",
+    "section": null
+  },
+  {
+    "number": 34,
     "title": "Part of the loss cannot be fixed by a new D",
     "source": "Shared models on original ID boards; empirical same-board hard-code oracle bound. Means and all3seeds.",
     "notes": "Sharedsoft95.23%,nativebaghardceiling87.81%,observedhard84.91%; at least7.42ppof10.32ppsoft-hardgap is unavoidable for a deterministichard-codeinterpreter on thisfiniteinputdistribution. Newbankceiling97.50%versushard82.59%leavesmore residualroom; ceiling is not a guaranteedachievableaccuracy.",
     "section": null
   },
   {
-    "number": 33,
+    "number": 35,
+    "title": "A fresh interpreter does not remove the deficit",
+    "source": "All36 fixed fresh-interpreter endpoints:4architectures\u00d73G\u00d73D. Hard frozenG; fresh CNN, scorer and Adam;8,192updates\u00d7128.",
+    "notes": "Root independently rescored576endpoint and576learning-curve metrics against manifests. Finalnew-rendermeans whole93.760%,slot-specific93.717%,shared83.998%,pooled65.400%; failedpooledGseed2retained. Three Gseeds are the replication units, with three D averaged within each. FreshD always uses the same whole-message architecture; resident/fresh budgets differ, so no compute-matched benefit claim. Two chance-levelpooledoldIDcells exceed the idealcodeceiling by1/2rows due to documentednear-tie numericalargmax variation; primaryscoresremainunaltered.",
+    "section": null
+  },
+  {
+    "number": 36,
     "title": "Hard-forward training repairs only part of the gap",
     "source": "Adaptive6-run follow-up: same initial tensors, data, noise and schedules; exact one-hot forward, relaxed backward. All seeds retained.",
     "notes": "Sharednewbankhardgains+5.03,+3.33,+4.83ppoverrelaxedtraining; stillbelowwhole-messagecontrol. OldOODeffectschange sign. The pooledseed2failureisretainedinrelaxedmean; STErecoveryofthatseedisnotconsistentOODimprovement. A234-checkpointaudit verifies sampler/RNGstates andAdamcounts acrossall18models.",
     "section": null
   },
   {
-    "number": 34,
+    "number": 37,
     "title": "Annealing did not remove sampling noise",
     "source": "Our recipe: non-affine logit LayerNorm, then Gumbel noise, then temperature division. Gumbel-max law: Jang etal2017.",
     "notes": "This normalisation was inherited from our cube recipe; do not attribute it to the NLI paper. At fixed logits/noise, positive temperature cannot change argmax. The training trajectory can still change because gradients depend on temperature.",
     "section": null
   },
   {
-    "number": 35,
+    "number": 38,
     "title": "Vocabulary size also changed the noise regime",
     "source": "Exact upper bound for zero-mean logits with variance\u22641. This bounds one-symbol agreement, not task accuracy.",
     "notes": "Cauchy\u2013Schwarz gives maxlogit\u2264sqrt(V\u22121); Jensen bounds the sum of exponentials of remaining logits. Tight in zero-epsilonLayerNorm limit. Different sampled programmes can share semantics; no task-error bound follows. Related normalisation/confidence literature: Wei etal2022LogitNorm.",
     "section": null
   },
   {
-    "number": 36,
+    "number": 39,
     "title": "Training with 16 is different from retaining 16",
     "source": "Exact hard-programme compaction plus the normalised-Gumbel bound. This diagnoses a comparison confound, not a retraining result.",
     "notes": "The original generator was trained with512normalisedlogits, although only16symbols remainedactive. Pruning unusedoutputrows preserves hardargmax and consumerlookup on the auditedcorpus, but training a16-logitgenerator changes the normalisation/noise geometry. This does not establish semantically larger vocabulary as necessary.",
     "section": null
   },
   {
-    "number": 37,
+    "number": 40,
     "title": "What would make this a paper?",
     "source": "Candidate claims require replication and controls; a good-looking program alone is insufficient.",
     "notes": null,
     "section": null
   },
   {
-    "number": 38,
+    "number": 41,
     "title": "The next task must require a programme",
     "source": "Unlaunched proposal: generate functional examples, with source programmes retained only by the evaluator.",
     "notes": "The present visual task describes one object; it cannot establish learned branching or loops. A next benchmark would give positive/negative or input/output set examples to G, query scenes with varying numbers of objects to D, and hold out operator recombinations/nesting. Compare same-information interfaces and fresh consumers. AND/OR/NOT in the data generator are not evidence the neural architecture learned a grammar; interventions and held-out execution must establish the claim.",
     "section": null
   },
   {
-    "number": 39,
+    "number": 42,
     "title": "The question we are trying to answer",
     "source": "Full evidence, figures and reproducible presentation source: docs/progress/",
     "notes": null,
     "section": null
   },
   {
-    "number": 40,
+    "number": 43,
     "title": "",
     "source": null,
     "notes": null,
     "section": "Additional controls and limitations"
   },
   {
-    "number": 41,
+    "number": 44,
     "title": "The failures narrowed the question",
     "source": "Retained exploratory runs: original robotics controls; categorical LM pilot; hard-STE NLI. No universal architecture claim.",
     "notes": null,
     "section": null
   },
   {
-    "number": 42,
+    "number": 45,
     "title": "Search helps\u2014but hardening can hurt",
     "source": "1,000 paired OOD tasks; 3,000 queries. One training seed. Hardening projects a soft-selected program after search.",
     "notes": null,
     "section": null
   },
   {
-    "number": 43,
+    "number": 46,
     "title": "Discover a large library; execute a small one",
     "source": "Frozen best63k NLI diagnostic. Exact active-symbol compaction; 13-entry executable basis uses a rewrite table.",
     "notes": "The13-entry basis is empirically equivalent only on the evaluated task distribution, with oneIDregression. Later state-protocol findings warn that equal standalone I/O does not guarantee equal behaviour in arbitrary continuations. No global minimality or contextual equivalence claim.",
     "section": null
   },
   {
-    "number": 44,
+    "number": 47,
     "title": "A stronger acquisition check",
     "source": "Completed: 3 frozen G \u00d7 5 paired fresh D; same initial weights/order; 8,192 updates. One historical generator seed.",
     "notes": null,
     "section": null
   },
   {
-    "number": 45,
+    "number": 48,
     "title": "The accuracy ceiling is measurable",
     "source": "Group records by identical ordered candidate images and identical hard code. Count contradictory targets.",
     "notes": null,
     "section": null
   },
   {
-    "number": 46,
+    "number": 49,
     "title": "But some OOD distinctions improve",
     "source": "Five paired fresh decoders, fixed final 8,192 updates; original exposed OOD task distribution. Diamonds are means.",
     "notes": null,
     "section": null
   },
   {
-    "number": 47,
+    "number": 50,
     "title": "An edit must preserve what it should not change",
     "source": "36 training-fitted fixed slot overwrites; disjoint factor contexts at evaluation. 5 final interpreters per language.",
     "notes": null,
     "section": null
   },
   {
-    "number": 48,
+    "number": 51,
     "title": "An overlooked result: context matters",
     "source": "Five independent continuous encoders; edit vectors fitted on training contexts. Reused OOD corpus; finite evidence.",
     "notes": null,
     "section": null
   },
   {
-    "number": 49,
+    "number": 52,
     "title": "Confirmation should change the images",
     "source": "Independent bank registered before core outcomes; all12 fixed-final models evaluated on the same1,024 new images.",
     "notes": null,
     "section": null
   },
   {
-    "number": 50,
+    "number": 53,
     "title": "Study 3: what does a symbol actually mean?",
     "source": "Frozen NLI interpreter. Identify behaviour on calibration inputs, then challenge it with independent counterexamples.",
     "notes": null,
     "section": null
   },
   {
-    "number": 51,
+    "number": 54,
     "title": "Inference and execution can fail separately",
     "source": "Oracle-supplied programs are diagnostic only. A usable method must infer its program from support examples alone.",
     "notes": null,
     "section": null
   },
   {
-    "number": 52,
+    "number": 55,
     "title": "A switch, not generic uncertainty",
     "source": "Frozen interpreter, fixed hard symbol84. Dose curve on the same 1,024 test inputs; \u03b5 chosen from separate calibration.",
     "notes": null,
     "section": null
   },
   {
-    "number": 53,
+    "number": 56,
     "title": "But the operation is not universally stable",
     "source": "Independent probe families; all 23 macros retained. This is input-distribution shift, separate from programme composition.",
     "notes": null,
     "section": null
   },
   {
-    "number": 54,
+    "number": 57,
     "title": "One extra mode explains much\u2014but not all",
     "source": "Surrogates fitted to unlabelled neural I/O. 4,096 new hard programmes of lengths1\u20138 \u00d74 inputs; one frozen training seed.",
     "notes": "All-program IID fidelity81.4148%\u219296.3562% for one-mode\u2192two-mode. Calibration coverage30/32transitions,3057/4096programmes; covered IID fidelity90.96%\u219299.29%. Binary two-mode10.63%, constants35.91%. These measure neural-surrogate agreement, not task correctness; unmodelled residual state remains.",
     "section": null
   },
   {
-    "number": 55,
+    "number": 58,
     "title": "Temperature changes the execution protocol",
     "source": "Fixed weights, hard programme and suffix temperature; vary only the prefix output temperature. Not a training-collapse experiment.",
     "notes": "Source: primitive-semantics-temperature-20261203-v1. At every tested prefixtemperature, modalinputs are preserved. Fixedtag rescue1023/1024forP and1024/1024eachforR2/R4/R5, aggregate4095/4096; earlierflagbank4096/4096is a different inputseed. Do not round both to exact100%.",
     "section": null
   },
   {
-    "number": 56,
+    "number": 59,
     "title": "Continuous control: fitting is not OOD transfer",
     "source": "Fixed 100k endpoints, one matched seed; same parameter count and initial tensors. Search comparison intentionally interrupted.",
     "notes": "Root independent NumPy reconstruction and hashes: docs/progress/evidence-audit.json. Categorical uses soft deterministic interface; continuous signed coefficients retain a scalar skip gate. Initial scaling/noise geometry differ by interface. Do not call categorical-hard vs continuous an otherwise identical inference operation.",
     "section": null
   },
   {
-    "number": 57,
+    "number": 60,
     "title": "The confound is present in our checkpoints",
     "source": "Six frozen NLI checkpoints; identical 1,024 training specifications. Analytic Gumbel probabilities; no task-accuracy claim.",
     "notes": "Root audit: runs/nli-sampling-reliability-20261203-v1. Unitnoise all4modal agreement:warm512best73.18%,final88.34%;cold512best75.32%,final91.41%;warm16best11.04%,final22.51%. Generator hashes unchanged; LayerNorm assumptions checked. Noise-scale counterfactuals hold logits fixed; they do not show effects of retraining.",
     "section": null
   },
   {
-    "number": 58,
+    "number": 61,
     "title": "Soft amplitudes still carry useful information",
     "source": "Frozen models; 1,024 new boards,8paired noise draws. All3seeds; category-cluster uncertainty retained. No training updates.",
     "notes": "Prospective hypothesis that noisyhard rescuesrepeatedMAPmessages failed: sharednoisyhard\u2212MAP\u22124.33to\u22125.58ppoverall and\u22122.31to\u22122.92pponrepeatedmessages. Noisysoft88.86%mean is betterthanMAPhard82.26%mean; noisyhardisworse. This diagnoses deploymentchannels, not the cause oftrainingrepetition. Allfourconditions shareexactqueries/checkpoints.",
     "section": null
   },
   {
-    "number": 59,
+    "number": 62,
     "title": "Perfect agreement can hide a collapsed language",
     "source": "Retained pooled seed2 failure; guarded audit of2,752 permitted original +512newcandidate images. One failed seed, not a universal claim.",
     "notes": "Onehardcode, identicalcandidatefeaturevectors, thirdReLUallzero. Fixed-overwritecodeequality100%; taskaccuracy14.29%oldID,14.26%newbank. Failurebegan beforeReLUdeath, so deadperception is a terminalmechanism, not a proveninitialcause. Priorancillarysealed-pixelinferenceexposure was disclosed; guardedreruns reproduceallreportedmetrics.",
     "section": null
   },
   {
-    "number": 60,
+    "number": 63,
     "title": "A tiny symbolic basis spans this benchmark",
     "source": "Exact permutation-group calculation on fitted canonical functions; fixed list length20. This is algebraic expressivity, not a neural execution guarantee.",
     "notes": "Among subsets ofR1,V,P,E, unique smallestfullS20generator subsetisR1andE. Eorderszero-basedevenpositionsbeforeoddpositions. AddingglobalincrementI1generatesS20\u00d7C100withunrestrictedwordlength. No claimofshort/minimalprogrammes, minimalamongallpossiblecompositebases, or universallycorrectneuralcomposition. SymPywordexpansionwasinterruptedandretained.",
     "section": null
   },
   {
-    "number": 61,
+    "number": 64,
     "title": "The evidence has explicit boundaries",
     "source": "All failures and censored work remain in the run ledgers. New render seeds are not a new task family.",
     "notes": "Historical evaluations were reused as development data. Ancillary visual analysis transiently encoded448sealedgoal and448sealedcandidateimages before a guard repair; no sealedrows entered fitting, optimisation, selection or taskmetrics. Corrected diagnostics exclude them before encoding and reproduce reported metrics. Superseded Torch2.7 meta jobs are retained separately; corrected comparisons useTorch2.9.1. Nested interpreter seeds are not independent generator seeds. These disclosures belong in a paper methods/limitations section.",
+    "section": null
+  },
+  {
+    "number": 65,
+    "title": "What would a useful language buy us?",
+    "source": "These are separate empirical claims, not consequences of having discrete tokens.",
+    "notes": null,
+    "section": null
+  },
+  {
+    "number": 66,
+    "title": "Teaching initially looked promising",
+    "source": "Historical shape result: one generator, two assessment decoders; 32-step meta objective. Inner/assessment batch sizes differed.",
+    "notes": null,
+    "section": null
+  },
+  {
+    "number": 67,
+    "title": "The edit family changed the conclusion",
+    "source": "3 frozen languages \u00d7 5 paired fresh interpreters; 36 directions; 2,304 held-out-context trials. One parent-generator seed.",
+    "notes": "Source: runs/meta-structure-frozen-20261203-v1. Train-image/even-context fitted editors, held-out odd-context scoring. Meta32 symbol-map gain+4.84375pp, positive5/5pairedD; null-adjusted+6.07899pp. Shared-target-competence restriction retains gain. This does not establish general grammar or independent base-generator replication.",
+    "section": null
+  },
+  {
+    "number": 68,
+    "title": "Structure and information are separate axes",
+    "source": "Finite empirical 64-category distributions across the same image bank. These are language statistics, not decoder accuracies.",
+    "notes": null,
+    "section": null
+  },
+  {
+    "number": 69,
+    "title": "Separate sharing from additive execution",
+    "source": "Additional3-seed control: same shared dictionary, initial tensors, parameter count and permutation invariance.",
+    "notes": "Pooled control proposal preceded inspecting full outcomes. Its config was saved16seconds after the first whole-model final file appeared; no final metrics were consulted. Both bag interfaces have at most C(19,4)=3876multisets, versus16^4orderedcodes for whole/slot-specific.",
+    "section": null
+  },
+  {
+    "number": 70,
+    "title": "Relabelling also changes early acquisition",
+    "source": "Three paired fresh interpreters per curve; original and meta outerseed0; exact information preservation, fixed32-update objective.",
+    "notes": "Recoding hurts earlymeta acquisition in allsix paired D acrossbothparents. But meta-specific interaction is not uniform: originalmeta advantage10.82\u21920.48pp inparent0,2.61\u21922.03pp inparent1. Do not infer that one geometry explanation accounts for everymeta gain. Fullcurves, data and all paired contrasts retained.",
+    "section": null
+  },
+  {
+    "number": 71,
+    "title": "Information loss has two sources",
+    "source": "Equal-weight64-category render bank, eight goal views/category. Exact empirical entropy identity; root independently reconstructed all quantities.",
+    "notes": "Category-information loss can combine reduced messageentropy with increased viewvariability. Parent1meta loss1.254bits splits0.585 lowerH(Z) plus0.669 higherH(Z|C). Increased variability is not universal: parent0outerseed1 has a small decrease in within-categoryentropy. Category recovery fromcodealone is not selectionaccuracy, because D also sees the queryboard.",
+    "section": null
+  },
+  {
+    "number": 72,
+    "title": "Lower NLL can coexist with lower accuracy",
+    "source": "Independent parent1; three fresh interpreters at16,384updates; identical bidirectional boards. All outcomes retained.",
+    "notes": "Mean bidirectionalNLL original1.52934 versusmeta0.34384 despite95.68%\u219287.20%accuracy. The top1%records account for58.48%versus25.62%ofloss. Saved targetprobabilities show catastrophic true-target tails in the original D, concentrated in shiftedpairgroups; winning-class probabilities were not saved, so this is not an ECE/max-confidence claim. IDNLL worsens instead0.01726\u21920.22151. Aggregates depend on which distribution and metric is used.",
+    "section": null
+  },
+  {
+    "number": 73,
+    "title": "Transfer can help one context and hurt another",
+    "source": "Shared language; independent render bank; evaluator-only category groups. Each fresh point averages3D;3independentGseeds.",
+    "notes": "Shared new-bank overallresident82.59\u2192fresh84.00 hides an ID-target increase84.516\u219287.266 and OOD-target decrease69.982\u219260.494. This is a descriptive paired endpoint comparison, not a compute-matched continuation. Everycategory/trial is retained. The oldID fresh score87.693% nearly reaches its87.809%hard-code oracleceiling. New-renderceiling97.50% remains well above84.00%, so codecollisions alone do not explain all transferfailure.",
     "section": null
   }
 ]

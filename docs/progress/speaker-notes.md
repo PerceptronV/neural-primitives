@@ -72,7 +72,7 @@ On one-hot lists, 80 adds one. A value-three tail revealed context dependence in
 
 ## 3:52–4:24  ·  Seed 0’s minimum phrase dictionary has 16 entries
 
-We fit the smallest lookup table that can reconstruct all four slots, including skips, of every observed training program. We tried every contiguous substring. Sixteen entries are necessary, and the tie-break favours shorter entries. The fitted table contains only individual symbols. The program 433, zero, zero, 56 is encoded with four entries. Its two active symbols work together during execution.
+Many specifications elicit the same program. Reconstructing every observed four-slot sequence exactly requires sixteen dictionary entries. A separate experiment reused thirteen symbols, including skip, by changing the program itself. For example, it replaced symbol 18 with two copies of 189. The frozen interpreter gave the same output on all fifteen thousand validation queries and on all but one of thirty thousand familiar test queries.
 
 ## 4:24–4:55  ·  Hardening between operations preserves accuracy
 

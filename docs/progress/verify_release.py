@@ -112,6 +112,9 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     rows = [r for r in probe['counts'].values() if r['binary']['agreement'] == 24]
     assert len(rows) == 1 and rows[0]['iid']['agreement'] == 1024
     assert (rows[0]['binary']['original_correct'], rows[0]['binary']['replacement_correct']) == (17,158)
+    calibration = source(dictionary/'summary.json')['partitions']['train_calibration']
+    check_text(pdf[17], [f"{calibration['programmes']:,} calibration specifications",
+                         f"{calibration['distinct_programmes']} distinct four-slot programs"])
     fitted_phrases = []
     for x in (74,497):
         for i in range(8):

@@ -154,3 +154,7 @@ Centred the requested group heading “Number of input/outputs matched” over t
 ## Slide 18 uses the compression dictionary
 
 The previous table mixed entries from the executable rewrite and boundary-discovery experiments. The requested compression table now shows the 16 actual expansions in the saved minimum-cardinality dictionary, each a singleton. Its 29 calibration program types retain all four slots including skips. The rank-16 certificate proves the lower bound. The saved witness [433, 0, 0, 56] illustrates how four entries reconstruct a program. The release check compares all displayed expansions to the fitted dictionary. No model or dictionary was refitted.
+
+## Calibration counts and the 13-symbol rewrite
+
+Slide 18 now gives the denominator for the 29 distinct four-slot sequences emitted by the frozen generator across 10,000 calibration specifications. The speaker notes explain how the separate 13-symbol library rewrites instructions and report the measured output agreement. The table remains the exact reconstruction dictionary.

@@ -189,8 +189,8 @@ d.text('In 128 more lists per value, output 5 matched input 11 for 52 in 128/128
 
 topic('Interpretation of entries in the compressed phrasebook')
 page('Seed 0’s minimum phrase dictionary has 16 entries', 32, None,
-     'We fit the smallest lookup table that can reconstruct all four slots, including skips, of every observed training program. We tried every contiguous substring. Sixteen entries are necessary, and the tie-break favours shorter entries. The fitted table contains only individual symbols. The program 433, zero, zero, 56 is encoded with four entries. Its two active symbols work together during execution.')
-d.text('Minimise dictionary size while reconstructing all 29 distinct four-slot programs exactly.',74,96,812,40,size=21)
+     'Many specifications elicit the same program. Reconstructing every observed four-slot sequence exactly requires sixteen dictionary entries. A separate experiment reused thirteen symbols, including skip, by changing the program itself. For example, it replaced symbol 18 with two copies of 189. The frozen interpreter gave the same output on all fifteen thousand validation queries and on all but one of thirty thousand familiar test queries.')
+d.text('Across 10,000 calibration specifications, the generator emitted 29 distinct four-slot programs.',74,96,812,40,size=21)
 library_columns = [
     [([0],'Skip'), ([17],'Reverse'), ([80],'Add 1'), ([84],'Add 2'),
      ([475],'Add 3'), ([179],'Add 4'), ([56],'Add 5'),

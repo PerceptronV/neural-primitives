@@ -172,7 +172,7 @@
     "number": 18,
     "title": "Seed 0\u2019s minimum phrase dictionary has 16 entries",
     "source": null,
-    "notes": "We fit the smallest lookup table that can reconstruct all four slots, including skips, of every observed training program. We tried every contiguous substring. Sixteen entries are necessary, and the tie-break favours shorter entries. The fitted table contains only individual symbols. The program 433, zero, zero, 56 is encoded with four entries. Its two active symbols work together during execution.",
+    "notes": "Many specifications elicit the same program. Reconstructing every observed four-slot sequence exactly requires sixteen dictionary entries. A separate experiment reused thirteen symbols, including skip, by changing the program itself. For example, it replaced symbol 18 with two copies of 189. The frozen interpreter gave the same output on all fifteen thousand validation queries and on all but one of thirty thousand familiar test queries.",
     "section": "Interpretation",
     "kind": "content"
   },

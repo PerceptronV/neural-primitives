@@ -15,3 +15,5 @@ Binary MILP jointly chooses retained symbols and one candidate expansion per old
 First run a depth2 bounded diagnostic to check execution and compare the previous search; then the full depth4 diagnostic if it passes. Use GPU1 only under the existing advisory lock, leave GPU0 free, and check live GPU processes before starting. No neural training, model architecture/source modification, corpus deletion or new full campaign is part of this step. Record all observed outcomes and failures below.
 
 The actual registered Seq-v1 operation library has23 named operations (R1..R9,V,I1..I9,P,E,H,T), not merely three. The smaller abstract generating set and the23 named-operation vocabulary are different comparisons; do not describe13 learned symbols as13 versus3 true dataset operations.
+
+Initial depth2 invocation exited before model loading because the new parent output directory was absent. Preserve `/tmp/nli-joint-library-depth2.log`; output creation now creates missing parents while still rejecting an existing leaf run. This is an execution-path fix, not a change to search or model semantics.

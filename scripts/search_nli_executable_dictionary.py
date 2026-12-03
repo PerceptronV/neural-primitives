@@ -42,7 +42,7 @@ def main():
     lock=(root/f'runs/.nli-{GPU}.lock').open('a+')
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     assert GPU not in subprocess.check_output(['nvidia-smi','--query-compute-apps=gpu_uuid,pid','--format=csv,noheader'],text=True)
-    out.mkdir(exist_ok=False)
+    out.mkdir(parents=True,exist_ok=False)
     (out/'source.py').write_bytes(Path(__file__).read_bytes())
     base=root/'runs/nli-4x512-gen01-int05-20261117-v1/training'
     prior=root/'runs/nli-vocabulary-diagnostic-20261201-v1'

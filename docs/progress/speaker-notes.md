@@ -10,74 +10,86 @@ We train a model to invent instructions for transforming lists.
 
 Start with examples.
 
-## 0:05–0:23  ·  Inferring a rotation from input–output examples
+## 0:05–0:18  ·  Learning list primitives from input–output pairs
 
-Suppose a model sees these two examples of rotating a list. We want it to invent an instruction it can use on another input. We learn from input–output pairs alone, then harden the programme, interpret its symbols and perturb the system to see which behaviours survive.
+These pairs show the same two-place rotation. The model sees the lists, invents an instruction and applies it to another input.
 
-## 0:23–0:46  ·  The NLI generator and recurrent interpreter
+## 0:18–0:37  ·  Aside: a common formalism
 
-In NLI, the generator reads examples and proposes a programme. We give it three example pairs. The interpreter takes a new list and runs the same learned transition for each symbol in turn. Only the answers supervise training. The original talk asked whether a useful sequence of symbols could become a library entry. Where would we put its boundaries?
+The generator reads a specification. In our experiment that means three input–output pairs. It emits four symbols. The interpreter sees the query and those symbols, and the loss scores its output list. Neither network sees a programme label.
 
-## 0:46–0:48  ·  Hardening
+## 0:37–0:56  ·  You’d expect to have…
+
+The generator proposes the whole programme at once. The interpreter reads one symbol per step and reuses the same transition. Each step can therefore change the state that the next instruction receives.
+
+## 0:56–1:15  ·  Ways to extend NLI, concretely?
+
+The proposed extensions include separating an operation from its argument, giving useful sequences names, and testing acquisition with a new interpreter. We study the latter two by intervening on the state and changing the learner.
+
+## 1:15–1:27  ·  Three experiments on the learned language
+
+We choose one symbol per slot, execute individual symbols to identify operations, then change the training conditions and track their meanings.
+
+## 1:27–1:29  ·  Hardening
 
 First, hardening.
 
-## 0:48–1:21  ·  Validation accuracy after hardening
+## 1:29–1:42  ·  Two argmax projections during execution
 
-Each row fixes the weights. Columns harden the programme, the state after each instruction, or both. With only the generator cooled, programme projection preserves 71 percent accuracy. Hardening each list position then costs 21 points. The parent had 100k updates and its continuations had 200k. We interpret a separate from-scratch run that retained 90.18 percent validation accuracy with hard programmes and soft states.
+Programme hardening chooses one symbol at each slot. State hardening chooses one integer at each list position after every complete transition.
 
-## 1:21–1:23  ·  Interpretation
+## 1:42–2:12  ·  Validation accuracy after hardening
+
+Each row holds weights fixed. Cooling only the generator gives 71 percent accuracy with either soft or hard programmes. Hardening the state costs another 21 points. The parent trained for 100k updates, its continuations for 200k in total.
+
+## 2:12–2:27  ·  Hard programmes retain 90.18% validation accuracy
+
+A separate run cooled the generator towards 0.1 from the start. At 63k, programme projection costs just 0.32 points. Projecting the states costs another 18.57.
+
+## 2:27–2:29  ·  Interpretation
 
 Now, interpretation.
 
-## 1:23–1:59  ·  Symbol 56 adds five or rotates left by two
+## 2:29–2:49  ·  Two learned instructions reverse or increment a list
 
-Here is a real input. Each position in the upper state puts all its probability on the displayed integer. Below, we move less than one percent to the value three. Every argmax stays the same. Now execute hard symbol 56. Above, it adds five. Below, it rotates the list left by two. We chose three because the learned prefix 433 naturally puts mass there. This small edit reproduced the rotation on all 1,024 fresh lists.
+Here are two instructions on the same query. Symbol 17 reverses the list. Symbol 56 adds five to each integer on these one-hot inputs. Both operations match every uniform test list. Soft states keep accuracy high while the hard programme lets us name the instruction.
 
-## 1:59–2:24  ·  Probability tails affect untagged positions
+## 2:49–3:25  ·  Symbol 56 adds five or rotates left by two
 
-The blue curve follows positions that received no tail themselves. When half the list is tagged, 93 percent of those positions output the rotated value, counting cases where rotation and addition disagree. The two curves almost coincide. The tail can affect positions elsewhere in the list.
+Both states display the same list. Above, each entry puts all its mass on one integer. Below, we move less than one percent to the value three, chosen from the tail naturally left by prefix 433. The same hard symbol now rotates the list instead of adding five. This switch held across all 1,024 fresh lists.
 
-## 2:24–2:52  ·  Symbol 80 responds to values at other positions
+## 3:25–3:47  ·  Symbol 80 responds to values at other positions
 
-Symbol 80 adds one on every ordinary test list. With the same tail, it gets harder to describe. Here we change only position eleven, from 59 to 57. At position five, the input stays 35, yet the output changes from 36 to 57. Across 2,048 pairs with resampled context, 445 focal answers changed. We can demonstrate nonlocal dependence. Its full rule remains open.
+On one-hot inputs, symbol 80 adds one. With the tail, changing position eleven from 59 to 57 changes the output at position five from 36 to 57. The input there stays 35. That establishes a dependence on context. Its full rule remains open.
 
-## 2:52–3:16  ·  Compact dictionary entries with and without a prefix
+## 3:47–4:19  ·  Operations in the compressed phrasebook
 
-Our smallest exact dictionary has sixteen entries. Each expands to one original symbol under our tie-break. Take compact entry five. Alone, it adds two. Following entry thirteen, it swaps adjacent pairs. Entry three similarly changes from adding five to rotating by two. Both skip slots survive decompression.
+The minimum exact codebook has sixteen entries. Compact entry five alone adds two. Put thirteen before it and it swaps adjacent pairs. A separate executable library uses thirteen symbols by substituting phrases. Rotate-nine becomes rotate-eight then rotate-one. The replacement agrees on every uniform list but only 24 binary lists. Those two forms of compression preserve different properties.
 
-## 3:16–3:42  ·  Rotation rewrites on uniform and binary lists
+## 4:19–4:50  ·  Hardening between operations preserves accuracy
 
-Now let the dictionary change the symbols themselves. Rotate-six becomes two rotate-threes. Rotate-nine becomes eight then one. Both rewrites agree perfectly on uniform lists. Restrict inputs to zero and 99, though, and the two implementations of rotate-nine agree on only 24 of 256 lists. The replacement actually gets more right. Their equivalence depends on the input distribution.
+Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programmes. Direct inference on held-out compositions solved just two of thirty thousand queries.
 
-## 3:42–4:11  ·  Hardening between operations preserves accuracy
+## 4:50–5:10  ·  Programme agreement across task examples
 
-Join any two of the 21 individually competent operations. Hardening only between them preserves over 99.8 percent accuracy in both seeds. Doing it after every symbol breaks many compositions. We supplied the two programmes. Asked to infer held-out compositions directly, the first generator solved just two of thirty thousand queries.
+At ten thousand updates, every task has the same code. At 63k, agreement is 99 percent within tasks and half a percent across tasks. Execution can still drift. For fixed codes and inputs, adjacent-checkpoint output agreement falls from 85 to 52 percent.
 
-## 4:11–4:37  ·  Phrase boundaries inferred from execution
-
-Hide the operation names. After each candidate phrase, harden the state and run a bank of continuations. Keep phrases with at least 99 percent average output agreement. This keeps 433 and 56 together. Coverage reaches 100 and 87 percent on the two samples. Unseen continuations remain an open test.
-
-## 4:37–5:02  ·  Programme agreement across task examples
-
-Compare two sets of examples for the same task. At ten thousand updates the generator always agrees, even across different tasks. At 63k, agreement is 99 percent within tasks and half a percent across tasks. The generator now distinguishes operations. The interpreter can still drift. For fixed inputs and codes, whole-output agreement between neighbouring checkpoints falls from 85 percent to 52.
-
-## 5:02–5:04  ·  Perturbation
+## 5:10–5:12  ·  Perturbation
 
 Finally, perturbation.
 
-## 5:04–5:32  ·  Two seeds encode the same rotations differently
+## 5:12–5:27  ·  Left rotations in NLI and our first seed
 
-In its Shift-L experiment, NLI reports a symbol for a two-place rotation. Our first seed uses a prefix and 56 for that shift. Our second uses a single symbol, 144. For adding five, the second seed uses 31 twice. Its intermediate state puts almost all mass on plus two and plus three. Projecting it to one integer drops exact accuracy from 1,021 out of 1,024 to zero.
+The paper reports tokens for shifts by one and two. Our seed uses a single instruction for one place. For two, a prefix changes what the next instruction does.
 
-## 5:32–5:57  ·  Meta-training with a fresh interpreter each episode
+## 5:27–5:52  ·  Two seeds encode the same operations differently
 
-Now we change the learning pressure. Each outer episode starts with a fresh interpreter. It takes K gradient steps on examples encoded by the generator. We score it on separate queries, then differentiate that loss through the K updates to change the generator. Does a generator under this pressure choose different programmes for familiar operations?
+The second seed uses one token for rotate-two, and repeats 31 for add-five. After the first 31, probability is split between plus two and plus three. Hardening that state drops exact accuracy from 1,021 out of 1,024 to zero.
 
-## 5:57–6:33  ·  Programme assignments during list meta-training
+## 5:52–6:16  ·  Meta-training with a fresh interpreter each episode
 
-We started two short runs from the same generator. Add-five kept its original code on every example. A few rotate-two examples switched away. In stream B, the most frequent rotate-one programme even became the phrase the original interpreter reads as pair swap. Did that make the language easier to learn? Across 16 paired fresh interpreters, all three generators still gave zero exact accuracy after four learner updates. The pilot shows reassignment. Any acquisition benefit remains unresolved.
+Each outer episode starts a fresh interpreter. It learns for K steps from the current generator. We score its loss on separate queries and differentiate through the K learner updates to change the generator.
 
-## 6:33–7:00  ·  Early acquisition gains reverse in shape selection
+## 6:16–7:00  ·  Code reassignment and interpreter acquisition
 
-Shape selection gives us a longer test. A generator describes a target to an interpreter choosing among seven candidates. For both parent generators, meta-training helped new interpreters at 32 updates. At 16,384, both advantages reversed. On lists, our clearest reusable unit was a whole operation. The next test is whether a new interpreter can acquire those phrases and use them in unfamiliar compositions.
+Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original programme. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy. The longer shape study shows why learner age matters. Meta-training helped at 32 updates for both parents, but both advantages reversed at 16,384. We have evidence of code movement, and the list acquisition benefit remains open.

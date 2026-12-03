@@ -7,7 +7,6 @@ import json
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
 import numpy as np
-import pymupdf
 from language_regularisation.analysis.figures import save_figure
 
 HERE = Path(__file__).resolve().parent
@@ -31,15 +30,6 @@ def save(fig, name, title, rows):
     csv_path = OUT/f'{name}.csv'
     csv_path.write_text(csv_path.read_text())
     plt.close(fig)
-def reference_crops():
-    with pymupdf.open(HERE.parent/'NLI/presentation.pdf') as original:
-        for page, rect, name in [(10,(65,275,882,412),'interface'),(13,(65,295,882,385),'recurrence'),(36,(318,313,631,352),'library')]:
-            box=pymupdf.Rect(*rect)
-            with pymupdf.open() as crop:
-                dest=crop.new_page(width=box.width,height=box.height)
-                dest.show_pdf_page(dest.rect,original,page,clip=box)
-                crop.save(OUT/f'{name}.pdf',garbage=4,deflate=True)
-
 def coherence():
     probes=RUN/'nli-historical-dynamics-20261202-v1/probes'
     data=RUN/'nli-paper-control-20261103-v1/dataset'
@@ -137,7 +127,6 @@ def phrasebook():
 
 if __name__=='__main__':
     phrasebook()
-    reference_crops()
     coherence()
     partial_tag()
     meta_result()

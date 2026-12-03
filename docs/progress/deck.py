@@ -4,6 +4,8 @@ import hashlib
 from pathlib import Path
 import textwrap
 
+from original_slides import SOURCE_PDF, source_slide, import_native_slides, insert_original_page, verify_original_fidelity
+
 import pymupdf as fitz
 import matplotlib
 matplotlib.use('Agg')
@@ -60,6 +62,19 @@ class Deck:
         if kind=='content':self.text(str(self.page+1),892,507,25,20,size=12,color=MUTED,align='right')
         if notes:self.s.notes_slide.notes_text_frame.text=notes
         return self
+    def original(self, number, title, notes=None, section=None):
+        """Reuse one visible source PDF page and its native editable PPTX slide.
+
+        Original numbering follows docs/NLI/presentation.pdf. Hidden PowerPoint
+        slides are resolved automatically and recorded separately in the manifest.
+        No new title, footer, page number or other visual is added to this slide.
+        """
+        metadata = source_slide(number)
+        self.slide(title, notes=notes, section=section, kind='original')
+        self.records[-1].update(metadata)
+        self.records[-1]['source'] = 'Exact original slide from docs/NLI/presentation'
+        return self
+
     def text(self,text,x,y,w,h,size=26,color=INK,bold=False,italic=False,align='left',linespace=1.12):
         font='GaramondBold' if bold else ('GaramondItalic' if italic else 'Garamond')
         lines=wrap(text,w,size,font)
@@ -127,13 +142,28 @@ class Deck:
     def save(self):
         import json
         self.pdf.save();self.prs.save(HERE/f'{self.filename}.pptx')
+        import_native_slides(HERE/f'{self.filename}.pptx', self.records)
         doc=fitz.open(HERE/f'{self.filename}.base.pdf')
         for page,path,rect in self.overlays:
             asset=fitz.open(path);doc[page].show_pdf_page(rect,asset,0,overlay=True);asset.close()
+        if any(row['kind'] == 'original' for row in self.records):
+            assembled = fitz.open()
+            with fitz.open(SOURCE_PDF) as original:
+                for i, row in enumerate(self.records):
+                    if row['kind'] == 'original':
+                        page = row['original_slide'] - 1
+                        insert_original_page(assembled, original, page)
+                    else:
+                        assembled.insert_pdf(doc, from_page=i, to_page=i)
+            doc.close()
+            doc = assembled
         doc.set_toc([[1, row['title'], row['number']] for row in self.records if row['kind']=='divider'])
         doc.set_metadata({'title':TITLE,'author':'Language regularisation research','subject':'Evidence, methods and limitations; 3 December 2026'})
         doc.save(HERE/f'{self.filename}.pdf',garbage=4,deflate=True);doc.close()
         (HERE/f'{self.filename}.base.pdf').unlink()
+        if any(row['kind'] == 'original' for row in self.records):
+            audit = verify_original_fidelity(HERE/f'{self.filename}.pdf', HERE/f'{self.filename}.pptx', self.records)
+            (HERE/f'{self.filename}.original-fidelity.json').write_text(json.dumps(audit, indent=2)+'\n')
         (HERE/'slide-manifest.json').write_text(json.dumps(self.records,indent=2)+'\n')
         doc=fitz.open(HERE/f'{self.filename}.pdf')
         from PIL import Image,ImageOps,ImageDraw

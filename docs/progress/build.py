@@ -10,6 +10,19 @@ values = json.loads((A/'numbers.json').read_text())
 d = Deck()
 timings = []
 parts = []
+outline = []
+def topic(label):
+    outline.append({'part': parts[-1], 'item': label, 'slides': []})
+
+def register(seconds):
+    assert outline[-1]['part'] == parts[-1]
+    outline[-1]['slides'].append(len(d.records))
+    timings.append(seconds)
+
+def original(number, title, seconds, narration):
+    d.original(number, title, narration, parts[-1])
+    register(seconds)
+
 def part(name, narration):
     parts.append(name)
     d.section(len(parts), name, narration)
@@ -18,7 +31,7 @@ def part(name, narration):
 
 def page(title, seconds, source, narration):
     d.slide(title, source=source, notes=narration, section=parts[-1])
-    timings.append(seconds)
+    register(seconds)
 
 def line(text, y, size=25, colour='111111'):
     d.text(text,74,y,812,56,size=size,color=colour)
@@ -34,8 +47,12 @@ def table(headers, rows, widths, y, row_height=55, font=24):
             d.line(74,y+row_height-8,x,y+row_height-8,color='BCCDC7',width=1)
 
 exec(compile((HERE/'slides.py').read_text(),str(HERE/'slides.py'),'exec'))
-assert sum(timings)==420 and len(timings)==20
-plan={'main_slides':len(timings),'parts':parts,'order':[r['title'] for r in d.records],'seconds':timings}
+assert sum(timings)==420 and len(timings)==23
+plan={'main_slides':len(timings),'parts':parts,'outline':outline,'order':[r['title'] for r in d.records],'seconds':timings}
+assert len(outline) == 16
+assert [len(item['slides']) for item in outline] == [1, 3] + [1]*14
+assert [n for item in outline for n in item['slides']] == [
+    row['number'] for row in d.records if row['kind'] in ('content', 'original')]
 plan['vector_assets'] = sorted({str(path.relative_to(HERE)) for _,path,_ in d.overlays})
 (HERE/'storyline.json').write_text(json.dumps(plan,indent=2,ensure_ascii=False)+'\n')
 def timestamp(seconds):

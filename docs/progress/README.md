@@ -4,12 +4,30 @@ A seven-minute research talk on learning programmatic primitives from list input
 
 **[Presentation PDF](presentation.pdf) · [Editable PowerPoint](presentation.pptx) · [Timed script](speaker-notes.md) · [Slide overview](previews/contact-sheet.png)**
 
-| Part | Pages | Question |
-|---|---|---|
-| 1. Problem and Motivation | 2–4 | Can a generator propose a sequence of instructions that an interpreter can run on a fresh input? |
-| 2. Hardening | 5–6 | How much accuracy survives taking the argmax of the programme or the interpreter state? |
-| 3. Interpretation | 7–15 | Which operations do individual tokens and compressed phrases perform? Where can we safely harden a state? |
-| 4. Perturbation | 16–20 | Which behaviours recur across seeds, and which programme assignments change when the interpreter must learn from scratch? |
+## Outline and slide numbers
+
+| Part | Outline item | Slide |
+|---|---|---:|
+| **Problem and Motivation** | Part opening | 2 |
+| | Learn neurally-interpreted primitives from task data alone | 3 |
+| | Prior work — NLI formalism, architecture and future work | 4 formalism · 5 architecture · 6 future work |
+| | Hardening, interpretation and perturbation | 7 |
+| **Hardening** | Part opening | 8 |
+| | Programme hardening versus state hardening | 9 |
+| | Four training schedules and four validation modes | 10 |
+| | Additional hardening results at the selected checkpoint | 11 |
+| **Interpretation** | Part opening | 12 |
+| | Qualitative examples of interpreted primitives | 13 |
+| | Execution of a hard programme on a soft state | 14 |
+| | A context-dependent primitive with an unresolved rule | 15 |
+| | Interpretation of entries in the compressed phrasebook | 16 |
+| | Quantitative interpretation of composition and phrase boundaries | 17 |
+| | Language coherence across episodes during training | 18 |
+| **Perturbation** | Part opening | 19 |
+| | Comparison with primitives reported in the NLI paper | 20 |
+| | Comparison of primitives across independent training seeds | 21 |
+| | Meta-learning objective with a fresh interpreter | 22 |
+| | Known primitives across meta-learning episodes and additional acquisition results | 23 |
 
 ## Reading the evidence
 
@@ -21,11 +39,11 @@ A seven-minute research talk on learning programmatic primitives from list input
 
 **Composition and coherence.** The composition experiment supplies the two inferred component programmes before testing execution. Boundary accuracy is above 99.8% on the 441 pairs of individually competent operations in each seed. Across all 529 pairs it is 83.73% and 83.64%. Direct generator inference in seed 0 solves 2/30,000 held-out composition queries. The coherence plot compares exact four-slot programmes between different specifications, with different-operation pairs as a control. Interpreter consistency uses a separate fixed bank of 2,121 input/programme pairs and temperature 1. The same-query, same-code comparisons include wrong answers that agree. [Composition audit](semantic-replication-audit.json) · [Episode agreement](assets/talk/episode-agreement.csv) · [Interpreter consistency](../../logs/2026-12-02-nli-output-consistency.md)
 
-**Perturbation.** The paper comparison uses the authors’ Shift-L example in Figure 2 and Appendix G. The two local seeds were independently trained, under the same schedule, with checkpoint selection on seed 0 and a prospectively fixed evaluation step on seed 1. The exploratory list meta-learning test uses two streams from one parent generator. Both streams reproduce bitwise. All 16 paired held-out fresh interpreters achieve zero exact accuracy after four SGD steps in every condition. The longer seven-way shape-selection study supplies the acquisition comparison across two parent generators. Points on the final plot are paired fresh interpreter seeds. For the first parent, each point averages its two meta-training streams before subtracting the paired baseline. [NLI paper](https://arxiv.org/html/2604.18907v1) · [List replay and held-out learners](../../runs/meta-structure-nli-quick-audit-20261203-v1/report-v2/verification.json) · [Shape acquisition measurements](assets/talk/acquisition.csv)
+**Perturbation.** The paper comparison uses the authors’ Shift-L example in Figure 2 and Appendix G. The two local seeds were independently trained, under the same schedule, with checkpoint selection on seed 0 and a prospectively fixed evaluation step on seed 1. The exploratory list meta-learning test uses two streams from one parent generator. Both streams reproduce bitwise. All 16 paired held-out fresh interpreters achieve zero exact accuracy after four SGD steps in every condition. The longer seven-way shape-selection study supplies the acquisition comparison across two parent generators. The final slide reports the range of the two parent means. For the first parent, the comparison averages its two meta-training streams before subtracting the paired baseline. [NLI paper](https://arxiv.org/html/2604.18907v1) · [List replay and held-out learners](../../runs/meta-structure-nli-quick-audit-20261203-v1/report-v2/verification.json) · [Shape acquisition measurements](assets/talk/acquisition.csv)
 
 ## Rebuild
 
-The committed assets suffice to render the talk. Regenerating the figures and verifying their original measurements require the cluster run archives. The three new scientific plots each include plain and titled vector PDFs and a data CSV. The source diagrams are cropped from the reference talk’s formalism, recurrent architecture and future-work slides. EB Garamond accompanies the PDF assets under its OFL licence. The editable deck uses Garamond.
+The presentation builder reads the original PDF and PowerPoint in `docs/NLI/` to reuse three complete pages. Regenerating the figures and verifying their original measurements require the cluster run archives. The three new scientific plots each include plain and titled vector PDFs and a data CSV. Slides 4, 5 and 6 preserve the full original pages. The source PowerPoint has hidden slides, so the builder matches visible PDF pages to their native PowerPoint positions. EB Garamond accompanies the PDF assets under its OFL licence. The editable deck uses Garamond.
 
 ```sh
 PYTHONPATH=/tmp/progress-presentation-deps:src python docs/progress/make_talk_figures.py
@@ -33,4 +51,4 @@ PYTHONPATH=/tmp/progress-presentation-deps:src python docs/progress/build.py
 PYTHONPATH=/tmp/progress-presentation-deps:src python docs/progress/verify_release.py
 ```
 
-The release check covers the PDF and PowerPoint, every page title, every embedded note, four part openings, seven-minute timing, the sixteen hardening cells and the cited causal results. Earlier experiments and their audit ledgers remain available. The previous 82-page presentation is at commit `d70c8a0`. [Release verification](release-verification.json) · [Dated research record](../../logs/2026-12-03-seven-minute-talk.md)
+The release check covers the PDF and PowerPoint, every page title, every embedded note, four part openings, seven-minute timing, one slide per outline item, the three original pages, the sixteen hardening cells and the cited causal results. Earlier experiments and their audit ledgers remain available. The previous 82-page presentation is at commit `d70c8a0`. [Release verification](release-verification.json) · [Dated research record](../../logs/2026-12-03-seven-minute-talk.md)

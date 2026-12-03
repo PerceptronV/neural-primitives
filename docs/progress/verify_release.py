@@ -8,6 +8,8 @@ import unicodedata
 from zipfile import ZipFile
 
 import pymupdf
+import numpy as np
+from original_slides import verify_original_fidelity
 from pptx import Presentation
 
 HERE = Path(__file__).resolve().parent
@@ -38,13 +40,19 @@ def check_text(page, strings):
 
 plan = source(HERE / 'storyline.json')
 slides = source(HERE / 'slide-manifest.json')
-assert len(slides) == len(plan['seconds']) == plan['main_slides'] == 20
+assert len(slides) == len(plan['seconds']) == plan['main_slides'] == 23
 assert sum(plan['seconds']) == 420 and min(plan['seconds']) > 0
 assert [row['title'] for row in slides] == plan['order']
-assert all('?' not in row['title'] for row in slides)
+assert all('?' not in row['title'] for row in slides if row['kind'] != 'original')
+assert [row['number'] for row in slides if row['kind']=='divider'] == [2,8,12,19]
 assert slides[0]['title'] == 'Learn Neurally-Interpreted Programmatic Primitives'
 assert [row['title'] for row in slides if row['kind'] == 'divider'] == plan['parts'] == PARTS
-assert Counter(row['kind'] for row in slides) == {'cover': 1, 'divider': 4, 'content': 15}
+assert Counter(row['kind'] for row in slides) == {'cover': 1, 'divider': 4, 'content': 15, 'original': 3}
+expected_content_pages = [[3],[4,5,6],[7],[9],[10],[11],[13],[14],[15],[16],[17],[18],[20],[21],[22],[23]]
+assert [item['slides'] for item in plan['outline']] == expected_content_pages
+assert [row['original_slide'] for row in slides if row['kind']=='original'] == [11,14,37]
+fidelity = verify_original_fidelity(HERE/'presentation.pdf', HERE/'presentation.pptx', slides)
+assert fidelity == source(HERE/'presentation.original-fidelity.json')
 notes = (HERE/'speaker-notes.md').read_text()
 assert '7:00' in notes
 
@@ -60,7 +68,9 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     assert [name for _, name, _ in pdf.get_toc()] == PARTS
     active_part = None
     for page, editable, row in zip(pdf, pptx.slides, slides, strict=True):
-        assert tuple(page.rect)[2:] == (960.0, 540.0)
+        if row['kind'] != 'original':
+            assert tuple(page.rect)[2:] == (960.0, 540.0)
+            assert 'NLI talk' not in page.get_text()
         check_text(page, [row['title']])
         assert row['notes'] in notes
         assert editable.notes_slide.notes_text_frame.text == row['notes']
@@ -81,7 +91,7 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
             # Inspect the individual table cell to guard against transposed modes.
             x = 327 + 140 * j
             y = 215 + 44 * (i + 1)
-            value = pdf[5].get_textbox(pymupdf.Rect(x, y - 7, x + 138, y + 32))
+            value = pdf[9].get_textbox(pymupdf.Rect(x, y - 7, x + 138, y + 32))
             assert f'{100*n/15000:.2f}' in value, (group, mode, value)
     dictionary = RUN/'nli-minimum-phrase-vocabulary-20261202-v1'
     entries = source(dictionary/'dictionary.json')['phrases']
@@ -93,7 +103,7 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     for pair, truth, expected in [('D13_D3','rotate2',1024), ('D13_D5','adjacent_swap',1022)]:
         score = scores[pair]['soft_state'][truth]
         assert score['lists'] * score['list_accuracy'] == expected
-        check_text(pdf[10], [f'{expected:,} / 1,024'])
+        check_text(pdf[15], [f'{expected:,} / 1,024'])
     rewrites = source(RUN/'nli-joint-library-20261203-v1/depth2/summary.json')
     assert rewrites['mapping']['18'] == [189,189] and rewrites['mapping']['134'] == [202,318]
     assert rewrites['vocabulary_including_skip'] == 13 and rewrites['partitions']['test_id']['lost_correct'] == 1
@@ -102,7 +112,7 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     rows = [r for r in probe['counts'].values() if r['binary']['agreement'] == 24]
     assert len(rows) == 1 and rows[0]['iid']['agreement'] == 1024
     assert (rows[0]['binary']['original_correct'], rows[0]['binary']['replacement_correct']) == (17,158)
-    check_text(pdf[11], ['24 / 256','17 to 158 / 256'])
+    check_text(pdf[15], ['1,024 / 1,024','24 / 256'])
     contextual = source(RUN/'primitive-semantics-seven-minute-audit-20261203-v1/summary.json')
     assert contextual['weights_unchanged'] and contextual['saved_metrics_exact']
     assert len(contextual['full_checkpoint_replays']) == 13
@@ -110,18 +120,27 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     witness = next(r for r in contextual['counterfactuals'] if r['kind']=='single_transplant' and r['changed']==[10])
     assert witness['bare_output'] == 36 and witness['output'] == 57
     assert contextual['context_metrics']['tagged']['changed_context_count'] == 445
-    check_text(pdf[9], ['445 / 2,048'])
+    check_text(pdf[14], ['445 / 2,048'])
     composition = source(HERE/'semantic-replication-audit.json')
     assert composition['passed'] and composition['matched_composition_inputs_identical']
     for field in ('matched_original_composition','composition'):
         for mode in ('soft','boundary_hard','every_token_hard'):
             rows = [r for r in composition[field] if r['condition']==mode and r['eligible']]
             assert len(rows) == 441 and all(r['lists']==128 for r in rows)
-            check_text(pdf[12], [f"{100*sum(r['correct'] for r in rows)/(441*128):.2f}%"])
-    boundaries = source(RUN/'primitive-semantics-boundary-discovery-20261203-v1/summary.json')['models']
-    for group in ('seed0','seed1'):
-        row = boundaries[group]
-        check_text(pdf[13], [f"{row['covered_training_episodes']:,} / {row['training_episodes']:,}"])
+            check_text(pdf[16], [f"{100*sum(r['correct'] for r in rows)/(441*128):.2f}%"])
+    with (RUN/'nli-4x512-gen01-int05-20261117-v1/figures-four-accuracy-20261117-v1/four-validation-accuracies.csv').open() as stream:
+        checkpoint = {r['condition']: float(r['exact_accuracy_percent']) for r in csv.DictReader(stream) if r['update']=='63000'}
+    check_text(pdf[10], [f'{checkpoint[m]:.2f}%' for m in (modes[0],modes[1],modes[3])])
+    with np.load(RUN/'primitive-semantics-phrasebook-20261203-v1/predictions.npz') as pred:
+        assert np.array_equal(pred['D1_iid'], pred['iid'][:,::-1])
+        assert np.array_equal(pred['D3_iid'], (pred['iid'] + 5) % 100)
+        for key in ['iid','D1_iid','D3_iid']:
+            seq = pred[key][0]
+            check_text(pdf[12], [','.join(map(str,seq[:4])), ','.join(map(str,seq[-4:]))])
+    check_text(pdf[6], ['Hardening','Interpretation','Perturbation'])
+    check_text(pdf[19], ['231','476','[318]','[433, 56]'])
+    check_text(pdf[20], ['[433, 56]','[144]','[31, 31]','[88]'])
+    check_text(pdf[22], ['0% exact','16 paired interpreters','16,384'])
     for stream, expected in enumerate(([32,29,29,29],[32,31,28,28])):
         records = source(RUN/f'seven-minute-nli-meta-20261203-v1/seed{stream}/results.json')
         for task, counts in [('I5',[32]*4),('R2',expected)]:
@@ -163,9 +182,9 @@ assert [round(r['consistency_percent'],2) for r in drift['fixed_bank_cells']
 expected = {f'slide-{n:02d}.png' for n in range(1,len(slides)+1)}
 assert {p.name for p in (HERE/'previews').glob('slide-*.png')} == expected
 outputs = ['presentation.pdf', 'presentation.pptx', 'speaker-notes.md', 'previews/contact-sheet.png']
-scripts = ['build.py','slides.py','deck.py','make_talk_figures.py','verify_release.py']
+scripts = ['build.py','slides.py','deck.py','make_talk_figures.py','original_slides.py','verify_release.py']
 report = {'passed':True,'pdf_pages':len(slides),'powerpoint_slides':len(pptx.slides),'embedded_notes':len(slides),
-          'parts':PARTS,'seconds':sum(plan['seconds']),'spoken_words':sum(len(r['notes'].split()) for r in slides),
+          'parts':PARTS,'outline_bullets':len(plan['outline']),'original_page_matches':fidelity['originals'],'seconds':sum(plan['seconds']),'spoken_words':sum(len(r['notes'].split()) for r in slides),
           'exports_sha256':{name:digest(HERE/name) for name in outputs},
           'source_sha256':{name:digest(HERE/name) for name in scripts},'evidence_sha256':sources,
           'figures':figures,'scope':'Export, timing, source and measurement checks. Individual speaker pace can vary.'}

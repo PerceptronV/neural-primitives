@@ -1,32 +1,70 @@
 {
   "passed": true,
-  "pdf_pages": 20,
-  "powerpoint_slides": 20,
-  "embedded_notes": 20,
+  "pdf_pages": 23,
+  "powerpoint_slides": 23,
+  "embedded_notes": 23,
   "parts": [
     "Problem and Motivation",
     "Hardening",
     "Interpretation",
     "Perturbation"
   ],
+  "outline_bullets": 16,
+  "original_page_matches": [
+    {
+      "slide": 4,
+      "original_pdf_page": 11,
+      "original_pptx_slide": 12,
+      "exact_native_graph": true,
+      "pdf_exact_pixels_scales": [
+        1,
+        2
+      ],
+      "notes_preserved": true
+    },
+    {
+      "slide": 5,
+      "original_pdf_page": 14,
+      "original_pptx_slide": 15,
+      "exact_native_graph": true,
+      "pdf_exact_pixels_scales": [
+        1,
+        2
+      ],
+      "notes_preserved": true
+    },
+    {
+      "slide": 6,
+      "original_pdf_page": 37,
+      "original_pptx_slide": 42,
+      "exact_native_graph": true,
+      "pdf_exact_pixels_scales": [
+        1,
+        2
+      ],
+      "notes_preserved": true
+    }
+  ],
   "seconds": 420,
-  "spoken_words": 896,
+  "spoken_words": 720,
   "exports_sha256": {
-    "presentation.pdf": "d68c59554b70233c46de344823620c141cfdc3286441de734f59edb296c089f3",
-    "presentation.pptx": "22ae3f108af8321c2bbfbc8565238109fac7ed7c90c0582ca5ead81487929c15",
-    "speaker-notes.md": "f473107f3b610473baa5828d316f62b7a2efd50e88b3eb717c18345645fa1be8",
-    "previews/contact-sheet.png": "b05017140f7cb3231ace5a54e0afa708e9439c4f836a22ed0eb22f2e0f1b76cb"
+    "presentation.pdf": "b00417faee5dbf8a2ef47e4703a8d3b8ef9915d804fbbaf4eed1efae3a36815a",
+    "presentation.pptx": "5eb7b74bebd00dde6e66abc42163bf1370ffcbbcd6829d46820480654c39ab0e",
+    "speaker-notes.md": "ee58a5405d212246b3f6d72cf89a22c3934a95aa7700ba2ac28825c0fe4d6696",
+    "previews/contact-sheet.png": "6321ffd3005e1e28bf1e91afdd504e05617c81ffbfecd558e308654ce009a6a6"
   },
   "source_sha256": {
-    "build.py": "6b2ad2b07c9c0c95661737b30f4d4e1251142b3c623d2e65c8a6d6c600fddeaa",
-    "slides.py": "baa6fb8887852eeba8930b05c97a0677d69df0bce9cd08f2ca59c38d15a6d601",
-    "deck.py": "6863eceb74357ce3965876c239ad2eae5349c1c1a1dd4fb79bd5e7ae6b8d1a3a",
-    "make_talk_figures.py": "ff3270790a14e29ac47364ffcbe03e7adab568f5f1d36f204e1e86dae9794424",
-    "verify_release.py": "60d049de44f52c5e9e49e22dd844086fab21ee28b69a2186ffc0a607e6a8f9c5"
+    "build.py": "c2261849619871723eb45d5ee880b8776c2de39672ed3e2d6c1999b0df7ac5cc",
+    "slides.py": "f6fbc0ca285ff2f212a86af52b319e93a963296afadefa084e7eb538c59b4e8b",
+    "deck.py": "30d1c94d37017aa98875da96fa33bf4fb2c2224ecbd35ae1317301a78d83360a",
+    "make_talk_figures.py": "99bea7a642132deeed0d57c017d15ae1732fea1e8e0a55dabb1ba16591f41b35",
+    "original_slides.py": "8ee8fe8cbec131494ed932ae2070d68c2bce579977bddfde347cebfbf4082683",
+    "verify_release.py": "eb23079d23c6c930fc9a9182ac1e1457e0586da0bff49ecc4aa0f0c3fcc5866b"
   },
   "evidence_sha256": {
-    "docs/progress/storyline.json": "d5d787158332df3301f0dcbe1addfcfb809f919d41879a515960c8d458c6640e",
-    "docs/progress/slide-manifest.json": "15c8cbdb15694e131aa0f8572328a0318909d2cee7c4f1f3425e73c4354694dd",
+    "docs/progress/storyline.json": "02f33b6bd5134dcb363eec8226af85dcbc001008f8855ac4a932afe96e4d7792",
+    "docs/progress/slide-manifest.json": "a9b9973cf5dc60d1e843b8f5a04b01b0013ece41cbd3a5f9af176edd773b3e4f",
+    "docs/progress/presentation.original-fidelity.json": "ce28e9317d9bca285084812eac4e274ad8b6b67cbcd2b7e74ce7315f33bfa3e0",
     "docs/progress/assets/talk/numbers.json": "69e08b78fe7b6c04a2c8b276f06f30d75c3ae953869ea648bb4883353c707230",
     "runs/nli-hardening-factorial-20261116-v1/figures-20261117-v2/final-validation.json": "3ec3f8087c73c7f98a21634690f6b55d2922f85213d5430eeb665777509d5eed",
     "runs/nli-minimum-phrase-vocabulary-20261202-v1/dictionary.json": "da0a5ebd44a2c27b1c0dda5060a5d8ea17d16cd07340e491ddced7777744fdcd",
@@ -37,7 +75,6 @@
     "runs/primitive-semantics-executable-phrasebook-20261203-v1/independent-score-audit.json": "fb7dd66ae8f3c679bb46f7cf1f51a45685f0f3a2becda8d56c34e23ba30e4e65",
     "runs/primitive-semantics-seven-minute-audit-20261203-v1/summary.json": "e8fce4f62cd3ff4737bae82535bc1d24ddeb74bcd45da921aac6a22ec41b3dba",
     "docs/progress/semantic-replication-audit.json": "d5fe079e71fc14e7af0ca5be6c2cb3e5a5bc37841cd47e2d822b1576399191de",
-    "runs/primitive-semantics-boundary-discovery-20261203-v1/summary.json": "7bdf01b2cd08582dde8b1fae256b1fa0de1abd86e3dc06ad5e1f5c891806d219",
     "runs/seven-minute-nli-meta-20261203-v1/seed0/results.json": "58a99251836acb356b74b70aa8607701971937fedf3159db64d871ae00c7190e",
     "runs/seven-minute-nli-meta-20261203-v1/seed1/results.json": "b3ac047c82b4ae221900d537bed275d1df6e73f9deeb6ea76aa90d4e7215a6c6",
     "runs/meta-structure-nli-quick-audit-20261203-v1/report-v2/verification.json": "52075226f828b2de946de9606cdf5d6a839f51dee856b5c81758e9a4de2e4302",

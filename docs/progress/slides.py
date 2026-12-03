@@ -5,26 +5,47 @@ d.text(TITLE.replace(' Programmatic', '\nProgrammatic'),74,189,812,150,size=55,a
 timings.append(3)
 
 part('Problem and Motivation','Start with examples.')
-page('Inferring a rotation from input–output examples', 18,
+topic('Learn neurally-interpreted primitives from task data alone')
+page('Learning list primitives from input–output pairs', 13,
      'Four-position illustration  ·  Training lists have 20 positions and values 0–99',
-     'Suppose a model sees these two examples of rotating a list. We want it to invent an instruction it can use on another input. We learn from input–output pairs alone, then harden the programme, interpret its symbols and perturb the system to see which behaviours survive.')
+     'These pairs show the same two-place rotation. The model sees the lists, invents an instruction and applies it to another input.')
 d.math(r'[2,7,1,8]\mapsto[1,8,2,7]',150,174,660,61)
 d.math(r'[5,3,9,4]\mapsto[9,4,5,3]',150,292,660,61)
 
-page('The NLI generator and recurrent interpreter', 23,
-     'Adapted from the NLI talk, slides 11, 14 and 37  ·  Macfarlane et al., ICLR 2026',
-     'In NLI, the generator reads examples and proposes a programme. We give it three example pairs. The interpreter takes a new list and runs the same learned transition for each symbol in turn. Only the answers supervise training. The original talk asked whether a useful sequence of symbols could become a library entry. Where would we put its boundaries?')
-d.vector(A/'interface.pdf',74,94,812,131)
-d.math(r'M(S,x)=D_\theta(x,G_\phi(S))',222,225,516,35,size=24)
-d.vector(A/'recurrence.pdf',74,267,812,90)
-d.text('Proposed library entry for a symbol sequence',74,392,558,60,size=27)
-d.vector(A/'library.pdf',590,389,291,55)
+topic('Prior work — NLI formalism, architecture and future work')
+original(11, 'Aside: a common formalism', 19,
+         'The generator reads a specification. In our experiment that means three input–output pairs. It emits four symbols. The interpreter sees the query and those symbols, and the loss scores its output list. Neither network sees a programme label.')
+
+original(14, 'You’d expect to have…', 19,
+         'The generator proposes the whole programme at once. The interpreter reads one symbol per step and reuses the same transition. Each step can therefore change the state that the next instruction receives.')
+
+original(37, 'Ways to extend NLI, concretely?', 19,
+         'The proposed extensions include separating an operation from its argument, giving useful sequences names, and testing acquisition with a new interpreter. We study the latter two by intervening on the state and changing the learner.')
+
+topic('Hardening, interpretation and perturbation')
+page('Three experiments on the learned language', 12, None,
+     'We choose one symbol per slot, execute individual symbols to identify operations, then change the training conditions and track their meanings.')
+for y, name, meaning in [
+    (146, 'Hardening', 'Choose one symbol at each programme slot.'),
+    (238, 'Interpretation', 'Identify the operations those symbols execute.'),
+    (330, 'Perturbation', 'Test which meanings change across seeds or training objectives.'),
+]:
+    d.text('•  '+name,74,y,227,46,size=27,bold=True)
+    d.text(meaning,302,y+2,584,68,size=23)
 
 part('Hardening','First, hardening.')
-page('Validation accuracy after hardening', 33,
+topic('Programme hardening versus state hardening')
+page('Two argmax projections during execution', 13, None,
+     'Programme hardening chooses one symbol at each slot. State hardening chooses one integer at each list position after every complete transition.')
+d.text('Programme slot',74,141,300,43,size=26)
+d.math(r'z_\ell=\arg\max_{a}\;G_\phi(S)_{\ell,a}',365,126,477,62,size=28)
+d.text('List position after step ℓ',74,294,310,54,size=25)
+d.math(r'H(s_{\ell,j})=\delta_{\arg\max_v s_{\ell,j}(v)}',365,278,477,65,size=28)
+
+topic('Four training schedules and four validation modes')
+page('Validation accuracy after hardening', 30,
      '4 slots × 512 symbols  ·  15,000 validation queries per cell  ·  exact whole-list accuracy (%)',
-     'Each row fixes the weights. Columns harden the programme, the state after each instruction, or both. With only the generator cooled, programme projection preserves 71 percent accuracy. Hardening each list position then costs 21 points. The parent had 100k updates and its continuations had 200k. We interpret a separate from-scratch run that retained 90.18 percent validation accuracy with hard programmes and soft states.')
-d.text('Hard programmes choose one symbol per slot. Hard states choose one value per position.',74,103,812,56,size=21)
+     'Each row holds weights fixed. Cooling only the generator gives 71 percent accuracy with either soft or hard programmes. Hardening the state costs another 21 points. The parent trained for 100k updates, its continuations for 200k in total.')
 d.box(465,204,140,227,BLUE,border='E2EAF0',rounded=False)
 d.text('Validation programme / state',383,171,495,33,size=22,bold=True,align='center')
 names=[('Parent  .5 / .5','baseline'),('Cool G  .1 / .5','program_hardening'),('Cool D  .5 / .1','state_hardening'),('Cool both  .1 / .1','all_hardening')]
@@ -32,11 +53,33 @@ rows=[[lab,*[f'{100*n/15000:.2f}' for n in values['hardening_correct'][key]]] fo
 table(['Training G / D endpoint','Soft / soft','Hard / soft','Soft / hard','Hard / hard'],rows,[253,139,140,140,140],215,44,22)
 line('Parent at 100k after G 8 → .5 and D 2 → .5. Each continuation runs to 200k.',452,20,MUTED)
 
+topic('Additional hardening results at the selected checkpoint')
+page('Hard programmes retain 90.18% validation accuracy', 15,
+     'Separate 4 × 512 run from scratch  ·  selected at 63k  ·  15,000 validation queries',
+     'A separate run cooled the generator towards 0.1 from the start. At 63k, programme projection costs just 0.32 points. Projecting the states costs another 18.57.')
+table(['Programme','State','Exact validation accuracy'], [
+    ('Soft','Soft','90.50%'),('Hard','Soft','90.18%'),('Hard','Hard','71.61%')
+], [224,206,382], 147,59,25)
+line('Generator schedule 8 → 0.1     Interpreter schedule 2 → 0.5',427,21,MUTED)
+
 part('Interpretation','Now, interpretation.')
+topic('Qualitative examples of interpreted primitives')
+page('Two learned instructions reverse or increment a list', 20,
+     '63k checkpoint  ·  hard programme, soft states  ·  first saved uniform query',
+     'Here are two instructions on the same query. Symbol 17 reverses the list. Symbol 56 adds five to each integer on these one-hot inputs. Both operations match every uniform test list. Soft states keep accuracy high while the hard programme lets us name the instruction.')
+for label, seq, y in [
+    ('Input', r'[22,3,90,51,\ldots,57,39,51,57]',130),
+    ('17   Reverse', r'[57,51,39,57,\ldots,51,90,3,22]',220),
+    ('56   Add 5', r'[27,8,95,56,\ldots,62,44,56,62]',310),
+]:
+    d.text(label,74,y+8,219,45,size=25,bold=True)
+    d.math(seq,307,y,557,53,size=25)
+line('Each instruction produced the expected output on 1,024 / 1,024 uniform lists.',441,21,MUTED)
+
+topic('Execution of a hard programme on a soft state')
 page('Symbol 56 adds five or rotates left by two', 36,
      '4 × 512 model  ·  arithmetic modulo 100',
-     'Here is a real input. Each position in the upper state puts all its probability on the displayed integer. Below, we move less than one percent to the value three. Every argmax stays the same. Now execute hard symbol 56. Above, it adds five. Below, it rotates the list left by two. We chose three because the learned prefix 433 naturally puts mass there. This small edit reproduced the rotation on all 1,024 fresh lists.')
-d.text('63k checkpoint, hard programme   ·   90.18% validation with soft states, 71.61% with hard states',74,101,812,33,size=19,color=ARROW)
+     'Both states display the same list. Above, each entry puts all its mass on one integer. Below, we move less than one percent to the value three, chosen from the tail naturally left by prefix 433. The same hard symbol now rotates the list instead of adding five. This switch held across all 1,024 fresh lists.')
 line('Both states display the same list   [90, 34, 14, 69, 83, 63, …]',140,25)
 for y,label,tex,output,fill in [
     (189,'One-hot state',r's_j=\delta_{x_j}','[95, 39, 19, 74, …]   Add 5',GREEN),
@@ -46,43 +89,35 @@ for y,label,tex,output,fill in [
     d.box(391,y+11,90,58,YELLOW);d.text('56',397,y+23,78,38,size=27,align='center')
     d.line(362,y+40,389,y+40,arrow=True);d.line(482,y+40,522,y+40,arrow=True)
     d.box(527,y+6,356,73,fill);d.text(output,535,y+28,340,40,size=22,align='center')
-line('Prefix 433 leaves mass on value 3. We inject ε ≈ 0.00686.',445,22,MUTED)
+d.text('Prefix 433 leaves mass on 3. Injecting ε ≈ 0.00686 reproduces the rotation on 1,024 / 1,024 lists.',74,419,812,42,size=20)
+d.text('Tagging half the positions also rotates 93% of untagged positions where rotation differs from addition.',74,465,812,32,size=17,color=MUTED)
 
-page('Probability tails affect untagged positions', 25,
-     'Frozen symbol 56  ·  1,024 new lists  ·  random subsets of positions receive the same tail',
-     'The blue curve follows positions that received no tail themselves. When half the list is tagged, 93 percent of those positions output the rotated value, counting cases where rotation and addition disagree. The two curves almost coincide. The tail can affect positions elsewhere in the list.')
-d.vector(A/'partial-tag.pdf',74,119,812,294)
-line('With half the list tagged, 93% of untagged positions follow the rotation.',440,23)
-
-page('Symbol 80 responds to values at other positions', 28,
+topic('A context-dependent primitive with an unresolved rule')
+page('Symbol 80 responds to values at other positions', 22,
      'Frozen symbol 80  ·  2,048 held-out pairs with the value-3 tail  ·  positions numbered from 1',
-     'Symbol 80 adds one on every ordinary test list. With the same tail, it gets harder to describe. Here we change only position eleven, from 59 to 57. At position five, the input stays 35, yet the output changes from 36 to 57. Across 2,048 pairs with resampled context, 445 focal answers changed. We can demonstrate nonlocal dependence. Its full rule remains open.')
+     'On one-hot inputs, symbol 80 adds one. With the tail, changing position eleven from 59 to 57 changes the output at position five from 36 to 57. The input there stays 35. That establishes a dependence on context. Its full rule remains open.')
 table(['Input at position 5','Input at position 11','Output at position 5'],[
     ('35','59','36'),('35','57','57')],[277,263,272],151,62,25)
 line('Changing the surrounding values changes 445 / 2,048 outputs at the fixed position.',373,21)
 line('With one-hot inputs, the count is 0 / 2,048.',425,20,MUTED)
 
-page('Compact dictionary entries with and without a prefix', 24,
-     'Minimum exact phrase vocabulary  ·  29 raw programmes in 10,000 training episodes  ·  16 singleton entries',
-     'Our smallest exact dictionary has sixteen entries. Each expands to one original symbol under our tie-break. Take compact entry five. Alone, it adds two. Following entry thirteen, it swaps adjacent pairs. Entry three similarly changes from adding five to rotating by two. Both skip slots survive decompression.')
-table(['Compact ID','Original symbol','Alone','Following compact 13'],[
-    ('3','56','Add 5','Rotate 2  ·  1,024 / 1,024'),
-    ('5','84','Add 2','Swap pairs  ·  1,022 / 1,024')],[136,164,190,322],138,53,21)
-d.math(r'[13,0,0,5]\ \longmapsto\ [433,0,0,84]',119,329,722,59,size=31)
-d.text('Compact 13 alone preserves the most likely value at every position.',74,426,812,54,size=21,color=MUTED)
+topic('Interpretation of entries in the compressed phrasebook')
+page('Operations in the compressed phrasebook', 32,
+     'Frozen hard programme / soft state  ·  1,024 uniform lists  ·  256 binary lists',
+     'The minimum exact codebook has sixteen entries. Compact entry five alone adds two. Put thirteen before it and it swaps adjacent pairs. A separate executable library uses thirteen symbols by substituting phrases. Rotate-nine becomes rotate-eight then rotate-one. The replacement agrees on every uniform list but only 24 binary lists. Those two forms of compression preserve different properties.')
+d.text('16-entry exact codebook',74,105,812,39,size=24,bold=True)
+table(['Compact entry','Alone','After compact entry 13'],[
+    ('3 → [56]','Add 5','Rotate 2  ·  1,024 / 1,024'),
+    ('5 → [84]','Add 2','Swap pairs  ·  1,022 / 1,024')
+],[236,225,351],157,43,21)
+d.text('13-symbol executable library',74,316,812,39,size=24,bold=True)
+d.math(r'[134]\ \longmapsto\ [202,318]\qquad R_9 \longmapsto R_8\ \mathrm{then}\ R_1',100,361,760,43,size=26)
+d.text('Original and rewritten outputs agree on 1,024 / 1,024 uniform lists and 24 / 256 binary lists.',74,437,812,45,size=19,color=MUTED)
 
-page('Rotation rewrites on uniform and binary lists', 26,
-     '13-symbol executable library, including skip  ·  1,024 uniform lists and 256 binary lists  ·  frozen interpreter',
-     'Now let the dictionary change the symbols themselves. Rotate-six becomes two rotate-threes. Rotate-nine becomes eight then one. Both rewrites agree perfectly on uniform lists. Restrict inputs to zero and 99, though, and the two implementations of rotate-nine agree on only 24 of 256 lists. The replacement actually gets more right. Their equivalence depends on the input distribution.')
-table(['Original → phrase','Meaning on uniform lists','Agreement on binary lists'],[
-    ('[18] → [189, 189]','Rotate 3, then 3','256 / 256'),
-    ('[134] → [202, 318]','Rotate 8, then 1','24 / 256')],[256,284,272],140,57,22)
-line('On binary lists, the rotate-9 rewrite improves exact answers from 17 to 158 / 256.',350,22)
-d.text('Both rewrites preserve every output on the 1,024 uniform lists. The complete library loses one correct familiar-test query in 30,000.',74,418,812,61,size=19,color=MUTED)
-
-page('Hardening between operations preserves accuracy', 29,
+topic('Quantitative interpretation of composition and phrase boundaries')
+page('Hardening between operations preserves accuracy', 31,
      '21 individually competent operations × 21 ordered pairs × 128 common inputs per seed  ·  known operation boundaries',
-     'Join any two of the 21 individually competent operations. Hardening only between them preserves over 99.8 percent accuracy in both seeds. Doing it after every symbol breaks many compositions. We supplied the two programmes. Asked to infer held-out compositions directly, the first generator solved just two of thirty thousand queries.')
+     'Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programmes. Direct inference on held-out compositions solved just two of thirty thousand queries.')
 d.math(r'x\ \longrightarrow\ F_a(x)\ \longrightarrow\ H(F_a(x))\ \longrightarrow\ F_b(H(F_a(x)))',78,134,804,69,size=27)
 table(['State projection','Seed 0','Seed 1'],[
     ('Soft throughout','99.97%','99.84%'),
@@ -92,57 +127,55 @@ table(['State projection','Seed 0','Seed 1'],[
 d.text('Across all 529 pairs, boundary accuracy is 83.73% and 83.64%, including the two failed operations.',74,448,812,26,size=17,color=MUTED)
 d.text('Seed 0 directly infers the answer on 2 / 30,000 held-out composition queries.',74,477,812,24,size=16,color=MUTED)
 
-page('Phrase boundaries inferred from execution', 26,
-     'Unlabelled phrase discovery  ·  256 calibration lists, 1,024 held-out lists  ·  training-derived continuations',
-     'Hide the operation names. After each candidate phrase, harden the state and run a bank of continuations. Keep phrases with at least 99 percent average output agreement. This keeps 433 and 56 together. Coverage reaches 100 and 87 percent on the two samples. Unseen continuations remain an open test.')
-d.text('Keep a phrase if hardening its output preserves at least 99% mean agreement across continuations.',74,102,812,54,size=20)
-d.math(r'D_c(s)\quad \mathrm{and}\quad D_c(H(s)),\qquad s=D_h(x)',115,161,730,52,size=27)
-table(['Dictionary result','Seed 0','Seed 1'],[
-    ('Phrases','20','16'),('Sampled episodes covered','10,000 / 10,000','8,695 / 10,000')],[396,208,208],255,49,23)
-d.text('Seed 0 learns a rotate-left-2 phrase [433, 56] and a pair-swap phrase [433, 84].',74,438,812,48,size=21,color=ARROW)
-
-page('Programme agreement across task examples', 25,
+topic('Language coherence across episodes during training')
+page('Programme agreement across task examples', 20,
      '512 fixed training episodes  ·  5,564 same-operation pairs and 125,252 different-operation pairs  ·  4×512 run',
-     'Compare two sets of examples for the same task. At ten thousand updates the generator always agrees, even across different tasks. At 63k, agreement is 99 percent within tasks and half a percent across tasks. The generator now distinguishes operations. The interpreter can still drift. For fixed inputs and codes, whole-output agreement between neighbouring checkpoints falls from 85 percent to 52.')
+     'At ten thousand updates, every task has the same code. At 63k, agreement is 99 percent within tasks and half a percent across tasks. Execution can still drift. For fixed codes and inputs, adjacent-checkpoint output agreement falls from 85 to 52 percent.')
 d.vector(A/'episode-agreement.pdf',74,112,812,284)
 line('At fixed (x, z), output agreement falls from 85% to 52%.',424,24)
 d.text('Adjacent interpreters at 60–70k and 80–90k. 2,121 fixed input/code pairs. Interpreter temperature 1.',74,463,812,34,size=18,color=MUTED)
 
 part('Perturbation','Finally, perturbation.')
-page('Two seeds encode the same rotations differently', 28,
-     'Perturbation  ·  NLI Fig. 2 (Shift-L) and two independently trained list interpreters  ·  skip instructions omitted',
-     'In its Shift-L experiment, NLI reports a symbol for a two-place rotation. Our first seed uses a prefix and 56 for that shift. Our second uses a single symbol, 144. For adding five, the second seed uses 31 twice. Its intermediate state puts almost all mass on plus two and plus three. Projecting it to one integer drops exact accuracy from 1,021 out of 1,024 to zero.')
-table(['Operation','NLI paper','Our seed 0','Our seed 1'],[
-    ('Rotate left 2','[476]','[433, 56]','[144]'),
-    ('Increment 5','—','[56]','[31, 31]'),
-    ('Reverse','—','[17]','[88]')],[210,185,205,212],140,56,25)
+topic('Comparison with primitives reported in the NLI paper')
+page('Left rotations in NLI and our first seed', 15,
+     'Macfarlane et al., Shift-L, Fig. 2 and Appendix G  ·  our 63k interpreter  ·  skips omitted',
+     'The paper reports tokens for shifts by one and two. Our seed uses a single instruction for one place. For two, a prefix changes what the next instruction does.')
+table(['Operation','Published Shift-L primitives','Our seed 0'], [
+    ('Rotate left 1','231','[318]'),('Rotate left 2','476','[433, 56]')
+], [230,330,252], 141,66,23)
+d.text('In the paper’s two-place worked example, the programme repeats 231. Token 476 also supplies a two-place shift inside longer programmes.',74,382,812,70,size=21,color=MUTED)
+
+topic('Comparison of primitives across independent training seeds')
+page('Two seeds encode the same operations differently', 25,
+     'Two independently trained list interpreters  ·  63k updates  ·  skips omitted',
+     'The second seed uses one token for rotate-two, and repeats 31 for add-five. After the first 31, probability is split between plus two and plus three. Hardening that state drops exact accuracy from 1,021 out of 1,024 to zero.')
+table(['Operation','Seed 0','Seed 1'],[
+    ('Rotate left 2','[433, 56]','[144]'),
+    ('Increment 5','[56]','[31, 31]'),
+    ('Reverse','[17]','[88]')],[290,261,261],140,56,25)
 d.math(r'F_{31}(x)_j\approx p_j\,\delta_{x_j+2}+(1-p_j)\,\delta_{x_j+3}',100,376,760,61,size=27)
 line('Both models use 16 symbols and score about 91% on ID lists.',451,22,MUTED)
 
-page('Meta-training with a fresh interpreter each episode', 25,
-     'Our meta-training objective  ·  motivated by the fresh-interpreter test in the NLI talk, slide 37',
-     'Now we change the learning pressure. Each outer episode starts with a fresh interpreter. It takes K gradient steps on examples encoded by the generator. We score it on separate queries, then differentiate that loss through the K updates to change the generator. Does a generator under this pressure choose different programmes for familiar operations?')
+topic('Meta-learning objective with a fresh interpreter')
+page('Meta-training with a fresh interpreter each episode', 24,
+     'Outer loss evaluated on queries separate from the inner teaching examples',
+     'Each outer episode starts a fresh interpreter. It learns for K steps from the current generator. We score its loss on separate queries and differentiate through the K learner updates to change the generator.')
 for x,w,label,fill in [(74,193,'Initialise D',BLUE),(323,248,'Teach D for K steps',GREEN),(623,260,'Score on new queries',YELLOW)]:
     d.box(x,174,w,73,fill);d.text(label,x+7,198,w-14,42,size=23,align='center')
 d.line(268,210,321,210,arrow=True);d.line(572,210,622,210,arrow=True)
 d.math(r'\min_\phi\ \mathbb{E}_{\theta_0,\,B,\,Q}\left[\mathcal{L}_{Q}\left(D_{\theta_K(\phi,B)},G_\phi\right)\right]',100,315,760,72,size=31)
 line('The query loss updates G through all K learner steps.',432,24)
 
-page('Programme assignments during list meta-training', 36,
-     'List pilot  ·  one competent parent G, two independent meta-training streams  ·  4 SGD steps per fresh D',
-     'We started two short runs from the same generator. Add-five kept its original code on every example. A few rotate-two examples switched away. In stream B, the most frequent rotate-one programme even became the phrase the original interpreter reads as pair swap. Did that make the language easier to learn? Across 16 paired fresh interpreters, all three generators still gave zero exact accuracy after four learner updates. The pilot shows reassignment. Any acquisition benefit remains unresolved.')
-d.text('Validation episodes using the original modal programme (out of 32)',74,112,812,48,size=23)
+topic('Known primitives across meta-learning episodes and additional acquisition results')
+page('Code reassignment and interpreter acquisition', 44,
+     'List pilot, two streams from one generator  ·  Shape selection, two parent generators and three paired learners per parent',
+     'Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original programme. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy. The longer shape study shows why learner age matters. Meta-training helped at 32 updates for both parents, but both advantages reversed at 16,384. We have evidence of code movement, and the list acquisition benefit remains open.')
+d.text('List specifications retaining the original code (out of 32)',74,101,812,41,size=24)
 table(['Operation / stream','Start','8 episodes','16','32'],[
     ('Add 5  ·  both streams','32','32','32','32'),
     ('Rotate 2  ·  stream A','32','29','29','29'),
-    ('Rotate 2  ·  stream B','32','31','28','28')],[300,118,145,123,126],186,52,23)
-d.math(r'\mathrm{Rotate\ 1}\quad [318]\ \longrightarrow\ [433,84]',74,392,812,40,size=26)
-d.text('Stream B. The parent reads the new phrase as pair swap.',74,442,812,29,size=19,align='center')
-d.text('After four learner updates, all three generators give 0% exact accuracy with 16 fresh interpreters.',74,479,812,23,size=15,color=MUTED)
-
-page('Early acquisition gains reverse in shape selection', 27,
-     'Shape selection  ·  two independent parent generators, three paired fresh D per endpoint  ·  bidirectional accuracy',
-     'Shape selection gives us a longer test. A generator describes a target to an interpreter choosing among seven candidates. For both parent generators, meta-training helped new interpreters at 32 updates. At 16,384, both advantages reversed. On lists, our clearest reusable unit was a whole operation. The next test is whether a new interpreter can acquire those phrases and use them in unfamiliar compositions.')
-d.vector(A/'acquisition.pdf',74,109,812,268)
-line('Early gains of 2.6–10.5 points reversed to losses of 2.5–8.5 points.',392,23)
-line('Next, test phrase composition with a fresh interpreter.',447,26,ARROW)
+    ('Rotate 2  ·  stream B','32','31','28','28')],[300,118,145,123,126],159,39,20)
+d.text('In stream B, rotate-one changes from [318] to the parent’s pair-swap phrase [433, 84].',74,331,812,43,size=20)
+d.text('Fresh-interpreter accuracy',74,390,812,37,size=23,bold=True)
+d.text('Lists     0% exact after four updates in all three conditions (16 paired interpreters).',74,432,812,30,size=18)
+d.text('Shapes     +2.6 to +10.5 points at 32 updates, then −2.5 to −8.5 at 16,384.',74,467,812,30,size=18)

@@ -46,3 +46,7 @@ Slide 7 now connects hardening to interpretation and interpretation to perturbat
 ## Visual example of hardening
 
 Removed the four-position illustration caption from slide 3. Slide 9 now gives two side-by-side toy probability grids. Each of three program slots has a distribution over four symbols, and each of three list positions has a distribution over four integers. Each column sums to 100%. The highlighted maxima and arrows lead to B, D, A and 2, 0, 1 respectively. The matching speaker note identifies the state projection after an interpreter step. The two rendered slides were visually inspected, and the 23-page release checks passed.
+
+## Independent grid shapes and explicit validation conditions
+
+The slide 9 toy program has four symbols and three slots, while the list has three possible integers at four positions. Both sets of columns sum to 100%. Slide 10 labels the training rows by the final G and D temperatures, names the program and state mode in each column and omits the requested footer. The slide 11 checkpoint table reports all four validation settings, including relaxed program / hard state at 71.61%. Authored slides and speaking notes use relaxed/hard terminology. The release verifier checks each checkpoint row label and cell against the saved 63k results. All three slide layouts were visually inspected.

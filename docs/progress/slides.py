@@ -39,19 +39,21 @@ for top in (186, 278):
 part('Hardening','First, hardening.')
 topic('Program hardening versus state hardening')
 page('Hardening program slots and list positions', 13, None,
-     'Each column is a distribution. On the left, selecting the most likely symbol gives the program B, D, A. On the right, the same operation gives the list two, zero, one after an interpreter step.')
+     'The program has three slots over four symbols. The list has four positions over three integers. Hardening picks a maximum in each column, giving B, D, A and the list two, zero, one, two.')
 
 def hardening_example(x, heading, subheading, axis, columns, labels, probabilities, output_label, colour):
     d.text(heading,x,102,386,37,size=27,bold=True)
     d.text(subheading,x,148,393,35,size=19,color=MUTED)
-    label_width, cell_width = 76, 99
-    grid_y, row_height = 231, 37
+    label_width = 76
+    cell_width = 297 / len(columns)
+    grid_y, row_height = 231, 148 / len(labels)
+    assert len(columns) == len(probabilities)
     d.text(axis,x,197,label_width,29,size=19)
     for col, name in enumerate(columns):
         left = x + label_width + col * cell_width
         d.text(name,left,197,cell_width-4,29,size=19,align='center')
     for row, name in enumerate(labels):
-        d.text(name,x+6,grid_y+row*row_height+6,51,28,size=20)
+        d.text(name,x+6,grid_y+row*row_height+(row_height-27)/2,51,28,size=20)
     for col, distribution in enumerate(probabilities):
         assert len(distribution) == len(labels) and sum(distribution) == 100
         peak = max(distribution)
@@ -62,7 +64,7 @@ def hardening_example(x, heading, subheading, axis, columns, labels, probabiliti
             selected = probability == peak
             fill = colour if selected else 'F3F4F3'
             d.box(left,top,cell_width-5,row_height-4,fill,border=fill,rounded=False)
-            d.text(f'{probability}%',left,top+5,cell_width-5,27,size=19,
+            d.text(f'{probability}%',left,top+(row_height-27)/2,cell_width-5,27,size=19,
                    bold=selected,color='FFFFFF' if selected else '454B4D',align='center')
         center = left + (cell_width-5)/2
         d.line(center,386,center,409,color=colour,width=1.5,arrow=True)
@@ -71,38 +73,41 @@ def hardening_example(x, heading, subheading, axis, columns, labels, probabiliti
                size=25,bold=True,color='FFFFFF',align='center')
     d.text(output_label,x,419,label_width-3,54,size=17,bold=True)
 
-hardening_example(74,'Program','Choose one symbol for each slot.','Symbol',
+hardening_example(74,'Relaxed program','Choose one symbol for each slot.','Symbol',
                   ['Slot 1','Slot 2','Slot 3'],['A','B','C','D'],
                   [[10,60,20,10],[5,15,10,70],[55,10,25,10]],'Hard\nprogram','356780')
-hardening_example(511,'List state','Choose one integer per position after each step.','Value',
-                  ['Pos. 1','Pos. 2','Pos. 3'],['0','1','2','3'],
-                  [[10,20,60,10],[70,5,15,10],[10,55,10,25]],'Hard\nstate','2F725A')
+hardening_example(511,'Relaxed list state','Choose one integer per position after each step.','Value',
+                  ['Pos. 1','Pos. 2','Pos. 3','Pos. 4'],['0','1','2'],
+                  [[10,20,70],[65,20,15],[15,55,30],[25,35,40]],'Hard\nstate','2F725A')
 
 topic('Four training schedules and four validation modes')
-page('Validation accuracy after hardening', 30,
-     '4 slots × 512 symbols  ·  15,000 validation queries per cell  ·  exact whole-list accuracy (%)',
-     'Each row holds weights fixed. Cooling only the generator gives 71 percent accuracy with either soft or hard programs. Hardening the state costs another 21 points. The parent trained for 100k updates, its continuations for 200k in total.')
-d.box(465,204,140,227,BLUE,border='E2EAF0',rounded=False)
-d.text('Validation program / state',383,171,495,33,size=22,bold=True,align='center')
-names=[('Parent  .5 / .5','baseline'),('Cool G  .1 / .5','program_hardening'),('Cool D  .5 / .1','state_hardening'),('Cool both  .1 / .1','all_hardening')]
-rows=[[lab,*[f'{100*n/15000:.2f}' for n in values['hardening_correct'][key]]] for lab,key in names]
-table(['Training G / D endpoint','Soft / soft','Hard / soft','Soft / hard','Hard / hard'],rows,[253,139,140,140,140],215,44,22)
-line('Parent at 100k after G 8 → .5 and D 2 → .5. Each continuation runs to 200k.',452,20,MUTED)
+page('Validation accuracy after hardening (%)', 30, None,
+     'G is the generator and D is the interpreter. Each arrow gives the final training temperature. Read across a row to evaluate the same weights. At G 0.1 and D 0.5, hardening the program preserves 71.13 percent accuracy. Hardening the state as well brings it down to 49.87 percent.')
+d.box(438,139,149,279,BLUE,border='E2EAF0',rounded=False)
+d.text('Validation mode',289,91,597,36,size=23,bold=True,align='center')
+names=[('G → 0.5 / D → 0.5','baseline'),('G → 0.1 / D → 0.5','program_hardening'),
+       ('G → 0.5 / D → 0.1','state_hardening'),('G → 0.1 / D → 0.1','all_hardening')]
+rows=[[label,*[f'{100*n/15000:.2f}' for n in values['hardening_correct'][key]]] for label,key in names]
+table(['Final training\ntemperatures','Relaxed program /\nrelaxed state','Hard program /\nrelaxed state',
+       'Relaxed program /\nhard state','Hard program /\nhard state'],
+      rows,[215,149,149,149,150],145,56,20)
+line('Row 1 ends at 100k updates. Rows 2–4 continue from those weights to 200k.',454,20,MUTED)
 
 topic('Additional hardening results at the selected checkpoint')
 page('Hard programs retain 90.18% validation accuracy', 15,
      'Separate 4 × 512 run from scratch  ·  selected at 63k  ·  15,000 validation queries',
      'A separate run cooled the generator towards 0.1 from the start. At 63k, program projection costs just 0.32 points. Projecting the states costs another 18.57.')
 table(['Program','State','Exact validation accuracy'], [
-    ('Soft','Soft','90.50%'),('Hard','Soft','90.18%'),('Hard','Hard','71.61%')
+    ('Relaxed','Relaxed','90.50%'),('Hard','Relaxed','90.18%'),
+    ('Relaxed','Hard','71.61%'),('Hard','Hard','71.61%')
 ], [224,206,382], 147,59,25)
 line('Generator schedule 8 → 0.1     Interpreter schedule 2 → 0.5',427,21,MUTED)
 
 part('Interpretation','Now, interpretation.')
 topic('Qualitative examples of interpreted primitives')
 page('Two learned instructions reverse or increment a list', 20,
-     '63k checkpoint  ·  hard program, soft states  ·  first saved uniform query',
-     'Here are two instructions on the same query. Symbol 17 reverses the list. Symbol 56 adds five to each integer on these one-hot inputs. Both operations match every uniform test list. Soft states keep accuracy high while the hard program lets us name the instruction.')
+     '63k checkpoint  ·  hard program, relaxed states  ·  first saved uniform query',
+     'Here are two instructions on the same query. Symbol 17 reverses the list. Symbol 56 adds five to each integer on these one-hot inputs. Both operations match every uniform test list. Relaxed states keep accuracy high while the hard program lets us name the instruction.')
 for label, seq, y in [
     ('Input', r'[22,3,90,51,\ldots,57,39,51,57]',130),
     ('17   Reverse', r'[57,51,39,57,\ldots,51,90,3,22]',220),
@@ -112,7 +117,7 @@ for label, seq, y in [
     d.math(seq,307,y,557,53,size=25)
 line('Each instruction produced the expected output on 1,024 / 1,024 uniform lists.',441,21,MUTED)
 
-topic('Execution of a hard program on a soft state')
+topic('Execution of a hard program on a relaxed state')
 page('Symbol 56 adds five or rotates left by two', 36,
      '4 × 512 model  ·  arithmetic modulo 100',
      'Both states display the same list. Above, each entry puts all its mass on one integer. Below, we move less than one percent to the value three, chosen from the tail naturally left by prefix 433. The same hard symbol now rotates the list instead of adding five. This switch held across all 1,024 fresh lists.')
@@ -139,7 +144,7 @@ line('With one-hot inputs, the count is 0 / 2,048.',425,20,MUTED)
 
 topic('Interpretation of entries in the compressed phrasebook')
 page('Operations in the compressed phrasebook', 32,
-     'Frozen hard program / soft state  ·  1,024 uniform lists  ·  256 binary lists',
+     'Frozen hard program / relaxed state  ·  1,024 uniform lists  ·  256 binary lists',
      'The minimum exact codebook has sixteen entries. Compact entry five alone adds two. Put thirteen before it and it swaps adjacent pairs. A separate executable library uses thirteen symbols by substituting phrases. Rotate-nine becomes rotate-eight then rotate-one. The replacement agrees on every uniform list but only 24 binary lists. Those two forms of compression preserve different properties.')
 d.text('16-entry exact codebook',74,105,812,39,size=24,bold=True)
 table(['Compact entry','Alone','After compact entry 13'],[
@@ -156,7 +161,7 @@ page('Hardening between operations preserves accuracy', 31,
      'Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programs. Direct inference on held-out compositions solved just two of thirty thousand queries.')
 d.math(r'x\ \longrightarrow\ F_a(x)\ \longrightarrow\ H(F_a(x))\ \longrightarrow\ F_b(H(F_a(x)))',78,134,804,69,size=27)
 table(['State projection','Seed 0','Seed 1'],[
-    ('Soft throughout','99.97%','99.84%'),
+    ('Relaxed throughout','99.97%','99.84%'),
     ('After each complete operation','99.99%','99.88%'),
     ('After every symbol','65.53%','57.99%')],[422,195,195],236,50,23)
 

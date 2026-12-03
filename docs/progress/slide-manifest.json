@@ -100,15 +100,15 @@
     "number": 9,
     "title": "Hardening program slots and list positions",
     "source": null,
-    "notes": "Each column is a distribution. On the left, selecting the most likely symbol gives the program B, D, A. On the right, the same operation gives the list two, zero, one after an interpreter step.",
+    "notes": "The program has three slots over four symbols. The list has four positions over three integers. Hardening picks a maximum in each column, giving B, D, A and the list two, zero, one, two.",
     "section": "Hardening",
     "kind": "content"
   },
   {
     "number": 10,
-    "title": "Validation accuracy after hardening",
-    "source": "4 slots \u00d7 512 symbols  \u00b7  15,000 validation queries per cell  \u00b7  exact whole-list accuracy (%)",
-    "notes": "Each row holds weights fixed. Cooling only the generator gives 71 percent accuracy with either soft or hard programs. Hardening the state costs another 21 points. The parent trained for 100k updates, its continuations for 200k in total.",
+    "title": "Validation accuracy after hardening (%)",
+    "source": null,
+    "notes": "G is the generator and D is the interpreter. Each arrow gives the final training temperature. Read across a row to evaluate the same weights. At G 0.1 and D 0.5, hardening the program preserves 71.13 percent accuracy. Hardening the state as well brings it down to 49.87 percent.",
     "section": "Hardening",
     "kind": "content"
   },
@@ -131,8 +131,8 @@
   {
     "number": 13,
     "title": "Two learned instructions reverse or increment a list",
-    "source": "63k checkpoint  \u00b7  hard program, soft states  \u00b7  first saved uniform query",
-    "notes": "Here are two instructions on the same query. Symbol 17 reverses the list. Symbol 56 adds five to each integer on these one-hot inputs. Both operations match every uniform test list. Soft states keep accuracy high while the hard program lets us name the instruction.",
+    "source": "63k checkpoint  \u00b7  hard program, relaxed states  \u00b7  first saved uniform query",
+    "notes": "Here are two instructions on the same query. Symbol 17 reverses the list. Symbol 56 adds five to each integer on these one-hot inputs. Both operations match every uniform test list. Relaxed states keep accuracy high while the hard program lets us name the instruction.",
     "section": "Interpretation",
     "kind": "content"
   },
@@ -155,7 +155,7 @@
   {
     "number": 16,
     "title": "Operations in the compressed phrasebook",
-    "source": "Frozen hard program / soft state  \u00b7  1,024 uniform lists  \u00b7  256 binary lists",
+    "source": "Frozen hard program / relaxed state  \u00b7  1,024 uniform lists  \u00b7  256 binary lists",
     "notes": "The minimum exact codebook has sixteen entries. Compact entry five alone adds two. Put thirteen before it and it swaps adjacent pairs. A separate executable library uses thirteen symbols by substituting phrases. Rotate-nine becomes rotate-eight then rotate-one. The replacement agrees on every uniform list but only 24 binary lists. Those two forms of compression preserve different properties.",
     "section": "Interpretation",
     "kind": "content"

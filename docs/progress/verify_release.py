@@ -89,9 +89,9 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
             n = cells[mode]['correct']
             assert n == counts[group][j] and cells[mode]['queries'] == 15000
             # Inspect the individual table cell to guard against transposed modes.
-            x = 327 + 140 * j
-            y = 215 + 44 * (i + 1)
-            value = pdf[9].get_textbox(pymupdf.Rect(x, y - 7, x + 138, y + 32))
+            x = 289 + 149 * j
+            y = 145 + 56 * (i + 1)
+            value = pdf[9].get_textbox(pymupdf.Rect(x, y - 7, x + 147, y + 32))
             assert f'{100*n/15000:.2f}' in value, (group, mode, value)
     dictionary = RUN/'nli-minimum-phrase-vocabulary-20261202-v1'
     entries = source(dictionary/'dictionary.json')['phrases']
@@ -130,7 +130,12 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
             check_text(pdf[16], [f"{100*sum(r['correct'] for r in rows)/(441*128):.2f}%"])
     with (RUN/'nli-4x512-gen01-int05-20261117-v1/figures-four-accuracy-20261117-v1/four-validation-accuracies.csv').open() as stream:
         checkpoint = {r['condition']: float(r['exact_accuracy_percent']) for r in csv.DictReader(stream) if r['update']=='63000'}
-    check_text(pdf[10], [f'{checkpoint[m]:.2f}%' for m in (modes[0],modes[1],modes[3])])
+    for i, mode in enumerate(modes):
+        program, state = ('Hard' if mode.startswith('hard_program') else 'Relaxed',
+                          'Hard' if mode.endswith('hard_state') else 'Relaxed')
+        y = 147 + (i + 1) * 59
+        for left, right, expected_cell in [(74,298,program), (298,504,state), (504,886,f'{checkpoint[mode]:.2f}%')]:
+            assert pdf[10].get_textbox(pymupdf.Rect(left,y-7,right,y+35)).strip() == expected_cell
     with np.load(RUN/'primitive-semantics-phrasebook-20261203-v1/predictions.npz') as pred:
         assert np.array_equal(pred['D1_iid'], pred['iid'][:,::-1])
         assert np.array_equal(pred['D3_iid'], (pred['iid'] + 5) % 100)

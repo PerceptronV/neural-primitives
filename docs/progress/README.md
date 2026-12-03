@@ -18,7 +18,7 @@ A seven-minute research talk on learning programmatic primitives from list input
 | | Additional hardening results at the selected checkpoint | 11 |
 | **Interpretation** | Part opening | 12 |
 | | Qualitative examples of interpreted primitives | 13 |
-| | Execution of a hard program on a soft state | 14 |
+| | Execution of a hard program on a relaxed state | 14 |
 | | A context-dependent primitive with an unresolved rule | 15 |
 | | Interpretation of entries in the compressed phrasebook | 16 |
 | | Quantitative interpretation of composition and phrase boundaries | 17 |
@@ -31,7 +31,7 @@ A seven-minute research talk on learning programmatic primitives from list input
 
 ## Reading the evidence
 
-**Hardening.** The table uses the completed 4×512 factorial experiment. The baseline is the 100k-update parent. Each other row adds 100k updates. Within a row, all four conditions share weights and the same 15,000 validation queries. The interpretation study uses a separate from-scratch run with generator temperature 8→0.1 and interpreter temperature 2→0.5. At its selected 63k checkpoint, validation exact accuracy was 90.50% soft/soft, 90.18% hard/soft and 71.61% with hard states under either program mode. Familiar-test hard/soft accuracy was 27,275/30,000. We chose this extensively probed checkpoint for the causal analysis. A separate reuse-penalty run peaked at 90.49% with 17 active validation symbols. [Hardening experiment](../../runs/nli-hardening-factorial-20261116-v1/figures-20261117-v2/final-validation.json) · [Matched 63k validation](../../runs/nli-4x512-gen01-int05-20261117-v1/figures-four-accuracy-20261117-v1/four-validation-accuracies.csv)
+**Hardening.** The table uses the completed 4×512 factorial experiment. The baseline is the 100k-update parent. Each other row adds 100k updates. Within a row, all four conditions share weights and the same 15,000 validation queries. The interpretation study uses a separate from-scratch run with generator temperature 8→0.1 and interpreter temperature 2→0.5. At its selected 63k checkpoint, validation exact accuracy was 90.50% relaxed program / relaxed state, 90.18% hard program / relaxed state and 71.61% with hard states under either program mode. Familiar-test hard program / relaxed state accuracy was 27,275/30,000. We chose this extensively probed checkpoint for the causal analysis. A separate reuse-penalty run peaked at 90.49% with 17 active validation symbols. [Hardening experiment](../../runs/nli-hardening-factorial-20261116-v1/figures-20261117-v2/final-validation.json) · [Matched 63k validation](../../runs/nli-4x512-gen01-int05-20261117-v1/figures-four-accuracy-20261117-v1/four-validation-accuracies.csv)
 
 **Tail probabilities.** Symbol 56 adds five on one-hot inputs. Injecting the calibrated value-3 tail produces a two-place rotation even though every input argmax remains the same. With ten of twenty positions tagged, 9,460/10,129 untagged positions follow rotation where rotation and addition disagree. Symbol 80 has a partially understood response to the same intervention. Paired contexts change 445/2,048 focal answers. In the displayed single-coordinate witness, changing position 11 from 59 to 57 changes the output at position 5 from 36 to 57. All 13 sets of original-checkpoint predictions agree exactly with the compact executor. [Mechanistic diagnostics](../../logs/2026-12-03-primitive-semantics.md)
 

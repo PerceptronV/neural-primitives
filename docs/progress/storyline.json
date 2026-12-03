@@ -60,7 +60,7 @@
     },
     {
       "part": "Interpretation",
-      "item": "Execution of a hard program on a soft state",
+      "item": "Execution of a hard program on a relaxed state",
       "slides": [
         14
       ]
@@ -132,7 +132,7 @@
     "Three experiments on the learned language",
     "Hardening",
     "Hardening program slots and list positions",
-    "Validation accuracy after hardening",
+    "Validation accuracy after hardening (%)",
     "Hard programs retain 90.18% validation accuracy",
     "Interpretation",
     "Two learned instructions reverse or increment a list",

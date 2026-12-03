@@ -36,11 +36,11 @@ First, hardening.
 
 ## 1:29–1:42  ·  Hardening program slots and list positions
 
-Each column is a distribution. On the left, selecting the most likely symbol gives the program B, D, A. On the right, the same operation gives the list two, zero, one after an interpreter step.
+The program has three slots over four symbols. The list has four positions over three integers. Hardening picks a maximum in each column, giving B, D, A and the list two, zero, one, two.
 
-## 1:42–2:12  ·  Validation accuracy after hardening
+## 1:42–2:12  ·  Validation accuracy after hardening (%)
 
-Each row holds weights fixed. Cooling only the generator gives 71 percent accuracy with either soft or hard programs. Hardening the state costs another 21 points. The parent trained for 100k updates, its continuations for 200k in total.
+G is the generator and D is the interpreter. Each arrow gives the final training temperature. Read across a row to evaluate the same weights. At G 0.1 and D 0.5, hardening the program preserves 71.13 percent accuracy. Hardening the state as well brings it down to 49.87 percent.
 
 ## 2:12–2:27  ·  Hard programs retain 90.18% validation accuracy
 
@@ -52,7 +52,7 @@ Now, interpretation.
 
 ## 2:29–2:49  ·  Two learned instructions reverse or increment a list
 
-Here are two instructions on the same query. Symbol 17 reverses the list. Symbol 56 adds five to each integer on these one-hot inputs. Both operations match every uniform test list. Soft states keep accuracy high while the hard program lets us name the instruction.
+Here are two instructions on the same query. Symbol 17 reverses the list. Symbol 56 adds five to each integer on these one-hot inputs. Both operations match every uniform test list. Relaxed states keep accuracy high while the hard program lets us name the instruction.
 
 ## 2:49–3:25  ·  Symbol 56 adds five or rotates left by two
 

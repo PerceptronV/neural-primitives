@@ -80,7 +80,7 @@ Exact integer programming selected phrases from ten thousand generated symbol se
 
 ## 4:26–4:46  ·  Accuracy after phrase-boundary hardening
 
-With hard programs, relaxed-state validation accuracy is 90.18 percent. Hardening after every symbol gives 71.61 percent. With skips removed, four extra phrases give 80.68 percent and eight give 90.10 percent.
+Each validation and familiar-test task has one labelled operation. Its supervised boundary is at the end of the inferred program. Hardening there preserves the final argmax. On validation this gives 90.18 percent, compared with 90.10 percent at the learned boundaries with eight extra phrases.
 
 ## 4:46–5:12  ·  Hardening between operations preserves accuracy
 

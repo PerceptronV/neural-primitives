@@ -46,24 +46,24 @@
     }
   ],
   "seconds": 420,
-  "spoken_words": 838,
+  "spoken_words": 852,
   "exports_sha256": {
-    "presentation.pdf": "beb638c93bacc2c35d22b36f635d1772924a8d63266c04ce04f6acb997327e12",
-    "presentation.pptx": "337785845b1ce249ed69e3be36c581def198f47729f0d8e9170b24a15a4eeae2",
-    "speaker-notes.md": "6447bc32796cc0aa4ff2f860ac6a927436205b28022dba039fc358ae2ea18bec",
-    "previews/contact-sheet.png": "a5a84debf88d9a8bdafd4b0223a59089a46547905fc6a9c67e347cbadf2dfc28"
+    "presentation.pdf": "3a8dd2803f7949045eac0fdebcea91fe15d20be08ba1abdd8ea8d7a7a04af7ea",
+    "presentation.pptx": "ba9ed07ec3cb45020872d986ab3b7c66a6db6d8943165a2f49a060c6edd1197b",
+    "speaker-notes.md": "6e6546d4ce6b694fbbda638de8c3662b95bd91184cbfa5fd37fa8ec8df14994b",
+    "previews/contact-sheet.png": "6ecb4dc44bca6576759bb8b800325867b201e7b0076d190f2eed8c4d48aeb94d"
   },
   "source_sha256": {
     "build.py": "d94de4fa02fc0dd58c205bba05dc2ba27b30bfe19fd3d24ccc21e6986b5d7b21",
-    "slides.py": "783794dde15538e66c19385433c4d00234ecaf0f1d6efe114bfc149501ed3262",
+    "slides.py": "42813933c9278f0c833aa9c010f0637a602ea6182402b443b5b37836a53f3d45",
     "deck.py": "f390167d808c49e7e1e2d45ed9c320f1859b4802235e983f80dc3c683b3a7c7e",
     "make_talk_figures.py": "a8e36b5dcc68c81523befe0d5393d73756634835ebc03762a6fe04b669e33dfd",
     "original_slides.py": "8ee8fe8cbec131494ed932ae2070d68c2bce579977bddfde347cebfbf4082683",
-    "verify_release.py": "e22fce65f5f368178834c74f3770f39a9702b583d63d0c8f8949a47d9202c834"
+    "verify_release.py": "14e708277aa18d27d671408f14632f011d4ea648e7389349e9765f5cd94515e1"
   },
   "evidence_sha256": {
     "docs/progress/storyline.json": "9d3643e4175ff98b2efb7fb6170c81607968648731ba925502ae4b21e8008caa",
-    "docs/progress/slide-manifest.json": "1f1c0d7ac18bc8264d9e7b811e45665348b0b568a974a7064751f3f89e099c77",
+    "docs/progress/slide-manifest.json": "36e48d69038c45302366e5d0e202cdd55b2c1a8e28226b5976a005a5f28788be",
     "docs/progress/presentation.original-fidelity.json": "ce28e9317d9bca285084812eac4e274ad8b6b67cbcd2b7e74ce7315f33bfa3e0",
     "docs/progress/assets/talk/numbers.json": "69e08b78fe7b6c04a2c8b276f06f30d75c3ae953869ea648bb4883353c707230",
     "runs/nli-hardening-factorial-20261116-v1/figures-20261117-v2/final-validation.json": "3ec3f8087c73c7f98a21634690f6b55d2922f85213d5430eeb665777509d5eed",
@@ -75,6 +75,9 @@
     "runs/primitive-semantics-executable-phrasebook-20261203-v1/independent-score-audit.json": "fb7dd66ae8f3c679bb46f7cf1f51a45685f0f3a2becda8d56c34e23ba30e4e65",
     "runs/nli-minimum-encoded-length-seed0-20261203-v1/summary.json": "825738630c9c0451b9013b04a03bdb78e7a880d4aae30655fdef6dcf47eeff06",
     "runs/nli-phrase-boundary-accuracy-seed0-20261203-v1/summary.json": "9c1382a03f14719a74411f51329e8fcf5ebb90bf8fb612d7bba0fde1081d1fc4",
+    "runs/nli-paper-control-20261103-v1/dataset/functions.evaluator.json": "50b7a79cc62162c5124e47fa240325a8743f401b4cf2ff63bc92699505a240fe",
+    "runs/nli-paper-control-20261103-v1/dataset/val_id.evaluator.npy": "5a9c928bc5b72a094ae9ac4f899874151f50096807a9c8411e0e8b1253e2bc94",
+    "runs/nli-paper-control-20261103-v1/dataset/test_id.evaluator.npy": "49b05cb46dc1211f17dea063693f3d5fa38b2381d76acf881bb29d39a9fa4b8a",
     "runs/primitive-semantics-seven-minute-audit-20261203-v1/summary.json": "e8fce4f62cd3ff4737bae82535bc1d24ddeb74bcd45da921aac6a22ec41b3dba",
     "runs/symbol80-single-edit-20261203-v1/results.json": "4cc9a0d119db92d9d78981d5500bd82297dadf2d05e75bf7de685ac2f4a262f2",
     "docs/progress/semantic-replication-audit.json": "d5fe079e71fc14e7af0ca5be6c2cb3e5a5bc37841cd47e2d822b1576399191de",

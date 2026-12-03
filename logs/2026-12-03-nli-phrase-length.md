@@ -55,3 +55,9 @@ We evaluated the frozen 63k seed-0 interpreter on the archived hard programs and
 With eight skip-removed phrases, hardening fell between active instructions on 12 validation queries and 18 familiar-test queries. In each split all these previously correct queries were lost. Consequently the near-baseline aggregate reflects how rarely this parse interrupts active instructions. All conditions, including the literal-only comparator, remain in the archive. Slide 20 shows only exact accuracy, as requested.
 
 Reproduce with PYTHONPATH=.:src .venv/bin/python scripts/nli_phrase_boundary_accuracy.py runs/nli-minimum-encoded-length-seed0-20261203-v1 NEW_OUTPUT_DIRECTORY. Saved per-query predictions and targets are in runs/nli-phrase-boundary-accuracy-seed0-20261203-v1. The presentation release check independently rescores every cell from these arrays.
+
+## Supervised operation-boundary reference on slide 20
+
+Both ID evaluator sidecars assign a single operation to every episode (5,000 validation and 10,000 familiar-test episodes). On these queries, projecting after the labelled operation means projecting only at the end of the generated program. This preserves every output argmax, so the matched reference is exactly the archived relaxed-state result of 13,527/15,000 and 27,275/30,000. No separately trained supervised model is involved. Slide 20 now uses this reference in place of the skips-retained and four-extra-phrases rows. The release check verifies every represented task has a single-operation witness in each split.
+
+Slide 19 now groups its three numeric columns under “Average program length”, with the unit given as phrasebook entries.

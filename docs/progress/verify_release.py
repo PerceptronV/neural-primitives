@@ -135,10 +135,12 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
         total = result['queries']
         check_text(pdf[17], [f"{total-result['changed_predictions']:,}/{total:,}"])
     length_fit = source(RUN/'nli-minimum-encoded-length-seed0-20261203-v1/summary.json')['conditions']
+    header = pdf[18].get_textbox(pymupdf.Rect(356,122,886,153)).strip()
+    assert header == 'Average program length'
     for row,variant in enumerate(('four_slots','skips_removed'),1):
         for left,right,budget in [(356,545,'0'),(545,715,'4'),(715,886,'8')]:
             result = length_fit[variant][budget]['partitions']['test_id']
-            y = 145 + 48*row
+            y = 157 + 48*row
             value = pdf[18].get_textbox(pymupdf.Rect(left,y-6,right,y+34)).strip()
             assert value == f"{result['mean_entries']:.3f}" and result['exact_reconstructions']==10000
     macros = [p for p in length_fit['four_slots']['4']['phrases'] if len(p)>1]
@@ -147,14 +149,22 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     check_text(pdf[18], ['[433, 56]'])
     boundary_run = RUN/'nli-phrase-boundary-accuracy-seed0-20261203-v1'
     boundary_scores = source(boundary_run/'summary.json')['splits']
+    task_data = RUN/'nli-paper-control-20261103-v1/dataset'
+    functions = source(task_data/'functions.evaluator.json')
+    check_text(pdf[19], ['At the supervised operation boundary'])
     for split,left,right in [('val_id',541,707),('test_id',707,886)]:
         cells = boundary_scores[split]
         with np.load(boundary_run/f'{split}.npz') as saved:
             for name,metrics in cells.items():
                 correct = (saved[name] == saved['targets']).all(-1)
                 assert metrics['correct'] == correct.sum() and metrics['queries'] == correct.size
-        assert cells['four_slots-4']['correct'] == cells['four_slots-8']['correct']
-        for i,name in enumerate(['relaxed','every_symbol','four_slots-4','skips_removed-4','skips_removed-8'],1):
+        label_path = task_data/f'{split}.evaluator.npy'
+        sources[str(label_path.relative_to(ROOT))] = digest(label_path)
+        labels = np.load(label_path)
+        assert len(labels)*3 == cells['relaxed']['queries']
+        assert all(len(functions[int(k)]['witness']) == 1 for k in np.unique(labels))
+        # For a single labelled operation the only projection is at output; it preserves argmax.
+        for i,name in enumerate(['relaxed','every_symbol','relaxed','skips_removed-8'],1):
             y = 129 + 54*i
             text = pdf[19].get_textbox(pymupdf.Rect(left,y-4,right,y+30)).strip()
             m = cells[name]

@@ -218,22 +218,22 @@ d.text('Rewritten programs matched the original outputs on 15,000/15,000 validat
 
 page('A phrasebook shortens seed 0’s programs', 20, None,
      'Exact integer programming selected phrases from ten thousand generated symbol sequences. Repeated skips account for much of the shortening. Removing skips first makes active phrases visible. With eight extra entries the fit selects 433 followed by 56, the same rotation we identified by execution.')
-d.text('Mean phrase entries per program on 10,000 familiar-test specifications',74,96,812,40,size=23)
+d.text('10,000 familiar-test programs · length in phrasebook entries',74,87,812,29,size=20)
+d.text('Average program length',356,125,530,26,size=20,bold=True,align='center')
 table(['Input to phrasebook','Literals only','+4 phrases','+8 phrases'],[
     ('All four slots','4.000','2.348','1.965'),
     ('Skips removed','1.256','1.083','0.914'),
-], [282,189,170,171],145,row_height=48,font=22)
+], [282,189,170,171],157,row_height=48,font=22)
 d.text('With skips, the four fitted phrases are [0, 0], [0, 0, 0], [56, 0] and [433, 0, 0].',74,319,812,45,size=21)
 d.text('Without skips, [433, 56] earns an entry at the eight-phrase budget.',74,376,812,45,size=21)
 d.text('Every encoding expands exactly to its input. An all-skip program becomes empty when skips are removed.',74,444,812,59,size=18,color=MUTED)
 
 page('Accuracy after phrase-boundary hardening', 20, None,
-     'With hard programs, relaxed-state validation accuracy is 90.18 percent. Hardening after every symbol gives 71.61 percent. With skips removed, four extra phrases give 80.68 percent and eight give 90.10 percent.')
+     'Each validation and familiar-test task has one labelled operation. Its supervised boundary is at the end of the inferred program. Hardening there preserves the final argmax. On validation this gives 90.18 percent, compared with 90.10 percent at the learned boundaries with eight extra phrases.')
 table(['State hardening','Validation','Familiar test'],[
     ('Relaxed throughout','90.18%','90.92%'),
     ('After every symbol','71.61%','73.99%'),
-    ('After phrases · skips retained · +4 or +8','71.61%','73.99%'),
-    ('After phrases · skips removed · +4','80.68%','82.42%'),
+    ('At the supervised operation boundary','90.18%','90.92%'),
     ('After phrases · skips removed · +8','90.10%','90.86%'),
 ], [467,166,179],129,row_height=54,font=22)
 

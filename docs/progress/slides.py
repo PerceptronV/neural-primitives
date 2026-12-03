@@ -192,23 +192,22 @@ page('Seed 0’s 13-symbol executable library', 32, None,
      'Twelve active symbols plus skip suffice to execute the rewritten programs. For example, symbol 189 rotates left three positions. Using it twice replaces symbol 18, which rotates left six. We applied all three substitutions before running the frozen interpreter. Every validation output matched the original, and one previously correct familiar-test answer changed.')
 d.text('Standalone actions on uniform one-hot lists',74,94,812,35,size=22)
 library_columns = [
-    [([0],'Skip'), ([17],'Reverse'), ([80],'Add 1'), ([84],'Add 2'),
-     ([475],'Add 3'), ([179],'Add 4'), ([56],'Add 5')],
-    [([318],'Rotate left 1'), ([189],'Rotate left 3'), ([106],'Rotate left 7'),
-     ([202],'Rotate left 8'), ([149],'Even indices, then odd (0-based)'),
-     ([433],'Keep argmax, leave mass on 3')],
+    [('[0]','Skip'), ('[17]','Reverse'), ('[80]','Add 1'), ('[84]','Add 2'),
+     ('[475]','Add 3'), ('[179]','Add 4'), ('[56]','Add 5'),
+     ('[149]','Even indices, then odd (0-based)')],
+    [('[318]','Rotate left 1'), ('[189]','Rotate left 3'),
+     ('[18] → [189, 189]','Rotate left 6'), ('[106]','Rotate left 7'),
+     ('[202]','Rotate left 8'), ('[134] → [202, 318]','Rotate left 9'),
+     ('[433]','Keep argmax, leave mass on 3'), ('[437] → [433]','Keep argmax, leave mass on 3')],
 ]
-for x, entries in zip((74,497),library_columns):
-    d.text('Symbol',x,138,90,27,size=20,bold=True)
-    d.text('Observed action',x+96,138,299,27,size=20,bold=True)
-    d.line(x,165,x+391,165,color='BCCDC7',width=1)
-    for row,(phrase,action) in enumerate(entries):
-        y=174 + 28*row
-        d.text(str(phrase),x,y,90,27,size=20)
-        d.text(action,x+96,y,300,27,size=19)
-d.text('Substitutions',74,390,138,30,size=20,bold=True)
-for x,rule in [(220,'[18] → [189, 189]'),(451,'[134] → [202, 318]'),(700,'[437] → [433]')]:
-    d.text(rule,x,390,218,30,size=20)
+for x,code_width,entries in zip((74,485),(95,185),library_columns):
+    d.text('Symbol' if x==74 else 'Symbol or substitution',x,138,code_width,27,size=18,bold=True)
+    d.text('Observed action',x+code_width,138,400-code_width,27,size=19,bold=True)
+    d.line(x,165,x+400,165,color='BCCDC7',width=1)
+    for row,(code,action) in enumerate(entries):
+        y=174 + 31*row
+        d.text(code,x,y,code_width,28,size=20)
+        d.text(action,x+code_width,y,400-code_width,28,size=17.5)
 d.text('Rewritten programs matched the original outputs on 15,000/15,000 validation queries and 29,999/30,000 familiar test queries.',74,448,812,64,size=19)
 
 topic('Quantitative interpretation of composition and phrase boundaries')

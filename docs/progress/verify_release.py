@@ -113,16 +113,22 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     assert len(rows) == 1 and rows[0]['iid']['agreement'] == 1024
     assert (rows[0]['binary']['original_correct'], rows[0]['binary']['replacement_correct']) == (17,158)
     retained = []
-    for x,count in [(74,7),(497,6)]:
-        for i in range(count):
-            y = 174 + 28*i
-            cell = pdf[17].get_textbox(pymupdf.Rect(x,y-3,x+90,y+24)).strip()
-            symbol, = ast.literal_eval(cell)
-            retained.append(symbol)
+    shown_rules = {}
+    rule_actions = {18:'Rotate left 6',134:'Rotate left 9',437:'Keep argmax, leave mass on 3'}
+    for x,width in [(74,95),(485,185)]:
+        for i in range(8):
+            y = 174 + 31*i
+            cell = pdf[17].get_textbox(pymupdf.Rect(x,y-3,x+width-1,y+25)).strip()
+            original,arrow,replacement = cell.partition('→')
+            symbol, = ast.literal_eval(original.strip())
+            if arrow:
+                shown_rules[str(symbol)] = ast.literal_eval(replacement.strip())
+                action = pdf[17].get_textbox(pymupdf.Rect(x+width,y-3,x+400,y+25)).strip()
+                assert action == rule_actions[symbol]
+            else:
+                retained.append(symbol)
     assert sorted(retained) == [0,*rewrites['retained_non_skip_ids']]
-    for old,new in rewrites['mapping'].items():
-        if int(old) not in retained:
-            check_text(pdf[17], [f'[{old}] → {new}'])
+    assert shown_rules == {k:v for k,v in rewrites['mapping'].items() if int(k) not in retained}
     for split in ('val_id','test_id'):
         result = rewrites['partitions'][split]
         total = result['queries']

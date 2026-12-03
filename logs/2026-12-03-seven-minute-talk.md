@@ -162,3 +162,7 @@ Slide 18 now gives the denominator for the 29 distinct four-slot sequences emitt
 ## Slide 18 now presents only the 13-symbol executable library
 
 At the user's request, replaced the compression dictionary and its narration with the twelve retained active instructions plus skip, the three substitutions, and original-versus-rewritten output agreement from the seed-0 depth-two rewrite experiment. The release check compares the rendered inventory, all three substitutions and both agreement counts with the saved run.
+
+## Slide 18 places substitutions beside their actions
+
+Moved all three executable rewrites into the table rows alongside their observed actions on uniform one-hot lists. The release check reads each rendered substitution and the action in its adjacent cell.

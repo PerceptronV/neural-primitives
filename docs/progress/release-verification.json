@@ -48,18 +48,18 @@
   "seconds": 420,
   "spoken_words": 764,
   "exports_sha256": {
-    "presentation.pdf": "58fd0db463553718861d7977821ef47e79b31990fadc78c1bb19e8a0c88c5202",
-    "presentation.pptx": "a0cec6b0b8081cf5ddecf93a079df92f33789bd9a11ab528111becaedbb3ab2d",
+    "presentation.pdf": "f9e0c819ad4cc09c879fecd833bed44455ee91c6fb55939bee0872594f14cc05",
+    "presentation.pptx": "8b7958f42be1f3886160dbb4c2ebabe6cd8868846080f56931205bcdb7e02505",
     "speaker-notes.md": "75d7cd694e6a2b61be2d9fb1229ed5f279a98b788d568583171e74273ecfd24b",
-    "previews/contact-sheet.png": "3acad902ad845cb98771c3e18410218647af6a3b8f341c0f7a353e36f920fd94"
+    "previews/contact-sheet.png": "5f1aa05b5981283d204fe69e7bf4a577c4df6f38d969d44bf1be020023efdbb7"
   },
   "source_sha256": {
     "build.py": "c3c11e8a2c75984f83a430961de1cf76a19bcfe7a3587a2b5bd28901d022ad0b",
-    "slides.py": "278e8ff3ba358d461ef2d464ad55d771af0952734ad3a72cea342031fe0bd05c",
+    "slides.py": "d1ae2012b1c78bb2ec3e36cf6bfdd32b499190924aae72df675f3d3447ed8270",
     "deck.py": "f390167d808c49e7e1e2d45ed9c320f1859b4802235e983f80dc3c683b3a7c7e",
     "make_talk_figures.py": "a8e36b5dcc68c81523befe0d5393d73756634835ebc03762a6fe04b669e33dfd",
     "original_slides.py": "8ee8fe8cbec131494ed932ae2070d68c2bce579977bddfde347cebfbf4082683",
-    "verify_release.py": "3bf61be8f66104c5c6dcac1b282e90c5ef3f29312a534b3fcb2f5ec9f170c624"
+    "verify_release.py": "7a1417af35f4d340db4b4c6eb2b76faf72becdd91a27242f1b42eca43c721ddf"
   },
   "evidence_sha256": {
     "docs/progress/storyline.json": "4bfb87a55a2c961e65e6e6fabce977b07c5a5927f59471a49a13ba3a3748fe09",

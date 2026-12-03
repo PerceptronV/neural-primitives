@@ -41,15 +41,15 @@ def check_text(page, strings):
 
 plan = source(HERE / 'storyline.json')
 slides = source(HERE / 'slide-manifest.json')
-assert len(slides) == len(plan['seconds']) == plan['main_slides'] == 27
+assert len(slides) == len(plan['seconds']) == plan['main_slides'] == 26
 assert sum(plan['seconds']) == 420 and min(plan['seconds']) > 0
 assert [row['title'] for row in slides] == plan['order']
 assert all('?' not in row['title'] for row in slides if row['kind'] != 'original')
-assert [row['number'] for row in slides if row['kind']=='divider'] == [2,8,13,23]
+assert [row['number'] for row in slides if row['kind']=='divider'] == [2,8,13,22]
 assert slides[0]['title'] == 'Learning Neurally-Interpreted Programmatic Primitives'
 assert [row['title'] for row in slides if row['kind'] == 'divider'] == plan['parts'] == PARTS
-assert Counter(row['kind'] for row in slides) == {'cover': 1, 'divider': 4, 'content': 19, 'original': 3}
-expected_content_pages = [[3],[4,5,6],[7],[9],[10],[11,12],[14],[15,16],[17],[18,19,20],[21],[22],[24],[25],[26],[27]]
+assert Counter(row['kind'] for row in slides) == {'cover': 1, 'divider': 4, 'content': 18, 'original': 3}
+expected_content_pages = [[3],[4,5,6],[7],[9],[10],[11,12],[14],[15,16],[17],[18,19],[20],[21],[23],[24],[25],[26]]
 assert [item['slides'] for item in plan['outline']] == expected_content_pages
 assert [row['original_slide'] for row in slides if row['kind']=='original'] == [11,14,37]
 fidelity = verify_original_fidelity(HERE/'presentation.pdf', HERE/'presentation.pptx', slides)
@@ -150,25 +150,50 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
             x,top = 252+158*(i%4), y+29*(i//4)
             cell = pdf[18].get_textbox(pymupdf.Rect(x,top-3,x+153,top+25)).strip()
             assert ast.literal_eval(cell) == phrase
+    boundary_run = RUN/'nli-phrase-boundary-all-programs-seed0-20261203-v1'
+    boundary_scores = source(boundary_run/'summary.json')['splits']
+    task_data = RUN/'nli-paper-control-20261103-v1/dataset'
+    functions = source(task_data/'functions.evaluator.json')
+    check_text(pdf[19], ['Supervised operation boundary','Inferred programs','All 529 pairs'])
+    def boundary_cell(left,right,row):
+        y = 161 + 49*row
+        return pdf[19].get_textbox(pymupdf.Rect(left,y-3,right,y+26)).strip()
+    for split,left,right in [('val_id',337,436),('test_id',436,540),('test_ood',540,653)]:
+        cells = boundary_scores[split]
+        with np.load(boundary_run/f'{split}.npz') as saved:
+            for name,metrics in cells.items():
+                correct = (saved[name] == saved['targets']).all(-1)
+                assert metrics['correct'] == correct.sum() and metrics['queries'] == correct.size
+        label_path = task_data/f'{split}.evaluator.npy'
+        sources[str(label_path.relative_to(ROOT))] = digest(label_path)
+        labels = np.load(label_path)
+        assert len(labels)*3 == cells['relaxed']['queries']
+        depths = {len(functions[int(k)]['witness']) for k in np.unique(labels)}
+        assert depths == ({2,3,4} if split == 'test_ood' else {1})
+        for i,name in enumerate(['relaxed','every_symbol','relaxed','skips_removed-8'],1):
+            m = cells[name]
+            value = 100*m['correct']/m['queries']
+            expected = f'{value:.2f}%' if split != 'test_ood' else ('—' if i==3 else f'{value:.3f}%')
+            assert boundary_cell(left,right,i) == expected
+    for i,name in enumerate(['relaxed','every_symbol',None,'skips_removed-8'],1):
+        expected = '—'
+        if name:
+            counts = [cells[name] for cells in boundary_scores.values()]
+            expected = f"{100*sum(m['correct'] for m in counts)/sum(m['queries'] for m in counts):.2f}%"
+        assert boundary_cell(653,756,i) == expected
     supplied = RUN/'nli-phrase-all-supplied-pairs-seed0-20261203-v1'
     pair_scores = source(supplied/'summary.json')
-    for number in (19,20):
-        check_text(pdf[number], ['Seed 0','529 supplied two-operation programs','128 input lists per program'])
     with np.load(supplied/'pairs.npz') as saved:
         pairs = [tuple(row) for row in saved['pairs'].tolist()]
         ops = {a for a,_ in pairs}
         assert len(ops)==23 and set(pairs)=={(a,b) for a in ops for b in ops}
         assert len(pairs) == pair_scores['pairs'] == 529
-        for page,top,modes in [
-            (19,162,['soft','every_token_hard','boundary_hard','learned']),
-            (20,252,['soft','boundary_hard','every_token_hard']),
-        ]:
-            for i,mode in enumerate(modes,1):
-                hits = (saved[mode]==saved['targets']).all(-1)
-                assert hits.shape == (529,128) and hits.sum() == pair_scores['correct'][mode]
-                y = top + 55*i
-                cell = pdf[page].get_textbox(pymupdf.Rect(629,y-5,886,y+34)).strip()
-                assert cell == f'{100*hits.mean():.2f}%'
+        for i,mode in enumerate(['soft','every_token_hard','boundary_hard','learned'],1):
+            hits = (saved[mode]==saved['targets']).all(-1)
+            assert hits.shape == (529,128) and hits.sum() == pair_scores['correct'][mode]
+            assert boundary_cell(756,886,i) == f'{100*hits.mean():.2f}%'
+    focus = boundary_scores['val_id']['skips_removed-8']
+    assert focus['queries_with_internal_active_cut'] == focus['lost_vs_relaxed'] == 12
     contextual = source(RUN/'primitive-semantics-seven-minute-audit-20261203-v1/summary.json')
     assert contextual['weights_unchanged'] and contextual['saved_metrics_exact']
     assert len(contextual['full_checkpoint_replays']) == 13
@@ -232,11 +257,11 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     check_text(pdf[6], ['Hardening','Interpretation','Perturbation'])
     heatmap = 'interpreter-self-consistency.pdf'
     assert digest(HERE/'assets/talk'/heatmap) == digest(RUN/'nli-checkpoint-consistency-20261202-v1'/heatmap)
-    check_text(pdf[21], ['Identical complete output lists (%)','85.38','52.15','2,121'])
+    check_text(pdf[20], ['Identical complete output lists (%)','85.38','52.15','2,121'])
 
-    check_text(pdf[23], ['231','476','[318]','[433, 56]'])
-    check_text(pdf[24], ['[433, 56]','[144]','[31, 31]','[88]'])
-    check_text(pdf[26], ['0% exact','16 paired interpreters'])
+    check_text(pdf[22], ['231','476','[318]','[433, 56]'])
+    check_text(pdf[23], ['[433, 56]','[144]','[31, 31]','[88]'])
+    check_text(pdf[25], ['0% exact','16 paired interpreters'])
     for stream in (0,1):
         records = source(RUN/f'seven-minute-nli-meta-20261203-v1/seed{stream}/results.json')
         for task, first_row in [('I5',1),('R2',2+3*stream)]:
@@ -249,7 +274,7 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
                 y=148+31*(first_row+offset)
                 for left,right,value in zip([248,426,517,634,759],[426,517,634,759,886],
                                              [str(list(program)),*[str(c[program]) for c in counts]],strict=True):
-                    assert pdf[26].get_textbox(pymupdf.Rect(left,y-5,right,y+24)).strip()==value
+                    assert pdf[25].get_textbox(pymupdf.Rect(left,y-5,right,y+24)).strip()==value
     audit = RUN/'meta-structure-nli-quick-audit-20261203-v1'
     assert source(audit/'report-v2/verification.json')['all96_prediction_arrays_reconstruct_metrics']
     endpoints = [r for r in source(audit/'metrics.json') if r['updates']==4]

@@ -22,14 +22,13 @@ A seven-minute research talk on learning programmatic primitives from list input
 | | A context-dependent primitive with an unresolved rule | 17 |
 | | A 13-symbol executable library | 18 |
 | | Minimum encoded program length on seed 0 | 19 |
-| | Phrase-boundary hardening on all 529 supplied two-operation programs | 20 |
-| | Quantitative interpretation of composition and phrase boundaries | 21 |
-| | Program meaning across interpreter checkpoints | 22 |
-| **Perturbation** | Part opening | 23 |
-| | Comparison with primitives reported in the NLI paper | 24 |
-| | Comparison of primitives across independent training seeds | 25 |
-| | Meta-learning objective with a fresh interpreter | 26 |
-| | Known primitives across meta-learning episodes and additional acquisition results | 27 |
+| | Phrase-boundary hardening on inferred and supplied programs | 20 |
+| | Program meaning across interpreter checkpoints | 21 |
+| **Perturbation** | Part opening | 22 |
+| | Comparison with primitives reported in the NLI paper | 23 |
+| | Comparison of primitives across independent training seeds | 24 |
+| | Meta-learning objective with a fresh interpreter | 25 |
+| | Known primitives across meta-learning episodes and additional acquisition results | 26 |
 
 ## Reading the evidence
 
@@ -39,7 +38,7 @@ A seven-minute research talk on learning programmatic primitives from list input
 
 **Executable library.** The rewrite retains 12 active symbols plus skip. It substitutes [189, 189] for [18], [202, 318] for [134], and [433] for [437]. With the interpreter frozen, the rewritten programs match 15,000/15,000 original validation outputs and 29,999/30,000 familiar-test outputs. [Executable rewrite results](../../runs/nli-joint-library-20261203-v1/depth2/summary.json)
 
-**Composition and coherence.** Slides 20 and 21 score the same frozen seed-0 interpreter on all 529 ordered two-operation programs and the same 128 input lists per program. Exact list accuracy is 83.72% with relaxed states, 55.01% under per-symbol hardening, 83.73% at the supplied operation join and 83.16% at the learned phrase boundaries. The checkpoint heatmap compares exact output lists from two interpreters on the same fixed bank of 2,121 input/program pairs and temperature 1. The same-query, same-code comparisons include wrong answers that agree. [Composition audit](semantic-replication-audit.json) · [Episode agreement](assets/talk/episode-agreement.csv) · [Interpreter consistency](../../logs/2026-12-02-nli-output-consistency.md)
+**Composition and coherence.** Slide 20 reports inferred-program accuracy on validation, familiar test and held-out compositions, with a query-weighted total. Its final column gives interpreter accuracy on all 529 supplied operation pairs with 128 common input lists per pair. Exact list accuracy is 83.72% with relaxed states, 55.01% under per-symbol hardening, 83.73% at the supplied operation join and 83.16% at the learned phrase boundaries. The checkpoint heatmap compares exact output lists from two interpreters on the same fixed bank of 2,121 input/program pairs and temperature 1. The same-query, same-code comparisons include wrong answers that agree. [Composition audit](semantic-replication-audit.json) · [Episode agreement](assets/talk/episode-agreement.csv) · [Interpreter consistency](../../logs/2026-12-02-nli-output-consistency.md)
 
 **Perturbation.** The paper comparison uses the authors’ Shift-L example in Figure 2 and Appendix G. The two local seeds were independently trained, under the same schedule, with checkpoint selection on seed 0 and a prospectively fixed evaluation step on seed 1. The exploratory list meta-learning test uses two streams from one parent generator. Both streams reproduce bitwise. All 16 paired held-out fresh interpreters achieve zero exact accuracy after four SGD steps in every condition. [NLI paper](https://arxiv.org/html/2604.18907v1) · [List replay and held-out learners](../../runs/meta-structure-nli-quick-audit-20261203-v1/report-v2/verification.json) · [Shape acquisition measurements](assets/talk/acquisition.csv)
 

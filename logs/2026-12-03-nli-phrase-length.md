@@ -77,3 +77,7 @@ Reproduce with PYTHONPATH=.:src .venv/bin/python scripts/nli_phrase_supplied_pai
 ## Matched interpreter-only tables on slides 20 and 21
 
 Both slides now use the same seed-0 code sequences, inputs and exact target lists from the saved all-pairs archive. All 23 × 23 ordered operation pairs are retained. Each sequence is a concatenation of two previously fixed operation programs; evaluation provides the entire code to the frozen interpreter. The four conditions score 56,688 relaxed, 37,245 hardened after every symbol, 56,696 hardened at the supplied join and 56,312 hardened at learned phrase boundaries, out of 67,712. The slide verifier rescores both tables from the same query arrays and checks the complete Cartesian product.
+
+## Slide 20 restores inferred-program results
+
+At the speaker’s request, the accuracy table again groups validation, familiar test, composition and pooled inferred-program results alongside the supplied-program benchmark. The supplied-only slide and the repeated benchmark subtitle were removed. The table uses the existing saved predictions for both experiments. The supervised cells for inferred compositions and the pooled set are unavailable because there is no labelled internal join in an inferred composition. No training or evaluation was rerun.

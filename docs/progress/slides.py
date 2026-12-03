@@ -188,7 +188,7 @@ d.text('With one-hot inputs, output 5 stayed at 36 in all 2,048 pairs.',74,414,8
 d.text('In 128 more lists per value, output 5 matched input 11 for 52 in 128/128 lists, for 56 in 0/128, and for 57 in 59/128. The general rule is still unknown.',74,456,812,62,size=19)
 
 topic('The 13-symbol executable library')
-page('A 13-symbol executable library', 20, None,
+page('A 13-symbol executable library', 23, None,
      'Twelve active symbols plus skip suffice to execute the rewritten programs. For example, symbol 189 rotates left three positions. Using it twice replaces symbol 18, which rotates left six. We applied all three substitutions before running the frozen interpreter. Every validation output matched the original, and one previously correct familiar-test answer changed.')
 d.text('12 active symbols plus skip. Actions observed on uniform one-hot lists.',74,94,812,35,size=22)
 library_columns = [
@@ -216,7 +216,7 @@ for x,entries in library_columns:
 d.text('Old → replacement',681,138,205,27,size=19,bold=True)
 d.text('Rewritten programs matched the original outputs on 15,000/15,000 validation queries and 29,999/30,000 familiar test queries.',74,448,812,64,size=19)
 
-page('Learning phrases', 20, None,
+page('Learning phrases', 23, None,
      'Exact integer programming selected phrases from ten thousand generated symbol sequences. Repeated skips account for much of the shortening. Removing skips first makes active phrases visible. With eight extra entries the fit selects 433 followed by 56, the same rotation we identified by execution.')
 d.text('Average program length',356,125,530,26,size=20,bold=True,align='center')
 table(['Input to phrasebook','Literals only','+4 phrases','+8 phrases'],[
@@ -232,34 +232,21 @@ for y,label,phrases in [
     for i,phrase in enumerate(phrases):
         d.text(str(phrase),252+158*(i%4),y+29*(i//4),153,26,size=20)
 
-page('Accuracy after phrase-boundary hardening', 20, None,
-     'We give the frozen seed-zero interpreter the same 529 two-operation programs under every condition. On identical input lists, exact accuracy is 83.73 percent at the labelled operation boundary and 83.16 percent at boundaries selected by the eight-phrase dictionary.')
-pair_benchmark = 'Seed 0 · 529 supplied two-operation programs · 128 input lists per program'
-d.text(pair_benchmark,74,94,812,37,size=21)
-table(['State hardening','Exact list accuracy'],[
-    ('Relaxed throughout','83.72%'),
-    ('After every symbol','55.01%'),
-    ('At the supervised operation boundary','83.73%'),
-    ('At learned phrase boundaries · skips removed · +8','83.16%'),
-], [555,257],162,row_height=55,font=23)
-
 topic('Quantitative interpretation of composition and phrase boundaries')
-page('Hardening between operations preserves accuracy', 26,
-     None,
-     'We join the two saved component programs and supply the sequence directly to the interpreter. For rotate then reverse, symbols 433 and 56 execute with a relaxed state between them. We harden after 56, then execute 17. The table scores those projection policies on every ordered operation pair, including pairs involving either failed operation.')
-d.text(pair_benchmark,74,94,812,37,size=21)
-for x,w,label,fill in [(74,246,'[433, 56]  Rotate left 2',BLUE),(345,250,'Harden the list state',YELLOW),(620,212,'[17]  Reverse',GREEN)]:
-    d.box(x,176,w,47,fill)
-    d.text(label,x+5,186,w-10,30,size=20,align='center')
-d.line(320,199,344,199,arrow=True)
-d.line(595,199,618,199,arrow=True)
-table(['State projection','Exact list accuracy'],[
-    ('Relaxed throughout','83.72%'),
-    ('At the join between programs','83.73%'),
-    ('After every symbol','55.01%')],[555,257],252,55,23)
+page('Accuracy after phrase-boundary hardening', 28, None,
+     'Seed zero solves two of thirty thousand held-out composition queries when it must infer the entire program. When we supply both component programs for all 529 ordered pairs, the interpreter reaches 83.73 percent with the labelled join and 83.16 percent with learned phrase boundaries.')
+d.text('Inferred programs',337,116,419,28,size=21,bold=True,align='center')
+d.text('Supplied programs',756,116,130,28,size=17,bold=True,align='center')
+table(['State hardening','Validation','Familiar test','Composition','All held out','All 529 pairs'],[
+    ('Relaxed throughout','90.18%','90.92%','0.007%','54.41%','83.72%'),
+    ('After every symbol','71.61%','73.99%','0.007%','43.92%','55.01%'),
+    ('Supervised operation boundary','90.18%','90.92%','—','—','83.73%'),
+    ('Learned phrases · skips removed · +8','90.10%','90.86%','0.007%','54.37%','83.16%'),
+], [263,99,104,113,103,130],161,row_height=49,font=17)
+d.text('Composition tasks contain 2–4 operations. Their inferred codes have no labelled internal boundaries.',74,434,812,58,size=18,color=MUTED)
 
 topic('Program meaning across interpreter checkpoints')
-page('Program meaning across interpreter checkpoints', 20, None,
+page('Program meaning across interpreter checkpoints', 23, None,
      'Both axes are interpreter checkpoints. We execute the same hard program on the same input at each checkpoint and compare the entire output list. Agreement is 85 percent between 60k and 70k, and 52 percent between 80k and 90k. A match counts even when both outputs are wrong.')
 d.vector(A/'interpreter-self-consistency.pdf',47,88,507,432)
 d.text('Same input, same hard program',566,136,325,66,size=26,bold=True)
@@ -280,7 +267,7 @@ table(['Operation','Published Shift-L primitives','Our seed 0'], [
 d.text('In the paper’s two-place worked example, the program repeats 231. Token 476 also supplies a two-place shift inside longer programs.',74,382,812,70,size=21,color=MUTED)
 
 topic('Comparison of primitives across independent training seeds')
-page('Two seeds encode the same operations differently', 22,
+page('Two seeds encode the same operations differently', 25,
      None,
      'The second seed uses one token for rotate-two, and repeats 31 for add-five. After the first 31, probability is split between plus two and plus three. Hardening that state drops exact accuracy from 1,021 out of 1,024 to zero.')
 table(['Operation','Seed 0','Seed 1'],[
@@ -293,7 +280,7 @@ d.text('Applying 31 twice adds five on 1,021 / 1,024 lists. Hardening between st
 d.text('Both models use 16 symbols and score about 91% on ID lists.',74,481,812,35,size=18,color=MUTED)
 
 topic('Meta-learning objective with a fresh interpreter')
-page('Meta-training with a fresh interpreter each episode', 25,
+page('Meta-training with a fresh interpreter each episode', 28,
      None,
      'In the list pilot, a fresh interpreter takes four SGD steps. The generator reads three examples per task. On eight separate queries we average the negative log probability of the correct integer over all 160 positions, differentiating through all four updates to train the generator.')
 for x,w,label,fill in [(74,193,'Initialise D',BLUE),(323,248,'Teach D for 4 steps',GREEN),(623,260,'Score on new queries',YELLOW)]:
@@ -305,7 +292,7 @@ d.math(r'\hat{p}_{ij}(v)=\left[D_\theta\!\left(x_i,G_\phi(S_i)\right)\right]_{j,
 d.text('For each of 8 new queries, score the probability of the correct integer at each of its 20 positions.',74,450,812,64,size=21)
 
 topic('Known primitives across meta-learning episodes and additional acquisition results')
-page('Generator codes during meta-training', 24,
+page('Generator codes during meta-training', 27,
      None,
      'Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy.')
 d.text('Number of input/outputs matched',426,107,460,33,size=22,bold=True,align='center')

@@ -70,42 +70,38 @@ Follow the highlighted pair. Symbol 433 preserves the argmax list. Symbol 56 the
 
 On one-hot lists, 80 adds one. A value-three tail revealed context dependence in 445 of 2,048 surrounding-list replacements. Here only input eleven changes. Repeating that exact edit changes output five in 77 percent of pairs. Sometimes it tracks input eleven, and which value we put there matters.
 
-## 3:46–4:06  ·  A 13-symbol executable library
+## 3:46–4:09  ·  A 13-symbol executable library
 
 Twelve active symbols plus skip suffice to execute the rewritten programs. For example, symbol 189 rotates left three positions. Using it twice replaces symbol 18, which rotates left six. We applied all three substitutions before running the frozen interpreter. Every validation output matched the original, and one previously correct familiar-test answer changed.
 
-## 4:06–4:26  ·  Learning phrases
+## 4:09–4:32  ·  Learning phrases
 
 Exact integer programming selected phrases from ten thousand generated symbol sequences. Repeated skips account for much of the shortening. Removing skips first makes active phrases visible. With eight extra entries the fit selects 433 followed by 56, the same rotation we identified by execution.
 
-## 4:26–4:46  ·  Accuracy after phrase-boundary hardening
+## 4:32–5:00  ·  Accuracy after phrase-boundary hardening
 
-We give the frozen seed-zero interpreter the same 529 two-operation programs under every condition. On identical input lists, exact accuracy is 83.73 percent at the labelled operation boundary and 83.16 percent at boundaries selected by the eight-phrase dictionary.
+Seed zero solves two of thirty thousand held-out composition queries when it must infer the entire program. When we supply both component programs for all 529 ordered pairs, the interpreter reaches 83.73 percent with the labelled join and 83.16 percent with learned phrase boundaries.
 
-## 4:46–5:12  ·  Hardening between operations preserves accuracy
-
-We join the two saved component programs and supply the sequence directly to the interpreter. For rotate then reverse, symbols 433 and 56 execute with a relaxed state between them. We harden after 56, then execute 17. The table scores those projection policies on every ordered operation pair, including pairs involving either failed operation.
-
-## 5:12–5:32  ·  Program meaning across interpreter checkpoints
+## 5:00–5:23  ·  Program meaning across interpreter checkpoints
 
 Both axes are interpreter checkpoints. We execute the same hard program on the same input at each checkpoint and compare the entire output list. Agreement is 85 percent between 60k and 70k, and 52 percent between 80k and 90k. A match counts even when both outputs are wrong.
 
-## 5:32–5:34  ·  Perturbation
+## 5:23–5:25  ·  Perturbation
 
 Finally, perturbation.
 
-## 5:34–5:49  ·  Left rotations in NLI and our first seed
+## 5:25–5:40  ·  Left rotations in NLI and our first seed
 
 The paper reports tokens for shifts by one and two. Our seed uses a single instruction for one place. For two, a prefix changes what the next instruction does.
 
-## 5:49–6:11  ·  Two seeds encode the same operations differently
+## 5:40–6:05  ·  Two seeds encode the same operations differently
 
 The second seed uses one token for rotate-two, and repeats 31 for add-five. After the first 31, probability is split between plus two and plus three. Hardening that state drops exact accuracy from 1,021 out of 1,024 to zero.
 
-## 6:11–6:36  ·  Meta-training with a fresh interpreter each episode
+## 6:05–6:33  ·  Meta-training with a fresh interpreter each episode
 
 In the list pilot, a fresh interpreter takes four SGD steps. The generator reads three examples per task. On eight separate queries we average the negative log probability of the correct integer over all 160 positions, differentiating through all four updates to train the generator.
 
-## 6:36–7:00  ·  Generator codes during meta-training
+## 6:33–7:00  ·  Generator codes during meta-training
 
 Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy.

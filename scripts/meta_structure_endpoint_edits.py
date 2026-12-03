@@ -35,7 +35,7 @@ def report(source, out, m):
     )
     rows = read(source / "edit-trials.json")
     target = np.array([r["target"] for r in rows])
-    labels = list(cfg["conditions"])
+    labels = ["original", *sorted(k for k in cfg["conditions"] if k != "original")]
     table = []
     for label in labels:
         for seed in cfg["consumer_seeds"]:
@@ -105,7 +105,7 @@ def report(source, out, m):
         close=True,
     )
     contrasts = {}
-    for label in labels[1:]:
+    for label in (name for name in labels if name != "original"):
         contrasts[label] = {}
         for kind in m.KINDS:
             contrasts[label][kind] = [

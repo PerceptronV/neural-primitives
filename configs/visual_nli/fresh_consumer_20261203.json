@@ -1,0 +1,23 @@
+{
+  "experiment": "visual-nli-fresh-consumer-20261203-v1",
+  "primary_run": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/visual-nli-predicates-20261203-v2",
+  "pooled_run": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/visual-nli-pooled-20261203-v1",
+  "modes": ["whole", "pooled", "shared", "slot_specific"],
+  "generator_seeds": [0, 1, 2],
+  "consumer_seeds": [0, 1, 2],
+  "updates": 8192,
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "warmup_updates": 256,
+  "final_lr_ratio": 0.1,
+  "gradient_clip": 1.0,
+  "validation_updates": [0, 128, 256, 512, 1024, 2048, 4096, 8192],
+  "interpreter_temperature": 0.5,
+  "interface": "fixed-final generator, deterministic hard argmax; no Gumbel; no generator gradients or updates",
+  "consumer": "same whole-message architecture, independent fresh CNN, goal MLP, scorer and Adam; no inherited interpreter weights",
+  "pairing": "initial consumer tensors and complete sample stream paired by consumer seed across all generator architectures and seeds",
+  "primary": "fixed8192-update hard-program bidirectional and independent nuisance-bank accuracy; original ID learning curves versus examples",
+  "reporting": "all36 cells; average consumer seeds within each generator seed, show all3 generator seeds; descriptive crossed-seed variation, no seed filtering",
+  "resource_gate": "512-update complete-evaluation preflight and ETA before full launch; wait for original training and NLI seed1 release; two small workers",
+  "scope": "exploratory acquisition bridge, not independent new semantic-family confirmation"
+}

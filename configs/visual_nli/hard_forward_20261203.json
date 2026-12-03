@@ -1,0 +1,40 @@
+{
+  "experiment": "visual-nli-hard-forward-20261203-v1",
+  "dataset": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/object-selection-20261024-pair-cover-balanced-k7-v1/dataset",
+  "evaluation_source": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/shape-teachability-information-20261203-v3",
+  "modes": [
+    "shared",
+    "pooled"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "updates": 24000,
+  "batch_size": 128,
+  "slots": 4,
+  "vocabulary": 16,
+  "learning_rate": 0.001,
+  "warmup_updates": 600,
+  "final_lr_ratio": 0.1,
+  "gradient_clip": 1.0,
+  "generator_temperature": [
+    8.0,
+    0.5
+  ],
+  "interpreter_temperature": [
+    2.0,
+    0.5
+  ],
+  "validation_interval": 1000,
+  "checkpoint_interval": 2000,
+  "primary": "Fixed24k hard-program full bidirectional and independent matched-nuisance bank; retain all6",
+  "training": "Task-only CE; normalised hard-forward Gumbel STE; same Gumbel draws and backward softmax temperatures as original soft-Gumbel; all other settings unchanged",
+  "secondary": "deterministic soft programme; no-code/shuffle; fixed primitive/edit diagnostics",
+  "selection": "no checkpoint selection or adaptive budget; retain all seeds and failures",
+  "runtime": "One GPU0 worker after parent24k finishes and preflight/resource check passes; meta queues retain priority",
+  "scope": "Explicitly adaptive six-run follow-up prompted by shared-seed0 soft-hard gap; no changes to prior12 or36acquisition endpoints",
+  "hard_forward": true,
+  "preflight_updates": 512
+}

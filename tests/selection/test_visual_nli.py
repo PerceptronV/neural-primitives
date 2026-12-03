@@ -97,3 +97,22 @@ def test_pooled_control_matches_parameters_and_bag_invariance():
     assert not torch.allclose(
         shared.from_features(visual, program), pooled.from_features(visual, program)
     )
+
+
+def test_hard_forward_exact_values_soft_gradients_and_temperature_rank():
+    from experiments.visual_nli.model import hard_forward_channel
+
+    logits = torch.tensor([[[1.0, -0.5, 0.2], [0.3, 0.1, 0.9]]], requires_grad=True)
+    noise = torch.tensor([[[0.2, 0.4, -0.1], [0.1, -0.3, 0.2]]])
+    weight = torch.tensor([[[2.0, -1.0, 3.0], [0.2, 0.1, -0.7]]])
+    winners = []
+    for temperature in [8.0, 0.5, 0.1]:
+        q = ((logits + noise) / temperature).softmax(-1)
+        hard = hard_forward_channel(q)
+        expected = torch.nn.functional.one_hot(q.argmax(-1), 3).float()
+        torch.testing.assert_close(hard, expected, atol=0, rtol=0)
+        actual_grad = torch.autograd.grad((hard * weight).sum(), logits, retain_graph=True)[0]
+        soft_grad = torch.autograd.grad((q * weight).sum(), logits, retain_graph=True)[0]
+        torch.testing.assert_close(actual_grad, soft_grad, atol=0, rtol=0)
+        winners.append(hard.detach())
+    assert all(torch.equal(winners[0], w) for w in winners)

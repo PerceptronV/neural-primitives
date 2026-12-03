@@ -20,7 +20,7 @@ from torch.nn import functional as F
 
 from experiments.object_selection.data import digest, load
 from experiments.object_selection.teachability import collision_report
-from experiments.visual_nli.model import Generator, Interpreter
+from experiments.visual_nli.model import Generator, Interpreter, hard_forward_channel
 from language_regularisation.common.provenance import module_hash, seed_for, write_json
 from language_regularisation.training.core import BatchSchedule
 
@@ -241,7 +241,7 @@ def worker(out, mode, seed, device, preflight=False):
                 "preflight": preflight,
             },
         )
-        budget = 64 if preflight else cfg["updates"]
+        budget = cfg.get("preflight_updates", 64) if preflight else cfg["updates"]
         history = []
         valid = []
         order_hash = hashlib.sha256()
@@ -316,6 +316,8 @@ def worker(out, mode, seed, device, preflight=False):
                 noise_hash.update(u.cpu().numpy().tobytes())
             noise = -torch.log(-torch.log(u))
             q = g(batch["goal"], tau_g, False, noise)
+            if cfg.get("hard_forward", False):
+                q = hard_forward_channel(q)
             pred = d(batch["candidates"], q, tau_d)
             loss = F.cross_entropy(pred, batch["target"])
             if not torch.isfinite(loss):

@@ -10,6 +10,12 @@ from experiments.object_selection.model import Vision
 from language_regularisation.common.provenance import seed_for
 
 
+def hard_forward_channel(probabilities):
+    """Exactly one-hot forward, identity gradient to relaxed probabilities."""
+    categorical = F.one_hot(probabilities.argmax(-1), probabilities.shape[-1]).to(probabilities)
+    return categorical + (probabilities - probabilities.detach())
+
+
 class Generator(nn.Module):
     def __init__(self, seed: int, slots=4, vocabulary=16):
         super().__init__()

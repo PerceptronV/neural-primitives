@@ -224,9 +224,14 @@ table(['Input to phrasebook','Literals only','+4 phrases','+8 phrases'],[
     ('All four slots','4.000','2.348','1.965'),
     ('Skips removed','1.256','1.083','0.914'),
 ], [282,189,170,171],157,row_height=48,font=22)
-d.text('With skips, the four fitted phrases are [0, 0], [0, 0, 0], [56, 0] and [433, 0, 0].',74,319,812,45,size=21)
-d.text('Without skips, [433, 56] earns an entry at the eight-phrase budget.',74,376,812,45,size=21)
-d.text('Every encoding expands exactly to its input. An all-skip program becomes empty when skips are removed.',74,444,812,59,size=18,color=MUTED)
+d.text('Eight added phrases',74,317,812,28,size=21,bold=True)
+for y,label,phrases in [
+    (358, 'All four slots', [[0, 0], [0, 0, 0], [0, 0, 84, 0], [0, 80, 56, 0], [0, 84, 56, 0], [0, 179, 56, 0], [0, 475, 56, 0], [433, 0, 0]]),
+    (431, 'Skips removed', [[80, 56], [84, 56], [179, 56], [433, 56], [433, 84], [433, 179], [433, 475], [475, 56]]),
+]:
+    d.text(label,74,y,171,26,size=20)
+    for i,phrase in enumerate(phrases):
+        d.text(str(phrase),252+158*(i%4),y+29*(i//4),153,26,size=20)
 
 page('Accuracy after phrase-boundary hardening', 20, None,
      'Each validation and familiar-test task has one labelled operation. Its supervised boundary is at the end of the inferred program. Hardening there preserves the final argmax. On validation this gives 90.18 percent, compared with 90.10 percent at the learned boundaries with eight extra phrases.')

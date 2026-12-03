@@ -61,3 +61,5 @@ Reproduce with PYTHONPATH=.:src .venv/bin/python scripts/nli_phrase_boundary_acc
 Both ID evaluator sidecars assign a single operation to every episode (5,000 validation and 10,000 familiar-test episodes). On these queries, projecting after the labelled operation means projecting only at the end of the generated program. This preserves every output argmax, so the matched reference is exactly the archived relaxed-state result of 13,527/15,000 and 27,275/30,000. No separately trained supervised model is involved. Slide 20 now uses this reference in place of the skips-retained and four-extra-phrases rows. The release check verifies every represented task has a single-operation witness in each split.
 
 Slide 19 now groups its three numeric columns under “Average program length”, with the unit given as phrasebook entries.
+
+Slide 19 replaces the three explanatory sentences with the complete eight added phrases for each input condition. The release check compares all sixteen rendered cells with their respective saved fits.

@@ -143,10 +143,13 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
             y = 157 + 48*row
             value = pdf[18].get_textbox(pymupdf.Rect(left,y-6,right,y+34)).strip()
             assert value == f"{result['mean_entries']:.3f}" and result['exact_reconstructions']==10000
-    macros = [p for p in length_fit['four_slots']['4']['phrases'] if len(p)>1]
-    check_text(pdf[18], [str(p) for p in macros])
-    assert [433,56] in length_fit['skips_removed']['8']['phrases']
-    check_text(pdf[18], ['[433, 56]'])
+    for variant,y in [('four_slots',358),('skips_removed',431)]:
+        macros = [p for p in length_fit[variant]['8']['phrases'] if len(p)>1]
+        assert len(macros) == 8
+        for i,phrase in enumerate(macros):
+            x,top = 252+158*(i%4), y+29*(i//4)
+            cell = pdf[18].get_textbox(pymupdf.Rect(x,top-3,x+153,top+25)).strip()
+            assert ast.literal_eval(cell) == phrase
     boundary_run = RUN/'nli-phrase-boundary-accuracy-seed0-20261203-v1'
     boundary_scores = source(boundary_run/'summary.json')['splits']
     task_data = RUN/'nli-paper-control-20261103-v1/dataset'

@@ -3092,3 +3092,8 @@ be repaired in a separately versioned evaluation before stronger visual claims.
 Listener-reset/teachability and co-adaptation precedents are cited; generic claims of
 novelty are unsupported. This is advice, not an adopted protocol: no new training,
 benchmark migration, paused-goal resumption or active-worker modification occurred.
+
+
+### 3 December 2026 — authorised shape teachability/information experiment
+
+User authorised the three-frozen-generator comparison in logs/2026-12-03-shape-teachability-information.md and configs/object_selection/teachability_information_20261203.json: five paired fresh decoders each,8192 updates, original64-category corpus, derived bidirectional evaluation and training-fitted fixed code edits. This does not retrain G, resume paused vocabulary work or change live NLI jobs. Existing observed evaluation assets remain development, not a sealed test; no test_id inference. Primary learning-curve area must be accompanied by final accuracy and exact collision bounds; edit success must include selectivity and random/unchanged/target-code controls. Actual implementation, preflight and launch status will be appended before outcomes.

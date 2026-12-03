@@ -1,0 +1,49 @@
+{
+  "experiment": "shape-teachability-information-20261203-v1",
+  "dataset": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/object-selection-20261024-pair-cover-balanced-k7-v1/dataset",
+  "dataset_complete_sha256": "d462597c042984b58c8383e0f97c96d9d73bfacee3525640c2f75028b03f0f89",
+  "conditions": {
+    "original": {
+      "checkpoint": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/object-selection-20261024-balanced-discrete-slots4-24k-v1/learned-seed0/checkpoint.pt",
+      "sha256": "70a7df283e5ea8115651808303adb7043605c11d48ee1c03dbda321c68be94fd"
+    },
+    "meta32": {
+      "checkpoint": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/object-selection-20261025-stage4-final-loss-slots4-v1/meta-seed0/checkpoint.pt",
+      "sha256": "d4a3f16d1c0fd2f3f9b0d684954c75ff99c4614fe1ac399e722a1a6ebf946671"
+    },
+    "meta128": {
+      "checkpoint": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/object-selection-20261025-stage4-final-loss-h128-slots4-v1/meta-seed0/checkpoint.pt",
+      "sha256": "c1bb442304cc4dfe7109efa526e4a7dd2d83bc988d4ebf60a727d81af5dd31c9"
+    }
+  },
+  "consumer_seeds": [
+    3100,
+    3101,
+    3102,
+    3103,
+    3104
+  ],
+  "updates": 8192,
+  "checkpoints": [
+    0,
+    1,
+    8,
+    32,
+    128,
+    512,
+    1024,
+    2048,
+    4096,
+    8192
+  ],
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "gradient_clip": 1.0,
+  "protocol_seed": 2026120304,
+  "evaluation": "old val_id and old test_ood plus all 2016 category pairs, two target directions, eight goal views; new boards use existing held-out images; test_id is never evaluated",
+  "edit_fit": "36 directed single-factor changes; exhaustive fixed slot overwrites (keep or 0..3)^4; maximise mean exact target-code probability on train-fit goal views and even-sum other-factor contexts; ties minimise overwritten slots then lexical order",
+  "edit_test": "odd-sum other-factor contexts only; eight held-out goal views; source/target plus five distractors on same board; final8192 decoder; true target code, unedited, selected edit and ten seeded random edits with same overwritten slots",
+  "selection": "fixed final8192, all declared learning ages retained; no new G training; one original G training seed, five paired fresh D seeds",
+  "primary": "paired acquisition accuracy AUC against example count on bidirectional boards; final8192 accuracy and collision ceiling; final selective-edit success",
+  "device_policy": "one additional sequential worker on GPU0, preserving both existing NLI workers; assess memory with 8-update preflight before full queue"
+}

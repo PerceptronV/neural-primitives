@@ -110,8 +110,8 @@ page('Two learned instructions reverse or increment a list', 20,
      'Here are two instructions on the same query. Symbol 17 reverses the list. Symbol 56 adds five to each integer on these one-hot inputs. Both operations match every uniform test list. Relaxed states keep accuracy high while the hard program lets us name the instruction.')
 for label, seq, y in [
     ('Input', r'[22,3,90,51,\ldots,57,39,51,57]',130),
-    ('17   Reverse', r'[57,51,39,57,\ldots,51,90,3,22]',220),
-    ('56   Add 5', r'[27,8,95,56,\ldots,62,44,56,62]',310),
+    ('17: Reverse', r'[57,51,39,57,\ldots,51,90,3,22]',220),
+    ('56: Add 5', r'[27,8,95,56,\ldots,62,44,56,62]',310),
 ]:
     d.text(label,74,y+8,219,45,size=25,bold=True)
     d.math(seq,307,y,557,53,size=25)

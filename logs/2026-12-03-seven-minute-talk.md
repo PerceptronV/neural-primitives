@@ -58,3 +58,7 @@ Clarified on slides 10–11 which run and update produced each hard-program / re
 ## Relaxed-state checkpoint comparison
 
 Slide 11 now compares the two program modes at fixed relaxed interpreter state. Removed the two hard-state rows from this slide at the user’s request. The release check verifies the displayed pair against the 63k validation record.
+
+## Primitive labels on slide 13
+
+Each symbol ID now precedes its observed action with a colon. Both output rows show separate applications to the same one-hot input.

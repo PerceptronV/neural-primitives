@@ -70,3 +70,7 @@ Removed the blue sentence about the separate 63k run from the temperature compar
 ## Slide 11 schedule layout
 
 Placed the generator and interpreter annealing schedules on separate lines and removed “From-scratch run” from the footer.
+
+## Slide 13 title
+
+Shortened the heading to “Two learnt instructions”. The labelled examples give the two operations.

@@ -105,7 +105,7 @@ line('Interpreter schedule 2 → 0.5',389,21,MUTED)
 
 part('Interpretation','Now, interpretation.')
 topic('Qualitative examples of interpreted primitives')
-page('Two learned instructions reverse or increment a list', 20,
+page('Two learnt instructions', 20,
      '63k checkpoint  ·  hard program, relaxed states  ·  first saved uniform query',
      'Here are two instructions on the same query. Symbol 17 reverses the list. Symbol 56 adds five to each integer on these one-hot inputs. Both operations match every uniform test list. Relaxed states keep accuracy high while the hard program lets us name the instruction.')
 for label, seq, y in [

@@ -50,7 +50,7 @@ This run annealed from scratch. At the selected 63k checkpoint, hard programs sc
 
 Now, interpretation.
 
-## 2:29–2:49  ·  Two learned instructions reverse or increment a list
+## 2:29–2:49  ·  Two learnt instructions
 
 Here are two instructions on the same query. Symbol 17 reverses the list. Symbol 56 adds five to each integer on these one-hot inputs. Both operations match every uniform test list. Relaxed states keep accuracy high while the hard program lets us name the instruction.
 

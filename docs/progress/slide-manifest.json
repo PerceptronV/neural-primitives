@@ -130,7 +130,7 @@
   },
   {
     "number": 13,
-    "title": "Two learned instructions reverse or increment a list",
+    "title": "Two learnt instructions",
     "source": "63k checkpoint  \u00b7  hard program, relaxed states  \u00b7  first saved uniform query",
     "notes": "Here are two instructions on the same query. Symbol 17 reverses the list. Symbol 56 adds five to each integer on these one-hot inputs. Both operations match every uniform test list. Relaxed states keep accuracy high while the hard program lets us name the instruction.",
     "section": "Interpretation",

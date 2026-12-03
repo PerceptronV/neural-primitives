@@ -135,7 +135,7 @@
     "Validation accuracy at the end of training (%)",
     "Hard programs reach 90.18% at 63k updates",
     "Interpretation",
-    "Two learned instructions reverse or increment a list",
+    "Two learnt instructions",
     "Symbol 56 adds five or rotates left by two",
     "Symbol 80 responds to values at other positions",
     "Operations in the compressed phrasebook",

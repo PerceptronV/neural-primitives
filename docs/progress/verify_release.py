@@ -130,7 +130,8 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
             check_text(pdf[16], [f"{100*sum(r['correct'] for r in rows)/(441*128):.2f}%"])
     with (RUN/'nli-4x512-gen01-int05-20261117-v1/figures-four-accuracy-20261117-v1/four-validation-accuracies.csv').open() as stream:
         checkpoint = {r['condition']: float(r['exact_accuracy_percent']) for r in csv.DictReader(stream) if r['update']=='63000'}
-    for i, mode in enumerate(modes):
+    assert '71.61%' not in pdf[10].get_text()
+    for i, mode in enumerate(('soft_program_soft_state', 'hard_program_soft_state')):
         program, state = ('Hard' if mode.startswith('hard_program') else 'Relaxed',
                           'Hard' if mode.endswith('hard_state') else 'Relaxed')
         y = 147 + (i + 1) * 59

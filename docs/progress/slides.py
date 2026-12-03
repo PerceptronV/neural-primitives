@@ -99,10 +99,9 @@ page('Hard programs reach 90.18% at 63k updates', 15,
      'From-scratch run  ·  temperatures at this checkpoint: G ≈ 0.506, D ≈ 0.835  ·  15,000 validation queries',
      'This run annealed from scratch. At the selected 63k checkpoint, hard programs scored 90.18 percent with relaxed states. At its final temperatures at 100k, that same validation mode scored 57.81 percent.')
 table(['Program','State','Exact validation accuracy'], [
-    ('Relaxed','Relaxed','90.50%'),('Hard','Relaxed','90.18%'),
-    ('Relaxed','Hard','71.61%'),('Hard','Hard','71.61%')
+    ('Relaxed','Relaxed','90.50%'),('Hard','Relaxed','90.18%')
 ], [224,206,382], 147,59,25)
-line('Generator schedule 8 → 0.1     Interpreter schedule 2 → 0.5',427,21,MUTED)
+line('Generator schedule 8 → 0.1     Interpreter schedule 2 → 0.5',350,21,MUTED)
 
 part('Interpretation','Now, interpretation.')
 topic('Qualitative examples of interpreted primitives')

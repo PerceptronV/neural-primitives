@@ -54,3 +54,7 @@ The slide 9 toy program has four symbols and three slots, while the list has thr
 ## Endpoint versus selected checkpoint
 
 Clarified on slides 10–11 which run and update produced each hard-program / relaxed-state result. The continuation from the 100k baseline reached 71.13% at its 200k endpoint. The separately trained model reached 90.18% at the selected 63k checkpoint, with actual temperatures 0.5060 and 0.8351, and 57.81% at 100k. Values were read from the original factorial and from-scratch validation records.
+
+## Relaxed-state checkpoint comparison
+
+Slide 11 now compares the two program modes at fixed relaxed interpreter state. Removed the two hard-state rows from this slide at the user’s request. The release check verifies the displayed pair against the 63k validation record.

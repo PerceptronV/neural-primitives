@@ -92,7 +92,6 @@ table(['Final training\ntemperatures','Relaxed program /\nrelaxed state','Hard p
        'Relaxed program /\nhard state','Hard program /\nhard state'],
       rows,[215,149,149,149,150],145,56,20)
 d.text('Row 1 ends at 100k updates. Rows 2–4 continue from those weights to 200k.',74,432,812,32,size=20,color=MUTED)
-d.text('The separate from-scratch run reached 90.18% with a hard program and relaxed state at 63k.',74,471,812,30,size=18,color=ARROW)
 
 topic('Additional hardening results at the selected checkpoint')
 page('Hard programs reach 90.18% at 63k updates', 15,

@@ -1,9 +1,9 @@
 [
   {
     "number": 1,
-    "title": "What does a learned instruction do?",
+    "title": "Learn Neurally-Interpreted Programmatic Primitives",
     "source": null,
-    "notes": "What does a learned instruction do?",
+    "notes": "We train a model to invent instructions for transforming lists.",
     "section": null,
     "kind": "cover"
   },
@@ -17,15 +17,15 @@
   },
   {
     "number": 3,
-    "title": "Learning instructions from examples",
-    "source": "Controlled list tasks  \u00b7  20 positions, values 0\u201399  \u00b7  Research progress  \u00b7  3 December 2026",
-    "notes": "Suppose a model sees these two examples of rotating a list. We want it to invent an instruction it can use on another input. Can that instruction be discrete? Can we tell what it does? And what happens to it when we change the interpreter?",
+    "title": "Inferring a rotation from input\u2013output examples",
+    "source": "Four-position illustration  \u00b7  Training lists have 20 positions and values 0\u201399",
+    "notes": "Suppose a model sees these two examples of rotating a list. We want it to invent an instruction it can use on another input. We learn from input\u2013output pairs alone, then harden the programme, interpret its symbols and perturb the system to see which behaviours survive.",
     "section": "Problem and Motivation",
     "kind": "content"
   },
   {
     "number": 4,
-    "title": "From examples to an executable programme",
+    "title": "The NLI generator and recurrent interpreter",
     "source": "Adapted from the NLI talk, slides 11, 14 and 37  \u00b7  Macfarlane et al., ICLR 2026",
     "notes": "In NLI, the generator reads examples and proposes a programme. We give it three example pairs. The interpreter takes a new list and runs the same learned transition for each symbol in turn. Only the answers supervise training. The original talk asked whether a useful sequence of symbols could become a library entry. Where would we put its boundaries?",
     "section": "Problem and Motivation",
@@ -41,7 +41,7 @@
   },
   {
     "number": 6,
-    "title": "Where can we take the argmax?",
+    "title": "Validation accuracy after hardening",
     "source": "4 slots \u00d7 512 symbols  \u00b7  15,000 validation queries per cell  \u00b7  exact whole-list accuracy (%)",
     "notes": "Each row fixes the weights. Columns harden the programme, the state after each instruction, or both. With only the generator cooled, programme projection preserves 71 percent accuracy. Hardening each list position then costs 21 points. The parent had 100k updates and its continuations had 200k. We interpret a separate from-scratch run that retained 90.18 percent validation accuracy with hard programmes and soft states.",
     "section": "Hardening",
@@ -57,15 +57,15 @@
   },
   {
     "number": 8,
-    "title": "One hard symbol, two outcomes",
-    "source": "Interpretation  \u00b7  selected 63k checkpoint  \u00b7  hard programme, soft states  \u00b7  arithmetic modulo 100",
+    "title": "Symbol 56 adds five or rotates left by two",
+    "source": "4 \u00d7 512 model  \u00b7  arithmetic modulo 100",
     "notes": "Here is a real input. Each position in the upper state puts all its probability on the displayed integer. Below, we move less than one percent to the value three. Every argmax stays the same. Now execute hard symbol 56. Above, it adds five. Below, it rotates the list left by two. We chose three because the learned prefix 433 naturally puts mass there. This small edit reproduced the rotation on all 1,024 fresh lists.",
     "section": "Interpretation",
     "kind": "content"
   },
   {
     "number": 9,
-    "title": "How far does the tail reach?",
+    "title": "Probability tails affect untagged positions",
     "source": "Frozen symbol 56  \u00b7  1,024 new lists  \u00b7  random subsets of positions receive the same tail",
     "notes": "The blue curve follows positions that received no tail themselves. When half the list is tagged, 93 percent of those positions output the rotated value, counting cases where rotation and addition disagree. The two curves almost coincide. The tail can affect positions elsewhere in the list.",
     "section": "Interpretation",
@@ -73,7 +73,7 @@
   },
   {
     "number": 10,
-    "title": "An instruction we can only partly explain",
+    "title": "Symbol 80 responds to values at other positions",
     "source": "Frozen symbol 80  \u00b7  2,048 held-out pairs with the value-3 tail  \u00b7  positions numbered from 1",
     "notes": "Symbol 80 adds one on every ordinary test list. With the same tail, it gets harder to describe. Here we change only position eleven, from 59 to 57. At position five, the input stays 35, yet the output changes from 36 to 57. Across 2,048 pairs with resampled context, 445 focal answers changed. We can demonstrate nonlocal dependence. Its full rule remains open.",
     "section": "Interpretation",
@@ -81,7 +81,7 @@
   },
   {
     "number": 11,
-    "title": "What do the compact dictionary entries mean?",
+    "title": "Compact dictionary entries with and without a prefix",
     "source": "Minimum exact phrase vocabulary  \u00b7  29 raw programmes in 10,000 training episodes  \u00b7  16 singleton entries",
     "notes": "Our smallest exact dictionary has sixteen entries. Each expands to one original symbol under our tie-break. Take compact entry five. Alone, it adds two. Following entry thirteen, it swaps adjacent pairs. Entry three similarly changes from adding five to rotating by two. Both skip slots survive decompression.",
     "section": "Interpretation",
@@ -89,7 +89,7 @@
   },
   {
     "number": 12,
-    "title": "What happens when we replace a symbol by a phrase?",
+    "title": "Rotation rewrites on uniform and binary lists",
     "source": "13-symbol executable library, including skip  \u00b7  1,024 uniform lists and 256 binary lists  \u00b7  frozen interpreter",
     "notes": "Now let the dictionary change the symbols themselves. Rotate-six becomes two rotate-threes. Rotate-nine becomes eight then one. Both rewrites agree perfectly on uniform lists. Restrict inputs to zero and 99, though, and the two implementations of rotate-nine agree on only 24 of 256 lists. The replacement actually gets more right. Their equivalence depends on the input distribution.",
     "section": "Interpretation",
@@ -105,7 +105,7 @@
   },
   {
     "number": 14,
-    "title": "Can we find the boundary from execution alone?",
+    "title": "Phrase boundaries inferred from execution",
     "source": "Unlabelled phrase discovery  \u00b7  256 calibration lists, 1,024 held-out lists  \u00b7  training-derived continuations",
     "notes": "Hide the operation names. After each candidate phrase, harden the state and run a bank of continuations. Keep phrases with at least 99 percent average output agreement. This keeps 433 and 56 together. Coverage reaches 100 and 87 percent on the two samples. Unseen continuations remain an open test.",
     "section": "Interpretation",
@@ -113,7 +113,7 @@
   },
   {
     "number": 15,
-    "title": "Does the same task get the same code?",
+    "title": "Programme agreement across task examples",
     "source": "512 fixed training episodes  \u00b7  5,564 same-operation pairs and 125,252 different-operation pairs  \u00b7  4\u00d7512 run",
     "notes": "Compare two sets of examples for the same task. At ten thousand updates the generator always agrees, even across different tasks. At 63k, agreement is 99 percent within tasks and half a percent across tasks. The generator now distinguishes operations. The interpreter can still drift. For fixed inputs and codes, whole-output agreement between neighbouring checkpoints falls from 85 percent to 52.",
     "section": "Interpretation",
@@ -129,7 +129,7 @@
   },
   {
     "number": 17,
-    "title": "A second seed finds another vocabulary",
+    "title": "Two seeds encode the same rotations differently",
     "source": "Perturbation  \u00b7  NLI Fig. 2 (Shift-L) and two independently trained list interpreters  \u00b7  skip instructions omitted",
     "notes": "In its Shift-L experiment, NLI reports a symbol for a two-place rotation. Our first seed uses a prefix and 56 for that shift. Our second uses a single symbol, 144. For adding five, the second seed uses 31 twice. Its intermediate state puts almost all mass on plus two and plus three. Projecting it to one integer drops exact accuracy from 1,021 out of 1,024 to zero.",
     "section": "Perturbation",
@@ -137,7 +137,7 @@
   },
   {
     "number": 18,
-    "title": "What if the interpreter must learn from scratch?",
+    "title": "Meta-training with a fresh interpreter each episode",
     "source": "Our meta-training objective  \u00b7  motivated by the fresh-interpreter test in the NLI talk, slide 37",
     "notes": "Now we change the learning pressure. Each outer episode starts with a fresh interpreter. It takes K gradient steps on examples encoded by the generator. We score it on separate queries, then differentiate that loss through the K updates to change the generator. Does a generator under this pressure choose different programmes for familiar operations?",
     "section": "Perturbation",
@@ -145,7 +145,7 @@
   },
   {
     "number": 19,
-    "title": "Which programmes survive meta-training?",
+    "title": "Programme assignments during list meta-training",
     "source": "List pilot  \u00b7  one competent parent G, two independent meta-training streams  \u00b7  4 SGD steps per fresh D",
     "notes": "We started two short runs from the same generator. Add-five kept its original code on every example. A few rotate-two examples switched away. In stream B, the most frequent rotate-one programme even became the phrase the original interpreter reads as pair swap. Did that make the language easier to learn? Across 16 paired fresh interpreters, all three generators still gave zero exact accuracy after four learner updates. The pilot shows reassignment. Any acquisition benefit remains unresolved.",
     "section": "Perturbation",
@@ -153,7 +153,7 @@
   },
   {
     "number": 20,
-    "title": "What does easier acquisition buy?",
+    "title": "Early acquisition gains reverse in shape selection",
     "source": "Shape selection  \u00b7  two independent parent generators, three paired fresh D per endpoint  \u00b7  bidirectional accuracy",
     "notes": "Shape selection gives us a longer test. A generator describes a target to an interpreter choosing among seven candidates. For both parent generators, meta-training helped new interpreters at 32 updates. At 16,384, both advantages reversed. On lists, our clearest reusable unit was a whole operation. The next test is whether a new interpreter can acquire those phrases and use them in unfamiliar compositions.",
     "section": "Perturbation",

@@ -41,6 +41,8 @@ slides = source(HERE / 'slide-manifest.json')
 assert len(slides) == len(plan['seconds']) == plan['main_slides'] == 20
 assert sum(plan['seconds']) == 420 and min(plan['seconds']) > 0
 assert [row['title'] for row in slides] == plan['order']
+assert all('?' not in row['title'] for row in slides)
+assert slides[0]['title'] == 'Learn Neurally-Interpreted Programmatic Primitives'
 assert [row['title'] for row in slides if row['kind'] == 'divider'] == plan['parts'] == PARTS
 assert Counter(row['kind'] for row in slides) == {'cover': 1, 'divider': 4, 'content': 15}
 notes = (HERE/'speaker-notes.md').read_text()
@@ -48,11 +50,13 @@ assert '7:00' in notes
 
 pptx = Presentation(HERE/'presentation.pptx')
 assert len(pptx.slides) == len(slides)
+assert pptx.core_properties.title == slides[0]['title']
 with ZipFile(HERE/'presentation.pptx') as archive:
     assert not any(b'TargetMode="External"' in archive.read(rel)
                    for rel in archive.namelist() if rel.endswith('.rels'))
 with pymupdf.open(HERE/'presentation.pdf') as pdf:
     assert len(pdf) == len(slides)
+    assert pdf.metadata['title'] == slides[0]['title']
     assert [name for _, name, _ in pdf.get_toc()] == PARTS
     active_part = None
     for page, editable, row in zip(pdf, pptx.slides, slides, strict=True):

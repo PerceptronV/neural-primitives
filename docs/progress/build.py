@@ -1,7 +1,7 @@
 """Build the seven-minute talk from the measured results and original diagrams."""
 from pathlib import Path
 import json
-from deck import Deck, BLUE, GREEN, YELLOW, MUTED, ARROW
+from deck import Deck, TITLE, BLUE, GREEN, YELLOW, MUTED, ARROW
 
 HERE = Path(__file__).resolve().parent
 A = HERE/'assets/talk'
@@ -42,7 +42,7 @@ def timestamp(seconds):
     return f'{seconds // 60}:{seconds % 60:02d}'
 
 elapsed = 0
-notes = ['# What does a learned instruction do?', '', 'Seven-minute speaking script.', '']
+notes = [f'# {TITLE}', '', 'Seven-minute speaking script.', '']
 for row, seconds in zip(d.records, timings, strict=True):
     notes.extend([f"## {timestamp(elapsed)}–{timestamp(elapsed + seconds)}  ·  {row['title']}", '', row['notes'], ''])
     elapsed += seconds

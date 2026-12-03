@@ -20,6 +20,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
 
 HERE=Path(__file__).resolve().parent
+TITLE = 'Learn Neurally-Interpreted Programmatic Primitives'
 W,H=960,540
 INK='111111'; MUTED='666666'; GREEN='E8F5EF'; BLUE='E8F0F6'; YELLOW='FCF3DF'; BORDER='AFC5BB'; ARROW='335B74'; RED='A54343'
 for alias,file in [('Garamond','Regular'),('GaramondBold','Bold'),('GaramondItalic','Italic')]:
@@ -44,9 +45,9 @@ class Deck:
         self.filename=filename
         self.prs=Presentation();self.prs.slide_width=Pt(W);self.prs.slide_height=Pt(H)
         self.pdf=canvas.Canvas(str(HERE/f'{filename}.base.pdf'),pagesize=(W,H))
-        self.pdf.setTitle('What does a learned instruction do?')
+        self.pdf.setTitle(TITLE)
         self.pdf.setAuthor('Language regularisation research')
-        self.prs.core_properties.title = 'What does a learned instruction do?'
+        self.prs.core_properties.title = TITLE
         self.prs.core_properties.author = 'Language regularisation research'
         self.overlays=[];self.records=[];self.s=None;self.page=-1
     def slide(self,title,subtitle=None,source=None,notes=None,section=None,kind="content"):
@@ -130,7 +131,7 @@ class Deck:
         for page,path,rect in self.overlays:
             asset=fitz.open(path);doc[page].show_pdf_page(rect,asset,0,overlay=True);asset.close()
         doc.set_toc([[1, row['title'], row['number']] for row in self.records if row['kind']=='divider'])
-        doc.set_metadata({'title':'What does a learned instruction do?','author':'Language regularisation research','subject':'Evidence, methods and limitations; 3 December 2026'})
+        doc.set_metadata({'title':TITLE,'author':'Language regularisation research','subject':'Evidence, methods and limitations; 3 December 2026'})
         doc.save(HERE/f'{self.filename}.pdf',garbage=4,deflate=True);doc.close()
         (HERE/f'{self.filename}.base.pdf').unlink()
         (HERE/'slide-manifest.json').write_text(json.dumps(self.records,indent=2)+'\n')

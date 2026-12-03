@@ -37,3 +37,23 @@ Final namespace runs/shape-teachability-information-20261203-v3, bound implement
 Supervisor1383856 launched original seed3100 worker1383988 on GPU0; verified live beyond3328 of8192 with fresh matching initial weights and finite training metrics. Queue is15 workers (3 frozen G x5 paired fresh D),122880 total optimiser updates and15728640 training example visits, plus24 separate preflight updates. The supervisor automatically runs the independent audit and titled/untitled acquisition and information/edit PDF+CSV reports after all15 complete. This is a launch, not a scientific acquisition result. Files: launch.json, launch-verification.json, preflight-verification.json, preparation-equivalence.json, campaign-status.json and per-worker status/curves.
 
 Both existing matched NLI workers were verified live and unchanged at launch verification. New shape work uses one small additional sequential worker; no job was killed or reconfigured. Revalidate status/PIDs before intervention. Conditional five-decoder uncertainty is not generator-seed replication. Full results remain pending at this entry.
+
+## Full completion and interpretation
+
+All15 acquisitions completed8192 updates; campaign status complete and independent verification.json passed. Total122880 full consumer updates,15728640 training example visits, plus24 separately recorded preflight updates; campaign wall time2408.35seconds (40.14minutes). Every saved prediction/target array, Adam endpoint, paired initialisation, exact sampled index stream, collision bound and edit/selectivity reconstruction passed. Five paired decoder seeds remain conditional on the same historical generator-training seed. All original and failed preflight evidence remains retained.
+
+Means across five decoders, percentages:
+
+| Frozen G | Bidirectional acquisition AUC | Final bidirectional | Final old ID | Final old OOD | ID at32 updates | Selective edit | Matched random edit | True target code on edit boards |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original |91.3021|93.3953|99.6566|47.5000|28.3276|15.1302|10.6997|88.9063|
+| Meta32 |89.1651|91.6741|96.0165|61.8945|28.8462|14.7049|11.6484|80.8073|
+| Meta128 |88.9375|91.2209|95.9581|52.9492|26.9334|16.2674|11.3229|84.9826|
+
+Both meta interfaces lose bidirectional AUC and final accuracy in every paired seed. Mean AUC differences versus original are−2.1370 and−2.3646percentage points; paired decoder-seed bootstrap95% intervals are[−2.8285,−1.5095] and[−3.2443,−1.6530]. These are conditional exploratory intervals, not generator-population uncertainty. The large historical32-update improvement does not replicate here: meta32 improves only0.5185points, meta128 is worse.
+
+Original/meta32/meta128 old-ID collision ceilings99.794/96.291/96.686% place a hard limit on decoder improvements. Their gap aligns with much of the observed late ID deficit; witnessed collisions establish information loss on those contexts, but not that every performance difference is caused by it. Importantly, old OOD improves for both meta interfaces, especially meta32 (+14.3945points); do not describe the intervention as universally worse or simply losing information everywhere. Task distinctions and performance are redistributed. New bidirectional testing includes ID targets on OOD-containing boards.
+
+The tested fixed slot-overwrite rules achieve only14.70–16.27% full selective success, versus80.81–88.91% when supplying actual target codes. They modestly exceed matched random edits, but provide no clear broad improvement in causal reuse from meta-training. This narrow edit family cannot exclude distributed or nonlinear reusable structure. No new training or representation change follows automatically.
+
+Completed figures: runs/shape-teachability-information-20261203-v3/acquisition.{pdf,titled.pdf,csv} and information-and-edits.{pdf,titled.pdf,csv}. Summary, conditional paired contrasts, all five-seed curves, group metrics, collision witnesses and complete edit arrays remain beside them. The two unrelated matched NLI jobs completed100k training and were still in their queued searches at this status audit; do not mistake their training completion for completed search comparison.

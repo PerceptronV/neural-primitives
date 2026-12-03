@@ -49,6 +49,9 @@ def snapshot(out, cfg):
         for name in [
             "meta_structure_train.py",
             "meta_structure_report.py",
+            "meta_structure_frozen.py",
+            "meta_structure_audit.py",
+            "meta_structure_endpoint_edits.py",
             "run_shape_teachability.py",
             "report_shape_teachability.py",
         ]
@@ -335,19 +338,23 @@ def launch_subprocess(out, mode, device, *, condition=None, seed=None):
             raise RuntimeError(f"{name} failed; see log")
 
 
-def assessment(out, device):
-    from scripts.run_shape_teachability import prepare
-
-    cfg, _binding = verify(out)
-    old = read(Path(cfg["evaluation"]) / "config.json")
-    conditions = {"original": old["conditions"]["original"]}
+def assessment_config(cfg, out, old):
+    if digest(cfg["parent"]) != cfg["parent_sha256"]:
+        raise RuntimeError("Assessment parent checkpoint hash mismatch")
+    expected = cfg.get("expected_parent_resident_id")
+    if expected is None:
+        historical = Path(old["conditions"]["original"]["checkpoint"]).resolve()
+        if Path(cfg["parent"]).resolve() != historical:
+            raise ValueError("A new parent requires explicit expected_parent_resident_id")
+        expected = 5810 / 5824
+    conditions = {"original": {"checkpoint": cfg["parent"], "sha256": cfg["parent_sha256"]}}
     for seed in cfg["outer_seeds"]:
         for condition in cfg["conditions"]:
             label = f"{condition}_{seed}"
             ck = out / "training" / label / "checkpoint.pt"
             assert read(ck.parent / "status.json")["stage"] == "complete"
             conditions[label] = {"checkpoint": str(ck), "sha256": digest(ck)}
-    acq = {
+    return {
         **old,
         "experiment": cfg["experiment"] + "-acquisition",
         "conditions": conditions,
@@ -355,8 +362,18 @@ def assessment(out, device):
         "updates": cfg["assessment_updates"],
         "checkpoints": cfg["assessment_ages"],
         "batch_size": cfg["assessment_batch"],
+        "expected_original_resident_id": expected,
         "selection": "Fixed16384-update assessment; same batch16 as meta inner loop; no G selection",
     }
+
+
+def assessment(out, device):
+    from scripts.run_shape_teachability import prepare
+
+    cfg, _binding = verify(out)
+    old = read(Path(cfg["evaluation"]) / "config.json")
+    acq = assessment_config(cfg, out, old)
+    conditions = acq["conditions"]
     write_json(out / "assessment-config.json", acq)
     prep = out / "acquisition"
     prepare(out / "assessment-config.json", prep)

@@ -6,6 +6,7 @@ This is the editable, reproducible class presentation for the three investigatio
 - `presentation.pptx`: editable text, equations/figures as high-resolution assets; uses Garamond to match the reference deck.
 - `previews/contact-sheet.png`: visual layout audit.
 - `slide-manifest.json`: slide titles, notes and sources.
+- `references.json`: primary literature and the limits it places on novelty claims.
 - `evidence-sources.json`: hashes of the historical JSON artifacts used to generate figures.
 - `assets/figures/`: each scientific figure has a plain PDF, titled PDF and data CSV; PNG previews are additional.
 

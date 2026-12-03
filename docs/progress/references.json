@@ -1,0 +1,37 @@
+[
+  {
+    "title": "Gradient-Based Program Synthesis with Neurally Interpreted Languages",
+    "url": "https://arxiv.org/abs/2604.18907",
+    "role": "Learned sequential primitives and relaxed gradient search; our controlled-list study is an adaptation, not a numerical reproduction."
+  },
+  {
+    "title": "Ease-of-Teaching and Language Structure from Emergent Communication",
+    "url": "https://arxiv.org/abs/1906.02403",
+    "role": "Replacement-listener pressure predates this project; teachability alone is not a novelty claim."
+  },
+  {
+    "title": "Compositionality and Generalization in Emergent Languages",
+    "url": "https://ai.meta.com/research/publications/compositionality-and-generalization-in-emergent-languages/",
+    "role": "Separates compositionality, generalisation and transmission to new learners."
+  },
+  {
+    "title": "Emergent Communication: Generalization and Overfitting in Lewis Games",
+    "url": "https://arxiv.org/abs/2209.15342",
+    "role": "Information loss and co-adaptation provide relevant theoretical context."
+  },
+  {
+    "title": "Emergent Communication of Generalizations",
+    "url": "https://arxiv.org/abs/2106.02668",
+    "role": "Prior work on compositional concepts/logical generalisations; shared predicate architecture is not itself novel."
+  },
+  {
+    "title": "DreamCoder: Growing generalizable, interpretable knowledge with wake-sleep Bayesian program learning",
+    "url": "https://arxiv.org/abs/2006.08381",
+    "role": "Library learning and reusable program abstractions have established precedents; supplied executable primitives differ from our neural transitions."
+  },
+  {
+    "title": "Compressing programmatic abstractions with version space algebras (Stitch)",
+    "url": "https://arxiv.org/abs/2211.16605",
+    "role": "Efficient program abstraction/library extraction is relevant to phrase dictionaries."
+  }
+]

@@ -55,6 +55,14 @@ def bind_sources(out):
     return bindings
 
 
+def check_original_resident(value, cfg):
+    expected = cfg.get("expected_original_resident_id", 5810 / 5824)
+    if not (np.isfinite(value) and np.isfinite(expected) and 0 <= expected <= 1):
+        raise RuntimeError("Non-finite or invalid original resident replay target")
+    if abs(value - expected) > 1e-10:
+        raise RuntimeError("Original resident historical ID result failed replay")
+
+
 def prepare(config, out):
     cfg = read(config)
     out.mkdir(parents=True, exist_ok=False)
@@ -132,8 +140,7 @@ def prepare(config, out):
             "collisions": reports,
             "historical_resident_id": original_resident,
         }
-    if abs(conditions["original"]["historical_resident_id"] - 5810 / 5824) > 1e-10:
-        raise RuntimeError("Original resident historical ID result failed replay")
+    check_original_resident(conditions["original"]["historical_resident_id"], cfg)
     artefacts = {
         p.name: digest(p) for p in out.iterdir() if p.is_file() and p.name != "status.json"
     }

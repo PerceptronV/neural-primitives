@@ -190,7 +190,7 @@ def main():
         "final_bidirectional": finals,
         "paired_contrasts": contrasts,
         "collision_ceilings": {k: prepared["conditions"][k]["collisions"] for k in labels},
-        "scope": "Three paired decoder initialisations conditional on each generator endpoint; two outer seeds share one historical generator seed; exposed development images; no sealed generalisation claim",
+        "scope": "Three paired decoder initialisations conditional on each generator endpoint; outer seeds share one historical generator seed within this campaign; exposed development images; no sealed generalisation claim",
         "total_consumer_updates": len(labels) * len(seeds) * cfg["updates"],
         "total_training_examples": len(labels) * len(seeds) * cfg["updates"] * cfg["batch_size"],
     }

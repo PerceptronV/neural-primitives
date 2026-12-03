@@ -46,3 +46,54 @@ def test_all_parameters_get_finite_gradient_and_hard_interface():
         hard = g(goal, temperature=0.5, hard=True)
         assert torch.equal(hard.sum(-1), torch.ones(2, 4))
         assert set(hard.unique().tolist()) <= {0.0, 1.0}
+
+
+def test_sparse_overwrite_matches_exhaustive():
+    from itertools import product
+
+    import numpy as np
+
+    from experiments.visual_nli.analysis import exact_overwrite
+
+    rng = np.random.default_rng(137)
+    for _ in range(10):
+        sources = [rng.integers(0, 3, (7, 3)) for _ in range(3)]
+        targets = [rng.integers(0, 3, (6, 3)) for _ in range(3)]
+        candidates = sorted(
+            product(range(-1, 3), repeat=3), key=lambda r: (sum(v >= 0 for v in r), r)
+        )
+        scores = []
+        for rule in candidates:
+            rule = np.array(rule)
+            scores.append(
+                np.mean(
+                    [
+                        (np.where(rule >= 0, rule, s)[:, None] == t[None]).all(-1).mean()
+                        for s, t in zip(sources, targets)
+                    ]
+                )
+            )
+        rule, score = exact_overwrite(sources, targets)
+        best = max(scores)
+        expected = next(c for c, x in zip(candidates, scores) if abs(x - best) < 1e-12)
+        assert tuple(rule) == expected
+        assert abs(score - best) < 1e-12
+
+
+def test_pooled_control_matches_parameters_and_bag_invariance():
+    shared = Interpreter("shared", 7)
+    pooled = Interpreter("pooled", 7)
+    assert set(shared.state_dict()) == set(pooled.state_dict())
+    for name, tensor in shared.state_dict().items():
+        torch.testing.assert_close(tensor, pooled.state_dict()[name], rtol=0, atol=0)
+    visual = torch.randn(3, 7, 64)
+    program = torch.softmax(torch.randn(3, 4, 16), -1)
+    torch.testing.assert_close(
+        pooled.from_features(visual, program),
+        pooled.from_features(visual, program[:, [2, 0, 3, 1]]),
+        atol=1e-6,
+        rtol=1e-6,
+    )
+    assert not torch.allclose(
+        shared.from_features(visual, program), pooled.from_features(visual, program)
+    )

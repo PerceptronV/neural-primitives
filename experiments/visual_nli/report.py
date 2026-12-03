@@ -127,7 +127,16 @@ def report(out):
             ax.scatter(np.full(3, i) + 0.08, np.array(soft["seeds"]) * 100, c=colour, marker="x")
             ax.plot([i - 0.15, i + 0.15], [100 * hard["mean"]] * 2, color=colour, lw=2)
         ax.set_xticks(
-            range(3), ["Whole\nmessage", "Shared\npredicates", "Slot-specific\ndictionaries"]
+            range(len(cfg["modes"])),
+            [
+                {
+                    "whole": "Whole\nmessage",
+                    "shared": "Shared\npredicates",
+                    "slot_specific": "Slot-specific\ndictionaries",
+                    "pooled": "Pooled\nembeddings",
+                }[m]
+                for m in cfg["modes"]
+            ],
         )
         ax.set_ylim(0, 103)
         ax.set_ylabel("Exact accuracy (%)")

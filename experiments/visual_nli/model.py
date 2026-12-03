@@ -44,7 +44,7 @@ class Interpreter(nn.Module):
 
     def __init__(self, mode: str, seed: int, slots=4, vocabulary=16):
         super().__init__()
-        if mode not in ("whole", "shared", "slot_specific"):
+        if mode not in ("whole", "shared", "slot_specific", "pooled"):
             raise ValueError(mode)
         self.mode, self.slots, self.vocabulary = mode, slots, vocabulary
         with torch.random.fork_rng():
@@ -60,17 +60,20 @@ class Interpreter(nn.Module):
             else:
                 initial = torch.randn(vocabulary, 64) / 8
                 self.dictionary = nn.Parameter(
-                    initial if mode == "shared" else initial[None].repeat(slots, 1, 1)
+                    initial if mode in ("shared", "pooled") else initial[None].repeat(slots, 1, 1)
                 )
 
     def potentials(self, visual, program):
         if self.mode == "whole":
             goal = self.goal(program.flatten(1))[:, None].expand(-1, visual.shape[1], -1)
             return self.score(torch.cat((visual, goal, visual * goal), -1)).squeeze(-1)[:, None]
-        if self.mode == "shared":
+        if self.mode in ("shared", "pooled"):
             words = program @ self.dictionary
         else:
             words = torch.einsum("blv,lvd->bld", program, self.dictionary)
+        if self.mode == "pooled":
+            goal = words.mean(1)[:, None].expand(-1, visual.shape[1], -1)
+            return self.score(torch.cat((visual, goal, visual * goal), -1)).squeeze(-1)[:, None]
         v = visual[:, None].expand(-1, self.slots, -1, -1)
         g = words[:, :, None].expand(-1, -1, visual.shape[1], -1)
         return self.score(torch.cat((v, g, v * g), -1)).squeeze(-1)

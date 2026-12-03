@@ -63,6 +63,10 @@ def main():
             for key, pid in list(active.items()):
                 c, s = key
                 d = out / "training" / f"{c}_{s}"
+                if not (d / "status.json").exists():
+                    if not alive(pid):
+                        raise RuntimeError(f"Worker stopped before status: {key}, PID {pid}")
+                    continue
                 state = read(d / "status.json")
                 if state["stage"] == "complete":
                     if key in handles:
@@ -72,7 +76,11 @@ def main():
                     del active[key]
                 elif state["stage"] == "failed" or not alive(pid):
                     raise RuntimeError(f"Training failed/stopped {key}: {state}")
-            pending = [(c, s) for c, s in jobs if not (out / "training" / f"{c}_{s}").exists()]
+            pending = [
+                (c, s)
+                for c, s in jobs
+                if (c, s) not in active and not (out / "training" / f"{c}_{s}").exists()
+            ]
             while pending and len(active) < 2:
                 c, s = pending.pop(0)
                 key = (c, s)

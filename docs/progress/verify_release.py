@@ -120,7 +120,16 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     witness = next(r for r in contextual['counterfactuals'] if r['kind']=='single_transplant' and r['changed']==[10])
     assert witness['bare_output'] == 36 and witness['output'] == 57
     assert contextual['context_metrics']['tagged']['changed_context_count'] == 445
-    check_text(pdf[15], ['445 / 2,048'])
+    check_text(pdf[15], ['445 / 2,048','Program [80]','0 / 2,048'])
+    cases = contextual['counterfactuals']
+    with np.load(RUN/'primitive-semantics-seven-minute-audit-20261203-v1/counterfactuals.npz') as probes:
+        for case, input_y, output_y in [(next(r for r in cases if r['kind']=='original'), 204, 240),
+                                         (witness, 283, 319)]:
+            for field, y in [('inputs', input_y), ('predictions', output_y)]:
+                for j,value in enumerate(probes[field][cases.index(case)]):
+                    x = 185 + j*35
+                    cell = pdf[15].get_textbox(pymupdf.Rect(x,y-6,x+35,y+28))
+                    assert cell.strip() == str(value), (field,j,cell,value)
     composition = source(HERE/'semantic-replication-audit.json')
     assert composition['passed'] and composition['matched_composition_inputs_identical']
     for field in ('matched_original_composition','composition'):

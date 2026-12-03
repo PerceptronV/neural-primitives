@@ -155,8 +155,8 @@
   {
     "number": 16,
     "title": "Symbol 80 responds to values at other positions",
-    "source": "Frozen symbol 80  \u00b7  2,048 held-out pairs with the value-3 tail  \u00b7  positions numbered from 1",
-    "notes": "On one-hot inputs, symbol 80 adds one. With the tail, changing position eleven from 59 to 57 changes the output at position five from 36 to 57. The input there stays 35. That establishes a dependence on context. Its full rule remains open.",
+    "source": null,
+    "notes": "Execute the single hard instruction 80 on both relaxed inputs. The value at position five stays 35. Change only position eleven from 59 to 57, and output five changes from 36 to 57. We know the instruction can depend on another position. Its full rule remains open.",
     "section": "Interpretation",
     "kind": "content"
   },

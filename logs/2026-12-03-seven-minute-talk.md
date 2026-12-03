@@ -86,3 +86,7 @@ Inserted slide 12 after the 63k checkpoint table. The four series use the record
 ## Slide 15 probability-mass wording
 
 Named the probability mass left on value 3 and placed the injection result on its own line. Removed the partial-tagging sentence and model footer from the slide.
+
+## Symbol 80 paired list example
+
+Slide 16 shows both complete saved input and argmax output lists from the single-position edit. It identifies the one-step program [80], the injected tail, the edited input position, and the focal output. The deck verifier compares all 80 displayed values with the saved counterfactual arrays. The aggregate count comes from the separate paired-context assay.

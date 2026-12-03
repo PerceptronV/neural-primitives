@@ -134,3 +134,7 @@ Slide 19 now shows the prespecified join between two separately identified task-
 ## Full four-slot programs on slide 25
 
 Show the emitted hard programs, including skip slots, and the number of fixed specifications producing each one at every measured outer update. Add-five is shared by both runs; each rotate-two run shows all three observed programs. The release check compares every displayed program and frequency against the saved per-specification codes. The rotate-one example also retains its four slots.
+
+## Seed label on the executable phrase table
+
+Slide 18 now identifies the displayed 13-symbol library as seed 0 in the title. Removed the sentence about joining programs from slide 19.

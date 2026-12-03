@@ -188,7 +188,7 @@ d.text('With one-hot inputs, output 5 stayed at 36 in all 2,048 pairs.',74,414,8
 d.text('In 128 more lists per value, output 5 matched input 11 for 52 in 128/128 lists, for 56 in 0/128, and for 57 in 59/128. The general rule is still unknown.',74,456,812,62,size=19)
 
 topic('Interpretation of entries in the compressed phrasebook')
-page('Executable phrases in the 13-symbol library', 32, None,
+page('Seed 0’s 13-symbol executable library', 32, None,
      'Read each phrase from left to right. Repeating 189 rotates by three twice, giving six. Executing 202 then 318 rotates by eight and then one, giving nine. The input to each phrase is a uniform one-hot list, and the intermediate state stays relaxed. The rewritten programs reproduced every original validation output.')
 d.text('Observed actions on uniform one-hot lists',74,96,812,32,size=22)
 library_columns = [
@@ -214,7 +214,6 @@ page('Hardening between operations preserves accuracy', 31,
      None,
      'Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programs. Direct inference on held-out compositions solved just two of thirty thousand queries.')
 d.text('For each labelled operation, take its most frequent program after removing skips.',74,91,812,34,size=22)
-d.text('Join two such programs. We place the boundary where the first program ends.',74,128,812,34,size=22)
 for x,w,label,fill in [(74,246,'[433, 56]  Rotate left 2',BLUE),(345,250,'Harden the list state',YELLOW),(620,212,'[17]  Reverse',GREEN)]:
     d.box(x,176,w,47,fill)
     d.text(label,x+5,186,w-10,30,size=20,align='center')

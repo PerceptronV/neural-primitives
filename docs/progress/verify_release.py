@@ -40,15 +40,15 @@ def check_text(page, strings):
 
 plan = source(HERE / 'storyline.json')
 slides = source(HERE / 'slide-manifest.json')
-assert len(slides) == len(plan['seconds']) == plan['main_slides'] == 25
+assert len(slides) == len(plan['seconds']) == plan['main_slides'] == 26
 assert sum(plan['seconds']) == 420 and min(plan['seconds']) > 0
 assert [row['title'] for row in slides] == plan['order']
 assert all('?' not in row['title'] for row in slides if row['kind'] != 'original')
 assert [row['number'] for row in slides if row['kind']=='divider'] == [2,8,13,21]
 assert slides[0]['title'] == 'Learning Neurally-Interpreted Programmatic Primitives'
 assert [row['title'] for row in slides if row['kind'] == 'divider'] == plan['parts'] == PARTS
-assert Counter(row['kind'] for row in slides) == {'cover': 1, 'divider': 4, 'content': 17, 'original': 3}
-expected_content_pages = [[3],[4,5,6],[7],[9],[10],[11,12],[14],[15,16],[17],[18],[19],[20],[22],[23],[24],[25]]
+assert Counter(row['kind'] for row in slides) == {'cover': 1, 'divider': 4, 'content': 18, 'original': 3}
+expected_content_pages = [[3],[4,5,6],[7],[9],[10],[11,12],[14],[15,16],[17],[18],[19],[20],[22],[23],[24],[25,26]]
 assert [item['slides'] for item in plan['outline']] == expected_content_pages
 assert [row['original_slide'] for row in slides if row['kind']=='original'] == [11,14,37]
 fidelity = verify_original_fidelity(HERE/'presentation.pdf', HERE/'presentation.pptx', slides)
@@ -177,7 +177,7 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     check_text(pdf[6], ['Hardening','Interpretation','Perturbation'])
     check_text(pdf[21], ['231','476','[318]','[433, 56]'])
     check_text(pdf[22], ['[433, 56]','[144]','[31, 31]','[88]'])
-    check_text(pdf[24], ['0% exact','16 paired interpreters','16,384'])
+    check_text(pdf[24], ['0% exact','16 paired interpreters'])
     for stream, expected in enumerate(([32,29,29,29],[32,31,28,28])):
         records = source(RUN/f'seven-minute-nli-meta-20261203-v1/seed{stream}/results.json')
         for task, counts in [('I5',[32]*4),('R2',expected)]:
@@ -192,7 +192,7 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
     assert len({r['seed'] for r in endpoints}) == 16
 
 figures = {}
-for name in ['acquisition','episode-agreement','partial-tag','annealing-accuracy']:
+for name in ['acquisition','episode-agreement','partial-tag','annealing-accuracy','shape-acquisition-curves']:
     assets = HERE/'assets/talk'
     figures[name] = {suffix:digest(assets/(name+suffix)) for suffix in ('.csv','.pdf','.titled.pdf')}
     with (assets/f'{name}.csv').open() as file:
@@ -203,6 +203,15 @@ with (HERE/'assets/talk/episode-agreement.csv').open() as file:
 with (HERE/'assets/talk/partial-tag.csv').open() as file:
     rows = [r for r in csv.DictReader(file) if r['tagged_count']=='10' and r['at_tagged_position']=='False']
     assert len(rows) == 1 and (int(rows[0]['rotate']),int(rows[0]['n']))==(9460,10129)
+with (HERE/'assets/talk/shape-acquisition-curves.csv').open() as stream:
+    curves = list(csv.DictReader(stream))
+assert len(curves)==2*2*3*9
+with (HERE/'assets/talk/acquisition.csv').open() as stream:
+    for row in csv.DictReader(stream):
+        pair = {r['generator']:float(r['accuracy_percent']) for r in curves
+                if r['parent']==row['parent'] and r['updates']==row['updates']
+                and r['learner_seed']==row['consumer_seed']}
+        assert np.isclose(pair['Meta-trained generator']-pair['Original generator'],float(row['delta_pp']))
 mapping = source(RUN/'primitive-semantics-phrasebook-20261203-v1/annotated-phrasebook.json')
 with (HERE/'assets/talk/phrasebook.csv').open() as file:
     rows = list(csv.DictReader(file))

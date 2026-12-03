@@ -47,10 +47,10 @@ def table(headers, rows, widths, y, row_height=55, font=24):
             d.line(74,y+row_height-8,x,y+row_height-8,color='BCCDC7',width=1)
 
 exec(compile((HERE/'slides.py').read_text(),str(HERE/'slides.py'),'exec'))
-assert sum(timings)==420 and len(timings)==25
+assert sum(timings)==420 and len(timings)==26
 plan={'main_slides':len(timings),'parts':parts,'outline':outline,'order':[r['title'] for r in d.records],'seconds':timings}
 assert len(outline) == 16
-assert [len(item['slides']) for item in outline] == [1, 3, 1, 1, 1, 2, 1, 2] + [1]*8
+assert [len(item['slides']) for item in outline] == [1, 3, 1, 1, 1, 2, 1, 2] + [1]*7 + [2]
 assert [n for item in outline for n in item['slides']] == [
     row['number'] for row in d.records if row['kind'] in ('content', 'original')]
 plan['vector_assets'] = sorted({str(path.relative_to(HERE)) for _,path,_ in d.overlays})

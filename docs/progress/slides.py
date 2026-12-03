@@ -239,7 +239,7 @@ table(['Operation','Seed 0','Seed 1'],[
     ('Increment 5','[56]','[31, 31]'),
     ('Reverse','[17]','[88]')],[290,261,261],111,48,25)
 d.math(r'F_{31}(x)_j\approx p_j\,\delta_{x_j+2}+(1-p_j)\,\delta_{x_j+3}',100,313,760,50,size=27)
-d.text('If the input is 10, the first 31 puts probability on 12 and 13. The first weight is the share on 12.',74,375,812,54,size=20)
+d.text('If the input is 10, the first 31 puts probability on 12 and 13.',74,375,812,54,size=20)
 d.text('Applying 31 twice adds five on 1,021 / 1,024 lists. Hardening between steps gives 0 / 1,024.',74,428,812,52,size=20)
 d.text('Both models use 16 symbols and score about 91% on ID lists.',74,481,812,35,size=18,color=MUTED)
 
@@ -256,9 +256,9 @@ d.math(r'\hat{p}_{ij}(v)=\left[D_\theta\!\left(x_i,G_\phi(S_i)\right)\right]_{j,
 d.text('For each of 8 new queries, score the probability of the correct integer at each of its 20 positions.',74,450,812,64,size=21)
 
 topic('Known primitives across meta-learning episodes and additional acquisition results')
-page('Code reassignment and interpreter acquisition', 44,
+page('Code reassignment and interpreter acquisition', 25,
      None,
-     'Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy. The longer shape study shows why learner age matters. Meta-training helped at 32 updates for both parents, but both advantages reversed at 16,384. We have evidence of code movement, and the list acquisition benefit remains open.')
+     'Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy.')
 d.text('List specifications retaining the original code (out of 32)',74,101,812,41,size=24)
 table(['Operation / stream','Start','8 episodes','16','32'],[
     ('Add 5  ·  both streams','32','32','32','32'),
@@ -267,4 +267,7 @@ table(['Operation / stream','Start','8 episodes','16','32'],[
 d.text('In stream B, rotate-one changes from [318] to the parent’s pair-swap phrase [433, 84].',74,331,812,43,size=20)
 d.text('Fresh-interpreter accuracy',74,390,812,37,size=23,bold=True)
 d.text('Lists     0% exact after four updates in all three conditions (16 paired interpreters).',74,432,812,30,size=18)
-d.text('Shapes     +2.6 to +10.5 points at 32 updates, then −2.5 to −8.5 at 16,384.',74,467,812,30,size=18)
+page('Early gains and late losses in shape selection', 19, None,
+     'In shape selection, we trained fresh interpreters on codes from either the original generator or its meta-trained version. Both parents showed an advantage at 32 updates. By 16,384 updates both meta-trained generators lagged their respective baselines, even though their interpreters had improved in absolute accuracy.')
+d.vector(A/'shape-acquisition-curves.pdf',52,102,856,320)
+d.text('At 32 updates, meta-training leads by 10.5 and 2.6 points. At 16,384, it trails by 2.5 and 8.5.',74,445,812,60,size=20)

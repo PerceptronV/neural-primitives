@@ -1,5 +1,5 @@
 {
-  "main_slides": 25,
+  "main_slides": 26,
   "parts": [
     "Problem and Motivation",
     "Hardening",
@@ -120,7 +120,8 @@
       "part": "Perturbation",
       "item": "Known primitives across meta-learning episodes and additional acquisition results",
       "slides": [
-        25
+        25,
+        26
       ]
     }
   ],
@@ -149,7 +150,8 @@
     "Left rotations in NLI and our first seed",
     "Two seeds encode the same operations differently",
     "Meta-training with a fresh interpreter each episode",
-    "Code reassignment and interpreter acquisition"
+    "Code reassignment and interpreter acquisition",
+    "Early gains and late losses in shape selection"
   ],
   "seconds": [
     3,
@@ -176,7 +178,8 @@
     15,
     25,
     24,
-    44
+    25,
+    19
   ],
   "vector_assets": [
     "assets/math/0f5fb4227464a40.pdf",
@@ -193,6 +196,7 @@
     "assets/math/ee508e0092f3478.pdf",
     "assets/math/fe4923b58e8d2e0.pdf",
     "assets/talk/annealing-accuracy.pdf",
-    "assets/talk/episode-agreement.pdf"
+    "assets/talk/episode-agreement.pdf",
+    "assets/talk/shape-acquisition-curves.pdf"
   ]
 }

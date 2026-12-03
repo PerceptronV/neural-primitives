@@ -106,3 +106,7 @@ Retained the two full list traces and updated the slide to show how often the sa
 ## Explicit list meta-objective and seed-1 intermediate state
 
 Removed the seven marked captions, including both lines on slide 20. Slide 24 now gives the list pilot’s mean token NLL on eight new 20-position queries and its outer expectation after four differentiable inner steps, following scripts/talk_nli_meta_probe.py. Slide 23 illustrates the state after the first 31 with input 10 and connects its probability mass on 12 and 13 to the measured double-31 result and argmax control.
+
+## Shape acquisition curves across learner ages
+
+Slide 26 compares the original and meta-trained generators for each of the two shape-selection parents at all nine measured learner ages. Lines are paired-seed means with learner ranges. The 32- and 16,384-update contrasts are checked against the earlier acquisition table. Slide 25 retains the separate list pilot. Removed the indicated sentence explaining the first mixture weight on slide 23.

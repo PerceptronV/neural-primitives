@@ -136,6 +136,42 @@ def meta_result():
     ax.legend(frameon=False,fontsize=13)
     save(fig,'acquisition','Paired fresh-interpreter bidirectional accuracy change after meta-training, by parent',rows)
 
+def shape_acquisition_curves():
+    records = read(HERE/'meta-evidence-audit.json')['records']
+    campaigns = ['meta-structure-anchor-20261203-v2/acquisition',
+                 'meta-structure-anchor-parent-seed1-20261203-v1/acquisition']
+    fig, axes = plt.subplots(1, 2, sharey=True, figsize=(12.4, 4.3))
+    rows = []
+    for parent, (campaign, ax) in enumerate(zip(campaigns, axes)):
+        data = [r for r in records if r['campaign']==campaign and r['split']=='bidirectional']
+        steps = sorted({r['updates'] for r in data})
+        for label,conditions,colour,marker in [
+            ('Original generator', ['original'], blue, 'o'),
+            ('Meta-trained generator', ['meta_0','meta_1'] if parent==0 else ['meta_0'], gold, 's'),
+        ]:
+            curves = []
+            for seed in (3100,3101,3102):
+                points = []
+                for step in steps:
+                    matches = [r for r in data if r['consumer_seed']==seed and
+                               r['updates']==step and r['condition'] in conditions]
+                    assert sorted(r['condition'] for r in matches)==sorted(conditions)
+                    accuracy = 100*np.mean([r['correct']/r['records'] for r in matches])
+                    rows.append(dict(parent=parent,learner_seed=seed,updates=step,
+                                     generator=label,accuracy_percent=accuracy))
+                    points.append(accuracy)
+                curves.append(points)
+            ys = np.asarray(curves)
+            ax.fill_between(steps,ys.min(0),ys.max(0),color=colour,alpha=.15)
+            ax.plot(steps,ys.mean(0),color=colour,marker=marker,ms=4,label=label)
+        ax.set_xscale('symlog',linthresh=1)
+        ax.set(xticks=[0,8,32,512,16384],xticklabels=['0','8','32','512','16,384'],
+               ylim=(0,101),xlabel='Fresh interpreter updates',title=f'Parent {parent}')
+        ax.grid(axis='y',alpha=.18)
+    axes[0].set_ylabel('Shape selection accuracy (%)')
+    axes[1].legend(loc='lower right',frameon=False,fontsize=15)
+    save(fig,'shape-acquisition-curves','Shape selection across learner ages (bidirectional evaluation)',rows)
+
 def evidence():
     factorial=read(RUN/'nli-hardening-factorial-20261116-v1/figures-20261117-v2/final-validation.json')
     column=['soft_program_soft_state','hard_program_soft_state','soft_program_hard_state','hard_program_hard_state']
@@ -178,4 +214,5 @@ if __name__=='__main__':
     coherence()
     partial_tag()
     meta_result()
+    shape_acquisition_curves()
     evidence()

@@ -98,6 +98,10 @@ The second seed uses one token for rotate-two, and repeats 31 for add-five. Afte
 
 In the list pilot, a fresh interpreter takes four SGD steps. The generator reads three examples per task. On eight separate queries we average the negative log probability of the correct integer over all 160 positions, differentiating through all four updates to train the generator.
 
-## 6:16–7:00  ·  Code reassignment and interpreter acquisition
+## 6:16–6:41  ·  Code reassignment and interpreter acquisition
 
-Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy. The longer shape study shows why learner age matters. Meta-training helped at 32 updates for both parents, but both advantages reversed at 16,384. We have evidence of code movement, and the list acquisition benefit remains open.
+Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy.
+
+## 6:41–7:00  ·  Early gains and late losses in shape selection
+
+In shape selection, we trained fresh interpreters on codes from either the original generator or its meta-trained version. Both parents showed an advantage at 32 updates. By 16,384 updates both meta-trained generators lagged their respective baselines, even though their interpreters had improved in absolute accuracy.

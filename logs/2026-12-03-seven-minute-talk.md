@@ -102,3 +102,7 @@ Inserted slide 16 immediately after the value-3 intervention. It shows the first
 ## Symbol 80 replication on slide 17
 
 Retained the two full list traces and updated the slide to show how often the same single-position edit recurs, its one-hot control, and how matching varies with the source value in 128 other backgrounds. The original whole-context assay is distinguished in the notes. The release check reads the saved single-edit and sweep arrays.
+
+## Explicit list meta-objective and seed-1 intermediate state
+
+Removed the seven marked captions, including both lines on slide 20. Slide 24 now gives the list pilot’s mean token NLL on eight new 20-position queries and its outer expectation after four differentiable inner steps, following scripts/talk_nli_meta_probe.py. Slide 23 illustrates the state after the first 31 with input 10 and connects its probability mass on 12 and 13 to the measured double-31 result and argmax control.

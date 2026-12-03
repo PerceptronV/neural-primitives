@@ -189,7 +189,7 @@ d.text('In 128 more lists per value, output 5 matched input 11 for 52 in 128/128
 
 topic('Interpretation of entries in the compressed phrasebook')
 page('Operations in the compressed phrasebook', 32,
-     'Frozen hard program / relaxed state  ·  1,024 uniform lists  ·  256 binary lists',
+     None,
      'The minimum exact codebook has sixteen entries. Compact entry five alone adds two. Put thirteen before it and it swaps adjacent pairs. A separate executable library uses thirteen symbols by substituting phrases. Rotate-nine becomes rotate-eight then rotate-one. The replacement agrees on every uniform list but only 24 binary lists. Those two forms of compression preserve different properties.')
 d.text('16-entry exact codebook',74,105,812,39,size=24,bold=True)
 table(['Compact entry','Alone','After compact entry 13'],[
@@ -202,7 +202,7 @@ d.text('Original and rewritten outputs agree on 1,024 / 1,024 uniform lists and 
 
 topic('Quantitative interpretation of composition and phrase boundaries')
 page('Hardening between operations preserves accuracy', 31,
-     '21 individually competent operations × 21 ordered pairs × 128 common inputs per seed  ·  known operation boundaries',
+     None,
      'Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programs. Direct inference on held-out compositions solved just two of thirty thousand queries.')
 d.math(r'x\ \longrightarrow\ F_a(x)\ \longrightarrow\ H(F_a(x))\ \longrightarrow\ F_b(H(F_a(x)))',78,134,804,69,size=27)
 table(['State projection','Seed 0','Seed 1'],[
@@ -215,16 +215,15 @@ d.text('Seed 0 directly infers the answer on 2 / 30,000 held-out composition que
 
 topic('Language coherence across episodes during training')
 page('Program agreement across task examples', 20,
-     '512 fixed training episodes  ·  5,564 same-operation pairs and 125,252 different-operation pairs  ·  4×512 run',
+     None,
      'At ten thousand updates, every task has the same code. At 63k, agreement is 99 percent within tasks and half a percent across tasks. Execution can still drift. For fixed codes and inputs, adjacent-checkpoint output agreement falls from 85 to 52 percent.')
 d.vector(A/'episode-agreement.pdf',74,112,812,284)
 line('At fixed (x, z), output agreement falls from 85% to 52%.',424,24)
-d.text('Adjacent interpreters at 60–70k and 80–90k. 2,121 fixed input/code pairs. Interpreter temperature 1.',74,463,812,34,size=18,color=MUTED)
 
 part('Perturbation','Finally, perturbation.')
 topic('Comparison with primitives reported in the NLI paper')
 page('Left rotations in NLI and our first seed', 15,
-     'Macfarlane et al., Shift-L, Fig. 2 and Appendix G  ·  our 63k interpreter  ·  skips omitted',
+     None,
      'The paper reports tokens for shifts by one and two. Our seed uses a single instruction for one place. For two, a prefix changes what the next instruction does.')
 table(['Operation','Published Shift-L primitives','Our seed 0'], [
     ('Rotate left 1','231','[318]'),('Rotate left 2','476','[433, 56]')
@@ -233,28 +232,32 @@ d.text('In the paper’s two-place worked example, the program repeats 231. Toke
 
 topic('Comparison of primitives across independent training seeds')
 page('Two seeds encode the same operations differently', 25,
-     'Two independently trained list interpreters  ·  63k updates  ·  skips omitted',
+     None,
      'The second seed uses one token for rotate-two, and repeats 31 for add-five. After the first 31, probability is split between plus two and plus three. Hardening that state drops exact accuracy from 1,021 out of 1,024 to zero.')
 table(['Operation','Seed 0','Seed 1'],[
     ('Rotate left 2','[433, 56]','[144]'),
     ('Increment 5','[56]','[31, 31]'),
-    ('Reverse','[17]','[88]')],[290,261,261],140,56,25)
-d.math(r'F_{31}(x)_j\approx p_j\,\delta_{x_j+2}+(1-p_j)\,\delta_{x_j+3}',100,376,760,61,size=27)
-line('Both models use 16 symbols and score about 91% on ID lists.',451,22,MUTED)
+    ('Reverse','[17]','[88]')],[290,261,261],111,48,25)
+d.math(r'F_{31}(x)_j\approx p_j\,\delta_{x_j+2}+(1-p_j)\,\delta_{x_j+3}',100,313,760,50,size=27)
+d.text('If the input is 10, the first 31 puts probability on 12 and 13. The first weight is the share on 12.',74,375,812,54,size=20)
+d.text('Applying 31 twice adds five on 1,021 / 1,024 lists. Hardening between steps gives 0 / 1,024.',74,428,812,52,size=20)
+d.text('Both models use 16 symbols and score about 91% on ID lists.',74,481,812,35,size=18,color=MUTED)
 
 topic('Meta-learning objective with a fresh interpreter')
 page('Meta-training with a fresh interpreter each episode', 24,
-     'Outer loss evaluated on queries separate from the inner teaching examples',
-     'Each outer episode starts a fresh interpreter. It learns for K steps from the current generator. We score its loss on separate queries and differentiate through the K learner updates to change the generator.')
-for x,w,label,fill in [(74,193,'Initialise D',BLUE),(323,248,'Teach D for K steps',GREEN),(623,260,'Score on new queries',YELLOW)]:
-    d.box(x,174,w,73,fill);d.text(label,x+7,198,w-14,42,size=23,align='center')
-d.line(268,210,321,210,arrow=True);d.line(572,210,622,210,arrow=True)
-d.math(r'\min_\phi\ \mathbb{E}_{\theta_0,\,B,\,Q}\left[\mathcal{L}_{Q}\left(D_{\theta_K(\phi,B)},G_\phi\right)\right]',100,315,760,72,size=31)
-line('The query loss updates G through all K learner steps.',432,24)
+     None,
+     'In the list pilot, a fresh interpreter takes four SGD steps. The generator reads three examples per task. On eight separate queries we average the negative log probability of the correct integer over all 160 positions, differentiating through all four updates to train the generator.')
+for x,w,label,fill in [(74,193,'Initialise D',BLUE),(323,248,'Teach D for 4 steps',GREEN),(623,260,'Score on new queries',YELLOW)]:
+    d.box(x,122,w,58,fill);d.text(label,x+7,138,w-14,40,size=23,align='center')
+d.line(268,151,321,151,arrow=True);d.line(572,151,622,151,arrow=True)
+d.math(r'\min_\phi\ \mathbb{E}_{\theta_0,B,Q}\!\left[\mathcal{L}_{Q}\!\left(\theta_4(\phi,B),\phi\right)\right]',90,207,780,62,size=30)
+d.math(r'\mathcal{L}_{Q}(\theta,\phi)=-\frac{1}{8\,\cdot\,20}\sum_{i=1}^{8}\sum_{j=1}^{20}\log\,\hat{p}_{ij}(y_{ij})',84,290,792,70,size=28)
+d.math(r'\hat{p}_{ij}(v)=\left[D_\theta\!\left(x_i,G_\phi(S_i)\right)\right]_{j,v}',130,375,700,51,size=25)
+d.text('For each of 8 new queries, score the probability of the correct integer at each of its 20 positions.',74,450,812,64,size=21)
 
 topic('Known primitives across meta-learning episodes and additional acquisition results')
 page('Code reassignment and interpreter acquisition', 44,
-     'List pilot, two streams from one generator  ·  Shape selection, two parent generators and three paired learners per parent',
+     None,
      'Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent’s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy. The longer shape study shows why learner age matters. Meta-training helped at 32 updates for both parents, but both advantages reversed at 16,384. We have evidence of code movement, and the list acquisition benefit remains open.')
 d.text('List specifications retaining the original code (out of 32)',74,101,812,41,size=24)
 table(['Operation / stream','Start','8 episodes','16','32'],[

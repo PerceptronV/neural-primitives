@@ -96,7 +96,7 @@ The second seed uses one token for rotate-two, and repeats 31 for add-five. Afte
 
 ## 5:52–6:16  ·  Meta-training with a fresh interpreter each episode
 
-Each outer episode starts a fresh interpreter. It learns for K steps from the current generator. We score its loss on separate queries and differentiate through the K learner updates to change the generator.
+In the list pilot, a fresh interpreter takes four SGD steps. The generator reads three examples per task. On eight separate queries we average the negative log probability of the correct integer over all 160 positions, differentiating through all four updates to train the generator.
 
 ## 6:16–7:00  ·  Code reassignment and interpreter acquisition
 

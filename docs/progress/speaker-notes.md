@@ -38,13 +38,17 @@ First, hardening.
 
 The program has three slots over four symbols. The list has four positions over three integers. Hardening picks a maximum in each column, giving B, D, A and the list two, zero, one, two.
 
-## 1:42–2:12  ·  Validation accuracy at the end of training (%)
+## 1:42–2:06  ·  Validation accuracy at the end of training (%)
 
 G is the generator and D is the interpreter. Each arrow gives the final training temperature. Read across a row to evaluate the same weights. At G 0.1 and D 0.5, hardening the program preserves 71.13 percent accuracy. Hardening the state as well brings it down to 49.87 percent.
 
-## 2:12–2:27  ·  Hard programs reach 90.18% at 63k updates
+## 2:06–2:15  ·  Hard programs reach 90.18% at 63k updates
 
-This run annealed from scratch. At the selected 63k checkpoint, hard programs scored 90.18 percent with relaxed states. At its final temperatures at 100k, that same validation mode scored 57.81 percent.
+At 63k, hardening the program costs only 0.32 percentage points with relaxed states.
+
+## 2:15–2:27  ·  Validation accuracy during annealing
+
+All four modes lose accuracy late in training as both temperatures fall. The markers show where we measured the three hardening modes.
 
 ## 2:27–2:29  ·  Interpretation
 

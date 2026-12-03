@@ -78,3 +78,7 @@ Shortened the heading to “Two learnt instructions”. The labelled examples gi
 ## Presentation title
 
 Changed the opening word of the cover title to “Learning” and synchronised the release title check and deck documentation.
+
+## From-scratch accuracy and temperature trajectories
+
+Inserted slide 12 after the 63k checkpoint table. The four series use the recorded exact validation accuracies for the 4×512 seed-0 run. Generator and interpreter temperatures come directly from its progress log at update 1 and each plotted validation update. Hardening modes have markers at their measured checkpoints. The revised hardening segment retains its time allocation.

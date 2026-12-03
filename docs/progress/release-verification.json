@@ -1,8 +1,8 @@
 {
   "passed": true,
-  "pdf_pages": 23,
-  "powerpoint_slides": 23,
-  "embedded_notes": 23,
+  "pdf_pages": 24,
+  "powerpoint_slides": 24,
+  "embedded_notes": 24,
   "parts": [
     "Problem and Motivation",
     "Hardening",
@@ -46,24 +46,24 @@
     }
   ],
   "seconds": 420,
-  "spoken_words": 750,
+  "spoken_words": 754,
   "exports_sha256": {
-    "presentation.pdf": "f445dd542cbe2f09df2d2ff6b2af733827fd313d8cd802d670b4e5def8775f25",
-    "presentation.pptx": "9be9500d3d65cb1b89f00ff2be01720f4b68b111d7263aa1cdffc82520119c5f",
-    "speaker-notes.md": "4a842f2fa24220af844b00210f1f458b905d5ab7297efef9a647d2a9921e0604",
-    "previews/contact-sheet.png": "21359e9cab9ab57500ecbc947782edaf990e64de7d99e080fea323a2f8ba69f5"
+    "presentation.pdf": "bb010449ec3df413dcc3fabfacca3bd1af5429aa0aa63c1246f1996894dcd860",
+    "presentation.pptx": "c0b33b44f205cbbe11aa67ec057ae63f0e9c2dc5ea1e8b482b8e92b78bfada6f",
+    "speaker-notes.md": "709013c3d4a926b89ac3d5eed4ac6aec36743f3f4704c26276ec7cc58ebdbc44",
+    "previews/contact-sheet.png": "6461e233c2b0177afc7f0c284977068d00b39a6a10ea9081fa1a3df7dec980d9"
   },
   "source_sha256": {
-    "build.py": "c2261849619871723eb45d5ee880b8776c2de39672ed3e2d6c1999b0df7ac5cc",
-    "slides.py": "695f2dffb2635e55eaccac460f2887dbda59a93c4b7ead06292952d7b6f6c257",
+    "build.py": "837f0dc3a400ad4fab6f49a14d6c1f8e58297bc10d0dd7cfbd41af6aeb83029e",
+    "slides.py": "410b16bcb2cf0f5a0bcb0f8630c7c759356a7683dda32bfed1ed2b2701045253",
     "deck.py": "f390167d808c49e7e1e2d45ed9c320f1859b4802235e983f80dc3c683b3a7c7e",
-    "make_talk_figures.py": "99bea7a642132deeed0d57c017d15ae1732fea1e8e0a55dabb1ba16591f41b35",
+    "make_talk_figures.py": "29bbb82da7130bc5ddbe2f85d84676230d39d8609ea6537a48fd45fcd544ff49",
     "original_slides.py": "8ee8fe8cbec131494ed932ae2070d68c2bce579977bddfde347cebfbf4082683",
-    "verify_release.py": "e0de7f15206aa5b489b92f9aa280b55e2d6fd1e304b5122974d4c4ef830f1b1f"
+    "verify_release.py": "ead1f271f99379d230dcb25fcd85a35594685ac77bba674532c496c33c65b952"
   },
   "evidence_sha256": {
-    "docs/progress/storyline.json": "944236d229b5b8163723f5685cb98c997c98c8fa72916aadde860336b78257e0",
-    "docs/progress/slide-manifest.json": "d06e50a2210029a0d94290f87878aa2de4b4fc9133ad56ea4ebed8d68fd6f4f7",
+    "docs/progress/storyline.json": "18704b937c2986d7f0bf4f151bc8187fef4eece035e1a3a85175fc47fa6246b2",
+    "docs/progress/slide-manifest.json": "1a22c8718bc9c2b7fbcf784f93bef189d2e3c0936c6782a3e8e6c5e471363346",
     "docs/progress/presentation.original-fidelity.json": "ce28e9317d9bca285084812eac4e274ad8b6b67cbcd2b7e74ce7315f33bfa3e0",
     "docs/progress/assets/talk/numbers.json": "69e08b78fe7b6c04a2c8b276f06f30d75c3ae953869ea648bb4883353c707230",
     "runs/nli-hardening-factorial-20261116-v1/figures-20261117-v2/final-validation.json": "3ec3f8087c73c7f98a21634690f6b55d2922f85213d5430eeb665777509d5eed",
@@ -97,6 +97,11 @@
       ".csv": "20bc7b64960f4e2922e37d8af56c80f02a64bb4f0fc5debe582c3499873cb2fc",
       ".pdf": "0453a20855bde6b44910919b72b72c7e197d93a8e34664f57f1f8a8c29e92277",
       ".titled.pdf": "5808b51080eef81d23b96098aa5b77a33dec6b59667c3b2057cf549a09d25b6a"
+    },
+    "annealing-accuracy": {
+      ".csv": "2257b5e1fa7518e1241259401a814aa4e345372abe98fc0e000acf652548f27a",
+      ".pdf": "084396fbca6e06e92ad160b5cc4c3d96227b5156a1c010366089eb340d0f0aca",
+      ".titled.pdf": "d054044b3d4aa745ed87a73223507522d077ecf42ebf5d97072be4a4d53c6094"
     }
   },
   "scope": "Export, timing, source and measurement checks. Individual speaker pace can vary."

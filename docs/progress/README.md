@@ -15,19 +15,19 @@ A seven-minute research talk on learning programmatic primitives from list input
 | **Hardening** | Part opening | 8 |
 | | Program hardening versus state hardening | 9 |
 | | Four training schedules and four validation modes | 10 |
-| | Additional hardening results at the selected checkpoint | 11 |
-| **Interpretation** | Part opening | 12 |
-| | Qualitative examples of interpreted primitives | 13 |
-| | Execution of a hard program on a relaxed state | 14 |
-| | A context-dependent primitive with an unresolved rule | 15 |
-| | Interpretation of entries in the compressed phrasebook | 16 |
-| | Quantitative interpretation of composition and phrase boundaries | 17 |
-| | Language coherence across episodes during training | 18 |
-| **Perturbation** | Part opening | 19 |
-| | Comparison with primitives reported in the NLI paper | 20 |
-| | Comparison of primitives across independent training seeds | 21 |
-| | Meta-learning objective with a fresh interpreter | 22 |
-| | Known primitives across meta-learning episodes and additional acquisition results | 23 |
+| | Selected checkpoint and accuracy during annealing | 11–12 |
+| **Interpretation** | Part opening | 13 |
+| | Qualitative examples of interpreted primitives | 14 |
+| | Execution of a hard program on a relaxed state | 15 |
+| | A context-dependent primitive with an unresolved rule | 16 |
+| | Interpretation of entries in the compressed phrasebook | 17 |
+| | Quantitative interpretation of composition and phrase boundaries | 18 |
+| | Language coherence across episodes during training | 19 |
+| **Perturbation** | Part opening | 20 |
+| | Comparison with primitives reported in the NLI paper | 21 |
+| | Comparison of primitives across independent training seeds | 22 |
+| | Meta-learning objective with a fresh interpreter | 23 |
+| | Known primitives across meta-learning episodes and additional acquisition results | 24 |
 
 ## Reading the evidence
 
@@ -43,7 +43,7 @@ A seven-minute research talk on learning programmatic primitives from list input
 
 ## Rebuild
 
-The presentation builder reads the original PDF and PowerPoint in `docs/NLI/` to reuse three complete pages. Regenerating the figures and verifying their original measurements require the cluster run archives. The three new scientific plots each include plain and titled vector PDFs and a data CSV. Slides 4, 5 and 6 preserve the full original pages. The source PowerPoint has hidden slides, so the builder matches visible PDF pages to their native PowerPoint positions. EB Garamond accompanies the PDF assets under its OFL licence. The editable deck uses Garamond.
+The presentation builder reads the original PDF and PowerPoint in `docs/NLI/` to reuse three complete pages. Regenerating the figures and verifying their original measurements require the cluster run archives. The four talk plots each include plain and titled vector PDFs and a data CSV. Slides 4, 5 and 6 preserve the full original pages. The source PowerPoint has hidden slides, so the builder matches visible PDF pages to their native PowerPoint positions. EB Garamond accompanies the PDF assets under its OFL licence. The editable deck uses Garamond.
 
 ```sh
 PYTHONPATH=/tmp/progress-presentation-deps:src python docs/progress/make_talk_figures.py

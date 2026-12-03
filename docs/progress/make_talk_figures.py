@@ -30,6 +30,53 @@ def save(fig, name, title, rows):
     csv_path = OUT/f'{name}.csv'
     csv_path.write_text(csv_path.read_text())
     plt.close(fig)
+def annealing_accuracy():
+    run = RUN/'nli-4x512-gen01-int05-20261117-v1'
+    accuracy = csvrows(run/'figures-four-accuracy-20261117-v1/four-validation-accuracies.csv')
+    with (run/'training/progress.jsonl').open() as stream:
+        temperatures = {r['update']: r['temperatures'] for r in map(json.loads, stream)
+                        if 'temperatures' in r}
+    steps = sorted({1, *(int(row['update']) for row in accuracy)})
+    modes = [
+        ('soft_program_soft_state', 'Relaxed program / relaxed state', '#0072B2', '-', None),
+        ('hard_program_soft_state', 'Hard program / relaxed state', '#D55E00', '--', 'o'),
+        ('soft_program_hard_state', 'Relaxed program / hard state', '#00866D', '-', 's'),
+        ('hard_program_hard_state', 'Hard program / hard state', '#8B418C', '--', '+'),
+    ]
+    fig, ax = plt.subplots(figsize=(12.2, 5.0))
+    temp = ax.twinx()
+    rows = []
+    for mode, label, colour, style, marker in modes:
+        samples = sorted((int(r['update']), float(r['exact_accuracy_percent']))
+                         for r in accuracy if r['condition'] == mode)
+        ax.plot([s/1000 for s, _ in samples], [a for _, a in samples], style,
+                color=colour, marker=marker, ms=7, mfc='none', mew=1.4, lw=2.4,
+                label=label)
+        rows.extend(dict(update=s, series=mode, unit='percent', value=a) for s,a in samples)
+    for field, label, style, colour in [
+        ('producer', 'Generator temperature', ':', '#50535B'),
+        ('interpreter', 'Interpreter temperature', '-.', '#91723D'),
+    ]:
+        values = [temperatures[s][field] for s in steps]
+        temp.plot([s/1000 for s in steps], values, style, color=colour, lw=1.9, label=label)
+        rows.extend(dict(update=s, series=field, unit='temperature', value=v) for s,v in zip(steps,values))
+    ax.set(xlim=(0,101), ylim=(-3,102), xlabel='Training updates (thousands)',
+           ylabel='Exact validation accuracy (%)', xticks=[0,20,40,63,80,100], yticks=[0,20,40,60,80,100])
+    ax.axvline(63, lw=0.8, color='0.75', zorder=0)
+    ax.grid(axis='y', color='0.9', lw=0.7)
+    temp.set_yscale('log')
+    ticks = [0.1, 0.5, 1, 2, 4, 8]
+    temp.set(ylim=(0.09,9), ylabel='Temperature (log scale)')
+    temp.set_yticks(ticks, labels=[str(t) for t in ticks])
+    temp.tick_params(which='minor', right=False, labelright=False)
+    temp.spines['right'].set_visible(True)
+    handles = ax.lines[:4] + temp.lines[:2]
+    ax.legend(handles, [h.get_label() for h in handles], loc='lower center',
+              bbox_to_anchor=(0.5,1.01), ncol=3, frameon=False, fontsize=15,
+              columnspacing=1.4, handlelength=2.7)
+    save(fig,'annealing-accuracy','Validation accuracy and annealing in the from-scratch 4 × 512 run',rows)
+
+
 def coherence():
     probes=RUN/'nli-historical-dynamics-20261202-v1/probes'
     data=RUN/'nli-paper-control-20261103-v1/dataset'
@@ -127,6 +174,7 @@ def phrasebook():
 
 if __name__=='__main__':
     phrasebook()
+    annealing_accuracy()
     coherence()
     partial_tag()
     meta_result()

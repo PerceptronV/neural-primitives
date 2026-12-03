@@ -81,7 +81,7 @@ hardening_example(511,'Relaxed list state','Choose one integer per position afte
                   [[10,20,70],[65,20,15],[15,55,30],[25,35,40]],'Hard\nstate','2F725A')
 
 topic('Four training schedules and four validation modes')
-page('Validation accuracy at the end of training (%)', 30, None,
+page('Validation accuracy at the end of training (%)', 24, None,
      'G is the generator and D is the interpreter. Each arrow gives the final training temperature. Read across a row to evaluate the same weights. At G 0.1 and D 0.5, hardening the program preserves 71.13 percent accuracy. Hardening the state as well brings it down to 49.87 percent.')
 d.box(438,139,149,279,BLUE,border='E2EAF0',rounded=False)
 d.text('Validation mode',289,91,597,36,size=23,bold=True,align='center')
@@ -94,14 +94,19 @@ table(['Final training\ntemperatures','Relaxed program /\nrelaxed state','Hard p
 d.text('Row 1 ends at 100k updates. Rows 2–4 continue from those weights to 200k.',74,432,812,32,size=20,color=MUTED)
 
 topic('Additional hardening results at the selected checkpoint')
-page('Hard programs reach 90.18% at 63k updates', 15,
+page('Hard programs reach 90.18% at 63k updates', 9,
      'Temperatures at this checkpoint: G ≈ 0.506, D ≈ 0.835  ·  15,000 validation queries',
-     'This run annealed from scratch. At the selected 63k checkpoint, hard programs scored 90.18 percent with relaxed states. At its final temperatures at 100k, that same validation mode scored 57.81 percent.')
+     'At 63k, hardening the program costs only 0.32 percentage points with relaxed states.')
 table(['Program','State','Exact validation accuracy'], [
     ('Relaxed','Relaxed','90.50%'),('Hard','Relaxed','90.18%')
 ], [224,206,382], 147,59,25)
 line('Generator schedule 8 → 0.1',350,21,MUTED)
 line('Interpreter schedule 2 → 0.5',389,21,MUTED)
+
+page('Validation accuracy during annealing', 12,
+     'Relaxed program / relaxed state every 1k updates. Other modes at saved checkpoints every 10k and at 63k.',
+     'All four modes lose accuracy late in training as both temperatures fall. The markers show where we measured the three hardening modes.')
+d.vector(A/'annealing-accuracy.pdf',50,95,860,395)
 
 part('Interpretation','Now, interpretation.')
 topic('Qualitative examples of interpreted primitives')

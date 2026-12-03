@@ -1,5 +1,5 @@
 {
-  "main_slides": 23,
+  "main_slides": 24,
   "parts": [
     "Problem and Motivation",
     "Hardening",
@@ -48,77 +48,78 @@
       "part": "Hardening",
       "item": "Additional hardening results at the selected checkpoint",
       "slides": [
-        11
+        11,
+        12
       ]
     },
     {
       "part": "Interpretation",
       "item": "Qualitative examples of interpreted primitives",
       "slides": [
-        13
+        14
       ]
     },
     {
       "part": "Interpretation",
       "item": "Execution of a hard program on a relaxed state",
       "slides": [
-        14
+        15
       ]
     },
     {
       "part": "Interpretation",
       "item": "A context-dependent primitive with an unresolved rule",
       "slides": [
-        15
+        16
       ]
     },
     {
       "part": "Interpretation",
       "item": "Interpretation of entries in the compressed phrasebook",
       "slides": [
-        16
+        17
       ]
     },
     {
       "part": "Interpretation",
       "item": "Quantitative interpretation of composition and phrase boundaries",
       "slides": [
-        17
+        18
       ]
     },
     {
       "part": "Interpretation",
       "item": "Language coherence across episodes during training",
       "slides": [
-        18
+        19
       ]
     },
     {
       "part": "Perturbation",
       "item": "Comparison with primitives reported in the NLI paper",
       "slides": [
-        20
+        21
       ]
     },
     {
       "part": "Perturbation",
       "item": "Comparison of primitives across independent training seeds",
       "slides": [
-        21
+        22
       ]
     },
     {
       "part": "Perturbation",
       "item": "Meta-learning objective with a fresh interpreter",
       "slides": [
-        22
+        23
       ]
     },
     {
       "part": "Perturbation",
       "item": "Known primitives across meta-learning episodes and additional acquisition results",
       "slides": [
-        23
+        24
       ]
     }
   ],
@@ -134,6 +135,7 @@
     "Hardening program slots and list positions",
     "Validation accuracy at the end of training (%)",
     "Hard programs reach 90.18% at 63k updates",
+    "Validation accuracy during annealing",
     "Interpretation",
     "Two learnt instructions",
     "Symbol 56 adds five or rotates left by two",
@@ -157,8 +159,9 @@
     12,
     2,
     13,
-    30,
-    15,
+    24,
+    9,
+    12,
     2,
     20,
     36,
@@ -184,6 +187,7 @@
     "assets/math/a67ea2a75a5742d.pdf",
     "assets/math/ee508e0092f3478.pdf",
     "assets/math/fe4923b58e8d2e0.pdf",
+    "assets/talk/annealing-accuracy.pdf",
     "assets/talk/episode-agreement.pdf"
   ]
 }

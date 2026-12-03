@@ -22,7 +22,7 @@ A seven-minute research talk on learning programmatic primitives from list input
 | | A context-dependent primitive with an unresolved rule | 17 |
 | | A 13-symbol executable library | 18 |
 | | Minimum encoded program length on seed 0 | 19 |
-| | Hardening at unsupervised compression phrase boundaries | 20 |
+| | Phrase-boundary hardening on all held-out programs and all 529 supplied pairs | 20 |
 | | Quantitative interpretation of composition and phrase boundaries | 21 |
 | | Program meaning across interpreter checkpoints | 22 |
 | **Perturbation** | Part opening | 23 |

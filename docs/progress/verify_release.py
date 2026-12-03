@@ -150,12 +150,15 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
             x,top = 252+158*(i%4), y+29*(i//4)
             cell = pdf[18].get_textbox(pymupdf.Rect(x,top-3,x+153,top+25)).strip()
             assert ast.literal_eval(cell) == phrase
-    boundary_run = RUN/'nli-phrase-boundary-accuracy-seed0-20261203-v1'
+    boundary_run = RUN/'nli-phrase-boundary-all-programs-seed0-20261203-v1'
     boundary_scores = source(boundary_run/'summary.json')['splits']
     task_data = RUN/'nli-paper-control-20261103-v1/dataset'
     functions = source(task_data/'functions.evaluator.json')
-    check_text(pdf[19], ['At the supervised operation boundary'])
-    for split,left,right in [('val_id',541,707),('test_id',707,886)]:
+    check_text(pdf[19], ['Supervised operation boundary','Inferred programs','All 529 pairs'])
+    def boundary_cell(left,right,row):
+        y = 161 + 49*row
+        return pdf[19].get_textbox(pymupdf.Rect(left,y-3,right,y+26)).strip()
+    for split,left,right in [('val_id',337,436),('test_id',436,540),('test_ood',540,653)]:
         cells = boundary_scores[split]
         with np.load(boundary_run/f'{split}.npz') as saved:
             for name,metrics in cells.items():
@@ -165,13 +168,27 @@ with pymupdf.open(HERE/'presentation.pdf') as pdf:
         sources[str(label_path.relative_to(ROOT))] = digest(label_path)
         labels = np.load(label_path)
         assert len(labels)*3 == cells['relaxed']['queries']
-        assert all(len(functions[int(k)]['witness']) == 1 for k in np.unique(labels))
-        # For a single labelled operation the only projection is at output; it preserves argmax.
+        depths = {len(functions[int(k)]['witness']) for k in np.unique(labels)}
+        assert depths == ({2,3,4} if split == 'test_ood' else {1})
         for i,name in enumerate(['relaxed','every_symbol','relaxed','skips_removed-8'],1):
-            y = 129 + 54*i
-            text = pdf[19].get_textbox(pymupdf.Rect(left,y-4,right,y+30)).strip()
             m = cells[name]
-            assert text == f"{100*m['correct']/m['queries']:.2f}%"
+            value = 100*m['correct']/m['queries']
+            expected = f'{value:.2f}%' if split != 'test_ood' else ('—' if i==3 else f'{value:.3f}%')
+            assert boundary_cell(left,right,i) == expected
+    for i,name in enumerate(['relaxed','every_symbol',None,'skips_removed-8'],1):
+        expected = '—'
+        if name:
+            counts = [cells[name] for cells in boundary_scores.values()]
+            expected = f"{100*sum(m['correct'] for m in counts)/sum(m['queries'] for m in counts):.2f}%"
+        assert boundary_cell(653,756,i) == expected
+    supplied = RUN/'nli-phrase-all-supplied-pairs-seed0-20261203-v1'
+    pair_scores = source(supplied/'summary.json')
+    with np.load(supplied/'pairs.npz') as saved:
+        assert len(set(map(tuple,saved['pairs'].tolist()))) == pair_scores['pairs'] == 529
+        for i,mode in enumerate(['soft','every_token_hard','boundary_hard','learned'],1):
+            hits = (saved[mode]==saved['targets']).all(-1)
+            assert hits.shape == (529,128) and hits.sum() == pair_scores['correct'][mode]
+            assert boundary_cell(756,886,i) == f'{100*hits.mean():.2f}%'
     focus = boundary_scores['val_id']['skips_removed-8']
     assert focus['queries_with_internal_active_cut'] == focus['lost_vs_relaxed'] == 12
     contextual = source(RUN/'primitive-semantics-seven-minute-audit-20261203-v1/summary.json')

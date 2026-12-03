@@ -233,19 +233,23 @@ for y,label,phrases in [
         d.text(str(phrase),252+158*(i%4),y+29*(i//4),153,26,size=20)
 
 page('Accuracy after phrase-boundary hardening', 20, None,
-     'Each validation and familiar-test task has one labelled operation. Its supervised boundary is at the end of the inferred program. Hardening there preserves the final argmax. On validation this gives 90.18 percent, compared with 90.10 percent at the learned boundaries with eight extra phrases.')
-table(['State hardening','Validation','Familiar test'],[
-    ('Relaxed throughout','90.18%','90.92%'),
-    ('After every symbol','71.61%','73.99%'),
-    ('At the supervised operation boundary','90.18%','90.92%'),
-    ('After phrases · skips removed · +8','90.10%','90.86%'),
-], [467,166,179],129,row_height=54,font=22)
+     'Seed zero solves two of thirty thousand held-out composition queries when it must infer the entire program. When we supply both component programs for all 529 ordered pairs, the interpreter reaches 83.73 percent with the labelled join and 83.16 percent with learned phrase boundaries.')
+d.text('Inferred programs',337,116,419,28,size=21,bold=True,align='center')
+d.text('Supplied programs',756,116,130,28,size=17,bold=True,align='center')
+table(['State hardening','Validation','Familiar test','Composition','All held out','All 529 pairs'],[
+    ('Relaxed throughout','90.18%','90.92%','0.007%','54.41%','83.72%'),
+    ('After every symbol','71.61%','73.99%','0.007%','43.92%','55.01%'),
+    ('Supervised operation boundary','90.18%','90.92%','—','—','83.73%'),
+    ('Learned phrases · skips removed · +8','90.10%','90.86%','0.007%','54.37%','83.16%'),
+], [263,99,104,113,103,130],161,row_height=49,font=17)
+d.text('Composition tasks contain 2–4 operations. Their inferred codes have no labelled internal boundaries.',74,434,812,58,size=18,color=MUTED)
 
 topic('Quantitative interpretation of composition and phrase boundaries')
 page('Hardening between operations preserves accuracy', 26,
      None,
      'Join any two of the 21 competent operations. Hardening between complete operations preserves over 99.8 percent accuracy in both seeds. Hardening every symbol breaks many compositions. We supplied the component programs. Direct inference on held-out compositions solved just two of thirty thousand queries.')
 d.text('For each labelled operation, take its most frequent program after removing skips.',74,91,812,34,size=22)
+d.text('The table covers all 441 ordered pairs of the 21 individually competent operations.',74,130,812,30,size=20)
 for x,w,label,fill in [(74,246,'[433, 56]  Rotate left 2',BLUE),(345,250,'Harden the list state',YELLOW),(620,212,'[17]  Reverse',GREEN)]:
     d.box(x,176,w,47,fill)
     d.text(label,x+5,186,w-10,30,size=20,align='center')

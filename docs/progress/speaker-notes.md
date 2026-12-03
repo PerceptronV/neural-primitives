@@ -80,7 +80,7 @@ Exact integer programming selected phrases from ten thousand generated symbol se
 
 ## 4:26–4:46  ·  Accuracy after phrase-boundary hardening
 
-Each validation and familiar-test task has one labelled operation. Its supervised boundary is at the end of the inferred program. Hardening there preserves the final argmax. On validation this gives 90.18 percent, compared with 90.10 percent at the learned boundaries with eight extra phrases.
+Seed zero solves two of thirty thousand held-out composition queries when it must infer the entire program. When we supply both component programs for all 529 ordered pairs, the interpreter reaches 83.73 percent with the labelled join and 83.16 percent with learned phrase boundaries.
 
 ## 4:46–5:12  ·  Hardening between operations preserves accuracy
 

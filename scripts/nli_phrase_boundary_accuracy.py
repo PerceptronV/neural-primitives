@@ -55,7 +55,7 @@ def main():
             name = f'{variant}-{budget}'
             codecs[name] = (variant, codec)
             report['dictionary_sha256'][name] = checksum(path)
-    for split in ('val_id','test_id'):
+    for split in ('val_id','test_id','test_ood'):
         corpus = root/'runs/nli-minimum-phrase-vocabulary-20261202-v1'/f'{split}.encoded.npz'
         assert checksum(corpus) == fit['corpus_sha256'][split]
         codes = np.load(corpus)['original_codes']

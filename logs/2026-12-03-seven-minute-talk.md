@@ -50,3 +50,7 @@ Removed the four-position illustration caption from slide 3. Slide 9 now gives t
 ## Independent grid shapes and explicit validation conditions
 
 The slide 9 toy program has four symbols and three slots, while the list has three possible integers at four positions. Both sets of columns sum to 100%. Slide 10 labels the training rows by the final G and D temperatures, names the program and state mode in each column and omits the requested footer. The slide 11 checkpoint table reports all four validation settings, including relaxed program / hard state at 71.61%. Authored slides and speaking notes use relaxed/hard terminology. The release verifier checks each checkpoint row label and cell against the saved 63k results. All three slide layouts were visually inspected.
+
+## Endpoint versus selected checkpoint
+
+Clarified on slides 10–11 which run and update produced each hard-program / relaxed-state result. The continuation from the 100k baseline reached 71.13% at its 200k endpoint. The separately trained model reached 90.18% at the selected 63k checkpoint, with actual temperatures 0.5060 and 0.8351, and 57.81% at 100k. Values were read from the original factorial and from-scratch validation records.

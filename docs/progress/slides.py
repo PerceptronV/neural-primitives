@@ -81,7 +81,7 @@ hardening_example(511,'Relaxed list state','Choose one integer per position afte
                   [[10,20,70],[65,20,15],[15,55,30],[25,35,40]],'Hard\nstate','2F725A')
 
 topic('Four training schedules and four validation modes')
-page('Validation accuracy after hardening (%)', 30, None,
+page('Validation accuracy at the end of training (%)', 30, None,
      'G is the generator and D is the interpreter. Each arrow gives the final training temperature. Read across a row to evaluate the same weights. At G 0.1 and D 0.5, hardening the program preserves 71.13 percent accuracy. Hardening the state as well brings it down to 49.87 percent.')
 d.box(438,139,149,279,BLUE,border='E2EAF0',rounded=False)
 d.text('Validation mode',289,91,597,36,size=23,bold=True,align='center')
@@ -91,12 +91,13 @@ rows=[[label,*[f'{100*n/15000:.2f}' for n in values['hardening_correct'][key]]] 
 table(['Final training\ntemperatures','Relaxed program /\nrelaxed state','Hard program /\nrelaxed state',
        'Relaxed program /\nhard state','Hard program /\nhard state'],
       rows,[215,149,149,149,150],145,56,20)
-line('Row 1 ends at 100k updates. Rows 2–4 continue from those weights to 200k.',454,20,MUTED)
+d.text('Row 1 ends at 100k updates. Rows 2–4 continue from those weights to 200k.',74,432,812,32,size=20,color=MUTED)
+d.text('The separate from-scratch run reached 90.18% with a hard program and relaxed state at 63k.',74,471,812,30,size=18,color=ARROW)
 
 topic('Additional hardening results at the selected checkpoint')
-page('Hard programs retain 90.18% validation accuracy', 15,
-     'Separate 4 × 512 run from scratch  ·  selected at 63k  ·  15,000 validation queries',
-     'A separate run cooled the generator towards 0.1 from the start. At 63k, program projection costs just 0.32 points. Projecting the states costs another 18.57.')
+page('Hard programs reach 90.18% at 63k updates', 15,
+     'From-scratch run  ·  temperatures at this checkpoint: G ≈ 0.506, D ≈ 0.835  ·  15,000 validation queries',
+     'This run annealed from scratch. At the selected 63k checkpoint, hard programs scored 90.18 percent with relaxed states. At its final temperatures at 100k, that same validation mode scored 57.81 percent.')
 table(['Program','State','Exact validation accuracy'], [
     ('Relaxed','Relaxed','90.50%'),('Hard','Relaxed','90.18%'),
     ('Relaxed','Hard','71.61%'),('Hard','Hard','71.61%')

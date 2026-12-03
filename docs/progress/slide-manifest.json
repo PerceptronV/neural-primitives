@@ -106,7 +106,7 @@
   },
   {
     "number": 10,
-    "title": "Validation accuracy after hardening (%)",
+    "title": "Validation accuracy at the end of training (%)",
     "source": null,
     "notes": "G is the generator and D is the interpreter. Each arrow gives the final training temperature. Read across a row to evaluate the same weights. At G 0.1 and D 0.5, hardening the program preserves 71.13 percent accuracy. Hardening the state as well brings it down to 49.87 percent.",
     "section": "Hardening",
@@ -114,9 +114,9 @@
   },
   {
     "number": 11,
-    "title": "Hard programs retain 90.18% validation accuracy",
-    "source": "Separate 4 \u00d7 512 run from scratch  \u00b7  selected at 63k  \u00b7  15,000 validation queries",
-    "notes": "A separate run cooled the generator towards 0.1 from the start. At 63k, program projection costs just 0.32 points. Projecting the states costs another 18.57.",
+    "title": "Hard programs reach 90.18% at 63k updates",
+    "source": "From-scratch run  \u00b7  temperatures at this checkpoint: G \u2248 0.506, D \u2248 0.835  \u00b7  15,000 validation queries",
+    "notes": "This run annealed from scratch. At the selected 63k checkpoint, hard programs scored 90.18 percent with relaxed states. At its final temperatures at 100k, that same validation mode scored 57.81 percent.",
     "section": "Hardening",
     "kind": "content"
   },

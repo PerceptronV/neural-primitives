@@ -18,7 +18,17 @@ def read(path):
 
 
 def verify_pair(out, life, cfg):
-    arms = ['reset', 'full']
+    arms = cfg.get('arms', ['reset','full'])
+    if arms == ['reset']:
+        row = read(out/'reset'/f'lifetime-{life:03d}.json')
+        assert row['outer_gradient_norm'] > 0 and row['validation_queries'] == 16 * cfg['batch']
+        if life == 1:
+            write_json(out/'pilot-verified.json', dict(rows=[row]))
+        else:
+            prev = read(out/'reset'/f'lifetime-{life-1:03d}.json')
+            assert prev['generator_final'] == row['generator_initial']
+            assert prev['reader_initial'] != row['reader_initial']
+        return
     rows = [read(out/arm/f'lifetime-{life:03d}.json') for arm in arms]
     assert rows[0]['reader_initial'] == rows[1]['reader_initial']
     if life == 1:
@@ -37,9 +47,9 @@ def verify_pair(out, life, cfg):
             assert prev['reader_initial']!=row['reader_initial']
 
 
-def supervise(root, out):
+def supervise(root, out, config_name):
     source=out/'source'
-    config=source/'configs/nli_paper_control/fresh_reset_meta_2500.json'
+    config=source/'configs/nli_paper_control'/config_name
     cfg=read(config)
     gpu=cfg['gpu_uuid']
     children={}
@@ -51,17 +61,17 @@ def supervise(root, out):
         env=dict(os.environ, CUDA_VISIBLE_DEVICES=gpu, PYTHONPATH=f'{source}:{source}/src',
                  OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',PYTHONUNBUFFERED='1')
         try:
-            for arm in ['reset','full']:
+            for arm in cfg.get('arms', ['reset','full']):
                 arm_dir=out/arm
                 arm_dir.mkdir()
                 with (arm_dir/'worker.log').open('x') as log:
                     children[arm]=subprocess.Popen([sys.executable,str(source/'scripts/nli_reset_meta.py'),
                         '--arm',arm,'--config',str(config),'--model-config',
-                        str(source/'configs/nli_paper_control/compose_4x512_gen01_int05_v6.json'),
+                        str(source/'configs/nli_paper_control'/cfg.get('model_config','compose_4x512_gen01_int05_v6.json')),
                         '--out',str(arm_dir),'--data',str(root/'runs/nli-paper-control-20261103-v1/dataset')],
                         env=env,cwd=source,stdout=log,stderr=subprocess.STDOUT)
             pids={arm:p.pid for arm,p in children.items()}
-            write_json(out/'status.json',dict(phase='paired 2500-step feasibility check',pids=pids,supervisor=os.getpid()))
+            write_json(out/'status.json',dict(phase='first 2500-step lifetime',pids=pids,supervisor=os.getpid()))
             for life in range(1,cfg['lifetimes']+1):
                 while not all((out/a/f'lifetime-{life:03d}.json').exists() for a in children):
                     for arm,child in children.items():
@@ -86,9 +96,10 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root',type=Path)
     parser.add_argument('output',type=Path)
+    parser.add_argument('--config',default='fresh_reset_meta_2500.json')
     args=parser.parse_args()
     try:
-        supervise(args.root,args.output)
+        supervise(args.root,args.output,args.config)
     except BaseException as error:
         write_json(args.output/'failure.json',dict(error=repr(error)))
         write_json(args.output/'status.json',dict(phase='failed',error=repr(error)))

@@ -13,25 +13,26 @@ from torch.nn import functional as F
 from torch.nn.attention import SDPBackend, sdpa_kernel
 
 from experiments.nli_paper_control.data import checksum
-from experiments.nli_paper_control.model import NormalisedNLIProducer
+from experiments.nli_paper_control.model import NormalisedNLIProducer, set_temperatures
 from language_regularisation.common.interfaces import Program
 from language_regularisation.common.provenance import module_hash, write_json
 from language_regularisation.models.symbolic import SymbolicConfig
 from language_regularisation.models.symbolic.shared.consumers import CategoricalConsumer
 
 
-def query(reader, weights, generator, batch):
+def query(reader, weights, generator, batch, relaxed=False):
     x, y = batch
     program = generator(x[:, :3], y[:, :3])
-    p = program.values
-    hard = F.one_hot(p.argmax(-1), p.shape[-1]).to(p.dtype)
-    transmitted = Program(hard + (p - p.detach()), program.mask, program.channel)
-    scores = functional_call(reader, weights, (x[:, 3], transmitted))
+    if not relaxed:
+        p = program.values
+        hard = F.one_hot(p.argmax(-1), p.shape[-1]).to(p.dtype)
+        program = Program(hard + (p - p.detach()), program.mask, program.channel)
+    scores = functional_call(reader, weights, (x[:, 3], program))
     return F.nll_loss(scores.flatten(0, 1), y[:, 3].flatten()), scores
 
 
-def inner_step(reader, weights, generator, batch, rate, graph):
-    loss, _ = query(reader, weights, generator, batch)
+def inner_step(reader, weights, generator, batch, rate, graph, relaxed=False):
+    loss, _ = query(reader, weights, generator, batch, relaxed)
     grads = torch.autograd.grad(loss, tuple(weights.values()), create_graph=graph)
     return {k: w - rate * g for (k, w), g in zip(weights.items(), grads, strict=True)}
 
@@ -48,12 +49,21 @@ def add_grad(parameters, gradients):
             p.grad.add_(g.detach())
 
 
-def local_graph(reader, initial, generator, support, queries, start, stop, cfg, total):
+def prepare_step(reader, generator, life, index, cfg):
+    if 'annealing' in cfg:
+        step = (max(1, life) - 1) * cfg['horizon'] + index + 1
+        set_temperatures(generator, reader, cfg['annealing'], step)
+        # Paired arms and segment replay consume identical support and query noise.
+        torch.cuda.manual_seed(cfg['gumbel_seed'] + step)
+
+
+def local_graph(reader, initial, generator, support, queries, start, stop, cfg, total, life=1):
     weights = initial
     objective = 0.
     for t in range(start, stop):
-        weights = inner_step(reader, weights, generator, support[t], cfg['inner_lr'], True)
-        loss, _ = query(reader, weights, generator, queries[t])
+        prepare_step(reader, generator, life, t, cfg)
+        weights = inner_step(reader, weights, generator, support[t], cfg['inner_lr'], True, 'annealing' in cfg)
+        loss, _ = query(reader, weights, generator, queries[t], 'annealing' in cfg)
         objective = objective + loss / total
     return weights, objective
 
@@ -69,9 +79,10 @@ def trajectory(arm, reader, generator, support, queries, cfg, output, life, bloc
         if arm == 'full' and t % block == 0:
             snapshots[t] = {k: v.detach().cpu() for k, v in weights.items()}
         # Use the same numerical SGD path for both arms and replay.
-        weights = leaves(inner_step(reader, weights, generator, support[t], cfg['inner_lr'], True))
+        prepare_step(reader, generator, life, t, cfg)
+        weights = leaves(inner_step(reader, weights, generator, support[t], cfg['inner_lr'], True, 'annealing' in cfg))
         with torch.set_grad_enabled(arm == 'reset'):
-            loss, scores = query(reader, weights, generator, queries[t])
+            loss, scores = query(reader, weights, generator, queries[t], 'annealing' in cfg)
             if arm == 'reset':
                 add_grad(gparams, torch.autograd.grad(loss / total, gparams))
         target = queries[t][1][:, 3]
@@ -87,7 +98,7 @@ def trajectory(arm, reader, generator, support, queries, cfg, output, life, bloc
         for start in reversed(list(snapshots)):
             initial = leaves(snapshots[start])
             stop = min(start + block, total)
-            end, objective = local_graph(reader, initial, generator, support, queries, start, stop, cfg, total)
+            end, objective = local_graph(reader, initial, generator, support, queries, start, stop, cfg, total, life)
             if any(not torch.equal(v.detach(), expected_end[k].to(v.device)) for k,v in end.items()):
                 raise RuntimeError(f'SGD replay divergence at {start}:{stop}')
             outs = (objective,)
@@ -140,7 +151,14 @@ def main(args):
     torch.set_float32_matmul_precision('highest')
     torch.manual_seed(cfg['generator_seed'])
     base = json.loads(args.model_config.read_text())
-    model = replace(SymbolicConfig(**base['model']), temperature=cfg['temperature'])
+    relaxed = 'gumbel_seed' in cfg
+    model = SymbolicConfig(**base['model'])
+    if relaxed:
+        cfg['annealing'] = base['annealing']
+        assert cfg['lifetimes'] * cfg['horizon'] == cfg['annealing']['steps']
+        assert model.channel == 'relaxed' and model.sample_relaxed and model.categorical_state == 'soft'
+    else:
+        model = replace(model, temperature=cfg['temperature'])
     generator = NormalisedNLIProducer(model).cuda().eval()
     adam = torch.optim.Adam(generator.parameters(), lr=cfg['outer_lr'])
     manifest = json.loads((args.data/'manifest.json').read_text())
@@ -158,6 +176,8 @@ def main(args):
         for life in range(cfg['lifetimes']):
             torch.manual_seed(cfg['reader_seed'] + life)
             reader = CategoricalConsumer(model).cuda().eval()
+            generator.train(relaxed)
+            reader.train(relaxed)
             entry = dict(lifetime=life+1, reader_initial=module_hash(reader), generator_initial=module_hash(generator))
             rng = np.random.default_rng(cfg['batch_seed'] + life)
             support = sample(data['train_fit'], rng, cfg['horizon'], cfg['batch'])
@@ -170,10 +190,15 @@ def main(args):
             norm = torch.nn.utils.clip_grad_norm_(generator.parameters(), cfg['clip'], error_if_nonfinite=True)
             if norm.item() == 0:
                 raise RuntimeError('Zero generator gradient')
+            generator.eval()
+            reader.eval()
+            if relaxed:
+                entry['initial_temperatures'] = set_temperatures(generator,reader,cfg['annealing'],life*cfg['horizon']+1)
+                entry['final_temperatures'] = set_temperatures(generator,reader,cfg['annealing'],(life+1)*cfg['horizon'])
             with torch.no_grad():
                 valid_losses, valid_matches = [], []
                 for batch in valid:
-                    loss, scores = query(reader, final_reader, generator, batch)
+                    loss, scores = query(reader, final_reader, generator, batch, relaxed)
                     valid_losses.append(loss.item())
                     valid_matches.append((scores.argmax(-1)==batch[1][:,3]).all(-1).sum().item())
             adam.step()
@@ -190,7 +215,7 @@ def main(args):
                             config=cfg, arm=args.arm),tmp)
             tmp.replace(args.out/'checkpoint.pt')
             write_json(args.out/f'lifetime-{life+1:03d}.json',entry)
-            if life==0:
+            if life==0 and cfg.get('arms', ['reset','full']) == ['reset','full']:
                 # Both exact-length pilot lifetimes must pass before more training.
                 gate=args.out.parent/'pilot-verified.json'
                 while not gate.exists():

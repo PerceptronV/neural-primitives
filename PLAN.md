@@ -1647,3 +1647,7 @@ Exploratory matched arms on GPU 0. Start both 4×512 generators from the same ra
 ## 4 December 2026 — relaxed Gumbel reset arm
 
 Use the successful original 4×512 Gumbel transmission and exponential temperature schedule for the fresh-G direct reset arm. Train on physical GPU 0 for 40 lifetimes of 2,500 D steps. The generator temperature goes from 8 to 0.5 and the interpreter temperature from 2 to 0.5 on the global 100,000-step clock. Reset only D's weights and inner training state. Keep the seed, batch 8, SGD 0.01, direct post-update outer-query mean token NLL, once-per-lifetime G Adam step and fixed validation sample of the hard reset study. Compare the first 32 lifetimes at equal exposure as well as the registered 100k endpoint. This is an exploratory single-seed experiment.
+
+## 4 December 2026 — unsupervised phrase recurrence across seeds and schedules
+
+Evaluate a balanced 3-seed × 4-temperature-schedule design at update 60,000. Fit libraries independently by compression on training codes, then compare native phrase execution on common lists. Seed is the replication unit; common inputs estimate agreement within model pairs. Fixed design, thresholds, treatment of literals and separate held-out banks are in logs/2026-12-04-nli-phrase-replicates.md.

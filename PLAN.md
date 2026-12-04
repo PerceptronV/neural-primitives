@@ -1635,3 +1635,7 @@ The user requested a cross-run consistency analysis, now completed for all12 eli
 ## 3 December2026 — matched continuous-interface development comparison
 
 User-authorised fresh categorical and signed-continuous controls share initial parameter tensors/count, four-step soft-state interpreter, corpus, NLL-only objective (reuse0), batch512/Adam2e-4/100k and deterministic evaluation. Explicit scalar skip is preserved; signed coefficients replace categorical mixtures, with fixed1/511 initial-scale control. Both GPUs may be used. Queue equal-budget support-only latent search after fixed-final training; retain best-ID diagnostics but no OOD checkpoint selection. This is single-seed exploratory evidence, not confirmatory acquisition or exact-paper reproduction. See the dated continuous-control log for equations, trade-offs, checks and phase handles.
+
+## 4 December 2026 — complete the fresh seed-0 temperature grid
+
+Run the two missing interpreter 2→0.1 schedules from random initialisation, first generator 8→0.5 and then 8→0.1. Each uses the historical 4×512 seed-0 trainer, corpus, initialisation, Adam configuration, 100,000-update exponential schedule and fixed final assessment. Isolate the full-batch 20-update preflights from both production initialisations. Use GPU 1 serially and preserve all outcomes. Measure exact validation in all four program/state modes at saved checkpoints, including the fixed 100k comparison. The older 100k-to-200k continuations remain a separate experiment.

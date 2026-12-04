@@ -1,0 +1,64 @@
+{
+  "annealing": {
+    "interpreter": {
+      "end": 0.1,
+      "start": 2.0
+    },
+    "producer": {
+      "end": 0.5,
+      "start": 8.0
+    },
+    "source": "Matched seed-0 exponential schedules, update 1 through update 100000.",
+    "steps": 100000,
+    "strategy": "exponential"
+  },
+  "batch_size": 512,
+  "counts": {
+    "test_id": 10000,
+    "test_ood": 10000,
+    "train_fit": 1800000,
+    "train_outer_query": 200000,
+    "val_id": 5000
+  },
+  "cpu_threads": 1,
+  "data_seed": 20261103,
+  "device": "cuda:0",
+  "diagnostic": true,
+  "evaluation": "Deterministic soft probabilities at current temperatures; final hard-program projection is secondary; no search",
+  "experiment": "Fresh 4x512 NLI: generator 8 to 0.5, interpreter 2 to 0.1",
+  "gpu_uuid": "GPU-56feab46-0cb2-c004-f96d-cbf569729df0",
+  "gradient_clip": 2.0,
+  "interpretation": "From-scratch temperature endpoint comparison on the historical corpus. Fresh producer, interpreter and Adam for each setting.",
+  "learning_rate": 0.0002,
+  "model": {
+    "alphabet_size": 512,
+    "categorical_state": "soft",
+    "channel": "relaxed",
+    "consumer_mode": "categorical",
+    "encoder_layers": 2,
+    "executor_layers": 2,
+    "feedforward": 512,
+    "heads": 8,
+    "max_observation_length": 20,
+    "observation_vocab": 101,
+    "pad_id": 0,
+    "program_length": 4,
+    "sample_relaxed": true,
+    "temperature": 8.0,
+    "width": 128
+  },
+  "objective": "mean all-four-fold leave-one-out NLL plus mean full-batch Appendix-H token-reuse penalty",
+  "progress_interval": 100,
+  "query_batch_size": 128,
+  "reuse_weight": 1e-05,
+  "score_normalisation": {
+    "affine": false,
+    "epsilon": 0.0001,
+    "kind": "per_slot_layernorm_after_head",
+    "scale": 1.0
+  },
+  "seed": 0,
+  "selection": "fixed final 100000 updates; best ID checkpoint retained as development diagnostic only",
+  "updates": 100000,
+  "validation_interval": 1000
+}

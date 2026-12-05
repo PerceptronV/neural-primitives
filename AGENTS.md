@@ -3280,8 +3280,6 @@ For Neural Primitives paper claims, consult logs/2026-12-05-neural-primitives-li
 
 The complete 32-subset ablation of the five original NLI architecture changes used 3 seeds and 6,000 updates per model. Instruction injection before D attention, G pre-head LayerNorm and the lab-style G example encoder form the unique inclusion-minimal subset reaching the observed author direct familiar accuracy on each evaluation bank. That triple scored 147/576 and 1,350/4,608, versus the author's 131/576 and 1,138/4,608. Separate value embeddings and the original D initialisation sufficed. Every subset with the original post-head G normalisation scored zero on both banks. The G encoder and tied value table are bundled switches. See logs/2026-12-05-nli-five-change-necessity.md, scripts/nli_five_change_ablation.py and the complete runs/nli-five-change-ablation-20261205-v1/evaluation report and heatmap. The NLI control suite passed 102 tests.
 
-The [research logs index](logs/README.md) links the NLI architecture findings to the five-change and within-encoder experiments.
-
 The paper's composition-only phrase probe uses the released-architecture 200k checkpoint, eight slots, and four supports. On 10,000 training specifications it produced 1,638 distinct hard codes (1,635 without skips). The best single added phrase [316,316] agreed with increment-by-four on 698/1,024 fresh uniform lists. This is separate from the four-slot depth-one recurrence study. See logs/2026-12-05-composition-phrase-calibration.md.
 
 Use descriptive or declarative titles for all newly authored or revised work, including papers, appendix sections, slides, and figures. Never use a question as a title.

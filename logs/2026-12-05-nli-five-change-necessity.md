@@ -1,4 +1,4 @@
-# Which of five architecture changes does early Comp-I acquisition require?
+# Three architecture changes recover early Comp-I accuracy
 
 ## Architecture that reached the author benchmark
 
@@ -10,7 +10,17 @@ Across all 32 combinations of five changes, the following three together were th
 
 Use separate generator and interpreter list-value embeddings and the original interpreter initialisation to reproduce the highest-scoring configuration (\(11010\)). Across three seeds it scored **25.52%** on the original familiar queries and **29.30%** on the balanced familiar queries. The author reference scored **22.74%** and **24.70%**, respectively. These measurements cover early learning of six single operations.
 
-**What within the generator encoder helped?** With shared value embeddings, scaling the local encoder's initial query, key and value weights by \(\sqrt{1.5}\) and zeroing the query, key, value and attention-output projection biases raised balanced accuracy from 0.33% to 22.61%. In a separate comparison with matched starting weights, continuous positions together with removal of the type vectors added 12.03 percentage points on average. Whether the smaller initialisation edit suffices with separate embeddings remains open. [Encoder ablations and per-seed results](2026-12-05-nli-example-encoder-ablation.md)
+**Generator attention initialisation and positions.** With shared value embeddings, scaling the local encoder's initial query, key and value weights by \(\sqrt{1.5}\) and zeroing the query, key, value and attention-output projection biases raised balanced accuracy from 0.33% to 22.61%. In a separate comparison with matched starting weights, continuous positions together with removal of the type vectors added 12.03 percentage points on average. Whether the smaller initialisation edit suffices with separate embeddings remains open. [Encoder ablations and per-seed results](2026-12-05-nli-example-encoder-ablation.md)
+
+## Implementation details for the three-change model
+
+The compact pilot has four program slots, 32 instruction symbols, width 64, four attention heads and a feed-forward width of 128. Both the generator and the interpreter use one Transformer layer.
+
+- **Interpreter.** At each step, embed the current list-value distribution at each position, add its sinusoidal position vector and add the current instruction embedding. Feed that sum to self-attention. The original interpreter supplied the instruction through a separate cross-attention layer with a single key after list self-attention.
+- **Symbol head.** Average the slot representations across the four demonstration pairs. For each slot, normalise its 64 features with trainable scale and bias, then apply the linear projection to 32 symbol scores. The original head applied fixed LayerNorm across the 32 scores after projection.
+- **Example encoder.** For each demonstration, concatenate four learned slot vectors, ten input embeddings and ten output embeddings. Their sinusoidal positions run from 0 to 23. The first input and first output therefore occupy positions 4 and 14. The original encoder restarted positions at zero for both lists and added separate input/output type vectors. Both encoders read out the four slot rows and pool corresponding rows across demonstrations.
+
+The two optional switches are distinct. Sharing value embeddings makes the interpreter use the generator's list-value table and changes its initial scale. The interpreter initialisation switch increases the starting instruction-embedding scale by a factor of 50, scales its self-attention query, key and value weights by \(\sqrt{1.5}\), and zeros the attention projection biases. The highest-scoring model used the original settings for both. [Model definitions](../scripts/nli_cumulative_smoke.py) · [Five-switch experiment](../scripts/nli_five_change_ablation.py)
 
 ## Motivation
 

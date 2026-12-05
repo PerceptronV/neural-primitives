@@ -30,3 +30,7 @@ PYTHONPATH=src:. .venv/bin/python scripts/nli_composed_smoke.py --config configs
 ```
 
 The native launcher checks corpus identity, seed and sizes before allocating a GPU and the worker repeats the check against the verified manifest. The historical generator rejects this configuration and identifies the composition entry point. The complete NLI control suite passed all 86 tests, including the new composition corpus-binding and semantic holdout regressions.
+
+### Production batch feasibility on H100
+
+After the matched pilot released GPU 0, we ran a bounded seed-0 check of the real batch-512, four-fold objective. Sixteen consecutive Adam updates used the original 100,000-update annealing clock and the complete training pool resident on the GPU. All gradients were finite. Peak allocated memory was 9,799 MiB and the last twelve updates averaged 93.4 ms. That rate extrapolates to about 2 h 36 min for the optimisation loop alone at 100k updates. It excludes validation, checkpoints and final assessment. This measures initial compute cost only. The diagnostic, per-step records, source digest and hardware UUID are in `runs/nli-composition-training-20261205-v1/{check_training_batch.py,batch512-gpu.json}`. GPU 1 continued the local matched pilot during this check.

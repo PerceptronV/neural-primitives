@@ -1,5 +1,19 @@
 # Which of five architecture changes does early Comp-I acquisition require?
 
+## Architecture that reached the author benchmark
+
+Across all 32 combinations of five changes, the following three together were the unique smallest set that reached the author model's pooled exact-list accuracy on both evaluation banks at 6,000 updates.
+
+1. **Interpreter instruction injection.** Add the current instruction embedding to every embedded list position before self-attention. The instruction can then affect which positions the interpreter reads.
+2. **Generator symbol scoring.** Apply learned LayerNorm to each pooled program-slot representation, then project it to symbol logits. All 16 configurations that kept the original post-projection normalisation scored zero exact lists on both banks.
+3. **Generator example encoder.** Encode each demonstration as one sequence of program slots, input values and output values with continuous sinusoidal positions. The tested lab block also removes input/output type vectors and uses pre-LayerNorm, ReLU and PyTorch's attention initialisation.
+
+Use separate generator and interpreter list-value embeddings and the original interpreter initialisation to reproduce the highest-scoring configuration (\(11010\)). Across three seeds it scored **25.52%** on the original familiar queries and **29.30%** on the balanced familiar queries. The author reference scored **22.74%** and **24.70%**, respectively. These measurements cover early learning of six single operations.
+
+**What within the generator encoder helped?** With shared value embeddings, scaling the local encoder's initial query, key and value weights by \(\sqrt{1.5}\) and zeroing the query, key, value and attention-output projection biases raised balanced accuracy from 0.33% to 22.61%. In a separate comparison with matched starting weights, continuous positions together with removal of the type vectors added 12.03 percentage points on average. Whether the smaller initialisation edit suffices with separate embeddings remains open. [Encoder ablations and per-seed results](2026-12-05-nli-example-encoder-ablation.md)
+
+## Motivation
+
 The cumulative architecture experiment reached 127/576 exact query lists with its first four changes and 48/576 with all five. That ordering cannot show whether earlier changes were required for the fourth one to work. The generator attention-initialisation follow-up established an improvement conditional on the first three changes. This experiment crosses the five original changes themselves.
 
 ## Design and interpretation

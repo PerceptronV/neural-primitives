@@ -145,6 +145,15 @@ def evaluate_validation(producer, consumer, arrays, config):
                     condition=validation_condition(config))
 
 
+def check_corpus_binding(config, manifest):
+    expected = config.get("corpus_id")
+    observed = manifest.get("corpus_id")
+    if expected != observed:
+        raise ValueError(f"Corpus identity mismatch: requested {expected!r}, supplied {observed!r}")
+    if expected is not None and (manifest["seed"] != config["data_seed"] or manifest["counts"] != config["counts"]):
+        raise ValueError("Bound corpus seed or partition sizes mismatch")
+
+
 def training(config, data, output, request, resume_from=None):
     out, data = Path(output), Path(data)
     device = config["device"]
@@ -153,6 +162,7 @@ def training(config, data, output, request, resume_from=None):
     torch.manual_seed(config["seed"])
     verify_sources(request["source_hashes"])
     manifest = verify(data)
+    check_corpus_binding(config, manifest)
     manifest_hash = checksum(data / "manifest.json")
     if manifest_hash != request["data_manifest_sha256"]:
         raise ValueError("Corpus changed after launch")
@@ -391,6 +401,7 @@ def snapshot(out, config_path):
 def launch(config_path, data, output, *, preflight=False, resume_from=None):
     config_path, data = Path(config_path).resolve(), Path(data).resolve()
     config = json.loads(config_path.read_text())
+    check_corpus_binding(config, json.loads((data / "manifest.json").read_text()))
     validation_condition(config)
     reuse_coefficient(config, 0)
     if preflight:
@@ -467,6 +478,9 @@ def main():
         worker(args.output)
     elif args.command == "generate":
         config = json.loads(args.config.read_text())
+        if config.get("corpus_id") is not None:
+            raise ValueError("This generator creates the historical single-operation corpus. "
+                             "For the composed corpus use python -m scripts.nli_composed_dataset --output DIR.")
         counts = copy.deepcopy(config["counts"])
         if args.preflight:
             counts = {"train_fit": 512, "train_outer_query": 64, "val_id": 64, "test_id": 64, "test_ood": 64}

@@ -138,3 +138,29 @@ def test_hardened_validation_executes_argmax_without_noise_or_state_hardening(tm
     assert validation_condition({}) == 'identity'
     with pytest.raises(ValueError, match='Validation'):
         validation_condition({'validation_condition': 'shuffled'})
+
+
+
+def test_composition_corpus_binding_and_generation(tmp_path, monkeypatch):
+    import json
+    import sys
+    from experiments.nli_paper_control.run import check_corpus_binding, launch, main
+
+    old = {"seed": 1, "counts": {"train_fit": 3}}
+    composed = {**old, "corpus_id": "nli-composed-seq-v1"}
+    config = {"data_seed": 1, "counts": old["counts"], "corpus_id": composed["corpus_id"]}
+    check_corpus_binding(config, composed)
+    check_corpus_binding({}, old)
+    for wrong in (old, {**composed, "seed": 2}, {**composed, "counts": {"train_fit": 2}}):
+        with pytest.raises(ValueError, match="[Cc]orpus"):
+            check_corpus_binding(config, wrong)
+    config_file = tmp_path / "config.json"
+    config_file.write_text(json.dumps(config))
+    (tmp_path / "manifest.json").write_text(json.dumps(old))
+    target = tmp_path / "unused"
+    with pytest.raises(ValueError, match="identity mismatch"):
+        launch(config_file, tmp_path, target)
+    monkeypatch.setattr(sys, "argv", ["run", "generate", "--config", str(config_file), "--output", str(target)])
+    with pytest.raises(ValueError, match="nli_composed_dataset"):
+        main()
+    assert not target.exists()

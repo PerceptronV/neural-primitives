@@ -1,0 +1,32 @@
+# 5 December 2026 — training specifications made from compositions
+
+The question is which primitives an interpreter and generator learn when demonstrations describe compositions. At the user's request we matched our original NLI baseline's 2,000,000 training specifications and 23 Seq operations. The new dataset lives under `runs/nli-composition-training-20261205-v1/dataset`. The six-operation Comp-I pilot is a separate experiment.
+
+## Sampling and evaluation
+
+We inspected MLMP at `/home/ubuntu/vincent-in-georgia/mlmp`, revision `7b8466f`. Its generator enumerates typed program sketches. Its sampler uses variable-length inputs and filters for informative outputs. To preserve the original NLI input distribution and guarantee a specified sample size, `scripts/nli_composed_dataset.py` enumerates the existing 23 operations with the repository's exact Seq semantics. Inputs have 20 independent uniform integers from 0 to 99, with addition modulo 100. The learner receives only observable input/output pairs. Function IDs and witnesses are stored in evaluator sidecars.
+
+We chose equal specification quotas for minimum source depths two, three and four. Breadth-first enumeration identifies equivalent source programs by their positional permutation and modular increment, so cancellation and other aliases cannot leak a singleton target into training. At each depth, canonical functions are sampled uniformly with replacement. A fixed, randomly selected tenth of the canonical functions at each depth is reserved for the OOD split. This tests new functions at familiar depths. The eight slots in the learned program are independent of the length of a generating witness.
+
+| Minimum source depth | Familiar functions | Reserved functions |
+|---|---:|---:|
+| 2 | 220 | 25 |
+| 3 | 1,719 | 191 |
+| 4 | 12,434 | 1,382 |
+
+The corpus seed is 20261205. All 14,373 familiar functions occur in train-fit alone. The 1,800,000 fit specifications and 200,000 outer-query specifications each supply four I/O pairs and are pooled by this joint trainer. The 5,000 ID validation, 10,000 ID test and 10,000 OOD test specifications each supply three support pairs and three fresh query pairs. The OOD sample contains 1,467 of the 1,598 reserved functions. All 23 operations appear in canonical witnesses. Every one of the 8,150,000 saved outputs passed replay against the primitive witnesses. All canonical function/input keys were unique within and across splits. Native array checksum verification passed. The final manifest SHA-256 is `4e2cff01bea8346f502f49405e7bd0c0508973488245f79c7f257b0d0e5b7308`.
+
+## Eight-slot training smoke
+
+`configs/nli_paper_control/compose_mixed_8x512_gen05_int01.json` uses fresh seed 0, length 8, 512 symbols, width 128, two encoder and two executor layers. The intended full recipe anneals the generator from 8 to 0.5 and the interpreter from 2 to 0.1 across 100,000 updates. Only a CPU smoke was requested and run. It uses the native four-fold leave-one-out NLL and reuse penalty, and compresses the exponential temperature schedule into 24 updates to exercise both endpoints. Batch 12, 288 distinct training specifications, four CPU threads, 3.72 seconds in the optimiser loop.
+
+Both modules received finite nonzero gradients at every step. Parameter changes in L2 were 1.89225 for G and 1.17554 for D. Checkpoint reload reproduced both validation readouts bit for bit. On 128 ID specifications (384 query lists), both readouts solved zero whole lists, with 3.79% position accuracy. All eight argmax slots selected skip on every validation specification. The observed first and last training losses were 98.56 and 353.52 as the temperature fell. This smoke establishes executable data and gradient paths. It does not establish acquisition or recovery of source primitives. A later trained model can be probed by compressing its inferred training programs and comparing its singleton and multi-symbol entries on common fresh inputs, including against the 23 reference operations. Such matches measure behaviour and need not identify a unique factorisation.
+
+The run artefacts, fresh weight hashes, sampled training and validation indices and readback results are in `runs/nli-composition-training-20261205-v1/smoke/report.json` and its siblings. The reproducible commands, from the repository root, take fresh output directories.
+
+```sh
+PYTHONPATH=src:. .venv/bin/python scripts/nli_composed_dataset.py --seed 20261205 --output NEW_DATA
+PYTHONPATH=src:. .venv/bin/python scripts/nli_composed_smoke.py --config configs/nli_paper_control/compose_mixed_8x512_gen05_int01.json --data NEW_DATA --output NEW_SMOKE
+```
+
+The native launcher checks corpus identity, seed and sizes before allocating a GPU and the worker repeats the check against the verified manifest. The historical generator rejects this configuration and identifies the composition entry point. The complete NLI control suite passed all 86 tests, including the new composition corpus-binding and semantic holdout regressions.

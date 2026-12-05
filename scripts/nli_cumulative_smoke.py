@@ -90,10 +90,10 @@ def load():
                 for k in ("train_x", "train_y", "d1_x", "d1_y")]
 
 
-def train(stage, seed, out):
+def train(stage, seed, out, model_factory=CumulativeModel):
     tx, ty, vx, vy = load()
     torch.manual_seed(47200 + seed)
-    model = CumulativeModel(stage).cuda()
+    model = model_factory(stage).cuda()
     sampler = torch.Generator(device="cuda").manual_seed(32910 + seed)
     opt = torch.optim.Adam(model.parameters(), lr=LR)
     history = []

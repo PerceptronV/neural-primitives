@@ -3252,3 +3252,5 @@ For the all-primitive comparison use scripts/nli_cross_seed_primitives.py. A mod
 All twelve 60k all-primitive inventories are complete. The final all-primitives/ export was independently checked for all 22,664 used-entry pairs across different seeds. Same-schedule three-seed recurrence ranges from 0 to 18 seed-0 entries on uniform probes, and 0 to 1 when binary agreement is also required. The dated study log gives the schedule-specific denominators and evidence.
 
 The Neural Primitives manuscript lives in PerceptronV/writings on branch base. Edit it through docs/papers/2026 Neural Primitives and run manuscript Git commands from inside that directory. Its relative symlink targets the ignored sparse checkout docs/.writings. Fresh workspace setup is recorded in logs/2026-12-05-neural-primitives-paper.md.
+
+The matched compact Comp-I pilot uses scripts/nli_matched_hour.py and the nli_pilot_{data,models,eval}.py helpers. Both model architectures use the same immutable lab-domain data and training/search recipe; see logs/2026-12-05-nli-matched-hour.md for budgets, source pin and evaluation semantics. This is a separate development experiment.

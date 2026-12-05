@@ -3285,3 +3285,5 @@ The [research logs index](logs/README.md) links the NLI architecture findings to
 The paper's composition-only phrase probe uses the released-architecture 200k checkpoint, eight slots, and four supports. On 10,000 training specifications it produced 1,638 distinct hard codes (1,635 without skips). The best single added phrase [316,316] agreed with increment-by-four on 698/1,024 fresh uniform lists. This is separate from the four-slot depth-one recurrence study. See logs/2026-12-05-composition-phrase-calibration.md.
 
 Use descriptive or declarative titles for all newly authored or revised work, including papers, appendix sections, slides, and figures. Never use a question as a title.
+
+For the Neural Primitives manuscript, use the style.md and general-style.md guides beside the sibling Grokking Capacity paper in predicting-grokking/docs/papers/2026 Grokking Capacity. The abstract and introduction are reserved for the author.

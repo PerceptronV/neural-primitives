@@ -26,21 +26,27 @@ STAGES = ["add instruction before attention", "pre-head generator normalisation"
 
 
 class CumulativeModel(PilotModel):
-    def __init__(self, stage):
+    def __init__(self, stage, *, changes=None):
         super().__init__("local", UPSTREAM)
+        if changes is None:
+            changes = tuple(stage >= index for index in range(5))
+        elif stage is not None or len(changes) != 5 or any(type(value) is not bool for value in changes):
+            raise ValueError("Select a cumulative stage or five independent boolean changes")
+        self.inject_instruction, self.pre_head_norm, shared_values, self.lab_encoder, lab_d_init = changes
         self.stage = stage
-        for layer in self.consumer.transition:
-            layer.cross = layer.cross_norm = None
-        if stage >= 1:
+        if self.inject_instruction:
+            for layer in self.consumer.transition:
+                layer.cross = layer.cross_norm = None
+        if self.pre_head_norm:
             self.producer.score_norm = nn.LayerNorm(64)
-        if stage >= 2:
+        if shared_values:
             self.consumer.embedding = self.producer.embedding.weight
-        if stage >= 3:
+        if self.lab_encoder:
             self.producer.pair_encoder.types = None
             self.producer.pair_encoder.positions = Positions(64, 24)
             self.producer.pair_encoder.encoder = nn.TransformerEncoderLayer(
                 64, 4, 128, dropout=0, norm_first=True, batch_first=True)
-        if stage >= 4:
+        if lab_d_init:
             with torch.no_grad():
                 self.consumer.control.embedding.mul_(50)
                 # PyTorch MHA uses one Xavier-uniform [3d,d] projection
@@ -54,12 +60,12 @@ class CumulativeModel(PilotModel):
                     attention.output.bias.zero_()
 
     def logits(self, e):
-        if self.stage >= 1:
+        if self.pre_head_norm:
             return self.producer.head(self.producer.score_norm(e))
         return super().logits(e)
 
     def encode(self, x, y):
-        if self.stage < 3:
+        if not self.lab_encoder:
             return super().encode(x, y)
         batch, pairs, length = x.shape
         enc = self.producer.pair_encoder
@@ -70,6 +76,8 @@ class CumulativeModel(PilotModel):
         return hidden.reshape(batch, pairs, slots.shape[1], -1).mean(1)
 
     def interpret(self, x, program, tau):
+        if not self.inject_instruction:
+            return super().interpret(x, program, tau)
         d = self.consumer
         state = F.one_hot(x + 1, d.config.observation_vocab).to(d.embedding)
         controls = d.control(program)

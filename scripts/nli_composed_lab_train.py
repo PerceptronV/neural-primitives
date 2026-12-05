@@ -1,4 +1,4 @@
-"""Train the pinned author-lab NLI on the eight-slot composition corpus."""
+"""Train the released or local three-change NLI on the eight-slot composition corpus."""
 import argparse
 import hashlib
 import json
@@ -89,8 +89,8 @@ def evaluate(model, arrays, limit=None):
             for mode, (c, s) in counts.items()}
 
 
-def recipe(smoke, eager, g_end=.1, d_end=.5):
-    return dict(architecture=ARCH, seed=0, steps=2 if smoke else 200_000,
+def recipe(smoke, eager, g_end=.1, d_end=.5, *, architecture="author", seed=0):
+    config = dict(architecture=ARCH, seed=seed, steps=2 if smoke else 200_000,
                 batch_size=4 if smoke else 512, production_anneal_steps=200_000,
                 schedule="linear", g_start=8., g_end=g_end, d_start=2., d_end=d_end,
                 override="User-selected interpreter endpoint 0.5; release default 0.1",
@@ -100,11 +100,39 @@ def recipe(smoke, eager, g_end=.1, d_end=.5):
                 checkpoint_every=1 if smoke else 1000, validation_every=1 if smoke else 2000,
                 validation_specs=8 if smoke else 512, train_pairs="4 supports + 1 query",
                 eval_pairs="4 supports + 3 queries", sampler="repeat first shuffled drop-last batches")
+    if architecture == "local-11010":
+        config.update(implementation="local-11010", value_embeddings="independent",
+                      pad_id=0, observation_vocab=ARCH["alphabet_size"] + 1,
+                      changes=["instruction before D attention", "G pre-head LayerNorm",
+                               "lab-style G example encoder"], interpreter_init="original local")
+    elif architecture != "author":
+        raise ValueError(f"Unknown NLI architecture: {architecture}")
+    return config
+
+
+def local_model_sources():
+    names = ("experiments/nli_paper_control/composed_local.py", "experiments/nli_paper_control/model.py",
+             "src/language_regularisation/common/interfaces.py", "src/language_regularisation/models/symbolic/config.py",
+             "src/language_regularisation/models/symbolic/nli/producer.py")
+    shared = "src/language_regularisation/models/symbolic/shared"
+    return {name: checksum(ROOT / name) for name in
+            (*names, *(f"{shared}/{item}.py" for item in ("attention", "channel", "consumers", "producer")))}
+
+
+def recovery_matches(saved, current):
+    if saved == current:
+        return True
+    # The original runner trained the author architecture only. Its parameter order,
+    # optimiser, schedule, data order and RNG restore path are unchanged here.
+    legacy_sha = "9b5283d939f33d93f24f695ed67de7daad821ddb4fac5d6fbd02f75bb94a4435"
+    return ("implementation" not in current["config"] and current["config"]["seed"] == 0
+            and saved == dict(current, script_sha256=legacy_sha))
 
 
 def run(args, out):
     source, NLI, recon, reuse, Scheduler, anneal, determinism = bind_release()
-    config = recipe(args.smoke, args.eager, args.g_end, args.d_end)
+    config = recipe(args.smoke, args.eager, args.g_end, args.d_end,
+                    architecture=args.architecture, seed=args.seed)
     device = torch.device(args.device)
     if device.type != "cuda" and not args.smoke:
         raise ValueError("Full production training requires CUDA")
@@ -132,8 +160,13 @@ def run(args, out):
     bindings = dict(base_sha256=BASE_DIGEST, pairs_sha256=checksum(pairs / "manifest.json"),
                     release_commit=REVISION, release_sources=source, script_sha256=checksum(__file__),
                     torch=str(torch.__version__), cuda=torch.version.cuda, config=config)
+    if args.architecture == "local-11010":
+        from experiments.nli_paper_control.composed_local import LocalCompositionNLI
+        NLI = LocalCompositionNLI
+        bindings["local_model_sources"] = local_model_sources()
+        torch.backends.mha.set_fastpath_enabled(False)
     write_json(out / "request.json", dict(bindings=bindings, base=base, pairs=pairs,
-                                         resume=args.resume, host=os.uname().nodename, pid=os.getpid(),
+                                         architecture=args.architecture, resume=args.resume, host=os.uname().nodename, pid=os.getpid(),
                                          cwd=os.getcwd(), device=str(device), gpu=os.getenv("CUDA_VISIBLE_DEVICES")))
     model = NLI(**ARCH).to(device)
     forward = torch.compile(model, dynamic=False) if config["compiled"] else model
@@ -156,7 +189,7 @@ def run(args, out):
     elapsed = 0.
     if args.resume:
         state = torch.load(args.resume, map_location="cpu", weights_only=False)
-        if state["bindings"] != bindings:
+        if not recovery_matches(state["bindings"], bindings):
             raise ValueError("Resume has different model, sources, schedule or corpus")
         model.load_state_dict(state["model"])
         opt.load_state_dict(state["optimizer"])
@@ -230,6 +263,8 @@ def main():
     parser.add_argument("--base", type=Path, default=BASE)
     parser.add_argument("--pairs", type=Path, default=PAIRS)
     parser.add_argument("--device", default="cuda:0")
+    parser.add_argument("--architecture", choices=("author", "local-11010"), default="author")
+    parser.add_argument("--seed", type=int, choices=(0, 1, 2), default=0)
     parser.add_argument("--g-end", type=float, choices=[.1], default=.1)
     parser.add_argument("--d-end", type=float, choices=[.5], default=.5)
     parser.add_argument("--resume", type=Path, help="Recover a matching checkpoint into a new output directory")

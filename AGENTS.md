@@ -3291,3 +3291,7 @@ The opt-in eight-slot local composition model lives in experiments/nli_paper_con
 ## 5 December 2026 — composition source depth and learned program slots
 
 Compositional targets have shortest source depth 2–4 in the supplied 23-operation vocabulary. G emits eight learned slots. All 23 source operations are necessary to cover the training functions at source depth at most four. With arbitrary source depth, R1, E and I1 form a minimum generating subset. Neither calculation gives the minimum at eight slots. See `logs/2026-12-05-nli-composition-corpus.md` for the exact checks.
+
+## 6 December 2026 — local three-seed composition cohort complete
+
+All three local eight-slot composition runs completed 200,000 updates. Hard-program exact-list accuracy ranged from 0.70% to 4.93% on familiar test functions and 0.37% to 1.22% on held-out functions. The released architecture's single seed reached 14.11% and 11.93% on those splits. Final counts for both program modes are in `logs/2026-12-05-nli-local-composition-training.md`.

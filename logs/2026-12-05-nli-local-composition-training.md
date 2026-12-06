@@ -15,3 +15,18 @@ The local training entry point is `scripts/nli_composed_lab_train.py --architect
 ## Production launch
 
 Supervisor PID 2390985 launched seed 0 on physical GPU 0 (PID 2391200), seed 1 on physical GPU 1 (PID 2391201), and seed 2 on the same physical GPU 1 (PID 2395538). After 200 full-batch updates on seed 1 the estimated footprint was 3,371 MiB, with 77,709 MiB free, so the requested concurrent placement passed. Each request records a distinct seed, the local 11010 implementation and eight slots. At 18:48 UTC each process had made at least 600 finite optimiser updates. The full runs and validation results are under `runs/nli-composition-local-11010-20261205-v1`; `cohort.json` records each attempt and `evaluations.json` collects all seeds' terminal metrics when finished.
+
+## Completed cohort, verified 6 December 2026
+
+All three workers exited successfully on 5 December. Each terminal status records update 200,000 and each final checkpoint is present. The local model underperformed the single seed of the released architecture on both full test splits in both program modes. Seed 1 had the lowest local accuracy. These runs alone do not identify the architectural cause.
+
+Each cell below counts exactly correct query lists out of 30,000, using four support pairs and relaxed interpreter state. Familiar functions and held-out functions use separate test specifications.
+
+| Architecture and seed | Familiar, hard G | Familiar, relaxed G | Held-out, hard G | Held-out, relaxed G |
+|---|---:|---:|---:|---:|
+| Local 0 | 1,318 | 1,381 | 268 | 297 |
+| Local 1 | 210 | 218 | 111 | 87 |
+| Local 2 | 1,480 | 1,744 | 367 | 392 |
+| Released 0 | 4,232 | 4,867 | 3,580 | 3,968 |
+
+Counts are in `runs/nli-composition-local-11010-20261205-v1/evaluations.json` and `runs/nli-composition-lab-20261205-v1/training/final-evaluation.json`.

@@ -3299,3 +3299,7 @@ All three local eight-slot composition runs completed 200,000 updates. Hard-prog
 ## 6 December 2026 — arithmetic failure on composition validation and author replicates
 
 With final hard inferred programs, each of the three local composition checkpoints scored zero exact lists on all 8,856 ID validation queries with a nonzero target increment. Author seed 0 scored 1,545/8,856. On the 6,144 pure reordering queries, local seeds 0 and 2 slightly exceeded author seed 0. The earlier six-operation ablation tested only permutations. Author seeds 1 and 2 launched separately on the two H100s under `runs/nli-composition-author-seeds12-20261206-v1`. Check the per-seed status before restarting. See `logs/2026-12-06-nli-composition-author-replicates.md`.
+
+## 6 December 2026 — current local composition NLI uses pre-norm
+
+The current local composition launcher selects `local-prenorm`, with pre-norm G and D and independent configurable D value and instruction initialisation scales. Use `local-11010` for archived post-norm models. In the supplied-symbol probe all three 1/1 pre-norm seeds solved 1,280/1,280 addition lists at update 128; each of the other four arms scored zero then. Post-norm at .02/.02 solved all additions by 512 steps. Interpret this as acquisition with assigned meanings. The separate full joint experiment is under `runs/nli-composition-scale-20261206-v1`; consult its live state and `logs/2026-12-06-nli-prenorm-scale.md`.

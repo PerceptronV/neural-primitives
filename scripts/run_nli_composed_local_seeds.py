@@ -28,7 +28,7 @@ def launch(out, seed, gpu, uuid, attempts):
     previous = [a for a in attempts if a["seed"] == seed]
     name = f"seed-{seed}" if not previous else f"seed-{seed}-retry-{len(previous)}"
     directory = out / name
-    argv = [sys.executable, "-u", str(TRAINER), "--architecture", "local-11010",
+    argv = [sys.executable, "-u", str(TRAINER), "--architecture", "local-prenorm",
             "--seed", str(seed), "--device", "cuda:0", "--g-end", "0.1", "--d-end", "0.5",
             "--output", str(directory)]
     if previous:

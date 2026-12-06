@@ -66,11 +66,28 @@ def partition(base, pairs, name, device):
     return tuple(result)  # support x, query x, support y, query y (all raw integer digits)
 
 
+def function_groups(base, split):
+    catalogue = json.loads((base / "functions.evaluator.json").read_text())
+    names = []
+    for entry in catalogue:
+        permutation, increment = json.loads(entry["canonical_source"])
+        if increment == 0:
+            names.append("reorder_only")
+        elif permutation == list(range(len(permutation))):
+            names.append("add_only")
+        else:
+            names.append("reorder_and_add")
+    return np.asarray(names)[np.load(base / f"{split}.evaluator.npy")]
+
+
 @torch.inference_mode()
-def evaluate(model, arrays, limit=None):
+def evaluate(model, arrays, limit=None, groups=None):
     sx, qx, sy, qy = arrays
     n = len(sx) if limit is None else min(limit, len(sx))
     counts = {"relaxed": [0, 0], "hard": [0, 0]}
+    grouped = {mode: {} for mode in counts}
+    if groups is not None and len(groups) != len(sx):
+        raise ValueError("Group labels must match evaluation specifications")
     model.eval()
     for start in range(0, n, 64):
         sl = slice(start, min(n, start + 64))
@@ -83,10 +100,23 @@ def evaluate(model, arrays, limit=None):
             ok = pi.argmax(-1).reshape(batch, n_queries, length).eq(y).all(-1)
             counts[mode][0] += int(ok.sum())
             counts[mode][1] += int(ok.all(-1).sum())
+            if groups is not None:
+                exact = ok.sum(-1).cpu().numpy()
+                for group in np.unique(groups[sl]):
+                    mask = groups[sl] == group
+                    cell = grouped[mode].setdefault(str(group), [0, 0])
+                    cell[0] += int(exact[mask].sum())
+                    cell[1] += int(mask.sum()) * n_queries
     model.train()
-    return {mode: dict(correct_query_lists=c, query_lists=n * qx.shape[1],
+    result = {mode: dict(correct_query_lists=c, query_lists=n * qx.shape[1],
                        correct_all_queries=s, specifications=n, exact=c / (n * qx.shape[1]))
             for mode, (c, s) in counts.items()}
+    if groups is not None:
+        for mode, cells in grouped.items():
+            result[mode]["by_function"] = {
+                name: dict(correct_query_lists=c, query_lists=total) for name, (c, total) in cells.items()
+            }
+    return result
 
 
 def recipe(smoke, eager, g_end=.1, d_end=.5, *, architecture="author", seed=0):
@@ -100,8 +130,8 @@ def recipe(smoke, eager, g_end=.1, d_end=.5, *, architecture="author", seed=0):
                 checkpoint_every=1 if smoke else 1000, validation_every=1 if smoke else 2000,
                 validation_specs=8 if smoke else 512, train_pairs="4 supports + 1 query",
                 eval_pairs="4 supports + 3 queries", sampler="repeat first shuffled drop-last batches")
-    if architecture == "local-11010":
-        config.update(implementation="local-11010", value_embeddings="independent",
+    if architecture in ("local-11010", "local-prenorm"):
+        config.update(implementation=architecture, value_embeddings="independent",
                       pad_id=0, observation_vocab=ARCH["alphabet_size"] + 1,
                       changes=["instruction before D attention", "G pre-head LayerNorm",
                                "lab-style G example encoder"], interpreter_init="original local")
@@ -122,17 +152,28 @@ def local_model_sources():
 def recovery_matches(saved, current):
     if saved == current:
         return True
-    # The original runner trained the author architecture only. Its parameter order,
-    # optimiser, schedule, data order and RNG restore path are unchanged here.
-    legacy_sha = "9b5283d939f33d93f24f695ed67de7daad821ddb4fac5d6fbd02f75bb94a4435"
-    return ("implementation" not in current["config"] and current["config"]["seed"] == 0
-            and saved == dict(current, script_sha256=legacy_sha))
+    # Both historical wrappers used the same author training loop. The second
+    # wrapper also supported local-11010, whose source files must still match.
+    original = "9b5283d939f33d93f24f695ed67de7daad821ddb4fac5d6fbd02f75bb94a4435"
+    three_change = "b4995a6cd7f8839f856c9035bb9920142d95d262664451e634b1d3f9c07936d1"
+    config = current["config"]
+    archived = {three_change} if config.get("implementation") != "local-prenorm" else set()
+    if "implementation" not in config and config["seed"] == 0:
+        archived.add(original)
+    return (saved.get("script_sha256") in archived
+            and saved == dict(current, script_sha256=saved["script_sha256"]))
 
 
 def run(args, out):
     source, NLI, recon, reuse, Scheduler, anneal, determinism = bind_release()
     config = recipe(args.smoke, args.eager, args.g_end, args.d_end,
                     architecture=args.architecture, seed=args.seed)
+    model_options = {}
+    if args.architecture == "local-prenorm":
+        model_options = dict(d_value_std=args.d_value_std, d_instruction_std=args.d_instruction_std)
+        config.update(model_options, interpreter_norm="pre", interpreter_init="scaled local draws")
+    elif (args.d_value_std, args.d_instruction_std) != (0.02, 0.02):
+        raise ValueError("Scale controls apply only to local-prenorm")
     device = torch.device(args.device)
     if device.type != "cuda" and not args.smoke:
         raise ValueError("Full production training requires CUDA")
@@ -160,15 +201,20 @@ def run(args, out):
     bindings = dict(base_sha256=BASE_DIGEST, pairs_sha256=checksum(pairs / "manifest.json"),
                     release_commit=REVISION, release_sources=source, script_sha256=checksum(__file__),
                     torch=str(torch.__version__), cuda=torch.version.cuda, config=config)
-    if args.architecture == "local-11010":
+    if args.architecture in ("local-11010", "local-prenorm"):
         from experiments.nli_paper_control.composed_local import LocalCompositionNLI
         NLI = LocalCompositionNLI
         bindings["local_model_sources"] = local_model_sources()
+        if args.architecture == "local-prenorm":
+            from experiments.nli_paper_control.composed_prenorm import PreNormCompositionNLI
+            NLI = PreNormCompositionNLI
+            name = "experiments/nli_paper_control/composed_prenorm.py"
+            bindings["local_model_sources"][name] = checksum(ROOT / name)
         torch.backends.mha.set_fastpath_enabled(False)
     write_json(out / "request.json", dict(bindings=bindings, base=base, pairs=pairs,
                                          architecture=args.architecture, resume=args.resume, host=os.uname().nodename, pid=os.getpid(),
                                          cwd=os.getcwd(), device=str(device), gpu=os.getenv("CUDA_VISIBLE_DEVICES")))
-    model = NLI(**ARCH).to(device)
+    model = NLI(**ARCH, **model_options).to(device)
     forward = torch.compile(model, dynamic=False) if config["compiled"] else model
     opt = torch.optim.Adam(model.parameters(), lr=config["lr"])
     sched = Scheduler(opt, "cosine", 0, config["production_anneal_steps"], config["lr_min"])
@@ -176,6 +222,8 @@ def run(args, out):
     pool = [torch.cat((a, b)) for a, b in zip(fit, outer, strict=True)]
     del fit, outer
     val = partition(base, pairs, "val_id", device)
+    score_groups = args.architecture == "local-prenorm"
+    val_groups = function_groups(base, "val_id") if score_groups else None
     # Generate the shuffled index sequence through the actual DataLoader so the
     # original shuffle and dropped tail are reproduced without caching tensor batches.
     size, batch = len(pool[0]), config["batch_size"]
@@ -238,7 +286,7 @@ def run(args, out):
                 stream.write(json.dumps(progress, allow_nan=False) + "\n")
             print(json.dumps(progress), flush=True)
         if step % config["validation_every"] == 0 or step == config["steps"]:
-            write_json(out / f"val-{step:06d}.json", evaluate(model, val, config["validation_specs"]))
+            write_json(out / f"val-{step:06d}.json", evaluate(model, val, config["validation_specs"], val_groups))
         if step % config["checkpoint_every"] == 0 or step == config["steps"]:
             recovery = dict(bindings=bindings, model=model.state_dict(), optimizer=opt.state_dict(),
                             scheduler=sched.state_dict(), order=order.cpu(), update=step,
@@ -251,7 +299,8 @@ def run(args, out):
     final = {}
     for name in ("val_id", "test_id", "test_ood"):
         arrays = val if name == "val_id" else partition(base, pairs, name, device)
-        final[name] = evaluate(model, arrays, 8 if args.smoke else None)
+        groups = function_groups(base, name) if score_groups else None
+        final[name] = evaluate(model, arrays, 8 if args.smoke else None, groups)
     write_json(out / "final-evaluation.json", final)
     write_json(out / "status.json", dict(status="complete", update=config["steps"], pid=os.getpid(),
                                          wall_seconds=elapsed+time.monotonic()-stamp, final=final))
@@ -263,7 +312,9 @@ def main():
     parser.add_argument("--base", type=Path, default=BASE)
     parser.add_argument("--pairs", type=Path, default=PAIRS)
     parser.add_argument("--device", default="cuda:0")
-    parser.add_argument("--architecture", choices=("author", "local-11010"), default="author")
+    parser.add_argument("--architecture", choices=("author", "local-11010", "local-prenorm"), default="author")
+    parser.add_argument("--d-value-std", type=float, default=0.02)
+    parser.add_argument("--d-instruction-std", type=float, default=0.02)
     parser.add_argument("--seed", type=int, choices=(0, 1, 2), default=0)
     parser.add_argument("--g-end", type=float, choices=[.1], default=.1)
     parser.add_argument("--d-end", type=float, choices=[.5], default=.5)

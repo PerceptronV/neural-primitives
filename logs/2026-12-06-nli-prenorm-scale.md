@@ -1,0 +1,27 @@
+# Pre-norm and embedding scales in the local compositional NLI
+
+## Architecture
+
+The local composition training launcher now selects `local-prenorm`. Both G encoder layers already normalise before attention and feed-forward. Both D layers now do the same, with the original GELU, attention implementation, value/instruction pathways and residuals. The historical `local-11010` entry reproduces post-norm D. The pre-norm class records a buffer to distinguish its checkpoints on strict loading. Value and instruction initialisation standard deviations are independent options. Both use the same underlying local random draws multiplied by the requested scale divided by 0.02. The non-experimental default stays at 0.02 for both until there is joint-training evidence. Shared symbolic, unrelated domains and the author architecture keep their original protocols.
+
+## Does scale help an interpreter acquire addition?
+
+The historical learned hard programs failed all 8,856 validation queries involving a nonzero increment. We expected increasing the initial scale of the value representation relative to position signals to improve arithmetic acquisition, with a possible interaction with the instruction signal. The D-only diagnostic supplies distinct fixed instruction IDs for eight equally frequent operations (add one through five modulo 100, reverse, rotate left one and adjacent swaps). Each training batch has eight fresh length-20 lists per operation. The test bank has 256 fresh lists per operation and is shared across seeds and arms. Optimise D for 2,048 updates with deterministic relaxed-state execution, one supplied hard symbol, Adam at 0.001 and gradient clipping at 1. The bank seed is 2026120601. Training data seeds are 2026120700 plus model seed. These are supervised instruction meanings, distinct from unsupervised program induction.
+
+Exact addition counts for seeds 0, 1 and 2, each out of 1,280. Reordering counts are out of 768 per seed.
+
+| D residual order | Initial value / instruction SD | Addition at 128 | Addition at 512 | Addition at 2,048 | Reordering at 2,048 |
+|---|---|---|---|---|---|
+| Post | .02 / .02 | 0, 0, 0 | 1280, 1280, 1280 | 1280, 1280, 1280 | 516, 767, 768 |
+| Pre | .02 / .02 | 0, 0, 0 | 1163, 1232, 937 | 1261, 1192, 1272 | 663, 765, 736 |
+| Pre | 1 / .02 | 0, 0, 0 | 1279, 1279, 1280 | 1280, 1280, 1280 | 712, 733, 720 |
+| Pre | .02 / 1 | 0, 0, 0 | 1169, 1262, 1280 | 1280, 1280, 1280 | 740, 768, 765 |
+| Pre | 1 / 1 | 1280, 1280, 1280 | 1280, 1279, 1279 | 1280, 1280, 1280 | 753, 727, 729 |
+
+At 128 updates all five arms scored zero exact reordering lists in all three seeds. Higher scales together accelerated acquisition of supplied arithmetic instructions. The post-norm control learned the supplied additions by 512 steps, so it can represent them. The joint experiment asks whether G and D actually discover usable arithmetic. Script: `scripts/nli_composition_scale_probe.py`. Raw results: `runs/nli-composition-scale-20261206-v1/probe/`. The fixed validation bank is a development readout.
+
+## Joint composition experiment
+
+Cross value and instruction SDs 0.02 and 1 with seeds 0, 1 and 2 under pre-norm. Match all other production settings, including the original two-million-specification corpus, eight slots, batch 512, 200,000 updates, G 8 to 0.1, D 2 to 0.5, and the existing optimiser and reuse objective. The post-norm production comparison uses the archived three seeds. In each pre-norm seed the four arms have identical initial weights except for the two embedding multipliers and the same minibatch order. The validation panel and full-split scorer stratify exact-list counts by the evaluator-defined target function after predicting. Report all seeds and both G readouts. The main outcome is hard-program exact accuracy on the 8,673 mixed and 183 add-only ID validation query lists, with 6,144 reorder-only queries as a control. Each condition also receives the existing familiar and OOD tests at the final update. An isolated source checkout supplies a common, immutable training implementation to the queued jobs.
+
+All 105 NLI tests passed. A real two-step CPU training and evaluation smoke passed for the 1/1 setting on the final source. The regression test checks both pre-norm residuals, both G layers, and equality of initial weights up to the specified embedding multipliers.

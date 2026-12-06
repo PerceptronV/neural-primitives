@@ -68,3 +68,22 @@ def test_full_local_architecture_has_eight_slots_and_preserves_pad_mass():
         instruction = F.one_hot(torch.ones(1, 1, dtype=torch.long), 512).float()
         pi = model.interpret(xs[:, 0], instruction, tau_d=None)
         torch.testing.assert_close(pi, torch.full_like(pi, 1 / 101))
+
+
+def test_prenorm_and_scale_are_independent_interventions():
+    from experiments.nli_paper_control.composed_prenorm import PreNormCompositionNLI
+
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(52)
+        old = LocalCompositionNLI(**ARCH)
+        torch.manual_seed(52)
+        new = PreNormCompositionNLI(**ARCH, d_value_std=1., d_instruction_std=.1)
+        assert all(layer.norm_first for layer in new.producer.pair_encoder.encoder.layers)
+        factors = {"consumer.embedding": 50., "consumer.control.embedding": 5.}
+        for name, weight in old.state_dict().items():
+            torch.testing.assert_close(new.state_dict()[name], weight * factors.get(name, 1.), atol=0, rtol=0)
+        x = torch.randn(3, 20, 128)
+        for block in new.consumer.transition:
+            a = block.norm1(x)
+            h = x + block.attention(a, a)
+            torch.testing.assert_close(block(x), h + block.feedforward(block.norm2(h)))

@@ -10,7 +10,17 @@ from experiments.nli_paper_control.composed_prenorm import PreNormCompositionNLI
 from language_regularisation.common.provenance import write_json
 from scripts.nli_composed_lab_train import ARCH
 
+def postnorm_with_unit_embeddings(**architecture):
+    model = LocalCompositionNLI(**architecture)
+    # Match the pre-norm unit-scale arm's draws while retaining post-norm D.
+    with torch.no_grad():
+        model.consumer.embedding.mul_(1.0 / 0.02)
+        model.consumer.control.embedding.mul_(1.0 / 0.02)
+    return model
+
+
 ARMS = {
+    "post_both": (postnorm_with_unit_embeddings, {}),
     "post_small": (LocalCompositionNLI, {}),
     "pre_small": (PreNormCompositionNLI, {}),
     "pre_value": (PreNormCompositionNLI, {"d_value_std": 1.0}),

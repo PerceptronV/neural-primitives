@@ -61,3 +61,7 @@ Filled the three introduction placeholders with Alpöge's own announcement, the 
 ### Restore the earlier Related Work endings
 
 Restored the author-preferred closing comparisons for neural programs, algorithm interpretation and primitive discovery from the parent of writings commit 8b6dc25. Preserved the current Program Induction paragraph and the manuscript spelling “learnt”. Verified that only the three targeted paragraph lines changed in the working source and rebuilt the 15-page PDF.
+
+### Six pages before the appendices
+
+The author requested a self-contained six-page paper that prioritises the three contributions. The architecture and datasets now have short explanations. The main paper distinguishes two million specifications per corpus and 23/14,373 target functions from the 29/1,173 distinct seed-0 programs emitted on samples of 10,000 training specifications. The single-operation trace table was removed. The state intervention, accuracy comparison at known and learnt boundaries, both recurrence plots, binary-probe limitation, and composition-only recovery of 21 source operations remain in the main paper. Moved detailed model definitions, split counts, training loss, schedule comparisons, checkpoint selection, formal compression and acquisition objectives into linked appendices. Render verified five pages of main text, references on page six and Appendix A on page seven; the combined PDF is 15 pages. Checked all internal labels, references, equations and figure location and preserved the existing introduction and related work.

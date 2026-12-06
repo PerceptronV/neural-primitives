@@ -15,3 +15,5 @@ Regenerated both embedded PDFs using Matplotlib and analysis.figures.save_figure
 Revised the four Related Work paragraphs to define each topic before discussing individual studies and to close with a specific connection to the present experiment. Lake et al. (2015, Science, doi:10.1126/science.aab3050) supplies the concrete one-shot character-learning example. The rebuilt manuscript resolves its citations. The local source edit to the execution-boundaries heading remained outside the manuscript commit.
 
 Removed the Gulwani spreadsheet example and bibliography entry at the author's request. Checked that the rebuilt PDF contains no occurrence of the name and has no unresolved citations.
+
+Applied the author's preferred spelling “learnt” throughout the manuscript. Verified the source and rebuilt PDF with a case-insensitive whole-word check, including headings, table text, and captions.

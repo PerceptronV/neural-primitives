@@ -33,3 +33,18 @@ The full queue is live in `runs/nli-composition-scale-20261206-v1/cohort.json`. 
 We repeated the supplied-symbol D-only probe with post-norm at unit value and instruction SD, matching all 2,048 updates, input banks, optimiser, and seeds. Before training we verified exact equality to the pre-norm unit-scale arm for every corresponding parameter and equality to the old post-norm initial weights apart from the two 50-fold embedding multipliers. For seeds 0, 1 and 2 the addition scores at 128 updates were 1,280, 1,280 and 1,280 out of 1,280. The post-norm .02/.02 control scored zero for every seed then. Unit SD gave the same early addition result with either residual order. At 512 updates the unit post-norm arm solved 1,279, 1,280 and 1,280 additions, and zero reordering lists in every seed. Unit pre-norm had solved 162, 257 and 114 of 768 reordering lists by then. At 2,048 updates unit post-norm solved all additions and 761, 739 and 767 of 768 reordering lists. See `scripts/nli_composition_scale_probe.py --arms post_both` and `runs/nli-composition-postnorm-unit-20261206-v1/`.
 
 The requested local joint configuration already has three distinct seeds in the scale cohort. Seed 0 reached update 20,000 of 200,000; seeds 1 and 2 have unit SDs for both tables in the queue. At update 20,000, on the shared validation panel, unit-scale seed 0 solved 3/27 addition-only, 0/831 mixed and 0/678 reorder-only hard-program queries. Matched small-scale seed 0 scored zero in each group. This is an interim single-seed measurement.
+
+## Completed joint runs
+
+At 08:32 UTC on 6 December all twelve local pre-norm runs and all three author reference seeds had completed 200,000 updates. The local queue reported no terminal failures. Both GPUs were idle. We used the final checkpoints, four demonstrations, hard inferred programs and relaxed D state. Every test split has 30,000 query lists per seed. Entries below give the three-seed mean percentage of exactly correct lists.
+
+| Architecture and initial D SDs (value / instruction) | Familiar test | Held-out-function test |
+|---|---:|---:|
+| Local historical post-norm, .02 / .02 | 3.34 | 0.83 |
+| Local pre-norm, .02 / .02 | 12.13 | 5.90 |
+| Local pre-norm, .02 / 1 | 17.48 | 11.68 |
+| Local pre-norm, 1 / .02 | 21.65 | 20.90 |
+| Local pre-norm, 1 / 1 | 22.61 | 21.57 |
+| Author reference | 16.84 | 14.72 |
+
+The unit/unit held-out scores were 21.36%, 22.96% and 20.38% in seed order. Increasing only value SD had a similar mean and a wider range (32.53%, 17.18%, 12.99%). On the full hard-program ID validation queries requiring both reordering and addition (8,673 per seed), the mean was 0.70% for small/small, 0.00% for small/unit, 31.23% for unit/small and 29.16% for unit/unit. On pure reordering (6,144 per seed) the respective means were 27.84%, 41.65%, 7.69% and 13.76%. The effect depends on the operation family. The unit/unit model has the highest mean overall in this sweep; its 0.67-point held-out advantage over unit/small is descriptive across three seeds. Full counts for both program readouts and each function group are in the completed cohort and per-seed final evaluations.

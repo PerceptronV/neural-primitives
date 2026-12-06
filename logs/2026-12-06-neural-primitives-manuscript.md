@@ -53,3 +53,7 @@ Figure 2a and 2b now each identify the seeds on the axes and have a right-hand v
 ### Define the mathematical notation at first use
 
 The author flagged undefined symbols in the opening model equation and requested an audit throughout the paper. The revision distinguishes support-example indices from list positions, the instruction alphabet from output categories including padding, and slot distributions from list states. It gives the index ranges and reductions for the training loss, identifies both dictionary and parse variables, and defines the probe and fresh-interpreter objectives at their first use. The sequence loss and expected-symbol penalty were checked against experiments/nli_paper_control/model.py, the state update against src/language_regularisation/models/symbolic/shared/consumers.py, and the mean-token acquisition loss against scripts/nli_reset_meta.py. The 14-page PDF was rebuilt and its model and appendix equations checked. The final LaTeX log contains no overfull boxes or unresolved references.
+
+### References for the author's introduction
+
+Filled the three introduction placeholders with Alpöge's own announcement, the Lean 4 system paper, and Sutton's original essay. Added references at the relevant claims to Lake and Baroni's compositional-generalisation experiment, the LLaMA training corpus (Table 1), and DreamCoder's library learning. Reversing the citation insertions restored the author's original introduction verbatim. Rebuilt the PDF and checked that all citation keys resolved.

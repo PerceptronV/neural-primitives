@@ -3295,3 +3295,7 @@ Compositional targets have shortest source depth 2–4 in the supplied 23-operat
 ## 6 December 2026 — local three-seed composition cohort complete
 
 All three local eight-slot composition runs completed 200,000 updates. Hard-program exact-list accuracy ranged from 0.70% to 4.93% on familiar test functions and 0.37% to 1.22% on held-out functions. The released architecture's single seed reached 14.11% and 11.93% on those splits. Final counts for both program modes are in `logs/2026-12-05-nli-local-composition-training.md`.
+
+## 6 December 2026 — arithmetic failure on composition validation and author replicates
+
+With final hard inferred programs, each of the three local composition checkpoints scored zero exact lists on all 8,856 ID validation queries with a nonzero target increment. Author seed 0 scored 1,545/8,856. On the 6,144 pure reordering queries, local seeds 0 and 2 slightly exceeded author seed 0. The earlier six-operation ablation tested only permutations. Author seeds 1 and 2 launched separately on the two H100s under `runs/nli-composition-author-seeds12-20261206-v1`. Check the per-seed status before restarting. See `logs/2026-12-06-nli-composition-author-replicates.md`.

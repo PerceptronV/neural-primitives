@@ -57,3 +57,7 @@ The author flagged undefined symbols in the opening model equation and requested
 ### References for the author's introduction
 
 Filled the three introduction placeholders with Alpöge's own announcement, the Lean 4 system paper, and Sutton's original essay. Added references at the relevant claims to Lake and Baroni's compositional-generalisation experiment, the LLaMA training corpus (Table 1), and DreamCoder's library learning. Reversing the citation insertions restored the author's original introduction verbatim. Rebuilt the PDF and checked that all citation keys resolved.
+
+### Restore the earlier Related Work endings
+
+Restored the author-preferred closing comparisons for neural programs, algorithm interpretation and primitive discovery from the parent of writings commit 8b6dc25. Preserved the current Program Induction paragraph and the manuscript spelling “learnt”. Verified that only the three targeted paragraph lines changed in the working source and rebuilt the 15-page PDF.

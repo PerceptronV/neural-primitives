@@ -13,3 +13,5 @@ The author subsequently requested independent maxima across training in every Ta
 Regenerated both embedded PDFs using Matplotlib and analysis.figures.save_figure: the presentation's annealing_accuracy function and the archived plot_pairwise_primitives.py. The annealing CSV reproduces the slide source byte for byte. The full three-panel heatmap covers 6,966, 8,084, and 7,614 cross-seed pairs. The pdfLaTeX recorder confirms both external PDFs were read, and rendered pages 4 and 6 contain their respective axes and captions.
 
 Revised the four Related Work paragraphs to define each topic before discussing individual studies and to close with a specific connection to the present experiment. Lake et al. (2015, Science, doi:10.1126/science.aab3050) supplies the concrete one-shot character-learning example. The rebuilt manuscript resolves its citations. The local source edit to the execution-boundaries heading remained outside the manuscript commit.
+
+Removed the Gulwani spreadsheet example and bibliography entry at the author's request. Checked that the rebuilt PDF contains no occurrence of the name and has no unresolved citations.

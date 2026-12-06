@@ -52,15 +52,15 @@ def input_banks(out):
 
 
 @torch.inference_mode()
-def measure(out, name, seed, banks):
+def measure(out, name, seed, banks, *, checkpoint_path=None, expected_update=60000):
     cell = f'{name}_s{seed}'
     dest = out/'probes'/cell
     dest.mkdir(exist_ok=True, parents=True)
-    path = checkpoint(out,name,seed)
+    path = checkpoint(out,name,seed) if checkpoint_path is None else checkpoint_path
     state = torch.load(path,map_location='cpu',weights_only=False)
     config = state['config']
     _,g_end,d_end = SCHEDULES[name]
-    assert (config['seed'], state['update']) == (seed,60000)
+    assert (config['seed'], state['update']) == (seed,expected_update)
     schedule = config['annealing']
     assert schedule['steps'] == 100000 and schedule['producer']['end']==g_end and schedule['interpreter']['end']==d_end
     assert state['data_manifest_sha256'] == checksum(DATA/'manifest.json')
@@ -69,7 +69,7 @@ def measure(out, name, seed, banks):
         module.load_state_dict(state[key])
         assert module_hash(module)==state[key+'_hash']
         module.eval()
-    assert set_temperatures(g,d,schedule,60000)==state['runtime_temperatures']
+    assert set_temperatures(g,d,schedule,expected_update)==state['runtime_temperatures']
     with np.load(CALIBRATION) as archive:
         ix=archive['calibration_indices']
     assert len(ix)==len(np.unique(ix))==10000
@@ -98,7 +98,7 @@ def measure(out, name, seed, banks):
         outputs.append(np.concatenate(fragments).reshape(len(BANKS),N,20))
     pred=np.stack(outputs) if outputs else np.empty((0,3,N,20),dtype=np.int16)
     np.savez_compressed(dest/'outputs.npz', outputs=pred)
-    report=dict(cell=cell,seed=seed,schedule=name,step=60000,checkpoint=str(path),sha256=checksum(path),
+    report=dict(cell=cell,seed=seed,schedule=name,step=expected_update,checkpoint=str(path),sha256=checksum(path),
                 generator_hash=state['producer_hash'],interpreter_hash=state['consumer_hash'],
                 temperatures=state['runtime_temperatures'], fit_gap=gap, stats=stats, phrases=phrases,
                 distinct_codes=len(Counter(stripped)),calibration_sha256=checksum(CALIBRATION),

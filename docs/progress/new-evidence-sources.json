@@ -1,0 +1,514 @@
+{
+  "runs/primitive-semantics-seed1-fractional-20261203-v1/fractional-protocol.pdf": {
+    "sha256": "c34b92141be7c875777ef45df97e1a931ce0785d52d92173634e406ae8f14125",
+    "copied_to": "assets/figures/new-fractional-protocol.pdf"
+  },
+  "runs/primitive-semantics-seed1-fractional-20261203-v1/fractional-protocol.titled.pdf": {
+    "sha256": "b6ef8689e4e92f1f39ad2b8eb478ed1a3d16984449ad1560115c15b527c69e02",
+    "copied_to": "assets/figures/new-fractional-protocol.titled.pdf"
+  },
+  "runs/primitive-semantics-seed1-fractional-20261203-v1/fractional-protocol.csv": {
+    "sha256": "a8f696f09ef6122ac07d6813534aef804b0ec2c796c49b7930fffa851540c7a3",
+    "copied_to": "assets/figures/new-fractional-protocol.csv"
+  },
+  "runs/primitive-semantics-seed1-fractional-20261203-v1/fractional-protocol.png": {
+    "sha256": "052e604f000559c90fe7ea14409d4a40422219b0fe01795bee0b4357300218cd",
+    "copied_to": "assets/figures/new-fractional-protocol.png"
+  },
+  "runs/primitive-semantics-boundary-discovery-20261203-v1/boundary-discovery.pdf": {
+    "sha256": "56b9a6fb0f25aeca425fb0facc836c18812209c0e8abdf67efe7d0dbfbb600d8",
+    "copied_to": "assets/figures/new-boundary-discovery.pdf"
+  },
+  "runs/primitive-semantics-boundary-discovery-20261203-v1/boundary-discovery.titled.pdf": {
+    "sha256": "23f21dab8ba4a295e579ba51db4c69a16011bc88db4415b664e911a1bdd212a0",
+    "copied_to": "assets/figures/new-boundary-discovery.titled.pdf"
+  },
+  "runs/primitive-semantics-boundary-discovery-20261203-v1/boundary-discovery.csv": {
+    "sha256": "2a3ceb585947bc8130ef7b18adbdee365d44c33142643c12054c9591813e8c1e",
+    "copied_to": "assets/figures/new-boundary-discovery.csv"
+  },
+  "runs/primitive-semantics-boundary-discovery-20261203-v1/boundary-discovery.png": {
+    "sha256": "26c7da227fb9a4319c9b7f9f97ec84ecf4574da9c40e5a96462a1b8afb8c44df",
+    "copied_to": "assets/figures/new-boundary-discovery.png"
+  },
+  "runs/meta-structure-information-20261203-v1/information-loss-decomposition.pdf": {
+    "sha256": "f8b8b96cda7b2cc9128817b01ba91e8565627bfd0f9bf24f549dec1b40ad3b0e",
+    "copied_to": "assets/figures/new-information-loss-decomposition.pdf"
+  },
+  "runs/meta-structure-information-20261203-v1/information-loss-decomposition.titled.pdf": {
+    "sha256": "7a500f5880263b046ded5622f05ce65ac074209971becf9331f36dc2b64874f3",
+    "copied_to": "assets/figures/new-information-loss-decomposition.titled.pdf"
+  },
+  "runs/meta-structure-information-20261203-v1/information-loss-decomposition.csv": {
+    "sha256": "5659e676a5d48094dca9a462b97bc0685c206e0c9330ea935c3465bd8fa8051e",
+    "copied_to": "assets/figures/new-information-loss-decomposition.csv"
+  },
+  "runs/meta-structure-information-20261203-v1/information-loss-decomposition.png": {
+    "sha256": "40700753a3f87985855600239cad860dfd17d5a090c0d92f1eb34a78c3c0641b",
+    "copied_to": "assets/figures/new-information-loss-decomposition.png"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-accuracy.pdf": {
+    "sha256": "cea40d689b1c6def76d9e66dad916f3452f8fea58ecb5a38b0251dc3e6bd2525",
+    "copied_to": "assets/figures/new-all-twelve-accuracy.pdf"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-accuracy.titled.pdf": {
+    "sha256": "87d3c6d6cd355a7d293bb138cd5b191faebc93948d4a76b95f5b73eaf006e032",
+    "copied_to": "assets/figures/new-all-twelve-accuracy.titled.pdf"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-accuracy.csv": {
+    "sha256": "5628030049977bb2db06bedebdca876b51e85d106f20d2bfcd85cdf57576b1fd",
+    "copied_to": "assets/figures/new-all-twelve-accuracy.csv"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-accuracy.png": {
+    "sha256": "4c43d700a5526fb04399c851967cceae2f1a034b11712a0c9a7c2f91e2e28270",
+    "copied_to": "assets/figures/new-all-twelve-accuracy.png"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-edits.pdf": {
+    "sha256": "fea763ff7d7ca4636434d224fc452a2157206d7f496af7e8b4ebaf5f1acdf0c9",
+    "copied_to": "assets/figures/new-all-twelve-edits.pdf"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-edits.titled.pdf": {
+    "sha256": "b5b7d75f5beb4a34b9431ddc5135aec82272720eba298871a2c09220a24c1650",
+    "copied_to": "assets/figures/new-all-twelve-edits.titled.pdf"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-edits.csv": {
+    "sha256": "8f10b8559c4fd39919a47f44d8c398f5b66c102f756a6c242c8e4028df4a173e",
+    "copied_to": "assets/figures/new-all-twelve-edits.csv"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-edits.png": {
+    "sha256": "def2d22f17be7f0f82a0a21bf44faba4b8abebf99e2ed344bbe7d36da6bae951",
+    "copied_to": "assets/figures/new-all-twelve-edits.png"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-directional.pdf": {
+    "sha256": "35018962a846847cd25415ca5cb7c83e60811924fef93c75db8ee59fdc738642",
+    "copied_to": "assets/figures/new-all-twelve-directional.pdf"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-directional.titled.pdf": {
+    "sha256": "9249b65ba77c20d957c72f359c08d3e5636db9992f854c0e3d889a585e508ad3",
+    "copied_to": "assets/figures/new-all-twelve-directional.titled.pdf"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-directional.csv": {
+    "sha256": "5628030049977bb2db06bedebdca876b51e85d106f20d2bfcd85cdf57576b1fd",
+    "copied_to": "assets/figures/new-all-twelve-directional.csv"
+  },
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-directional.png": {
+    "sha256": "6c43642d52df7e1a1cca597cadd456d387d8372dca4969c12eedfbdbc8c8db16",
+    "copied_to": "assets/figures/new-all-twelve-directional.png"
+  },
+  "runs/visual-nli-analysis-20261203-v2/fixed-execution-trace.pdf": {
+    "sha256": "22ef75df02cdf44bc10735e5cd607b6c58ff54af6b891047c5ffda51018fb1e8",
+    "copied_to": "assets/figures/new-fixed-execution-trace.pdf"
+  },
+  "runs/visual-nli-analysis-20261203-v2/fixed-execution-trace.titled.pdf": {
+    "sha256": "e69c3c0715c9526e847275455d6dd0d1483e46cb4cb665748416400ab86445e6",
+    "copied_to": "assets/figures/new-fixed-execution-trace.titled.pdf"
+  },
+  "runs/visual-nli-analysis-20261203-v2/fixed-execution-trace.csv": {
+    "sha256": "e9b6becd48f885976ea123d903110c75c44b94081d5920159defac1e2a47c673",
+    "copied_to": "assets/figures/new-fixed-execution-trace.csv"
+  },
+  "runs/visual-nli-analysis-20261203-v2/fixed-execution-trace.png": {
+    "sha256": "bc6c70e0e7a3e20b21a99e020b2c3412c5054070014aebbc0df6e0f10280fd19",
+    "copied_to": "assets/figures/new-fixed-execution-trace.png"
+  },
+  "runs/visual-nli-extras-20261203-v2/hard-forward-followup.pdf": {
+    "sha256": "9c4f15a7a56ab3c57038985cae34c4689655669737f27342f05cf8735bb0dae4",
+    "copied_to": "assets/figures/new-hard-forward-followup.pdf"
+  },
+  "runs/visual-nli-extras-20261203-v2/hard-forward-followup.titled.pdf": {
+    "sha256": "2eafab0fd17cf9f2bad5ebd4fe5281de3ddec86a869508a07293294aa8da7af3",
+    "copied_to": "assets/figures/new-hard-forward-followup.titled.pdf"
+  },
+  "runs/visual-nli-extras-20261203-v2/hard-forward-followup.csv": {
+    "sha256": "cfb3af2ee347c8e1bd8c19e49c4e2cc0829e62257c183a840a2be40219ae2a67",
+    "copied_to": "assets/figures/new-hard-forward-followup.csv"
+  },
+  "runs/visual-nli-extras-20261203-v2/hard-forward-followup.png": {
+    "sha256": "2c2372aa2f371d55935173f5fcb07b71bd5dffbb28757d1f1279b152b79d72e9",
+    "copied_to": "assets/figures/new-hard-forward-followup.png"
+  },
+  "runs/visual-nli-extras-20261203-v2/code-diversity.pdf": {
+    "sha256": "1ae360d8306621403c1f5c81e0b7b46049b613816f7fe461e77198b28e4d868a",
+    "copied_to": "assets/figures/new-code-diversity.pdf"
+  },
+  "runs/visual-nli-extras-20261203-v2/code-diversity.titled.pdf": {
+    "sha256": "34e8d3ecd57361455001b1cc1fdb234998ce2bc970f6885f1d160b61ceab16c6",
+    "copied_to": "assets/figures/new-code-diversity.titled.pdf"
+  },
+  "runs/visual-nli-extras-20261203-v2/code-diversity.csv": {
+    "sha256": "83dfdb5a7bd789faf92e250e72e7f58545e88103af10a55026490e21975e95af",
+    "copied_to": "assets/figures/new-code-diversity.csv"
+  },
+  "runs/visual-nli-extras-20261203-v2/code-diversity.png": {
+    "sha256": "7082d8a1a368e83c5445daf44fae0a681597703693f7c4aee0c042a3c3a6714c",
+    "copied_to": "assets/figures/new-code-diversity.png"
+  },
+  "runs/visual-nli-extras-20261203-v2/native-error-decomposition.pdf": {
+    "sha256": "a599cc708df01883f279f76cc8ff7f78d9b995684ba714fecef68f1ce8957d6c",
+    "copied_to": "assets/figures/new-native-error-decomposition.pdf"
+  },
+  "runs/visual-nli-extras-20261203-v2/native-error-decomposition.titled.pdf": {
+    "sha256": "5bc561ea19418dd7c9c9cdca9dc9c5d24e929dd74b88f7edc79542547c86c151",
+    "copied_to": "assets/figures/new-native-error-decomposition.titled.pdf"
+  },
+  "runs/visual-nli-extras-20261203-v2/native-error-decomposition.csv": {
+    "sha256": "d968c87b34cfea45ab6358d0e9600ee5ce914a05f60e4915541420fcbc805c99",
+    "copied_to": "assets/figures/new-native-error-decomposition.csv"
+  },
+  "runs/visual-nli-extras-20261203-v2/native-error-decomposition.png": {
+    "sha256": "96f77b7ff639d969589c48683b33cffe569ee94c31a743a8ab57d2a18eb1252c",
+    "copied_to": "assets/figures/new-native-error-decomposition.png"
+  },
+  "runs/visual-nli-extras-20261203-v2/predicate-marginals.pdf": {
+    "sha256": "c4700c766cb70d3f5307143e3147204551db2150e48db2c4968b9a6232ddb13d",
+    "copied_to": "assets/figures/new-predicate-marginals.pdf"
+  },
+  "runs/visual-nli-extras-20261203-v2/predicate-marginals.titled.pdf": {
+    "sha256": "3d2aac4dfb54c916cf1207615ca2c7f949ccb8fdef1609cf6c8de870cfbbe77a",
+    "copied_to": "assets/figures/new-predicate-marginals.titled.pdf"
+  },
+  "runs/visual-nli-extras-20261203-v2/predicate-marginals.csv": {
+    "sha256": "8c7a7c9de13bcf64ce0e71dba4086349986974cc0d5c1aa9e58d9896f8d0ff62",
+    "copied_to": "assets/figures/new-predicate-marginals.csv"
+  },
+  "runs/visual-nli-extras-20261203-v2/predicate-marginals.png": {
+    "sha256": "d3cbf95bbdfbb4fe776450ab2847863f4b1b410cf220b3b74d846fb95f634326",
+    "copied_to": "assets/figures/new-predicate-marginals.png"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/noise-task-counterfactual.pdf": {
+    "sha256": "fd95fa7686cc40445b9ab62abd0e5d4abd392c73b72acba6e0f20be6c012c359",
+    "copied_to": "assets/figures/new-noise-task-counterfactual.pdf"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/noise-task-counterfactual.titled.pdf": {
+    "sha256": "72e96979de65eb076ce462d2999735bee240798c776505ea2a4384a16bc9eade",
+    "copied_to": "assets/figures/new-noise-task-counterfactual.titled.pdf"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/noise-task-counterfactual.csv": {
+    "sha256": "0d8ea772925f80b51211cadd81831d94e55ac1669ee0621ec59528f134b1612b",
+    "copied_to": "assets/figures/new-noise-task-counterfactual.csv"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/noise-task-counterfactual.png": {
+    "sha256": "29eadc3bf42a83e99d7d0a983ace9b3d25bf8068e7dfe769e71e1bdd7a07dd28",
+    "copied_to": "assets/figures/new-noise-task-counterfactual.png"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/noise-repeated-map.pdf": {
+    "sha256": "a4053947500ae230879d9971626ec2b8bc371dbe8dd6755b6e64ed5591fd7118",
+    "copied_to": "assets/figures/new-noise-repeated-map.pdf"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/noise-repeated-map.titled.pdf": {
+    "sha256": "1429bc77304ff1ccafab75ecdc4a05bb2b65f0002f157ceff17f11604afc86a3",
+    "copied_to": "assets/figures/new-noise-repeated-map.titled.pdf"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/noise-repeated-map.csv": {
+    "sha256": "8747411436b748dca23f298b48e3ebdfbbcbd9e1366f0c871a258740fc7ac316",
+    "copied_to": "assets/figures/new-noise-repeated-map.csv"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/noise-repeated-map.png": {
+    "sha256": "b658b902c567c12501899da1c1b13bbbfa5be2682b61322a25d91a16e682b4ae",
+    "copied_to": "assets/figures/new-noise-repeated-map.png"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/slot-distribution-similarity.pdf": {
+    "sha256": "7879b72a49043e2f8d895e221d5aa309229e258ff44c5e2adf5e08f5c7ec1a04",
+    "copied_to": "assets/figures/new-slot-distribution-similarity.pdf"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/slot-distribution-similarity.titled.pdf": {
+    "sha256": "77ca6af4098babe39baf2dbabe470dee74316d23c646f0dc426d263ebd80924c",
+    "copied_to": "assets/figures/new-slot-distribution-similarity.titled.pdf"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/slot-distribution-similarity.csv": {
+    "sha256": "d3dac45da54dd94bf46a216decf16df4c43b0a6b4a77e0dd26b7c06653b174a4",
+    "copied_to": "assets/figures/new-slot-distribution-similarity.csv"
+  },
+  "runs/visual-nli-noisy-validation-20261203-v1/slot-distribution-similarity.png": {
+    "sha256": "329ed497ec16b8720ec09834b4423001d1a60eb2115e023b847db20ece05d332",
+    "copied_to": "assets/figures/new-slot-distribution-similarity.png"
+  },
+  "runs/primitive-semantics-trace53-20261203-v1/tail-data.pdf": {
+    "sha256": "681d399c61326be48ff1cfff8718ad2e8f671e6a54dc24da1eba1067d59c2b89",
+    "copied_to": "assets/figures/new-tail-data.pdf"
+  },
+  "runs/primitive-semantics-trace53-20261203-v1/tail-data.titled.pdf": {
+    "sha256": "7804e3758a1edb35347d26b06e8227a5cea3ed8a92af32df87ef644cc313d625",
+    "copied_to": "assets/figures/new-tail-data.titled.pdf"
+  },
+  "runs/primitive-semantics-trace53-20261203-v1/tail-data.csv": {
+    "sha256": "e2c8b499621bd91af90bf93becfaed4f16d8584547cbf464e19e6bcd9d678b16",
+    "copied_to": "assets/figures/new-tail-data.csv"
+  },
+  "runs/primitive-semantics-trace53-20261203-v1/tail-data.png": {
+    "sha256": "4057d5a79effc30fdc7d53ba18623b19b723180372ae32b453ff585158f6aac7",
+    "copied_to": "assets/figures/new-tail-data.png"
+  },
+  "runs/primitive-semantics-temperature-20261203-v1/prefix-temperature.pdf": {
+    "sha256": "cfbae2bd59baa8642278302ab366282023aea0f8bc3fcfb0ef1a8016880c2caa",
+    "copied_to": "assets/figures/new-prefix-temperature.pdf"
+  },
+  "runs/primitive-semantics-temperature-20261203-v1/prefix-temperature.titled.pdf": {
+    "sha256": "4a2b9ad53c8dd2cfee070f90dde94912bbb8b38553aa182da68dd254f8b61984",
+    "copied_to": "assets/figures/new-prefix-temperature.titled.pdf"
+  },
+  "runs/primitive-semantics-temperature-20261203-v1/prefix-temperature.csv": {
+    "sha256": "187a8daa72ef949cdde865cc37c48a8926fe28f9c780463d1d0b58a0203693db",
+    "copied_to": "assets/figures/new-prefix-temperature.csv"
+  },
+  "runs/primitive-semantics-temperature-20261203-v1/prefix-temperature.png": {
+    "sha256": "1fd31d4a063396199559587031805a571fd140d8750b4e9d716e2601e48f80ec",
+    "copied_to": "assets/figures/new-prefix-temperature.png"
+  },
+  "runs/primitive-semantics-search-audit-20261203-v2/inference-comparison.pdf": {
+    "sha256": "d8e642c02b1c93d085ff29eda4508859c286cc9992d44cdf6737cdd7ed0e6c74",
+    "copied_to": "assets/figures/new-inference-comparison.pdf"
+  },
+  "runs/primitive-semantics-search-audit-20261203-v2/inference-comparison.titled.pdf": {
+    "sha256": "53217c8a4727d9115bb4cb5c0d0e176050292103dab4f98c2a8c7192fb0d5496",
+    "copied_to": "assets/figures/new-inference-comparison.titled.pdf"
+  },
+  "runs/primitive-semantics-search-audit-20261203-v2/inference-comparison.csv": {
+    "sha256": "20c0ba34249cd278e22e76a6e4a124763ab5ae9f5b1044d495e9301cd35db1e8",
+    "copied_to": "assets/figures/new-inference-comparison.csv"
+  },
+  "runs/primitive-semantics-search-audit-20261203-v2/inference-comparison.png": {
+    "sha256": "aa8548eb72e14ad3bae7cf29be1e69abab12264ac8063986df5f898d9c207ddb",
+    "copied_to": "assets/figures/new-inference-comparison.png"
+  },
+  "runs/visual-nli-noise-bound-20261203-v1/normalised-gumbel-bound.pdf": {
+    "sha256": "da9ad51cc12225e61d498b6665d5e7d48824d15afa99093787afc8bfa374612e",
+    "copied_to": "assets/figures/new-normalised-gumbel-bound.pdf"
+  },
+  "runs/visual-nli-noise-bound-20261203-v1/normalised-gumbel-bound.titled.pdf": {
+    "sha256": "20bcd88d89b12b097f9160110d2916596b0359b87b3dd559907f73ee7db684fa",
+    "copied_to": "assets/figures/new-normalised-gumbel-bound.titled.pdf"
+  },
+  "runs/visual-nli-noise-bound-20261203-v1/normalised-gumbel-bound.csv": {
+    "sha256": "17e636e9d57856efb7d14181cb009638763cf22358ac16721da8d2cc146d460b",
+    "copied_to": "assets/figures/new-normalised-gumbel-bound.csv"
+  },
+  "runs/visual-nli-noise-bound-20261203-v1/normalised-gumbel-bound.png": {
+    "sha256": "de88efe698458ffeb8154ed2d7ac85922ea031d9417cf08c270464af7c9fd5cf",
+    "copied_to": "assets/figures/new-normalised-gumbel-bound.png"
+  },
+  "runs/nli-sampling-reliability-20261203-v1/sampling-reliability.pdf": {
+    "sha256": "ff1599eefe9e5fcfdf7cb1b81e37758a96eaa5bbb3df59ccd6c4735f5d88cc03",
+    "copied_to": "assets/figures/new-sampling-reliability.pdf"
+  },
+  "runs/nli-sampling-reliability-20261203-v1/sampling-reliability.titled.pdf": {
+    "sha256": "7f64be85f742bc54dd8e074994397918bb8b99a07c118c2f8260c745b2e60497",
+    "copied_to": "assets/figures/new-sampling-reliability.titled.pdf"
+  },
+  "runs/nli-sampling-reliability-20261203-v1/sampling-reliability.csv": {
+    "sha256": "c3dd06cc2b1f152252d883ffdf981ae9026f7ca5b7cb22cfc06e7f036a18eda5",
+    "copied_to": "assets/figures/new-sampling-reliability.csv"
+  },
+  "runs/nli-sampling-reliability-20261203-v1/sampling-reliability.png": {
+    "sha256": "80edb0208f51bf561050f491f6c5998be3a60230c730dc81a910a099adb0cd7a",
+    "copied_to": "assets/figures/new-sampling-reliability.png"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/composition.pdf": {
+    "sha256": "48b47920cec55d7c512566a68738e2a6690a369f103fdfdbd8a9496801d72e9d",
+    "copied_to": "assets/figures/new-composition.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/composition.titled.pdf": {
+    "sha256": "2335b4f646ff2c7ea7c19a07991dcde5ce100c63c159c30aa1aeb73606323ca9",
+    "copied_to": "assets/figures/new-composition.titled.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/composition.csv": {
+    "sha256": "a427f4e874f016fbf76e9a14cefda197bdef101a92676db0acc8215a2b1baf4a",
+    "copied_to": "assets/figures/new-composition.csv"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/composition.png": {
+    "sha256": "04869ae6913540ad580fe693437158fc7f82995f1dc5c195bbec680a2f444be4",
+    "copied_to": "assets/figures/new-composition.png"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/causal-flag.pdf": {
+    "sha256": "ad3702867db8577441ccf6126b46c3e93f00406cd6510a688f46b4c98df0bb40",
+    "copied_to": "assets/figures/new-causal-flag.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/causal-flag.titled.pdf": {
+    "sha256": "687a46dfc8d0ccec9fa28674ac6455d84595ec72a9edc4570932b313b4c548f6",
+    "copied_to": "assets/figures/new-causal-flag.titled.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/causal-flag.csv": {
+    "sha256": "530d6ecc212ed410b8e9b992f183381213b79ee98f95d153b96ad62a2bb5403c",
+    "copied_to": "assets/figures/new-causal-flag.csv"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/causal-flag.png": {
+    "sha256": "a5fae561b06d119c068fd193aba7b94c7b9fa0f7e0038ef8f86315a73121eddc",
+    "copied_to": "assets/figures/new-causal-flag.png"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/flag-dose.pdf": {
+    "sha256": "f6309c223b5f1e0fda8d9d2b0076b2e2b7c10c6c5ef7ca0edb69e6cde7d17827",
+    "copied_to": "assets/figures/new-flag-dose.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/flag-dose.titled.pdf": {
+    "sha256": "3c2cabe3594936fb6d4c0a197207b9cbaae48beeb573c4fbe74cf42e5d32b0c4",
+    "copied_to": "assets/figures/new-flag-dose.titled.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/flag-dose.csv": {
+    "sha256": "c7474a74fa5542e84ca35ede7346ba074d5452d455a6a6d1730939b2bcebb33e",
+    "copied_to": "assets/figures/new-flag-dose.csv"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/flag-dose.png": {
+    "sha256": "456f7d5e62b7361afd137812b9cb7e38865db1b46decb4a1251566d9da0d73b3",
+    "copied_to": "assets/figures/new-flag-dose.png"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/input-shift.pdf": {
+    "sha256": "6d1766dcce70232f7bb4f0df786146daca0cfa30f9835767baff03ddf2243ea5",
+    "copied_to": "assets/figures/new-input-shift.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/input-shift.titled.pdf": {
+    "sha256": "cb725fe065e80a196b3383c814687785eb1373f9c4f2f71a535d2c5817e8ba48",
+    "copied_to": "assets/figures/new-input-shift.titled.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/input-shift.csv": {
+    "sha256": "b0a24532dfa0426d89b4abe8a2d030762455c4a6152f74b6ea6e301cd45c4b33",
+    "copied_to": "assets/figures/new-input-shift.csv"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/input-shift.png": {
+    "sha256": "bdd83f4ef1a389f61ae5c0040a1d1d52001529c4fb668cc799349f0b39d9e5c7",
+    "copied_to": "assets/figures/new-input-shift.png"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/two-mode-fidelity.pdf": {
+    "sha256": "683b59b56a94c9c18d3afc322e37992de4fbe3376000dea1c8d0a6e7fda76535",
+    "copied_to": "assets/figures/new-two-mode-fidelity.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/two-mode-fidelity.titled.pdf": {
+    "sha256": "f11a3f4232ac37b628b8e5d21fba7e6a5decb093f13bf92b9a6015db784df272",
+    "copied_to": "assets/figures/new-two-mode-fidelity.titled.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/two-mode-fidelity.csv": {
+    "sha256": "a20b26046d4b2ae7f97034a3d011b844d8ce4a8bc8bd5919228bb590032c8281",
+    "copied_to": "assets/figures/new-two-mode-fidelity.csv"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/two-mode-fidelity.png": {
+    "sha256": "69193cfdb264540a40852b9bfe6cb0f7f2d261613ee1cdd047fc476b79d04002",
+    "copied_to": "assets/figures/new-two-mode-fidelity.png"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/boundary-repair.pdf": {
+    "sha256": "df88327014b9bc533d5791a65e561e5d8e0ca5fd9053def1681fb332166757ed",
+    "copied_to": "assets/figures/new-boundary-repair.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/boundary-repair.titled.pdf": {
+    "sha256": "162e91d969894edcc61d24d23a6b1939748e416f0f89db3587a1cb367f446f37",
+    "copied_to": "assets/figures/new-boundary-repair.titled.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/boundary-repair.csv": {
+    "sha256": "34deb2db33f50db6e4ebfa2e463fcd85dbd76983662cebb3a1e498bcfaa95eb5",
+    "copied_to": "assets/figures/new-boundary-repair.csv"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/boundary-repair.png": {
+    "sha256": "9f31d9bce97dc770810fef54cc4b8da13ca2a13889628751a52957a3c89b60bf",
+    "copied_to": "assets/figures/new-boundary-repair.png"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/boundary-all47.pdf": {
+    "sha256": "b9c3e7378b98f885e7ba23a694b1bd63cf4e27192381c03612f0439c42475f3b",
+    "copied_to": "assets/figures/new-boundary-all47.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/boundary-all47.titled.pdf": {
+    "sha256": "fb281e3225bff288c99f2742df8c1d58883caa82c82b51ae3d08ef0130cf2961",
+    "copied_to": "assets/figures/new-boundary-all47.titled.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/boundary-all47.csv": {
+    "sha256": "5a8a2d7e6e8ca98c06cc0f165f83cb309f3a91c31a539e55454fc2319689026e",
+    "copied_to": "assets/figures/new-boundary-all47.csv"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/boundary-all47.png": {
+    "sha256": "42631720fae2531f648adfe4918700ffa8842d5ef5851f35563d86220d70bc01",
+    "copied_to": "assets/figures/new-boundary-all47.png"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/comparison-with-family-control.pdf": {
+    "sha256": "2ceea7b4b33a88112ed18e6e5380407fc9548809d5386f0f81c1c7d7ec9a5692",
+    "copied_to": "assets/figures/new-comparison-with-family-control.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/comparison-with-family-control.titled.pdf": {
+    "sha256": "b961d594a22567971605c84c00c930abcb6611b535a5538013d53a5717c0b100",
+    "copied_to": "assets/figures/new-comparison-with-family-control.titled.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/comparison-with-family-control.csv": {
+    "sha256": "db979fa1f6e234cc89ac6b76d6df69b5e34220cca6c9a29ade343d1670fbed03",
+    "copied_to": "assets/figures/new-comparison-with-family-control.csv"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/comparison-with-family-control.png": {
+    "sha256": "6042c2301466280a7e7a14287f887cc9d4f3f69eab0df39b8a2c48be15e338a4",
+    "copied_to": "assets/figures/new-comparison-with-family-control.png"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/all-symbol-fingerprints.pdf": {
+    "sha256": "204d47682214ea012b573107de83c2957802895c218ab22e861c8226595265ac",
+    "copied_to": "assets/figures/new-all-symbol-fingerprints.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/all-symbol-fingerprints.titled.pdf": {
+    "sha256": "9682cb32615033ee01f232eaed9acfe1b18b7a891e8eed6d0cb907f19da6919b",
+    "copied_to": "assets/figures/new-all-symbol-fingerprints.titled.pdf"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/all-symbol-fingerprints.csv": {
+    "sha256": "69d3a351112bfa17b804ded516417dedf5179c8271af06ce7b4d7e1424de8853",
+    "copied_to": "assets/figures/new-all-symbol-fingerprints.csv"
+  },
+  "runs/primitive-semantics-figures-20261203-v1/all-symbol-fingerprints.png": {
+    "sha256": "9e141ad7bee55d7a46287a90293286e441198eb4c321766dfe5a73ea2bfb5e6d",
+    "copied_to": "assets/figures/new-all-symbol-fingerprints.png"
+  },
+  "runs/meta-structure-frozen-20261203-v1/edit-transfer.pdf": {
+    "sha256": "79dd9b5b978a039c641cf9cf024aacd6f429d2fe1ae2bcf582d13d8af545011d",
+    "copied_to": "assets/figures/new-edit-transfer.pdf"
+  },
+  "runs/meta-structure-frozen-20261203-v1/edit-transfer.titled.pdf": {
+    "sha256": "5a9f53ef1f0df6f94112a00021989c0f717edd187979122ce8595102960ed3dd",
+    "copied_to": "assets/figures/new-edit-transfer.titled.pdf"
+  },
+  "runs/meta-structure-frozen-20261203-v1/edit-transfer.csv": {
+    "sha256": "f0e504aa57bbefc8e8a756fe7daf117095c2b1a0b7698f623be928136bf05dab",
+    "copied_to": "assets/figures/new-edit-transfer.csv"
+  },
+  "runs/meta-structure-frozen-20261203-v1/edit-transfer.png": {
+    "sha256": "a14c4a1d075032f5cd78cab05f3e51f1ee595e176a4edaf621df78874fe8517d",
+    "copied_to": "assets/figures/new-edit-transfer.png"
+  },
+  "runs/meta-structure-frozen-20261203-v1/information-structure.pdf": {
+    "sha256": "b2f84e8bf10718693ef931c00bd262f01d01276c0b35c8759a769bb0ecaf6fa1",
+    "copied_to": "assets/figures/new-information-structure.pdf"
+  },
+  "runs/meta-structure-frozen-20261203-v1/information-structure.titled.pdf": {
+    "sha256": "88a17b6ba12c10601725526066fda0212e9872ea93b54abd06e6160f4d808ca5",
+    "copied_to": "assets/figures/new-information-structure.titled.pdf"
+  },
+  "runs/meta-structure-frozen-20261203-v1/information-structure.csv": {
+    "sha256": "6533d58f5a00a49dea1478cf473dd032c6c7042f594d87764fa279b45d1c7be1",
+    "copied_to": "assets/figures/new-information-structure.csv"
+  },
+  "runs/meta-structure-frozen-20261203-v1/information-structure.png": {
+    "sha256": "0d4757b456d6e45d2022f1e0325299a7b64c74ebb5cafd970aea274d024f6a28",
+    "copied_to": "assets/figures/new-information-structure.png"
+  },
+  "runs/meta-structure-frozen-20261203-v1/code-overlap.pdf": {
+    "sha256": "fa125771cddddd6ddfd2198d9af01e91ded04b0bb43b2fa6a4cc6cfe5113f178",
+    "copied_to": "assets/figures/new-code-overlap.pdf"
+  },
+  "runs/meta-structure-frozen-20261203-v1/code-overlap.titled.pdf": {
+    "sha256": "26b549b693828bbf784ae499d089fdea5b296b3bc744947cb281999cbbb112da",
+    "copied_to": "assets/figures/new-code-overlap.titled.pdf"
+  },
+  "runs/meta-structure-frozen-20261203-v1/code-overlap.csv": {
+    "sha256": "7b5057ff18ae60c6c69797ffc22e278e079263930e90a085816ceafc6436d521",
+    "copied_to": "assets/figures/new-code-overlap.csv"
+  },
+  "runs/meta-structure-frozen-20261203-v1/code-overlap.png": {
+    "sha256": "4abca6e60303b8da8a1f8dcf4748e3d16cb2bf0f62eaf8338e6a0764775b883b",
+    "copied_to": "assets/figures/new-code-overlap.png"
+  },
+  "runs/meta-structure-frozen-20261203-v1/local-map-decomposition.pdf": {
+    "sha256": "b847ee8cf7fcf8d9761c824648e29201b4c4f712b5c0143650c8f96ca790f688",
+    "copied_to": "assets/figures/new-local-map-decomposition.pdf"
+  },
+  "runs/meta-structure-frozen-20261203-v1/local-map-decomposition.titled.pdf": {
+    "sha256": "33ce7283b80967ee47ec265b7e6ff0026bf11891d8e6f22200f80ffdaf80ac8b",
+    "copied_to": "assets/figures/new-local-map-decomposition.titled.pdf"
+  },
+  "runs/meta-structure-frozen-20261203-v1/local-map-decomposition.csv": {
+    "sha256": "3fd3fcd2e108b26d68036c0aae8df5afb065ecb73d2d6ac64bbf6c7ceb6c1fd4",
+    "copied_to": "assets/figures/new-local-map-decomposition.csv"
+  },
+  "runs/meta-structure-frozen-20261203-v1/local-map-decomposition.png": {
+    "sha256": "fc7b43e56391c6c7ecd2d4951b57a4e83f1bb2e09631e61de94851aa3aedebd0",
+    "copied_to": "assets/figures/new-local-map-decomposition.png"
+  }
+}

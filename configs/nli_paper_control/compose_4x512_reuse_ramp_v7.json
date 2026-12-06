@@ -1,0 +1,82 @@
+{
+  "experiment": "Fresh matched 4x512 with annealed stronger vocabulary reuse penalty",
+  "seed": 0,
+  "data_seed": 20261103,
+  "diagnostic": true,
+  "gpu_uuid": "GPU-56feab46-0cb2-c004-f96d-cbf569729df0",
+  "device": "cuda:0",
+  "cpu_threads": 1,
+  "model": {
+    "observation_vocab": 101,
+    "pad_id": 0,
+    "max_observation_length": 20,
+    "width": 128,
+    "heads": 8,
+    "feedforward": 512,
+    "encoder_layers": 2,
+    "executor_layers": 2,
+    "alphabet_size": 512,
+    "program_length": 4,
+    "consumer_mode": "categorical",
+    "categorical_state": "soft",
+    "channel": "relaxed",
+    "temperature": 8.0,
+    "sample_relaxed": true
+  },
+  "score_normalisation": {
+    "kind": "per_slot_layernorm_after_head",
+    "epsilon": 0.0001,
+    "affine": false,
+    "scale": 1.0
+  },
+  "objective": "mean all-four-fold leave-one-out NLL plus mean full-batch Appendix-H token-reuse penalty",
+  "reuse_weight": 1e-05,
+  "updates": 100000,
+  "batch_size": 512,
+  "learning_rate": 0.0002,
+  "gradient_clip": 2.0,
+  "validation_interval": 1000,
+  "progress_interval": 100,
+  "query_batch_size": 128,
+  "selection": "Best hard-program/soft-state ID validation retained as development diagnostic; also fixed final100k",
+  "counts": {
+    "train_fit": 1800000,
+    "train_outer_query": 200000,
+    "val_id": 5000,
+    "test_id": 10000,
+    "test_ood": 10000
+  },
+  "interpretation": "Fresh matched seed0 best hard-program recipe; only training objective change is existing batch-local expected-unique penalty coefficient, held1e-5 to20k, linear to1e-3 at80k, then held. Full original data retained; no programme exclusions. Diagnostics are read-only; no cross-seed or causal claim.",
+  "annealing": {
+    "strategy": "exponential",
+    "steps": 100000,
+    "producer": {
+      "start": 8.0,
+      "end": 0.1
+    },
+    "interpreter": {
+      "start": 2.0,
+      "end": 0.5
+    },
+    "source": "User correction17 November2026: generator8to0.1; interpreter retains original2to0.5 exponential schedule; first update=start, update100000=end"
+  },
+  "evaluation": "Deterministic hard-program/soft-state primary; soft-program/soft-state secondary; no validation noise",
+  "reuse_schedule": {
+    "strategy": "linear",
+    "start": 1e-05,
+    "end": 0.001,
+    "start_update": 20000,
+    "end_update": 80000
+  },
+  "validation_condition": "hard_code",
+  "secondary_validation_condition": "identity",
+  "gradient_diagnostic_interval": 1000,
+  "checkpoint_interval": 1000,
+  "save_best_recovery": true,
+  "dynamics_probe": {
+    "seed": 20261202,
+    "episodes": 512,
+    "raw_states": 16,
+    "interpreter_temperature": 1.0
+  }
+}

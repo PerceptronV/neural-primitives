@@ -1,0 +1,14 @@
+{
+  "experiment": "meta-structure-whole-message-bijection-20261203-v1",
+  "source": "runs/meta-structure-anchor-20261203-v2/acquisition",
+  "base_conditions": ["original", "meta_0"],
+  "permutation_seed": 2026120321,
+  "permutation_domain": "All256 four-slot/four-symbol messages; one fixed random bijection shared by both generators",
+  "consumer_seeds": [3100, 3101, 3102],
+  "updates": 16384,
+  "batch_size": 16,
+  "checkpoints": [0, 1, 8, 32, 128, 512, 2048, 8192, 16384],
+  "selection": "Fixed permutation and final budget; no seed or checkpoint chosen by outcomes",
+  "launch_gate": "Corrected33 primary acquisitions plus these6 projected to complete before11:00UTC; otherwise retain protocol unlaunched",
+  "scope": "Label-free message relabelling preserves every whole-code distinction and collision exactly, while changing local token geometry. One permutation and one inherited parent are not randomisation or parent replication. Editors use analysis-only semantic labels. No generator training."
+}

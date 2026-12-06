@@ -1,0 +1,9 @@
+run,method,correct,queries,accuracy_percent
+warm100k,direct,0,3000,0.0
+warm100k,prior,250,3000,8.333333333333332
+warm100k,search,446,3000,14.866666666666667
+warm100k,hard_search,284,3000,9.466666666666667
+cold63k,direct,0,3000,0.0
+cold63k,prior,695,3000,23.166666666666664
+cold63k,search,625,3000,20.833333333333336
+cold63k,hard_search,516,3000,17.2

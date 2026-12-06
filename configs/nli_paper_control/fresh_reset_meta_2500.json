@@ -1,0 +1,15 @@
+{
+  "gpu_uuid": "GPU-05a79d74-5dc9-0c31-ab89-4fb6ce5e279e",
+  "generator_seed": 0,
+  "reader_seed": 120400,
+  "batch_seed": 120500,
+  "validation_seed": 120600,
+  "lifetimes": 32,
+  "horizon": 2500,
+  "block": 5,
+  "batch": 8,
+  "temperature": 1.0,
+  "inner_lr": 0.01,
+  "outer_lr": 0.0001,
+  "clip": 1.0
+}

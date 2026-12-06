@@ -27,6 +27,10 @@ ROOT = Path(__file__).resolve().parents[2]
 CONDITIONS = ('direct', 'prior', 'search', 'hard_search')
 
 
+def conditions(config):
+    return CONDITIONS[:-1] if config.get('interface') == 'continuous' else CONDITIONS
+
+
 def select_tasks(manifest, config):
     tasks = []
     order = config.get('partition_order', list(config['partitions']))
@@ -55,7 +59,7 @@ def summary(records, config):
     rows = []
     for partition in config['partitions']:
         group = [r for r in records if r['partition'] == partition]
-        for condition in CONDITIONS:
+        for condition in conditions(config):
             correct = sum(r['scores'][condition]['correct'] for r in group)
             queries = sum(r['queries'] for r in group)
             rows.append({'partition': partition, 'condition': condition, 'episodes': len(group),
@@ -72,7 +76,7 @@ def verify_record(out, record):
         if checksum(out / name) != digest:
             raise ValueError('Recorded task file checksum mismatch')
     with np.load(out / record['array_file']) as arrays:
-        for condition in CONDITIONS:
+        for condition in record['scores']:
             correct = (arrays[f'{condition}_predictions'] == arrays['query_y']).all(-1)
             if int(correct.sum()) != record['scores'][condition]['correct']:
                 raise ValueError('Independent query readback mismatch')
@@ -99,6 +103,8 @@ def work(out, request):
         raise ValueError('Changed checkpoint')
     checkpoint = torch.load(out / 'checkpoint.pt', map_location='cpu', weights_only=False)
     model_cfg = SymbolicConfig(**checkpoint['model_config'])
+    if (model_cfg.channel == 'continuous') != (cfg.get('interface') == 'continuous'):
+        raise ValueError('Search interface does not match checkpoint')
     producer, consumer = make_pair(model_cfg, checkpoint['config']['annealing'])
     producer.load_state_dict(checkpoint['producer']); consumer.load_state_dict(checkpoint['consumer'])
     producer.to(cfg['device']); consumer.to(cfg['device'])
@@ -158,7 +164,7 @@ def work(out, request):
                  'initial_support_nll': result['initial_support_nll'].numpy(),
                  'final_support_nll': result['final_support_nll'].numpy()}
         scores = {}
-        for condition in CONDITIONS:
+        for condition in conditions(cfg):
             name = 'search' if condition == 'hard_search' else condition
             values = result['programs'][name]
             pred = execute_program(consumer, qx, values, hard=condition == 'hard_search').cpu().numpy()
@@ -196,6 +202,52 @@ def work(out, request):
         'checkpoint_sha256': checksum(out / 'checkpoint.pt'), 'query_targets_used_in_search': 0})
     write_json(out / 'status.json', {'status': 'complete', 'pid': os.getpid(), **result,
                                    'peak_cuda_mib': torch.cuda.max_memory_allocated() / 2**20})
+
+
+def after_training(training_out, training_request):
+    """Run the declared search under the existing worker/GPU lock after training.
+
+    Persist a standalone source-bound search namespace so an interrupted search
+    can use the ordinary stopped-search recovery path without retraining.
+    """
+    training_out = Path(training_out).resolve()
+    checkpoint_path = training_out / 'checkpoint.pt'
+    cfg = dict(training_request['config']['post_training_search'])
+    for key in ('gpu_uuid', 'device', 'interface'):
+        cfg[key] = training_request['config'][key]
+    cfg.update(checkpoint=str(checkpoint_path), checkpoint_sha256=checksum(checkpoint_path))
+    if training_request['config'].get('preflight_only'):
+        cfg.update(partitions={'val_id': 2}, partition_order=['val_id'], starts=8, chunk_size=4,
+                   steps=2, annealing={**cfg['annealing'], 'steps': 2})
+        cfg.pop('excluded_tasks', None)
+        cfg.pop('exclusion_source', None)
+    validate_search(cfg)
+    data = Path(training_request['data'])
+    manifest = verify(data)
+    tasks = select_tasks(manifest, cfg)
+    out = new_run(training_out / 'search')
+    shutil.copyfile(checkpoint_path, out / 'checkpoint.pt')
+    for name, expected in training_request['source_hashes'].items():
+        source = training_out / 'source' / name
+        if checksum(source) != expected:
+            raise ValueError('Training snapshot changed before queued search')
+        destination = out / 'source' / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, destination)
+    request = {'config': cfg, 'source_hashes': training_request['source_hashes'],
+               'data': str(data), 'data_manifest_sha256': training_request['data_manifest_sha256'],
+               'tasks': tasks, 'environment': environment(), 'resume_from': None,
+               'lock_file': training_request['lock_file']}
+    write_json(out / 'request.json', request)
+    write_json(out / 'config.json', cfg)
+    write_json(out / 'launch.json', {'pid': os.getpid(), 'gpu_uuid': cfg['gpu_uuid'],
+               'execution': 'same parent worker after complete training, existing GPU lock retained',
+               'launched_unix': time.time()})
+    write_json(training_out / 'campaign-status.json', {'status': 'searching', 'pid': os.getpid(), 'search': str(out)})
+    torch.cuda.empty_cache()
+    work(out, request)
+    write_json(out / 'exit.json', {'exit_code': 0, 'pid': os.getpid()})
+    write_json(training_out / 'campaign-status.json', {'status': 'complete', 'pid': os.getpid(), 'search': str(out)})
 
 
 def launch(config_path, output, preflight=False, resume_from=None):

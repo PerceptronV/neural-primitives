@@ -1,0 +1,112 @@
+[
+  {
+    "title": "Gradient-Based Program Synthesis with Neurally Interpreted Languages",
+    "url": "https://arxiv.org/abs/2604.18907",
+    "role": "Learned sequential primitives and relaxed gradient search; our controlled-list study is an adaptation, not a numerical reproduction."
+  },
+  {
+    "title": "Ease-of-Teaching and Language Structure from Emergent Communication",
+    "url": "https://arxiv.org/abs/1906.02403",
+    "role": "Replacement-listener pressure predates this project; teachability alone is not a novelty claim."
+  },
+  {
+    "title": "Compositionality and Generalization in Emergent Languages",
+    "url": "https://ai.meta.com/research/publications/compositionality-and-generalization-in-emergent-languages/",
+    "role": "Separates compositionality, generalisation and transmission to new learners."
+  },
+  {
+    "title": "Emergent Communication: Generalization and Overfitting in Lewis Games",
+    "url": "https://arxiv.org/abs/2209.15342",
+    "role": "Information loss and co-adaptation provide relevant theoretical context."
+  },
+  {
+    "title": "Emergent Communication of Generalizations",
+    "url": "https://arxiv.org/abs/2106.02668",
+    "role": "Prior work on compositional concepts/logical generalisations; shared predicate architecture is not itself novel."
+  },
+  {
+    "title": "DreamCoder: Growing generalizable, interpretable knowledge with wake-sleep Bayesian program learning",
+    "url": "https://arxiv.org/abs/2006.08381",
+    "role": "Library learning and reusable program abstractions have established precedents; supplied executable primitives differ from our neural transitions."
+  },
+  {
+    "title": "Compressing programmatic abstractions with version space algebras (Stitch)",
+    "url": "https://arxiv.org/abs/2211.16605",
+    "role": "Efficient program abstraction/library extraction is relevant to phrase dictionaries."
+  },
+  {
+    "title": "Categorical Reparameterization with Gumbel-Softmax",
+    "url": "https://arxiv.org/abs/1611.01144",
+    "role": "The categorical argmax sampling law and its distinction from relaxation temperature are established results."
+  },
+  {
+    "title": "Mitigating Neural Network Overconfidence with Logit Normalization",
+    "url": "https://proceedings.mlr.press/v162/wei22d.html",
+    "role": "Normalisation limiting confidence has prior study; our bound is used as a specific implementation diagnostic, not a claim to invent this connection."
+  },
+  {
+    "title": "Causal Abstractions of Neural Networks",
+    "url": "https://arxiv.org/abs/2106.02997",
+    "role": "Interchange interventions and formal causal abstraction are established. Our candidate contribution is the concrete data/control-tail mechanisms in learned neural languages, not causal patching itself."
+  },
+  {
+    "title": "Inducing Causal Structure for Interpretable Neural Networks",
+    "url": "https://proceedings.mlr.press/v162/geiger22a.html",
+    "role": "Interchange intervention training supplies causal-structure supervision; a future boundary-consistency objective should be compared with this prior work."
+  },
+  {
+    "title": "Differentiable Functional Program Interpreters",
+    "url": "https://arxiv.org/abs/1611.01988",
+    "role": "Differentiable program execution and typed/functional architectural biases have substantial prior work; our interpreter learns operation meanings rather than executing a supplied DSL."
+  },
+  {
+    "title": "From Perception to Programs: Regularize, Overparameterize, and Amortize",
+    "url": "https://proceedings.mlr.press/v202/tang23c.html",
+    "role": "Prior joint perception/program learning with shared neural modules and differentiable search; its graphics DSL supplies unions/intersections and a loop, rather than discovering a general control grammar."
+  },
+  {
+    "title": "Programming with a Differentiable Forth Interpreter",
+    "url": "https://arxiv.org/abs/1605.06640",
+    "role": "Prior test-time memory discretisation for transduction with supplied program sketches. Our boundary-specific empirical repair is not the first use of state hardening."
+  },
+  {
+    "title": "Learning Latent Permutations with Gumbel-Sinkhorn Networks",
+    "url": "https://arxiv.org/abs/1802.08665",
+    "role": "Mena et al., ICLR 2018: learning latent assignments through Sinkhorn relaxation is established. Any learned-bijection follow-up here tests information-preserving teachability, not a new permutation estimator."
+  },
+  {
+    "title": "Noise May Drown Out Words but Foster Compositionality: The Advantage of the Erasure and Deletion Noisy Channels on Emergent Communication",
+    "url": "https://aclanthology.org/2025.ijcnlp-long.168/",
+    "role": "Klamra et al., IJCNLP-AACL 2025: channel noise did not universally increase redundancy; effects depended on noise and input representation. Our Gumbel-sampling/architecture intervention is a different setting and must be measured rather than assumed."
+  },
+  {
+    "title": "Implicit Repair with Reinforcement Learning in Emergent Communication",
+    "url": "https://www.ifaamas.org/Proceedings/aamas2025/pdfs/p2115.pdf",
+    "role": "Vital et al., AAMAS 2025: masked-message reinforcement-learning agents developed redundancy. Noise-induced redundancy is prior work; our architectural/Gumbel setting differs, and contrasting published results caution against a universal law."
+  },
+  {
+    "title": "Entropy Minimization In Emergent Languages",
+    "url": "https://proceedings.mlr.press/v119/kharitonov20a.html",
+    "role": "Kharitonov et al., ICML2020: entropy/information compression pressure in emergent communication, amplified by discreteness, is established. Our measured acquisition-versus-information trade-off is not the first observation of compression pressure."
+  },
+  {
+    "title": "Searching for Structure: Investigating Emergent Communication with Large Language Models",
+    "url": "https://arxiv.org/abs/2412.07646",
+    "role": "Kouwenhoven et al., COLING2025: increased learnability can coexist with degenerate vocabularies. The generic learnability/expressivity tension is prior work."
+  },
+  {
+    "title": "Emergent Language Generalization and Acquisition Speed are not tied to Compositionality",
+    "url": "https://arxiv.org/abs/2004.03420",
+    "role": "Kharitonov and Baroni2020 compare invertible entangled recodings and analyse task/learner alignment. Information-preserving recoding and architectural invariance are close precedents; our learned-visual-language controls are a diagnostic here, not a first discovery of the general principle."
+  },
+  {
+    "title": "Deep neural networks and humans both benefit from compositional language structure",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11685529/",
+    "role": "Galke, Ram and Raviv, Nature Communications2024: structure-dependent learnability and generalisation benefits have direct neural/human evidence. Avoid claiming those benefits themselves as new."
+  },
+  {
+    "title": "Differentiable Programs with Neural Libraries",
+    "url": "https://arxiv.org/abs/1611.02109",
+    "role": "Gaunt et al., ICML2017: jointly induces source-code controllers and shared neural functions, including perceptual transfer. Learned neural libraries and program/perception hybrids are established; our candidate contribution is causal analysis of unsupervised execution-state protocols and finite boundary discovery, not first modular neural program learning."
+  }
+]

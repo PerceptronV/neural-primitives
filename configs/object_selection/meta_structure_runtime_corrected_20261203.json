@@ -1,0 +1,47 @@
+{
+  "anchor_coefficient": "initial training meta-gradient norm / initial training resident-anchor gradient norm, separately by outer seed; fixed thereafter",
+  "assessment_ages": [
+    0,
+    1,
+    8,
+    32,
+    128,
+    512,
+    2048,
+    8192,
+    16384
+  ],
+  "assessment_batch": 16,
+  "assessment_lr": 0.001,
+  "assessment_seeds": [
+    3100,
+    3101,
+    3102
+  ],
+  "assessment_updates": 16384,
+  "conditions": [
+    "meta",
+    "anchored_meta",
+    "anchor"
+  ],
+  "dataset": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/object-selection-20261024-pair-cover-balanced-k7-v1/dataset",
+  "evaluation": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/shape-teachability-information-20261203-v3",
+  "experiment": "meta-structure-anchor-20261203-v2-runtime-corrected",
+  "gradient_clip": 1.0,
+  "inner_batch": 16,
+  "inner_lr": 0.001,
+  "inner_updates": 32,
+  "meta_learners": 4,
+  "outer_seeds": [
+    0,
+    1
+  ],
+  "outer_updates": 128,
+  "parent": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/object-selection-20261024-balanced-discrete-slots4-24k-v1/learned-seed0/checkpoint.pt",
+  "parent_sha256": "70a7df283e5ea8115651808303adb7043605c11d48ee1c03dbda321c68be94fd",
+  "precision": "float32, TF32 disabled, deterministic warn_only for unchanged adaptive average pooling",
+  "producer_lr": 0.0002,
+  "query_records": 64,
+  "scope": "Runtime correction: reuse verified Torch2.9 meta0/anchored-meta0 and both2.9training-only calibrations; rerun outer-seed1meta arms and both anchor-only arms under the same literalvenv2.9; preserve all prior2.7 outcomes and costs; no outcome-based selection.",
+  "selection": "Fixed final128 outer updates and fixed final16384 acquisition updates; no OOD selection"
+}

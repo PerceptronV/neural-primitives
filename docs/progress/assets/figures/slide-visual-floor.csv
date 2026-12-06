@@ -1,0 +1,10 @@
+seed,measure,accuracy_percent
+0,soft_accuracy,96.13667582417582
+1,soft_accuracy,94.88324175824175
+2,soft_accuracy,94.66002747252747
+0,native_ceiling,87.9635989010989
+1,native_ceiling,86.5728021978022
+2,native_ceiling,88.8907967032967
+0,hard_accuracy,85.25068681318682
+1,hard_accuracy,84.13461538461539
+2,hard_accuracy,85.33653846153845

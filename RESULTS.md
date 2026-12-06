@@ -1423,3 +1423,44 @@ Actual production cost61,440 new updates/7,864,320 visits with each shared5,120 
 Evidence: `runs/object-selection-20261122-continuous-delayed-anneal-v1/{summary.json,lifetime-best.json,completion-verification.json,audit_and_plot.py}`; every phase has complete histories/curves/arrays/recoveries/checkpoints. SummarySHA256 `8ef0512dfc14bad243bf3a34179839a747726704c98a2c24c05d62fcbe87fb57`; independent analysisSHA256 `b9112688497f6130dc3b6393c9f2aa8c42213a4d2c7302ea20f9d6e607fd7c98`. Source commit222dd15, launch recorde71d2ed. `accuracy-curves.{pdf,titled.pdf,csv,png}` uses save_figure; PNG inspected and all seeds/ages retained. No uploads. The four OOD categories remain exposed validation with missing reverse ID-target queries on OOD boards; these scores cannot certify global code disambiguation or unbiased generalisation.
 
 Untried next work: measure residual raw-channel scale/information reliance through the transition, shorten the raw→simplex blend to allow more adaptation before the final hard phase, or compare a bounded softmax warm-up with this unrestricted warm-up. These would change the method and require separate matched experiments. Bidirectional evaluation repair also remains outstanding. No further training or default change is launched.
+
+## 24 November 2026 — matched list induction on autoresearch
+
+The shared neural interpreter with 99 labelled supports per task predicted
+511/512 exact Brainfuck outputs and 457/512 MLMP outputs on fixed development
+queries. With 35 supports the same model scored 512/512 and 413/512. A
+separate disjoint MLMP sample establishes a three-support empirical oracle
+ceiling of 98.61997% (28,941 unavoidable errors among 2,097,124 valid
+queries). The larger-support results are model scores on development data.
+The final held-out model benchmark has not been scored. Details and costs
+are in logs/2026-11-24-matched-list-induction.md.
+
+On two disjoint sets of 128 development programs per domain, conditional
+addressing, neighbouring-length transfer and support-induced byte instructions
+gave 511/512 and 508/512 Brainfuck, and 491/512 and 492/512 MLMP, at the
+1,027-support cap with all query inputs excluded from the extra support bank.
+Independently drawn native contexts allow repeated inputs and are reported
+separately in logs/2026-11-24-matched-list-induction.md.
+
+## Frozen matched Brainfuck and MLMP test — 24 November 2026
+
+A single support-conditioned generator and recurrent neural interpreter at
+autoresearch commit 534cb2e exceeded 99% exact whole-output accuracy on both
+datasets given 4,099 labelled supports per query. The extra 4,096 examples
+were drawn independently from the native generator before opening any query
+episode. All 512 Brainfuck and 1,142 MLMP held-out programs contributed
+two quartets and four folds per quartet.
+
+| Support protocol | Brainfuck | MLMP |
+| --- | ---: | ---: |
+| 4,099 with an independently sampled native bank | 4,071/4,096 (99.39%) | 9,071/9,136 (99.29%) |
+| Up to 4,099 with quartet inputs excluded from the extra bank | 4,068/4,096 (99.32%) | 8,874/9,136 (97.13%) |
+| Original three supports | 3,855/4,096 (94.12%) | 5,296/9,136 (57.97%) |
+
+In the first row Brainfuck had no repeated inputs. MLMP scored 7,517/7,582
+on novel inputs (99.14%) and 1,554/1,554 on repeated inputs. Program-bootstrap
+95% intervals on the overall scores were 99.14–99.61% and 98.89–99.62%,
+respectively. The point estimates describe this frozen test. Independent
+native replay verified every query target, bank hashes and all denominators.
+See logs/2026-11-24-matched-list-induction.md and
+runs/matched-nli-20261124/full-test-frozen/independent-verification.json.

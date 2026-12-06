@@ -1,0 +1,160 @@
+{
+  "experiment": "Matched continuous interface, no reuse penalty",
+  "seed": 0,
+  "data_seed": 20261103,
+  "diagnostic": true,
+  "gpu_uuid": "GPU-56feab46-0cb2-c004-f96d-cbf569729df0",
+  "device": "cuda:0",
+  "cpu_threads": 1,
+  "model": {
+    "observation_vocab": 101,
+    "pad_id": 0,
+    "max_observation_length": 20,
+    "width": 128,
+    "heads": 8,
+    "feedforward": 512,
+    "encoder_layers": 2,
+    "executor_layers": 2,
+    "alphabet_size": 512,
+    "program_length": 4,
+    "consumer_mode": "categorical",
+    "categorical_state": "soft",
+    "channel": "continuous",
+    "temperature": 8.0,
+    "sample_relaxed": true,
+    "continuous_dim": 512
+  },
+  "score_normalisation": {
+    "kind": "per_slot_layernorm_after_head",
+    "epsilon": 0.0001,
+    "affine": false,
+    "scale": 1.0
+  },
+  "objective": "Identical all-four-fold sequence NLL; no symbol-reuse regulariser in either arm",
+  "reuse_weight": 0.0,
+  "updates": 100000,
+  "batch_size": 512,
+  "learning_rate": 0.0002,
+  "gradient_clip": 2.0,
+  "validation_interval": 1000,
+  "progress_interval": 100,
+  "query_batch_size": 128,
+  "selection": "fixed final 100000 updates; best ID checkpoint retained as development diagnostic only",
+  "counts": {
+    "train_fit": 1800000,
+    "train_outer_query": 200000,
+    "val_id": 5000,
+    "test_id": 10000,
+    "test_ood": 10000
+  },
+  "interpretation": "Exploratory seed0 matched interfaces. Same initial parameter tensors/count, data, sampler and optimizer; categorical vs signed normalised coefficients. Shared Gumbel skip gate and soft categorical state interpreter. Continuous coefficient vector is deterministic during training; Gumbel only on its skip gate and interpreter states.",
+  "annealing": {
+    "strategy": "exponential",
+    "steps": 100000,
+    "producer": {
+      "start": 8.0,
+      "end": 0.5
+    },
+    "interpreter": {
+      "start": 2.0,
+      "end": 0.5
+    },
+    "source": "arXiv:2604.18907v1 Table4 Compose-I; first update=start, update100000=end"
+  },
+  "evaluation": "Full direct ID/OOD at fixed final100k, followed by matched8192-start/100-step latent search on the prior fixed1000 OOD/200 ID tasks.",
+  "save_best_recovery": true,
+  "checkpoint_interval": 10000,
+  "interface": "continuous",
+  "post_training_search": {
+    "experiment": "Matched continuous fixed-final100k support-only gradient search",
+    "seed": 20261103,
+    "data": "runs/nli-paper-control-20261103-v1/dataset",
+    "partitions": {
+      "test_id": 200,
+      "test_ood": 1000
+    },
+    "starts": 8192,
+    "steps": 100,
+    "chunk_size": 512,
+    "initial_std": 7.5,
+    "learning_rate": 0.1,
+    "annealing": {
+      "strategy": "exponential",
+      "steps": 100,
+      "producer": {
+        "start": 8.0,
+        "end": 0.5
+      },
+      "interpreter": {
+        "start": 2.0,
+        "end": 0.5
+      }
+    },
+    "selection": "Lowest deterministic support sequence NLL; direct fallback; final candidates; no query labels. No hard projection for continuous.",
+    "resolutions": "Paper Table4: 8192 Gaussian starts, std7.5, 100 steps. Adam LR0.1, one Monte Carlo sample per update, exponential8/2 to0.5 over search, deterministic final scoring and direct fallback are declared resolutions, not verified official-code settings. Fixed uniform subsets selected by IDs before search; all outcomes retained. No query targets or evaluator functions enter search. Larger evaluation uses selection seed20261104, excludes all48 pilot tasks, and preserves search seed20261103/settings. OOD evaluated first; one checkpoint remains the inference scope.",
+    "selection_seed": 20261104,
+    "partition_order": [
+      "test_ood",
+      "test_id"
+    ],
+    "excluded_tasks": {
+      "test_id": [
+        1258,
+        1823,
+        3236,
+        3296,
+        3456,
+        4460,
+        6019,
+        6079,
+        6554,
+        6558,
+        6674,
+        7130,
+        7131,
+        8002,
+        8111,
+        8178
+      ],
+      "test_ood": [
+        159,
+        188,
+        289,
+        466,
+        1112,
+        1287,
+        1848,
+        1860,
+        2542,
+        2659,
+        2796,
+        3589,
+        3606,
+        4176,
+        4680,
+        5467,
+        5832,
+        6241,
+        6325,
+        6587,
+        6712,
+        6768,
+        6782,
+        6837,
+        7462,
+        7553,
+        7908,
+        9035,
+        9345,
+        9651,
+        9796,
+        9798
+      ]
+    },
+    "exclusion_source": {
+      "path": "runs/nli-gradient-search-20261103-v1/pilot/selection.json",
+      "sha256": "d1813e96739ea45878d773857ab521bd6c6c8576311965002f96427ca937b3b5"
+    },
+    "interface": "continuous"
+  }
+}

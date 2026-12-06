@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "originals": [
+    {
+      "slide": 4,
+      "original_pdf_page": 11,
+      "original_pptx_slide": 12,
+      "exact_native_graph": true,
+      "pdf_exact_pixels_scales": [
+        1,
+        2
+      ],
+      "notes_preserved": true
+    },
+    {
+      "slide": 5,
+      "original_pdf_page": 14,
+      "original_pptx_slide": 15,
+      "exact_native_graph": true,
+      "pdf_exact_pixels_scales": [
+        1,
+        2
+      ],
+      "notes_preserved": true
+    },
+    {
+      "slide": 6,
+      "original_pdf_page": 37,
+      "original_pptx_slide": 42,
+      "exact_native_graph": true,
+      "pdf_exact_pixels_scales": [
+        1,
+        2
+      ],
+      "notes_preserved": true
+    }
+  ],
+  "unchanged_native_parts_checked": 46,
+  "scope": "PDF render/boxes exact; native PPTX slide and visual dependency bytes exact. No claim of renderer-independent PowerPoint font availability."
+}

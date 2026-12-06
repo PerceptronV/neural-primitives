@@ -1,0 +1,7 @@
+{
+  "runs/visual-nli-analysis-20261203-v2/all-twelve-accuracy.csv": "5628030049977bb2db06bedebdca876b51e85d106f20d2bfcd85cdf57576b1fd",
+  "runs/visual-nli-extras-20261203-v2/code-statistics.json": "dffc3b7c363f5364d500d517ea9f3ccab4ab818444b040cde00c3ef9fe45f927",
+  "runs/visual-nli-noisy-validation-20261203-v1/summary.json": "7dd64a313d131fa0a72af6392b46e18b485895e0713dc0642f69306c974528f0",
+  "runs/visual-nli-extras-20261203-v2/hard-forward-followup.json": "78360e747303e074a1e30c06050a29b420c8e9f1016432fd101ed01275a685eb",
+  "runs/visual-nli-extras-20261203-v2/native-ceilings.json": "745606a2dbc3999f2bb0e1713b89df17266f972cbb0ce11e9a80e7dcd8b9cdcb"
+}

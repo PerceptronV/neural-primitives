@@ -1,0 +1,41 @@
+{
+  "experiment": "visual-nli-noiseless-hard-forward-20261203-v1",
+  "dataset": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/object-selection-20261024-pair-cover-balanced-k7-v1/dataset",
+  "evaluation_source": "/lambda/nfs/vincent-in-georgia/language-regularisation/runs/shape-teachability-information-20261203-v3",
+  "modes": [
+    "shared",
+    "pooled"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "updates": 24000,
+  "batch_size": 128,
+  "slots": 4,
+  "vocabulary": 16,
+  "learning_rate": 0.001,
+  "warmup_updates": 600,
+  "final_lr_ratio": 0.1,
+  "gradient_clip": 1.0,
+  "generator_temperature": [
+    8.0,
+    0.5
+  ],
+  "interpreter_temperature": [
+    2.0,
+    0.5
+  ],
+  "validation_interval": 1000,
+  "checkpoint_interval": 2000,
+  "primary": "Fixed24k hard-program full bidirectional and independent matched-nuisance bank; retain all6",
+  "training": "Task-only CE; normalised deterministic hard-forward STE. Identical Gumbel draws consumed and hashed, multiplied by zero before generator channel. Only intended change versus prior hard-forward six is noise amplitude1 to0.",
+  "secondary": "deterministic soft programme; no-code/shuffle; fixed primitive/edit diagnostics",
+  "selection": "no checkpoint selection or adaptive budget; retain all seeds and failures",
+  "runtime": "GPU1 only after all36 primary fresh consumers complete; preflight and conservative projected six-run completion plus audits must fit11:30UTC; otherwise retain unlaunched proposal.",
+  "scope": "Adaptive causal follow-up to repeated-slot/soft-hard findings; all6 independent fixed endpoints retained, no fresh-D extension.",
+  "hard_forward": true,
+  "preflight_updates": 512,
+  "gumbel_noise_scale": 0.0
+}

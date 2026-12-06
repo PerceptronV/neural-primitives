@@ -1,0 +1,199 @@
+{
+  "main_slides": 26,
+  "parts": [
+    "Problem and Motivation",
+    "Hardening",
+    "Interpretation",
+    "Perturbation"
+  ],
+  "outline": [
+    {
+      "part": "Problem and Motivation",
+      "item": "Learn neurally-interpreted primitives from task data alone",
+      "slides": [
+        3
+      ]
+    },
+    {
+      "part": "Problem and Motivation",
+      "item": "Prior work — NLI formalism, architecture and future work",
+      "slides": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "part": "Problem and Motivation",
+      "item": "Hardening, interpretation and perturbation",
+      "slides": [
+        7
+      ]
+    },
+    {
+      "part": "Hardening",
+      "item": "Program hardening versus state hardening",
+      "slides": [
+        9
+      ]
+    },
+    {
+      "part": "Hardening",
+      "item": "Four training schedules and four validation modes",
+      "slides": [
+        10
+      ]
+    },
+    {
+      "part": "Hardening",
+      "item": "Additional hardening results at the selected checkpoint",
+      "slides": [
+        11,
+        12
+      ]
+    },
+    {
+      "part": "Interpretation",
+      "item": "Qualitative examples of interpreted primitives",
+      "slides": [
+        14
+      ]
+    },
+    {
+      "part": "Interpretation",
+      "item": "Execution of a hard program on a relaxed state",
+      "slides": [
+        15,
+        16
+      ]
+    },
+    {
+      "part": "Interpretation",
+      "item": "A context-dependent primitive with an unresolved rule",
+      "slides": [
+        17
+      ]
+    },
+    {
+      "part": "Interpretation",
+      "item": "The 13-symbol executable library",
+      "slides": [
+        18,
+        19
+      ]
+    },
+    {
+      "part": "Interpretation",
+      "item": "Quantitative interpretation of composition and phrase boundaries",
+      "slides": [
+        20
+      ]
+    },
+    {
+      "part": "Interpretation",
+      "item": "Program meaning across interpreter checkpoints",
+      "slides": [
+        21
+      ]
+    },
+    {
+      "part": "Perturbation",
+      "item": "Comparison with primitives reported in the NLI paper",
+      "slides": [
+        23
+      ]
+    },
+    {
+      "part": "Perturbation",
+      "item": "Comparison of primitives across independent training seeds",
+      "slides": [
+        24
+      ]
+    },
+    {
+      "part": "Perturbation",
+      "item": "Meta-learning objective with a fresh interpreter",
+      "slides": [
+        25
+      ]
+    },
+    {
+      "part": "Perturbation",
+      "item": "Known primitives across meta-learning episodes and additional acquisition results",
+      "slides": [
+        26
+      ]
+    }
+  ],
+  "order": [
+    "Learning Neurally-Interpreted Programmatic Primitives",
+    "Problem and Motivation",
+    "Learning list primitives from input–output pairs",
+    "Aside: a common formalism",
+    "You’d expect to have…",
+    "Ways to extend NLI, concretely?",
+    "Three experiments on the learned language",
+    "Hardening",
+    "Hardening program slots and list positions",
+    "Validation accuracy at the end of training (%)",
+    "Hard programs reach 90.18% at 63k updates",
+    "Validation accuracy during annealing",
+    "Interpretation",
+    "Two learnt instructions",
+    "Symbol 56 adds five or rotates left by two",
+    "Program [433, 56] rotates a list left by two",
+    "Symbol 80 responds to values at other positions",
+    "A 13-symbol executable library",
+    "Learning phrases",
+    "Accuracy after phrase-boundary hardening",
+    "Program meaning across interpreter checkpoints",
+    "Perturbation",
+    "Left rotations in NLI and our first seed",
+    "Two seeds encode the same operations differently",
+    "Meta-training with a fresh interpreter each episode",
+    "Generator codes during meta-training"
+  ],
+  "seconds": [
+    3,
+    2,
+    13,
+    19,
+    19,
+    19,
+    12,
+    2,
+    13,
+    21,
+    9,
+    12,
+    2,
+    17,
+    23,
+    13,
+    27,
+    23,
+    23,
+    28,
+    23,
+    2,
+    15,
+    25,
+    28,
+    27
+  ],
+  "vector_assets": [
+    "assets/math/0f5fb4227464a40.pdf",
+    "assets/math/23a0253c3f231c6.pdf",
+    "assets/math/4f24712c114ed63.pdf",
+    "assets/math/565eea51424513d.pdf",
+    "assets/math/59a719e5150ec0d.pdf",
+    "assets/math/6c8c90eef545898.pdf",
+    "assets/math/75d515e55f2291f.pdf",
+    "assets/math/785b9d9f249dc6c.pdf",
+    "assets/math/a67ea2a75a5742d.pdf",
+    "assets/math/ee508e0092f3478.pdf",
+    "assets/math/fe4923b58e8d2e0.pdf",
+    "assets/talk/annealing-accuracy.pdf",
+    "assets/talk/interpreter-self-consistency.pdf"
+  ]
+}

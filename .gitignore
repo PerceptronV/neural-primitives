@@ -11,3 +11,5 @@ __pycache__/
 *.pt
 *.npz
 .DS_Store
+
+/docs/.writings/

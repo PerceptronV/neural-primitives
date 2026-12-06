@@ -1587,3 +1587,67 @@ and 0.01 per expected state transition. The residual probability at the cap is
 assigned to its readout for training. Evaluation records a cap without a chosen
 halt as a timeout and scores missing decoder EOS separately. See
 `logs/2026-11-22-brainfuck-halted-bytes.md`.
+
+## 24 November 2026 — matched neural induction on sequences
+
+Use one set of learner weights, code vocabulary, generator, latent-state
+interpreter, loss, optimiser, training schedule and inference algorithm
+across native Brainfuck and native MLMP higher-order list data. Domain
+identities are available only to dataset construction, balanced batch
+sampling and reporting. Evaluate entire ordered outputs including length,
+separately by dataset. Keep the historical three-support comparison. Diagnose
+task ambiguity and report any larger support budget separately. See
+`logs/2026-11-24-matched-list-induction.md`.
+
+
+## 2 December 2026 — exploratory frozen hard-programme transport
+
+At the user's clarification, the immediate compression artifact is a lossless byte stream between the existing generator and interpreter. Fit a canonical Huffman code on training-only hard programmes, freeze it, and decompress exactly before execution. The original512-way network and its soft interpreter states remain intact; vocabulary pruning and executable rewrites are not part of this pipeline. Token and whole-program variants include escapes for unseen IDs/tuples, report actual stream/codebook overhead and preserve every failure. This is implemented diagnostic transport, not a confirmatory acquisition change or evidence of learned grammar. See `logs/2026-12-02-nli-huffman-transport.md`.
+
+
+### 2 December2026 correction — phrase-macro compression
+
+The user subsequently clarified that the desired intermediate artifact is a shorter sequence of phrase symbols with a lookup expansion table, not Huffman bit codes. Investigate grammar-based phrase compression: Re-Pair as a heuristic, or exact flat-dictionary selection over within-programme n-grams with optimal DP segmentation under a declared dictionary-plus-corpus cost. The Huffman implementation remains a completed alternative and is not the current requested method. No phrase algorithm has been implemented in this clarification turn.
+
+
+### 2 December 2026 correction — minimum vocabulary objective
+
+The user clarified that phrase dictionary cardinality is the primary objective. The proposed formulation is min |B| subject to every distinct training-generated programme being a concatenation of entries in B. Use all contiguous phrases including singletons and jointly select dictionary entries/segmentations with MILP or CP-SAT; certify optimality if achieved. Literal fallbacks count towards vocabulary size. Evaluate held-out coverage without refitting and preserve every failure. This replaces the corpus-plus-dictionary storage objective above. Literature identifies this as finite-word-set rank (Neraud 1990); no phrase solver has been implemented or launched. See the dated transport log for sources and formulation.
+
+
+### 2 December 2026 outcome — exact phrase vocabulary cannot fall below16
+
+The authorised training-calibration experiment completed with MILP optimum16 and an independent exact count-matrix rank16 certificate. It used all99 within-programme phrase candidates from29 distinct programmes, preserving all four slots and counting every dictionary symbol. A minimum expanded-dictionary-size tie-break selects singleton entries. All25,000 held-out programmes round-trip exactly, preserving historical predictions; no fresh neural execution or training occurred. CPU runner and reusable phrase dictionary are implemented under experiments/nli_paper_control; artifacts are in runs/nli-minimum-phrase-vocabulary-20261202-v1 and the full outcome is appended to the2December transport log. No further phrase-vocabulary reduction is possible under the measured exact-reconstruction constraints. Broader behavioural rewrite or relaxed-coverage objectives remain separate, unlaunched work.
+
+
+### 2 December 2026 — coverage relaxation measured without deleting data
+
+The user requested considering exclusions. Maximum training-episode coverage under vocabulary budgets1..16 has now been solved exactly on the same10,000 calibration specifications. K15 excludes16 examples across3 rare symbol437 programmes, retaining90.10% validation accuracy with abstentions counted wrong; K14 excludes421 and gives85.9667%. All budgets are frozen from training codes alone, and no data/model training changes were made. All denominators/failures remain. Full results and objective/implementation details are in logs/2026-12-02-nli-phrase-coverage.md and runs/nli-phrase-coverage-20261202-v1. This quantifies an abstaining dictionary wrapper; retraining or behavioural rewriting is not implied.
+
+### 2 December 2026 — scheduled reuse penalty and behavioural dynamics
+
+The user authorised a fresh matched100k seed0 4x512 experiment with the original generator8→0.1/interpreter2→0.5 Gumbel schedules and existing expected-unique reuse coefficient held1e-5 to20k, linear to1e-3 at80k, then held. No training exclusions. Hard-program/soft-state validation is primary, soft/soft secondary, both every1k; retain all1k recovery checkpoints and best-hard recovery with optimiser state. Fixed training-only probes measure code reassignment, per-symbol behaviour at fixed interpreter temperature1 and four adjacent-checkpoint G_phi/D_theta pairings. GPU1 only, GPU0 free. Historical probes and the20-update full-data smoke have completed; new-training benefit is unestablished. See logs/2026-12-02-nli-reuse-ramp-and-dynamics.md for methods, evidence and unlaunched causal follow-ups.
+
+## 2 December2026 — retrospective hardening association
+
+The user requested a cross-run consistency analysis, now completed for all12 eligible categorical controlled-list trajectories/prefixes using frozen-source CPU execution. Same-code/same-input agreement is the metric, with fixed evaluation D temperature1; query correctness is separate. See `logs/2026-12-02-nli-hardening-consistency-retrospective.md` for the full inventory, paired contrasts and bank-sensitive fresh-run ranking. Aggressive joint annealing accompanies a robust continuation downturn, but neither a universal hardness–consistency law nor a code-change optimisation barrier follows. Proposed but unlaunched: replicated common-checkpoint hold/cool factorial including hold/hold, plus G-frozen/D-frozen controls and a prospectively fixed code bank. No new training is authorised by this proposal, and the active reuse experiment is unchanged.
+
+## 3 December2026 — matched continuous-interface development comparison
+
+User-authorised fresh categorical and signed-continuous controls share initial parameter tensors/count, four-step soft-state interpreter, corpus, NLL-only objective (reuse0), batch512/Adam2e-4/100k and deterministic evaluation. Explicit scalar skip is preserved; signed coefficients replace categorical mixtures, with fixed1/511 initial-scale control. Both GPUs may be used. Queue equal-budget support-only latent search after fixed-final training; retain best-ID diagnostics but no OOD checkpoint selection. This is single-seed exploratory evidence, not confirmatory acquisition or exact-paper reproduction. See the dated continuous-control log for equations, trade-offs, checks and phase handles.
+
+## 4 December 2026 — complete the fresh seed-0 temperature grid
+
+Run the two missing interpreter 2→0.1 schedules from random initialisation, first generator 8→0.5 and then 8→0.1. Each uses the historical 4×512 seed-0 trainer, corpus, initialisation, Adam configuration, 100,000-update exponential schedule and fixed final assessment. Isolate the full-batch 20-update preflights from both production initialisations. Use GPU 1 serially and preserve all outcomes. Measure exact validation in all four program/state modes at saved checkpoints, including the fixed 100k comparison. The older 100k-to-200k continuations remain a separate experiment.
+
+## 4 December 2026 — paired fresh-G interpreter reset experiment
+
+Exploratory matched arms on GPU 0. Start both 4×512 generators from the same random seed 0. For each of 32 matched interpreter lifetimes, reset D, run 2,500 deterministic SGD steps at 0.01, batch 8, with hard straight-through programs and relaxed list states at temperature 1. Hold G fixed within each lifetime. Score mean post-update token NLL on independent train_outer_query minibatches at all ages. Take one generator Adam step per lifetime (1e-4, clip 1). Direct arm stops gradients through D's updates. Full arm backpropagates through the entire 2,500-step trajectory with reproducible segment replay. Both arms report exact list accuracy and loss. Check a six-step reference gradient and a paired complete first lifetime before proceeding. Single G seed; no endpoint selection.
+
+## 4 December 2026 — relaxed Gumbel reset arm
+
+Use the successful original 4×512 Gumbel transmission and exponential temperature schedule for the fresh-G direct reset arm. Train on physical GPU 0 for 40 lifetimes of 2,500 D steps. The generator temperature goes from 8 to 0.5 and the interpreter temperature from 2 to 0.5 on the global 100,000-step clock. Reset only D's weights and inner training state. Keep the seed, batch 8, SGD 0.01, direct post-update outer-query mean token NLL, once-per-lifetime G Adam step and fixed validation sample of the hard reset study. Compare the first 32 lifetimes at equal exposure as well as the registered 100k endpoint. This is an exploratory single-seed experiment.
+
+## 4 December 2026 — unsupervised phrase recurrence across seeds and schedules
+
+Evaluate a balanced 3-seed × 4-temperature-schedule design at update 60,000. Fit libraries independently by compression on training codes, then compare native phrase execution on common lists. Seed is the replication unit; common inputs estimate agreement within model pairs. Fixed design, thresholds, treatment of literals and separate held-out banks are in logs/2026-12-04-nli-phrase-replicates.md.

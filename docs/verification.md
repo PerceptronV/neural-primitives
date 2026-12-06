@@ -959,3 +959,27 @@ Bit pilot verification on 22 November 2026: all 455 integrated tests passed in 5
 All 458 tests passed in 52.36 seconds. Three new guards cover the expected
 loss and its halt gradient, causal byte decoding with EOS, and inference on
 halts, timeouts and output-cap failures. See the dated experiment log.
+
+On 24 November the integrated autoresearch suite passed 463 tests in
+55.05 seconds. Matched induction guards cover composite-ring consistency
+and exclusion of original query inputs and duplicate extra supports.
+Independent MLMP native replay reproduced all 558 published Rule example
+pairs and the zero-pair source. Native data verification counts by domain,
+split and support budget are in runs/matched-nli-20261124/data-verification.json.
+
+Matched list induction now has guards for masking a queried length from
+the generator, disjoint development programme selection, raw scorer/learner
+label isolation, modular extrapolation, and full two-quartet/four-fold
+partition accounting. Both native and query-excluded partition preflights
+completed eight queries for one real development program per domain.
+
+The frozen matched test completed all 48 shards with successful exits at
+commit 534cb2e. Each of three protocols scored all 13,232 original queries
+from 1,654 programs. Independent readback verified native query targets,
+all 4,962 saved bank hashes, 24,810 sampled native bank targets, every
+seen-input flag, and exact metric totals. All 105 bound file hashes matched
+across the assessments. The integrated pre-report suite passed 469 tests
+in 55.07 seconds. Both the source-bound terminal records and the independent
+verification report are in runs/matched-nli-20261124/full-test-frozen/.
+
+Post-report integrated suite: 469 passed in 52.53s.

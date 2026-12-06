@@ -1,0 +1,17 @@
+distribution,condition,answer,accuracy_percent
+iid,native,Original answer,98.33984375
+iid,tail_shape_donor,Original answer,0.0
+iid,argmax_state,Original answer,0.0
+iid,uniform_tail_same_mass,Original answer,0.0
+iid,native,Donor answer,0.0
+iid,tail_shape_donor,Donor answer,63.18359375
+iid,argmax_state,Donor answer,0.0
+iid,uniform_tail_same_mass,Donor answer,0.0
+exclude53,native,Original answer,100.0
+exclude53,tail_shape_donor,Original answer,0.0
+exclude53,argmax_state,Original answer,0.0
+exclude53,uniform_tail_same_mass,Original answer,0.0
+exclude53,native,Donor answer,0.0
+exclude53,tail_shape_donor,Donor answer,100.0
+exclude53,argmax_state,Donor answer,0.0
+exclude53,uniform_tail_same_mass,Donor answer,0.0

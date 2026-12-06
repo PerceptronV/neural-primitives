@@ -1,0 +1,1895 @@
+{
+  "passed": true,
+  "resident_models": 18,
+  "resident_counts": [
+    {
+      "run": "runs/visual-nli-predicates-20261203-v2",
+      "model": "shared-seed0",
+      "counts": {
+        "old_id/hard": [
+          4965,
+          5824
+        ],
+        "old_id/soft": [
+          5599,
+          5824
+        ],
+        "old_id/no_code": [
+          832,
+          5824
+        ],
+        "old_id/shuffle": [
+          836,
+          5824
+        ],
+        "old_ood/hard": [
+          619,
+          1024
+        ],
+        "old_ood/soft": [
+          779,
+          1024
+        ],
+        "old_ood/no_code": [
+          64,
+          1024
+        ],
+        "old_ood/shuffle": [
+          255,
+          1024
+        ],
+        "bidirectional/hard": [
+          26801,
+          32256
+        ],
+        "bidirectional/soft": [
+          30407,
+          32256
+        ],
+        "bidirectional/no_code": [
+          4360,
+          32256
+        ],
+        "bidirectional/shuffle": [
+          4565,
+          32256
+        ],
+        "confirmation/hard": [
+          26642,
+          32256
+        ],
+        "confirmation/soft": [
+          30406,
+          32256
+        ],
+        "confirmation/no_code": [
+          4352,
+          32256
+        ],
+        "confirmation/shuffle": [
+          4616,
+          32256
+        ]
+      }
+    },
+    {
+      "run": "runs/visual-nli-predicates-20261203-v2",
+      "model": "shared-seed1",
+      "counts": {
+        "old_id/hard": [
+          4900,
+          5824
+        ],
+        "old_id/soft": [
+          5526,
+          5824
+        ],
+        "old_id/no_code": [
+          832,
+          5824
+        ],
+        "old_id/shuffle": [
+          829,
+          5824
+        ],
+        "old_ood/hard": [
+          778,
+          1024
+        ],
+        "old_ood/soft": [
+          914,
+          1024
+        ],
+        "old_ood/no_code": [
+          304,
+          1024
+        ],
+        "old_ood/shuffle": [
+          240,
+          1024
+        ],
+        "bidirectional/hard": [
+          27022,
+          32256
+        ],
+        "bidirectional/soft": [
+          30456,
+          32256
+        ],
+        "bidirectional/no_code": [
+          5376,
+          32256
+        ],
+        "bidirectional/shuffle": [
+          4700,
+          32256
+        ],
+        "confirmation/hard": [
+          26839,
+          32256
+        ],
+        "confirmation/soft": [
+          30213,
+          32256
+        ],
+        "confirmation/no_code": [
+          5312,
+          32256
+        ],
+        "confirmation/shuffle": [
+          4717,
+          32256
+        ]
+      }
+    },
+    {
+      "run": "runs/visual-nli-predicates-20261203-v2",
+      "model": "shared-seed2",
+      "counts": {
+        "old_id/hard": [
+          4970,
+          5824
+        ],
+        "old_id/soft": [
+          5513,
+          5824
+        ],
+        "old_id/no_code": [
+          832,
+          5824
+        ],
+        "old_id/shuffle": [
+          821,
+          5824
+        ],
+        "old_ood/hard": [
+          597,
+          1024
+        ],
+        "old_ood/soft": [
+          645,
+          1024
+        ],
+        "old_ood/no_code": [
+          72,
+          1024
+        ],
+        "old_ood/shuffle": [
+          252,
+          1024
+        ],
+        "bidirectional/hard": [
+          26452,
+          32256
+        ],
+        "bidirectional/soft": [
+          29457,
+          32256
+        ],
+        "bidirectional/no_code": [
+          4408,
+          32256
+        ],
+        "bidirectional/shuffle": [
+          4773,
+          32256
+        ],
+        "confirmation/hard": [
+          26442,
+          32256
+        ],
+        "confirmation/soft": [
+          29450,
+          32256
+        ],
+        "confirmation/no_code": [
+          4496,
+          32256
+        ],
+        "confirmation/shuffle": [
+          4693,
+          32256
+        ]
+      }
+    },
+    {
+      "run": "runs/visual-nli-predicates-20261203-v2",
+      "model": "slot_specific-seed0",
+      "counts": {
+        "old_id/hard": [
+          5672,
+          5824
+        ],
+        "old_id/soft": [
+          5727,
+          5824
+        ],
+        "old_id/no_code": [
+          832,
+          5824
+        ],
+        "old_id/shuffle": [
+          874,
+          5824
+        ],
+        "old_ood/hard": [
+          730,
+          1024
+        ],
+        "old_ood/soft": [
+          742,
+          1024
+        ],
+        "old_ood/no_code": [
+          136,
+          1024
+        ],
+        "old_ood/shuffle": [
+          278,
+          1024
+        ],
+        "bidirectional/hard": [
+          30691,
+          32256
+        ],
+        "bidirectional/soft": [
+          30887,
+          32256
+        ],
+        "bidirectional/no_code": [
+          4512,
+          32256
+        ],
+        "bidirectional/shuffle": [
+          4609,
+          32256
+        ],
+        "confirmation/hard": [
+          30687,
+          32256
+        ],
+        "confirmation/soft": [
+          30951,
+          32256
+        ],
+        "confirmation/no_code": [
+          4600,
+          32256
+        ],
+        "confirmation/shuffle": [
+          4588,
+          32256
+        ]
+      }
+    },
+    {
+      "run": "runs/visual-nli-predicates-20261203-v2",
+      "model": "slot_specific-seed1",
+      "counts": {
+        "old_id/hard": [
+          5558,
+          5824
+        ],
+        "old_id/soft": [
+          5673,
+          5824
+        ],
+        "old_id/no_code": [
+          832,
+          5824
+        ],
+        "old_id/shuffle": [
+          845,
+          5824
+        ],
+        "old_ood/hard": [
+          761,
+          1024
+        ],
+        "old_ood/soft": [
+          708,
+          1024
+        ],
+        "old_ood/no_code": [
+          88,
+          1024
+        ],
+        "old_ood/shuffle": [
+          253,
+          1024
+        ],
+        "bidirectional/hard": [
+          29747,
+          32256
+        ],
+        "bidirectional/soft": [
+          30203,
+          32256
+        ],
+        "bidirectional/no_code": [
+          4160,
+          32256
+        ],
+        "bidirectional/shuffle": [
+          4534,
+          32256
+        ],
+        "confirmation/hard": [
+          29689,
+          32256
+        ],
+        "confirmation/soft": [
+          30197,
+          32256
+        ],
+        "confirmation/no_code": [
+          4240,
+          32256
+        ],
+        "confirmation/shuffle": [
+          4536,
+          32256
+        ]
+      }
+    },
+    {
+      "run": "runs/visual-nli-predicates-20261203-v2",
+      "model": "slot_specific-seed2",
+      "counts": {
+        "old_id/hard": [
+          5624,
+          5824
+        ],
+        "old_id/soft": [
+          5663,
+          5824
+        ],
+        "old_id/no_code": [
+          832,
+          5824
+        ],
+        "old_id/shuffle": [
+          828,
+          5824
+        ],
+        "old_ood/hard": [
+          872,
+          1024
+        ],
+        "old_ood/soft": [
+          873,
+          1024
+        ],
+        "old_ood/no_code": [
+          0,
+          1024
+        ],
+        "old_ood/shuffle": [
+          300,
+          1024
+        ],
+        "bidirectional/hard": [
+          30856,
+          32256
+        ],
+        "bidirectional/soft": [
+          30978,
+          32256
+        ],
+        "bidirectional/no_code": [
+          4112,
+          32256
+        ],
+        "bidirectional/shuffle": [
+          4675,
+          32256
+        ],
+        "confirmation/hard": [
+          30886,
+          32256
+        ],
+        "confirmation/soft": [
+          30993,
+          32256
+        ],
+        "confirmation/no_code": [
+          4168,
+          32256
+        ],
+        "confirmation/shuffle": [
+          4675,
+          32256
+        ]
+      }
+    },
+    {
+      "run": "runs/visual-nli-predicates-20261203-v2",
+      "model": "whole-seed0",
+      "counts": {
+        "old_id/hard": [
+          5673,
+          5824
+        ],
+        "old_id/soft": [
+          5694,
+          5824
+        ],
+        "old_id/no_code": [
+          832,
+          5824
+        ],
+        "old_id/shuffle": [
+          837,
+          5824
+        ],
+        "old_ood/hard": [
+          768,
+          1024
+        ],
+        "old_ood/soft": [
+          792,
+          1024
+        ],
+        "old_ood/no_code": [
+          24,
+          1024
+        ],
+        "old_ood/shuffle": [
+          307,
+          1024
+        ],
+        "bidirectional/hard": [
+          30826,
+          32256
+        ],
+        "bidirectional/soft": [
+          31028,
+          32256
+        ],
+        "bidirectional/no_code": [
+          4104,
+          32256
+        ],
+        "bidirectional/shuffle": [
+          4687,
+          32256
+        ],
+        "confirmation/hard": [
+          30809,
+          32256
+        ],
+        "confirmation/soft": [
+          30999,
+          32256
+        ],
+        "confirmation/no_code": [
+          4136,
+          32256
+        ],
+        "confirmation/shuffle": [
+          4691,
+          32256
+        ]
+      }
+    },
+    {
+      "run": "runs/visual-nli-predicates-20261203-v2",
+      "model": "whole-seed1",
+      "counts": {
+        "old_id/hard": [
+          5698,
+          5824
+        ],
+        "old_id/soft": [
+          5734,
+          5824
+        ],
+        "old_id/no_code": [
+          832,
+          5824
+        ],
+        "old_id/shuffle": [
+          853,
+          5824
+        ],
+        "old_ood/hard": [
+          593,
+          1024
+        ],
+        "old_ood/soft": [
+          626,
+          1024
+        ],
+        "old_ood/no_code": [
+          200,
+          1024
+        ],
+        "old_ood/shuffle": [
+          226,
+          1024
+        ],
+        "bidirectional/hard": [
+          29995,
+          32256
+        ],
+        "bidirectional/soft": [
+          30333,
+          32256
+        ],
+        "bidirectional/no_code": [
+          4768,
+          32256
+        ],
+        "bidirectional/shuffle": [
+          4613,
+          32256
+        ],
+        "confirmation/hard": [
+          29960,
+          32256
+        ],
+        "confirmation/soft": [
+          30418,
+          32256
+        ],
+        "confirmation/no_code": [
+          4984,
+          32256
+        ],
+        "confirmation/shuffle": [
+          4532,
+          32256
+        ]
+      }
+    },
+    {
+      "run": "runs/visual-nli-predicates-20261203-v2",
+      "model": "whole-seed2",
+      "counts": {
+        "old_id/hard": [
+          5627,
+          5824
+        ],
+        "old_id/soft": [
+          5703,
+          5824
+        ],
+        "old_id/no_code": [
+          832,
+          5824
+        ],
+        "old_id/shuffle": [
+          848,
+          5824
+        ],
+        "old_ood/hard": [
+          725,
+          1024
+        ],
+        "old_ood/soft": [
+          728,
+          1024
+        ],
+        "old_ood/no_code": [
+          72,
+          1024
+        ],
+        "old_ood/shuffle": [
+          266,
+          1024
+        ],
+        "bidirectional/hard": [
+          30402,
+          32256
+        ],
+        "bidirectional/soft": [
+          30677,
+          32256
+        ],
+        "bidirectional/no_code": [
+          4224,
+          32256
+        ],
+        "bidirectional/shuffle": [
+          4635,
+          32256
+        ],
+        "confirmation/hard": [
+          30292,
+          32256
+        ],
+        "confirmation/soft": [
+          30744,
+          32256
+        ],
+        "confirmation/no_code": [
+          4352,
+          32256
+        ],
+        "confirmation/shuffle": [
+          4626,
+          32256
+        ]
+      }
+    },
+    {
+      "run": "runs/visual-nli-pooled-20261203-v1",
+      "model": "pooled-seed0",
+      "counts": {
+        "old_id/hard": [
+          5250,
+          5824
+        ],
+        "old_id/soft": [
+          5388,
+          5824
+        ],
+        "old_id/no_code": [
+          832,
+          5824
+        ],
+        "old_id/shuffle": [
+          846,
+          5824
+        ],
+        "old_ood/hard": [
+          699,
+          1024
+        ],
+        "old_ood/soft": [
+          745,
+          1024
+        ],
+        "old_ood/no_code": [
+          304,
+          1024
+        ],
+        "old_ood/shuffle": [
+          286,
+          1024
+        ],
+        "bidirectional/hard": [
+          28487,
+          32256
+        ],
+        "bidirectional/soft": [
+          29427,
+          32256
+        ],
+        "bidirectional/no_code": [
+          5272,
+          32256
+        ],
+        "bidirectional/shuffle": [
+          4709,
+          32256
+        ],
+        "confirmation/hard": [
+          28363,
+          32256
+        ],
+        "confirmation/soft": [
+          29325,
+          32256
+        ],
+        "confirmation/no_code": [
+          5224,
+          32256
+        ],
+        "confirmation/shuffle": [
+          4713,
+          32256
+        ]
+      }
+    },
+    {
+      "run": "runs/visual-nli-pooled-20261203-v1",
+      "model": "pooled-seed1",
+      "counts": {
+        "old_id/hard": [
+          5435,
+          5824
+        ],
+        "old_id/soft": [
+          5531,
+          5824
+        ],
+        "old_id/no_code": [
+          832,
+          5824
+        ],
+        "old_id/shuffle": [
+          833,
+          5824
+        ],
+        "old_ood/hard": [
+          811,
+          1024
+        ],
+        "old_ood/soft": [
+          837,
+          1024
+        ],
+        "old_ood/no_code": [
+          192,
+          1024
+        ],
+        "old_ood/shuffle": [
+          292,
+          1024
+        ],
+        "bidirectional/hard": [
+          29820,
+          32256
+        ],
+        "bidirectional/soft": [
+          30164,
+          32256
+        ],
+        "bidirectional/no_code": [
+          4816,
+          32256
+        ],
+        "bidirectional/shuffle": [
+          4704,
+          32256
+        ],
+        "confirmation/hard": [
+          29865,
+          32256
+        ],
+        "confirmation/soft": [
+          30187,
+          32256
+        ],
+        "confirmation/no_code": [
+          4928,
+          32256
+        ],
+        "confirmation/shuffle": [
+          4717,
+          32256
+        ]
+      }
+    },
+    {
+      "run": "runs/visual-nli-pooled-20261203-v1",
+      "model": "pooled-seed2",
+      "counts": {
+        "old_id/hard": [
+          832,
+          5824
+        ],
+        "old_id/soft": [
+          832,
+          5824
+        ],
+        "old_id/no_code": [
+          832,
+          5824
+        ],
+        "old_id/shuffle": [
+          832,
+          5824
+        ],
+        "old_ood/hard": [
+          144,
+          1024
+        ],
+        "old_ood/soft": [
+          144,
+          1024
+        ],
+        "old_ood/no_code": [
+          144,
+          1024
+        ],
+        "old_ood/shuffle": [
+          144,
+          1024
+        ],
+        "bidirectional/hard": [
+          4600,
+          32256
+        ],
+        "bidirectional/soft": [
+          4600,
+          32256
+        ],
+        "bidirectional/no_code": [
+          4600,
+          32256
+        ],
+        "bidirectional/shuffle": [
+          4600,
+          32256
+        ],
+        "confirmation/hard": [
+          4600,
+          32256
+        ],
+        "confirmation/soft": [
+          4600,
+          32256
+        ],
+        "confirmation/no_code": [
+          4600,
+          32256
+        ],
+        "confirmation/shuffle": [
+          4600,
+          32256
+        ]
+      }
+    },
+    {
+      "run": "runs/visual-nli-hard-forward-20261203-v1",
+      "model": "pooled-seed0",
+      "counts": {
+        "old_id/hard": [
+          5325,
+          5824
+        ],
+        "old_id/soft": [
+          5330,
+          5824
+        ],
+        "old_id/no_code": [
+          832,
+          5824
+        ],
+        "old_id/shuffle": [
+          824,
+          5824
+        ],
+        "old_ood/hard": [
+          706,
+          1024
+        ],
+        "old_ood/soft": [
+          697,
+          1024
+        ],
+        "old_ood/no_code": [
+          272,
+          1024
+        ],
+        "old_ood/shuffle": [
+          314,
+          1024
+        ],
+        "bidirectional/hard": [
+          28965,
+          32256
+        ],
+        "bidirectional/soft": [
+          28988,
+          32256
+        ],
+        "bidirectional/no_code": [
+          5240,
+          32256
+        ],
+        "bidirectional/shuffle": [
+          4755,
+          32256
+        ],
+        "confirmation/hard": [
+          28883,
+          32256
+        ],
+        "confirmation/soft": [
+          28901,
+          32256
+        ],
+        "confirmation/no_code": [
+          5432,
+          32256
+        ],
+        "confirmation/shuffle": [
+          4775,
+          32256
+        ]
+      }
+    },
+    {
+      "run": "runs/visual-nli-hard-forward-20261203-v1",
+      "model": "pooled-seed1",
+      "counts": {
+        "old_id/hard": [
+          5261,
+          5824
+        ],
+        "old_id/soft": [
+          5280,
+          5824
+        ],
+        "old_id/no_code": [
+          832,
+          5824
+        ],
+        "old_id/shuffle": [
+          877,
+          5824
+        ],
+        "old_ood/hard": [
+          730,
+          1024
+        ],
+        "old_ood/soft": [
+          729,
+          1024
+        ],
+        "old_ood/no_code": [
+          312,
+          1024
+        ],
+        "old_ood/shuffle": [
+          327,
+          1024
+        ],
+        "bidirectional/hard": [
+          28704,
+          32256
+        ],
+        "bidirectional/soft": [
+          28848,
+          32256
+        ],
+        "bidirectional/no_code": [
+          5208,
+          32256
+        ],
+        "bidirectional/shuffle": [
+          4727,
+          32256
+        ],
+        "confirmation/hard": [
+          28653,
+          32256
+        ],
+        "confirmation/soft": [
+          28843,
+          32256
+        ],
+        "confirmation/no_code": [
+          5304,
+          32256
+        ],
+        "confirmation/shuffle": [
+          4809,
+          32256
+        ]
+      }
+    },
+    {
+      "run": "runs/visual-nli-hard-forward-20261203-v1",
+      "model": "pooled-seed2",
+      "counts": {
+        "old_id/hard": [
+          5372,
+          5824
+        ],
+        "old_id/soft": [
+          5403,
+          5824
+        ],
+        "old_id/no_code": [
+          832,
+          5824
+        ],
+        "old_id/shuffle": [
+          807,
+          5824
+        ],
+        "old_ood/hard": [
+          728,
+          1024
+        ],
+        "old_ood/soft": [
+          790,
+          1024
+        ],
+        "old_ood/no_code": [
+          216,
+          1024
+        ],
+        "old_ood/shuffle": [
+          277,
+          1024
+        ],
+        "bidirectional/hard": [
+          29116,
+          32256
+        ],
+        "bidirectional/soft": [
+          29469,
+          32256
+        ],
+        "bidirectional/no_code": [
+          5224,
+          32256
+        ],
+        "bidirectional/shuffle": [
+          4760,
+          32256
+        ],
+        "confirmation/hard": [
+          29162,
+          32256
+        ],
+        "confirmation/soft": [
+          29504,
+          32256
+        ],
+        "confirmation/no_code": [
+          5152,
+          32256
+        ],
+        "confirmation/shuffle": [
+          4785,
+          32256
+        ]
+      }
+    },
+    {
+      "run": "runs/visual-nli-hard-forward-20261203-v1",
+      "model": "shared-seed0",
+      "counts": {
+        "old_id/hard": [
+          5156,
+          5824
+        ],
+        "old_id/soft": [
+          5196,
+          5824
+        ],
+        "old_id/no_code": [
+          832,
+          5824
+        ],
+        "old_id/shuffle": [
+          831,
+          5824
+        ],
+        "old_ood/hard": [
+          747,
+          1024
+        ],
+        "old_ood/soft": [
+          780,
+          1024
+        ],
+        "old_ood/no_code": [
+          160,
+          1024
+        ],
+        "old_ood/shuffle": [
+          275,
+          1024
+        ],
+        "bidirectional/hard": [
+          28238,
+          32256
+        ],
+        "bidirectional/soft": [
+          28503,
+          32256
+        ],
+        "bidirectional/no_code": [
+          4528,
+          32256
+        ],
+        "bidirectional/shuffle": [
+          4591,
+          32256
+        ],
+        "confirmation/hard": [
+          28266,
+          32256
+        ],
+        "confirmation/soft": [
+          28565,
+          32256
+        ],
+        "confirmation/no_code": [
+          4528,
+          32256
+        ],
+        "confirmation/shuffle": [
+          4634,
+          32256
+        ]
+      }
+    },
+    {
+      "run": "runs/visual-nli-hard-forward-20261203-v1",
+      "model": "shared-seed1",
+      "counts": {
+        "old_id/hard": [
+          5240,
+          5824
+        ],
+        "old_id/soft": [
+          5361,
+          5824
+        ],
+        "old_id/no_code": [
+          832,
+          5824
+        ],
+        "old_id/shuffle": [
+          849,
+          5824
+        ],
+        "old_ood/hard": [
+          615,
+          1024
+        ],
+        "old_ood/soft": [
+          693,
+          1024
+        ],
+        "old_ood/no_code": [
+          200,
+          1024
+        ],
+        "old_ood/shuffle": [
+          255,
+          1024
+        ],
+        "bidirectional/hard": [
+          27998,
+          32256
+        ],
+        "bidirectional/soft": [
+          28936,
+          32256
+        ],
+        "bidirectional/no_code": [
+          4664,
+          32256
+        ],
+        "bidirectional/shuffle": [
+          4685,
+          32256
+        ],
+        "confirmation/hard": [
+          27914,
+          32256
+        ],
+        "confirmation/soft": [
+          28934,
+          32256
+        ],
+        "confirmation/no_code": [
+          4752,
+          32256
+        ],
+        "confirmation/shuffle": [
+          4720,
+          32256
+        ]
+      }
+    },
+    {
+      "run": "runs/visual-nli-hard-forward-20261203-v1",
+      "model": "shared-seed2",
+      "counts": {
+        "old_id/hard": [
+          5261,
+          5824
+        ],
+        "old_id/soft": [
+          5338,
+          5824
+        ],
+        "old_id/no_code": [
+          832,
+          5824
+        ],
+        "old_id/shuffle": [
+          852,
+          5824
+        ],
+        "old_ood/hard": [
+          717,
+          1024
+        ],
+        "old_ood/soft": [
+          742,
+          1024
+        ],
+        "old_ood/no_code": [
+          320,
+          1024
+        ],
+        "old_ood/shuffle": [
+          274,
+          1024
+        ],
+        "bidirectional/hard": [
+          27967,
+          32256
+        ],
+        "bidirectional/soft": [
+          28513,
+          32256
+        ],
+        "bidirectional/no_code": [
+          5496,
+          32256
+        ],
+        "bidirectional/shuffle": [
+          4711,
+          32256
+        ],
+        "confirmation/hard": [
+          28001,
+          32256
+        ],
+        "confirmation/soft": [
+          28463,
+          32256
+        ],
+        "confirmation/no_code": [
+          5304,
+          32256
+        ],
+        "confirmation/shuffle": [
+          4639,
+          32256
+        ]
+      }
+    }
+  ],
+  "noise_conditions": [
+    {
+      "model": "hard_forward-pooled-seed0",
+      "condition": "deterministic_soft",
+      "correct_repeated_draws": 7328,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-pooled-seed0",
+      "condition": "deterministic_hard",
+      "correct_repeated_draws": 7344,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-pooled-seed0",
+      "condition": "noisy_soft",
+      "correct_repeated_draws": 7201,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-pooled-seed0",
+      "condition": "noisy_hard",
+      "correct_repeated_draws": 6989,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-pooled-seed1",
+      "condition": "deterministic_soft",
+      "correct_repeated_draws": 7208,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-pooled-seed1",
+      "condition": "deterministic_hard",
+      "correct_repeated_draws": 7184,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-pooled-seed1",
+      "condition": "noisy_soft",
+      "correct_repeated_draws": 7256,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-pooled-seed1",
+      "condition": "noisy_hard",
+      "correct_repeated_draws": 7086,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-pooled-seed2",
+      "condition": "deterministic_soft",
+      "correct_repeated_draws": 7536,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-pooled-seed2",
+      "condition": "deterministic_hard",
+      "correct_repeated_draws": 7448,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-pooled-seed2",
+      "condition": "noisy_soft",
+      "correct_repeated_draws": 7326,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-pooled-seed2",
+      "condition": "noisy_hard",
+      "correct_repeated_draws": 7137,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-shared-seed0",
+      "condition": "deterministic_soft",
+      "correct_repeated_draws": 7264,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-shared-seed0",
+      "condition": "deterministic_hard",
+      "correct_repeated_draws": 7152,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-shared-seed0",
+      "condition": "noisy_soft",
+      "correct_repeated_draws": 7067,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-shared-seed0",
+      "condition": "noisy_hard",
+      "correct_repeated_draws": 6950,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-shared-seed1",
+      "condition": "deterministic_soft",
+      "correct_repeated_draws": 7376,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-shared-seed1",
+      "condition": "deterministic_hard",
+      "correct_repeated_draws": 7152,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-shared-seed1",
+      "condition": "noisy_soft",
+      "correct_repeated_draws": 7045,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-shared-seed1",
+      "condition": "noisy_hard",
+      "correct_repeated_draws": 6874,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-shared-seed2",
+      "condition": "deterministic_soft",
+      "correct_repeated_draws": 7232,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-shared-seed2",
+      "condition": "deterministic_hard",
+      "correct_repeated_draws": 7104,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-shared-seed2",
+      "condition": "noisy_soft",
+      "correct_repeated_draws": 7046,
+      "evaluations": 8192
+    },
+    {
+      "model": "hard_forward-shared-seed2",
+      "condition": "noisy_hard",
+      "correct_repeated_draws": 6838,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-pooled-seed0",
+      "condition": "deterministic_soft",
+      "correct_repeated_draws": 7456,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-pooled-seed0",
+      "condition": "deterministic_hard",
+      "correct_repeated_draws": 7192,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-pooled-seed0",
+      "condition": "noisy_soft",
+      "correct_repeated_draws": 7179,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-pooled-seed0",
+      "condition": "noisy_hard",
+      "correct_repeated_draws": 6797,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-pooled-seed1",
+      "condition": "deterministic_soft",
+      "correct_repeated_draws": 7752,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-pooled-seed1",
+      "condition": "deterministic_hard",
+      "correct_repeated_draws": 7736,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-pooled-seed1",
+      "condition": "noisy_soft",
+      "correct_repeated_draws": 7347,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-pooled-seed1",
+      "condition": "noisy_hard",
+      "correct_repeated_draws": 6993,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-pooled-seed2",
+      "condition": "deterministic_soft",
+      "correct_repeated_draws": 1208,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-pooled-seed2",
+      "condition": "deterministic_hard",
+      "correct_repeated_draws": 1208,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-pooled-seed2",
+      "condition": "noisy_soft",
+      "correct_repeated_draws": 1208,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-pooled-seed2",
+      "condition": "noisy_hard",
+      "correct_repeated_draws": 1208,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-shared-seed0",
+      "condition": "deterministic_soft",
+      "correct_repeated_draws": 7720,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-shared-seed0",
+      "condition": "deterministic_hard",
+      "correct_repeated_draws": 6744,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-shared-seed0",
+      "condition": "noisy_soft",
+      "correct_repeated_draws": 7310,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-shared-seed0",
+      "condition": "noisy_hard",
+      "correct_repeated_draws": 6332,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-shared-seed1",
+      "condition": "deterministic_soft",
+      "correct_repeated_draws": 7648,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-shared-seed1",
+      "condition": "deterministic_hard",
+      "correct_repeated_draws": 6800,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-shared-seed1",
+      "condition": "noisy_soft",
+      "correct_repeated_draws": 7369,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-shared-seed1",
+      "condition": "noisy_hard",
+      "correct_repeated_draws": 6445,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-shared-seed2",
+      "condition": "deterministic_soft",
+      "correct_repeated_draws": 7424,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-shared-seed2",
+      "condition": "deterministic_hard",
+      "correct_repeated_draws": 6672,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-shared-seed2",
+      "condition": "noisy_soft",
+      "correct_repeated_draws": 7160,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-shared-seed2",
+      "condition": "noisy_hard",
+      "correct_repeated_draws": 6215,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-slot_specific-seed0",
+      "condition": "deterministic_soft",
+      "correct_repeated_draws": 7824,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-slot_specific-seed0",
+      "condition": "deterministic_hard",
+      "correct_repeated_draws": 7792,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-slot_specific-seed0",
+      "condition": "noisy_soft",
+      "correct_repeated_draws": 7514,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-slot_specific-seed0",
+      "condition": "noisy_hard",
+      "correct_repeated_draws": 7109,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-slot_specific-seed1",
+      "condition": "deterministic_soft",
+      "correct_repeated_draws": 7680,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-slot_specific-seed1",
+      "condition": "deterministic_hard",
+      "correct_repeated_draws": 7648,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-slot_specific-seed1",
+      "condition": "noisy_soft",
+      "correct_repeated_draws": 7193,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-slot_specific-seed1",
+      "condition": "noisy_hard",
+      "correct_repeated_draws": 6673,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-slot_specific-seed2",
+      "condition": "deterministic_soft",
+      "correct_repeated_draws": 7920,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-slot_specific-seed2",
+      "condition": "deterministic_hard",
+      "correct_repeated_draws": 7888,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-slot_specific-seed2",
+      "condition": "noisy_soft",
+      "correct_repeated_draws": 7628,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-slot_specific-seed2",
+      "condition": "noisy_hard",
+      "correct_repeated_draws": 7227,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-whole-seed0",
+      "condition": "deterministic_soft",
+      "correct_repeated_draws": 7808,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-whole-seed0",
+      "condition": "deterministic_hard",
+      "correct_repeated_draws": 7800,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-whole-seed0",
+      "condition": "noisy_soft",
+      "correct_repeated_draws": 7421,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-whole-seed0",
+      "condition": "noisy_hard",
+      "correct_repeated_draws": 6955,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-whole-seed1",
+      "condition": "deterministic_soft",
+      "correct_repeated_draws": 7728,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-whole-seed1",
+      "condition": "deterministic_hard",
+      "correct_repeated_draws": 7592,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-whole-seed1",
+      "condition": "noisy_soft",
+      "correct_repeated_draws": 7264,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-whole-seed1",
+      "condition": "noisy_hard",
+      "correct_repeated_draws": 6588,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-whole-seed2",
+      "condition": "deterministic_soft",
+      "correct_repeated_draws": 7776,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-whole-seed2",
+      "condition": "deterministic_hard",
+      "correct_repeated_draws": 7640,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-whole-seed2",
+      "condition": "noisy_soft",
+      "correct_repeated_draws": 7360,
+      "evaluations": 8192
+    },
+    {
+      "model": "relaxed-whole-seed2",
+      "condition": "noisy_hard",
+      "correct_repeated_draws": 6799,
+      "evaluations": 8192
+    }
+  ],
+  "sources_sha256": {
+    "runs/visual-nli-predicates-20261203-v2/config.json": "c15908aaa0ed33a00a8fca08d55637ea41601f67b94d337ce5eb57a1908e73ff",
+    "runs/object-selection-20261024-pair-cover-balanced-k7-v1/dataset/manifest.json": "ce788eb0f1eaa1a942e6810598379111049291d6c4ac3f8adcfbf851133df500",
+    "runs/visual-nli-predicates-20261203-v2/confirmation-bank/manifest.json": "667414d6c73b869cac5a7c4bfd34cea69725a3c66e3accea4dc240964cc74359",
+    "runs/visual-nli-predicates-20261203-v2/bidirectional.json": "207cc72b5bf7935c413740a9acd0479dd8ee5e40a74393d7c025c7f182c7adee",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed0/summary.json": "138c624f0c84c5ab55109c6f3d83c22ce645cfa0c4fd378faf27a89fd3413fc7",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed0/old_id.npz": "6a2867ba4ad1b0d0422e30f845914f0fa4339c43b157d4f5364bd3647e3c23d3",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed0/old_id.json": "9c2a1cf88e481693d0e959e96253a40a9522bfbb8d530884d28a2e8131471a68",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed0/old_ood.npz": "699a4b2d8e6a2ea9576f97513ba69346956fc9e6de1b091c374e3319c37a2d53",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed0/old_ood.json": "924d7a5928cf3756e0d9db24671f5830c8210c51c17d127da4b8462f4e88db07",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed0/bidirectional.npz": "f939b9dfc9a52d57d4ef7a7036869153107e7d833f74c70099e3d8ffff2e621f",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed0/bidirectional.json": "48e671b089cae17b797f60c46b013f2214a52140a5901f7ac120fb0cca76d972",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed0/confirmation.npz": "5fc3cbcf5526978a27e257ecc318e43ec82c3184804aaefa902719f5ced99bdc",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed0/confirmation.json": "caabeff067d6f9f67df703bb1d67a57ed68adde65ef6121879e62e289995d927",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed1/summary.json": "b4aaa33ccd0b69aaab640d36a6f0e85801dbfa9512865a939c7350add76d1a04",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed1/old_id.npz": "34373e5ced033c4282c1e7fcfaa74c937ea193ed0a878ac2f38845cb71b3cb90",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed1/old_id.json": "1a95d2e8a0a32acf2fb144069a898bc0f2d432ea5704e610d08cb44160f8f872",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed1/old_ood.npz": "7b9aec5f8a7d3f8d00a86d0f00cdda546ab4520a7f78694d6232ce542e327000",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed1/old_ood.json": "dc21105703407cd7e2833ebf87368b64f1969ae0979a123591c271deaf4ff8f8",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed1/bidirectional.npz": "6f418547094639ca9254b2c5459f2e22e142c3d7cd2ae9f220ccd28d918bc29e",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed1/bidirectional.json": "aa88affe846e9cf601406ead19db10b52054f2759a627ac6495b9794fd8b2b47",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed1/confirmation.npz": "49d899b0a288bef6db076a8cab8f3024e6dd8e216e96256b4e0f8aa95df47b7c",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed1/confirmation.json": "3ff304182883ddae3e82aae6a91ac6a2b8225028919ea4bbedf9f546c5bd1993",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed2/summary.json": "13b97a80d263ee5e9226110c45842e0d8834982b07df084b902cfaf0435cd5fb",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed2/old_id.npz": "1a8698ea9360a80cc78aab09cea9846e3f3ece028003a7170c0932a6136a4544",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed2/old_id.json": "93ff69111d411dc8fddd7ec7ee983a7bca5a758e7dbcf3d7453be7a8d0348b6e",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed2/old_ood.npz": "bb4edaee33febd685a663adf33e743f8b39155931bec581e4c4dfc9e2a3f478b",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed2/old_ood.json": "5900faa0dcd491fc6e8159d0b611d43f5c0f17954e9e6d1a403d13528899c1c1",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed2/bidirectional.npz": "aef0fbc9e2cdf2d78c55b7d39c8a17be49973f1ff5bc1dcec2881b6ba1a6378f",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed2/bidirectional.json": "b33b2f39cbe4c2f535827d0e2e1e3aa5dbd218fdf08f6791b6ff952fdfc42c2b",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed2/confirmation.npz": "d5be68223cfd3f19d59c45bdf708d5e4967b6b60af0e557111e7ad099e300c6a",
+    "runs/visual-nli-predicates-20261203-v2/models/shared-seed2/confirmation.json": "927e653d3703c7410fe50f08bb6d7a1b1f6eb90714954ef3255176394197efab",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed0/summary.json": "35da82d0799e3db43694dd2967622328fdd974ae232edf9062c0d7a1497b2ab8",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed0/old_id.npz": "eb5b7df978bee53eb60c0bebeb3b3344d6809ada8e30cd3bbf66d02e10beb3e6",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed0/old_id.json": "11791778f0a249c4bd593309e3fef8073a6f763d01029f45c1db983dcf646a27",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed0/old_ood.npz": "924440a85daa64fef07e182eee16895f192c57ba7814cc294cbae582787aed89",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed0/old_ood.json": "bf6b5cac9a3d134ab24fcdcc13c82638f7bf1c5a58310ed8fd5894e0b1459d8c",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed0/bidirectional.npz": "71d22ac341380f111623fb04db6e706ccf962b1df645635a29539d3e0c03d411",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed0/bidirectional.json": "2c6c5caa3d70ac88d8fb1756c1738f11914d37677113b4bb82ba256865804435",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed0/confirmation.npz": "6eaa7a660f009d5dd66f2a93d052be041316ad80639ef72c3b4313cc1af1b4e0",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed0/confirmation.json": "c3c195f1ecab37d44ea275ce5aa283cc8a0bf0bbf313e03d1345f49d1b309ad9",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed1/summary.json": "b9de4d1e118506d02125cce35b905414495edb2bdb74ee6285a51fc33f5b8916",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed1/old_id.npz": "edc5144353e518489542b740e6b22a75921cb7035d4a2980296a625ea864752c",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed1/old_id.json": "cdc4413f85452d95f34c0db3ad0b2e013d688d72a0dd640cb4ee06ddff664b83",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed1/old_ood.npz": "baa3295053853f54a079240da968da0c0d94e426530201f1a2ab633b14a28898",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed1/old_ood.json": "0483b7f8555b2991fc3763ca6896691a09f4b4876d4a53161d337398abe61f04",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed1/bidirectional.npz": "651cb6090abdf7c6caea04df0a35648e5a2788bc293d63902614872765df08fb",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed1/bidirectional.json": "4d1bf6593a61c4c79d9b7343c546160f0fbbed1b15453c2e55c803433bb8ce79",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed1/confirmation.npz": "0f3e3925ed2e29cc7e49dd5d3c9c67361d2ef3185641df5da3e430d0dee12c16",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed1/confirmation.json": "c302a27b541b7d27e587232bb8efac9b1e1ae86df03ff6d5dca919b5b4658612",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed2/summary.json": "73e82f38ec663fc225628cdb93e0a1060810efea4f868dd69a9eddbab48e27c0",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed2/old_id.npz": "70ba2b35372e574c2771adc4259f449c38a1248734521c4f01f550a17fab2e26",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed2/old_id.json": "08613a92990e7390eb6359b9f20cfcc947891ef218d60a27a41d0792cfd00b9c",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed2/old_ood.npz": "1c7d70329aeaf6134562b26e90893282571b905e6bc1878206a9ef1278f496cc",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed2/old_ood.json": "bbf95c207ae28eb28b518cee3e3e7041baa1a17e2ad5297d158bd1b35fec6d4f",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed2/bidirectional.npz": "dd0ec8aa0f63608cbedc3e795e8db1014fe4c8157126b8a32bb6c32aa1ad15f6",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed2/bidirectional.json": "6177876af801bc69a97deb051df846fe29f5e666764e188e2e219f4983bfdd1a",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed2/confirmation.npz": "c58349605fe5813c4a4537e844758b308115ccef4fcd2ccaae2de46e27faa836",
+    "runs/visual-nli-predicates-20261203-v2/models/slot_specific-seed2/confirmation.json": "b5f0df47465b12c3253d2f0bd693313e0f9ecae57fb3940b19888a3133625793",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed0/summary.json": "3f31e6418deb8ce8d97a849a2ea253c1ff6f4553669b8070d8819d7d4ed16489",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed0/old_id.npz": "236ee201ad47d2f5bfaacaba796e1b0aa04d4a3f099ba703623a862e995bccdb",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed0/old_id.json": "3225b8a132e226030d4fad209ec9fbbbda726272d9da07d6451a76c808e3c13d",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed0/old_ood.npz": "30e7df2ca5dc7b79d50c779ae548ac639c80602aaa381f70978091ab380be798",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed0/old_ood.json": "eee4f1742a82f6a88dde91154ecf169dd480feec4d85b4938b42dad6268906d2",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed0/bidirectional.npz": "b5fcf710ec90749efb4b8797f60cf74ee17428b08169585192f7600948d3688e",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed0/bidirectional.json": "23febf3897a99d0f43fb42e7cd217c2fd623214c7a89079917ae8dfbd6071290",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed0/confirmation.npz": "69eecc0444912e812aa8c28ce894d3d0b0bf560661ef2e3c6f4b641733002b2d",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed0/confirmation.json": "f0f1eb39bbc93878ebb81673b28999f4b6f7317a0b2b0fe0159bbdfdd08c73e9",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed1/summary.json": "b367562243dc6c2aa802d9823c953be655462ba89a2080156d462df0a7f39486",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed1/old_id.npz": "3b750536b8d1dbefe080f8b89165973f796e45760bbfe458bd8d1974053f96ec",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed1/old_id.json": "3d8887b0c7dbf657bae8bc5affaf4c96c0a68fedabe469b64be90930a0d427e9",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed1/old_ood.npz": "479c6cee56bc8da5c41e74c6b7dc65093b1fac303da7229eca97eed819eac3c0",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed1/old_ood.json": "35b4ca2b32b75311a88b5102c0b11e0e651461ba05dec421a55dd1532043f1e8",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed1/bidirectional.npz": "01205e5efde874c906332df15bd0a1bd55815457dc77906064c622249a6004fe",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed1/bidirectional.json": "d52d51ae715f2f4bcc7096e67df58e480b14286ae6bb0b23076056b7791e7730",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed1/confirmation.npz": "796991b62528ef944760cb140f17a0f2e4f0443dcf49e16c3ccb09e77f4afe2f",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed1/confirmation.json": "161b24661320c8d810a963ea18daaa1aeb38673bd6b39447af26ab16d3552118",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed2/summary.json": "2a8bf8e186c6c483f76fab0215fb5971d2ef1c70deda8d1d99108d543e782542",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed2/old_id.npz": "f3c3eb68e8dd4c91e137301f89f1df39e8efa2e7215e50d638e93152ab2fa1c0",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed2/old_id.json": "f386e10960a1eb5a07ff5951996890a729fee3ee143490270fff5616fae9f4d1",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed2/old_ood.npz": "6b09ab84af2e70343cd06b42fab200bca3cdbbe505481c897ac5b840d170228a",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed2/old_ood.json": "370c376cd7c13c72e6cc80fb18a9b5df4a129183bb7c8acfcb182d1f5f7406e9",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed2/bidirectional.npz": "a6def479a4ce0bef543058109c6876f16bdd4d788630ece7c231517c4b998556",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed2/bidirectional.json": "e61587a327e117fb29ee79bba4ef8780546770594b0f732ac47ea458c02a40ea",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed2/confirmation.npz": "04fe4c7056c23d7dd081ca70995742e7183f2a03f4b71f06bfab0e0d78c061e7",
+    "runs/visual-nli-predicates-20261203-v2/models/whole-seed2/confirmation.json": "dc9ebe350dadac669ba3cb7bbffd084744884f2fe745763981ec4e7fcefe90f2",
+    "runs/visual-nli-pooled-20261203-v1/config.json": "32addb48f997bae979af8492965a8d3b7acff3013c1a743fc30d427f7031363f",
+    "runs/visual-nli-pooled-20261203-v1/confirmation-bank/manifest.json": "667414d6c73b869cac5a7c4bfd34cea69725a3c66e3accea4dc240964cc74359",
+    "runs/visual-nli-pooled-20261203-v1/bidirectional.json": "207cc72b5bf7935c413740a9acd0479dd8ee5e40a74393d7c025c7f182c7adee",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed0/summary.json": "f7448a9847966143f2a22880cdba40815766275bfb058eabe284b2f1249beb19",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed0/old_id.npz": "5df986e9d8ef3621fd1e980a6b47195728812ec6f4dc3d97c85accce14961648",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed0/old_id.json": "518108b5310b3c9597ab553ff8fc37a5edab589a580f80f5d88d194d0a59e820",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed0/old_ood.npz": "5563ac815b82bda5050a0a0d4d8fb82ac79524137c7600e467e1098c525f99e4",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed0/old_ood.json": "bab9b7d48990486b3d6abb52601d9ac98e5c45081385f872e02896485279b14b",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed0/bidirectional.npz": "012651522c8b38329eecf967711a51999bafeab1b20cd641ada6dafc5711c530",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed0/bidirectional.json": "4eb11af9833f466862bb2c857b2d29e0c9c527cb75830015a01a2146476369f3",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed0/confirmation.npz": "96379056db34eb8d53eb98406119426f992d152fb6011c2f485314b63dd0fba7",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed0/confirmation.json": "ad7af7731a67b88623d69e9f2c7336a3b6803418c8e92e3a23fecc93ac59524f",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed1/summary.json": "57e9781b610a6bd828156a2465412d580fd4fa9535761697b7e9643d60639388",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed1/old_id.npz": "f5c980742cbd3d1372911275b05f95e9d794967ffde483df1c28692c55c107e4",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed1/old_id.json": "3a113a03a8f783a65560a5329cc12afbc2042d93284c2821f96b1c53bc9f7625",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed1/old_ood.npz": "620eff007fc6894a0f2bd68c811b8387e38ca42e137f8870dc8d7662b86ed781",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed1/old_ood.json": "d25b9474d2fe2e573a6fb974d6eebb28843287a7c2e1470c72030f91b3ace8f6",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed1/bidirectional.npz": "a01f040eb60aa526cecd12a387b230b96d73d0ed4e1ad416f4de6826ccd7d716",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed1/bidirectional.json": "1b24412114059a88d71fcd70ff24931ec9b376aff55c47c8e7abe1b339b5edc3",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed1/confirmation.npz": "06270d62dec6e175e99c577901408ae06c188451a1934d6302286ca93035f839",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed1/confirmation.json": "5ea2c3fa04082c849e3daf8477355e689cd0a80ce3fac8f1e05b8e5393351657",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed2/summary.json": "06c759d30409c8c9ca4a921efd688205c8f3aa8c660ead67e6ee2cf6ff2899b1",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed2/old_id.npz": "9f0ae3b3d602fa109affadafe48e97ea782f32f53d8094552a8cd97f323e0021",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed2/old_id.json": "29c5e5e35b20e533e01c592a9d6e21c38289d573b50fe9a15ead92fc19e5ee6d",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed2/old_ood.npz": "034efce8555478f92e013ff4610cda3999b16e5741ba8d160b34c4fe0d128ff8",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed2/old_ood.json": "a225da34a4da41192c27225ea6e7bc2d0609a895925291aabdb0f05c78e1647e",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed2/bidirectional.npz": "851c3e28716508ca76e4124c4aba9ba009b295aa6225f741dff1c52e54a0e1f1",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed2/bidirectional.json": "8219efbb4fb7a2c3299cfd2529f951ee6d4233864017b58cce54197da3f05617",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed2/confirmation.npz": "e9fc32e0a661d4b8e5f6711d5d4fd9782c96c44ae5b15cfca944f56ee67f2d34",
+    "runs/visual-nli-pooled-20261203-v1/models/pooled-seed2/confirmation.json": "b1132277696361afc48a3a863759c7afbbd978ad1a03409f602702d98756b9f2",
+    "runs/visual-nli-hard-forward-20261203-v1/config.json": "9046ed518df7a7b2f7a92cb34c0e9873d81dbffbb69ffa16eca107ba6e8beeba",
+    "runs/visual-nli-hard-forward-20261203-v1/confirmation-bank/manifest.json": "667414d6c73b869cac5a7c4bfd34cea69725a3c66e3accea4dc240964cc74359",
+    "runs/visual-nli-hard-forward-20261203-v1/bidirectional.json": "207cc72b5bf7935c413740a9acd0479dd8ee5e40a74393d7c025c7f182c7adee",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed0/summary.json": "99a85330acf852856475312f629e21ac703f304cc935c0200800070a1168329c",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed0/old_id.npz": "764e4a440f182dfdc9274f6b76dd5fde38bb140a7e761ad15a65a3d8531cc40b",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed0/old_id.json": "a6686aab6cc989cf9c8cc222dfdedda7d9666f97fd5f0e76f15d7f3318b4739e",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed0/old_ood.npz": "0b2b4f19f22d8406c689c6b2afa6d9822aeb542ba5f88fb193b404e9f078acbc",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed0/old_ood.json": "11efaadf2c99f11c5c83dccb2963119d61db80778b37db10e07574953ddf2eaa",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed0/bidirectional.npz": "78b0723773ef7380ec63b06b24ba0ce1706747fb3d7cc136e2646bc0736cc16a",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed0/bidirectional.json": "7458f21a07e6d9f217e36dd9f460b5afd3130006f5abedc6bd527e4f706c99c8",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed0/confirmation.npz": "8a62b60362a66eb14dc2acafc2b2cbbda06e7a26b9809feba440172370f7fbf9",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed0/confirmation.json": "dfda9aca32b66f8c1839005088f0a379cecb804936a0acefaee03b69b64eb8f2",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed1/summary.json": "4ef6febc5e474a2ef75974da1d22600b15b217f1fc1bc7f096f09b15dc6b4ae1",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed1/old_id.npz": "a1b72a4019589969e74f5b9c9a0f6955df6ff2352f6c4e29c556845ae6b7b576",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed1/old_id.json": "dd4157278a57f263b63815b50f7f62acae6f5ce4d34e499181f4316f46ec181a",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed1/old_ood.npz": "3d48ecd9e81ad1f07b36ad604eaef724e9166002e09f4547bdf051d08322d604",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed1/old_ood.json": "23f7256568040172f11969773fcda6dc696a79b68f6a7ec1b54ae808646b8154",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed1/bidirectional.npz": "a94af8900b24e2cb3edb1ecc7fded99966446f4e39f630365869437006c43431",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed1/bidirectional.json": "9fda006fa046e794cfcda9f6926e9f3875bee36ae527ca0dc7620bdefd5a09db",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed1/confirmation.npz": "857d266cad925055b01c5311dd26cb1ce06d3575e6bd0661d403bc9e5f932e63",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed1/confirmation.json": "5ab29ea6513e0be74006bc98726e49e24794b575f2fc7e619403c965ece5b6c5",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed2/summary.json": "984392e1de5d1ce0a65980d282b0cb5106297b4436fd41af109bdd9085fe5f72",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed2/old_id.npz": "fcab2c42e3bc6f8580f0e2f1b13847743da9a550c7c20207920e59ee2d201836",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed2/old_id.json": "6142118b37108a0a1a3d75a33ce3fc4b7b0e600bc57e8dfe2a229b3054063612",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed2/old_ood.npz": "38738b25c9d2ebdb01b67ba652308fe010a30ba4d1d8d994c0b2294d192f0639",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed2/old_ood.json": "7c6379e87da1efb2364d5d01095a3cf0ff5dc682741288c03f3a22835ba5df94",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed2/bidirectional.npz": "df75e0596128e7168108e90a039154a560270ef9f91295be2ecf1d3e2fd8bf91",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed2/bidirectional.json": "55989889f38597aabc8e5fad42ec07bd895e94029aa2ff3a84246e845c85b338",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed2/confirmation.npz": "e6f1f6c6a9bd7e9c975bae768662f41903c17694e4dbc9b758345c176b1286a0",
+    "runs/visual-nli-hard-forward-20261203-v1/models/pooled-seed2/confirmation.json": "fc73d40cf2025cba7628d44330440ebb18c9444734579d9c4e9bc52893b29e59",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed0/summary.json": "e7e12baa19dc1eb8483bd8fc206d3b8e9c4df8ba92833bca4e3f6cbd48c48d4a",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed0/old_id.npz": "dfb3a6a73d954929779d14325712d677cfa48054f83ad0d532bac1ad5b460864",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed0/old_id.json": "8e4107dc86f72707dd004dd209129cd80e2faa037570b26797e66160b521fb90",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed0/old_ood.npz": "3486d96c3cb0854e12cf04b8413d8e6bf2a8e127eaa82f2e60933b71ffe1cc38",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed0/old_ood.json": "301ba62f98254909ca29b0c64a043a87a7a93e2e5e90195d0147c148bddea8cd",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed0/bidirectional.npz": "6fc111ccaae50b9e1ddaada090395bfe14b70411ec55610e98d57782c26e7498",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed0/bidirectional.json": "5299b97e7280054c9a0ae35d3cf0357107f15c20318eeafa9c2e7982166b3fc7",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed0/confirmation.npz": "eb6712f49f4717bf7c73a092d870f8f77605a04e79037ce5cda9029743eaff7c",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed0/confirmation.json": "809626371ce198c4002fea5171eeb0fdb87c49b40694e4ef5a662b4a97b589da",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed1/summary.json": "bff4a8fb752cebad0d99c7f9827f7aa98c9b6743960ea8ca3beaa572a86423c2",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed1/old_id.npz": "7bfc1c55f7f4c4f1d675d8fd414f5d0cc5c3f7c504e5d57c303e1ec73f962564",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed1/old_id.json": "3ebd77a8b22a05e2e3cb4c9ae28936f4eb2c0f7b96de18dbd6b55c5097f46922",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed1/old_ood.npz": "9f449eebac04bb04d76411ff39ea6c7eef639aaae377e8803a2a0ee8a5b99add",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed1/old_ood.json": "7616580e1aee5025622a3f6099a0649fe8bed8fb747592495c9312f2a0ac7627",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed1/bidirectional.npz": "10b125891cfeaba90c820fe87356c55a27174b1c153a39f07ee7e6926af57cf4",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed1/bidirectional.json": "cf0d5797c3d60a0c66c99f2e4be8d4a0c7c1f78e05bfb1345d96305fe2a2ad31",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed1/confirmation.npz": "1675b20d6de5a1ae770073e3c997203d5a669465ca15ae2bea1f9de80baaf4c3",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed1/confirmation.json": "028eae11d8fd9e22ddfc39d878722f867d00606b44dc2038ec843edd9f760d71",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed2/summary.json": "b5252a6cab8821dee5dd5eabc3191e204447e120addfcbf0b5abff8ecc5b36a1",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed2/old_id.npz": "81652aa9c5b2503fd45167a9aa2cea9c4f39eea6422167f776c8e3685b09fe07",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed2/old_id.json": "fa15351b098991106ba515be8f769957d910612b399b311c07c093ad15924142",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed2/old_ood.npz": "0e08669b8b7b122eb563bfb4f1c895089ae71113fe33d14e5cae5e538ca44111",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed2/old_ood.json": "43336c25d8a23f31aeb96d077bd1675510ad266c9248322fb11cb70b8a1bdfd2",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed2/bidirectional.npz": "8b8a65ed572f928bc583028b9a5ed253a1f36da2c9ecc81808c939cc10fc9d0e",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed2/bidirectional.json": "9c2ee910e48bdb04f481e5af46edd4e4956a65ba2278ee5998299e27814f1df3",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed2/confirmation.npz": "b0a60a6761bbfdcb35f8d017c4f79acff76361a3ce5e411ee1f4f212ad25d0ee",
+    "runs/visual-nli-hard-forward-20261203-v1/models/shared-seed2/confirmation.json": "2f0cb14fea7f267be04d512947b2111a24821bcb5b0325945a31cf42a6f0fe16",
+    "runs/visual-nli-noisy-validation-20261203-v1/request.json": "0deb827cd08ad9755f83514a6940319ab2a7c27343bf25994f6f45739c20488e",
+    "runs/visual-nli-noisy-validation-20261203-v1/summary.json": "7dd64a313d131fa0a72af6392b46e18b485895e0713dc0642f69306c974528f0",
+    "runs/visual-nli-noisy-validation-20261203-v1/hard_forward-pooled-seed0.npz": "0682fc57f7bd0165edce818b871920d842f239ce475024208d53829cbc07e550",
+    "runs/visual-nli-noisy-validation-20261203-v1/hard_forward-pooled-seed1.npz": "8c38c90f6afea17bb7663803fc838bf29f78c5aff0f21ece3c6753a69bc01f85",
+    "runs/visual-nli-noisy-validation-20261203-v1/hard_forward-pooled-seed2.npz": "2313c71e0f7020ae40757b8c9f3399499ca4162a7dd2b6f6b0f2a02619d70bec",
+    "runs/visual-nli-noisy-validation-20261203-v1/hard_forward-shared-seed0.npz": "2902fd596f1579d783a7e9efab5f09b43a7ff54f4959be8a60e7f398ac03188a",
+    "runs/visual-nli-noisy-validation-20261203-v1/hard_forward-shared-seed1.npz": "230431e7800dde0de197129d7880a70a1353cd0b7dcb91a843a744f5ac5b4744",
+    "runs/visual-nli-noisy-validation-20261203-v1/hard_forward-shared-seed2.npz": "d2536d72755559ebb009db7a09c778a71c9b1e202d2b415dcb7d51018f4039b6",
+    "runs/visual-nli-noisy-validation-20261203-v1/relaxed-pooled-seed0.npz": "e89f0ccc24303f1ebdcb4ce6350f9365fc508d8eae06bdedfcfe32386850481e",
+    "runs/visual-nli-noisy-validation-20261203-v1/relaxed-pooled-seed1.npz": "9a672ec9a8c26011fef6750d86fe3aaed27f1f37a26f141c2e71d80989cb1b5a",
+    "runs/visual-nli-noisy-validation-20261203-v1/relaxed-pooled-seed2.npz": "ada481372baa8738cc964ef544b0dd3638800664c731ba5b4b7fb5edaf0df9d1",
+    "runs/visual-nli-noisy-validation-20261203-v1/relaxed-shared-seed0.npz": "cf590244b56bcce5123c5a3a451ae004ce7fa78700915b02a93cd7640c2008f9",
+    "runs/visual-nli-noisy-validation-20261203-v1/relaxed-shared-seed1.npz": "ec5bc2995a28568971e152f982fd6b47ddef0fa5668310d9fbc56d1f3c282b30",
+    "runs/visual-nli-noisy-validation-20261203-v1/relaxed-shared-seed2.npz": "b67b2385c4e28d0ff0ba74c182a285e11cde3220e1b86aab529fddf50d2cb2b3",
+    "runs/visual-nli-noisy-validation-20261203-v1/relaxed-slot_specific-seed0.npz": "26baf4d0371bde0968d1bce6fbd9a3e76f5f5881dcd98a796c5fa6150409bacd",
+    "runs/visual-nli-noisy-validation-20261203-v1/relaxed-slot_specific-seed1.npz": "5cb962a88a9416638228695097caa388f5b13186240e5ecb78cf792077daf7bd",
+    "runs/visual-nli-noisy-validation-20261203-v1/relaxed-slot_specific-seed2.npz": "99bbeb0fb04c47a01ae734d3e9dc5a37162712f2b390af2c34dd508051e8c9a8",
+    "runs/visual-nli-noisy-validation-20261203-v1/relaxed-whole-seed0.npz": "de6a96f5d37f4680ff3dfbba3b52e8e5765aa4038d545b7fa2bbd01de13ea839",
+    "runs/visual-nli-noisy-validation-20261203-v1/relaxed-whole-seed1.npz": "5bc8fbdc26258e06b87f9fa1206b56facb7e11dc24641fa83d7eee264a6d2aff",
+    "runs/visual-nli-noisy-validation-20261203-v1/relaxed-whole-seed2.npz": "4c64ffbb811695f7989732085c0e102b22dfb5a63e0bec6724a5d6e8e9f40f27"
+  },
+  "scope": "Independent saved-prediction/count replay, not rerun training; sealed-image ancillary exposure is disclosed separately."
+}

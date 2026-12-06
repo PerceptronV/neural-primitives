@@ -1,0 +1,243 @@
+[
+  {
+    "number": 1,
+    "title": "Learning Neurally-Interpreted Programmatic Primitives",
+    "source": null,
+    "notes": "We train a model to invent instructions for transforming lists.",
+    "section": null,
+    "kind": "cover"
+  },
+  {
+    "number": 2,
+    "title": "Problem and Motivation",
+    "source": null,
+    "notes": "Start with examples.",
+    "section": "Problem and Motivation",
+    "kind": "divider"
+  },
+  {
+    "number": 3,
+    "title": "Learning list primitives from input\u2013output pairs",
+    "source": null,
+    "notes": "These pairs show the same two-place rotation. The model sees the lists, invents an instruction and applies it to another input.",
+    "section": "Problem and Motivation",
+    "kind": "content"
+  },
+  {
+    "number": 4,
+    "title": "Aside: a common formalism",
+    "source": "Exact original slide from docs/NLI/presentation",
+    "notes": "The generator reads a specification. In our experiment that means three input\u2013output pairs. It emits four symbols. The interpreter sees the query and those symbols, and the loss scores its output list. Neither network sees a program label.",
+    "section": "Problem and Motivation",
+    "kind": "original",
+    "original_slide": 11,
+    "original_pptx_slide": 12,
+    "source_slide_part": "ppt/slides/slide12.xml",
+    "original_pdf_dimensions": [
+      0.0,
+      0.0,
+      959.760009765625,
+      540.0
+    ],
+    "source_pdf_sha256": "f7ef659f010a69aeb5addb891eded1140ca93c8c32f1950ac986ec375b8eec83",
+    "source_pptx_sha256": "575851f709ac931a4d6244834abb4c438b9ff014be98901ea688b31882e16f56"
+  },
+  {
+    "number": 5,
+    "title": "You\u2019d expect to have\u2026",
+    "source": "Exact original slide from docs/NLI/presentation",
+    "notes": "The generator proposes the whole program at once. The interpreter reads one symbol per step and reuses the same transition. Each step can therefore change the state that the next instruction receives.",
+    "section": "Problem and Motivation",
+    "kind": "original",
+    "original_slide": 14,
+    "original_pptx_slide": 15,
+    "source_slide_part": "ppt/slides/slide15.xml",
+    "original_pdf_dimensions": [
+      0.0,
+      0.0,
+      959.760009765625,
+      540.0
+    ],
+    "source_pdf_sha256": "f7ef659f010a69aeb5addb891eded1140ca93c8c32f1950ac986ec375b8eec83",
+    "source_pptx_sha256": "575851f709ac931a4d6244834abb4c438b9ff014be98901ea688b31882e16f56"
+  },
+  {
+    "number": 6,
+    "title": "Ways to extend NLI, concretely?",
+    "source": "Exact original slide from docs/NLI/presentation",
+    "notes": "The proposed extensions include separating an operation from its argument, giving useful sequences names, and testing acquisition with a new interpreter. We study the latter two by intervening on the state and changing the learner.",
+    "section": "Problem and Motivation",
+    "kind": "original",
+    "original_slide": 37,
+    "original_pptx_slide": 42,
+    "source_slide_part": "ppt/slides/slide42.xml",
+    "original_pdf_dimensions": [
+      0.0,
+      0.0,
+      959.760009765625,
+      540.0
+    ],
+    "source_pdf_sha256": "f7ef659f010a69aeb5addb891eded1140ca93c8c32f1950ac986ec375b8eec83",
+    "source_pptx_sha256": "575851f709ac931a4d6244834abb4c438b9ff014be98901ea688b31882e16f56"
+  },
+  {
+    "number": 7,
+    "title": "Three experiments on the learned language",
+    "source": null,
+    "notes": "We choose one symbol per slot, execute individual symbols to identify operations, then change the training conditions and track their meanings.",
+    "section": "Problem and Motivation",
+    "kind": "content"
+  },
+  {
+    "number": 8,
+    "title": "Hardening",
+    "source": null,
+    "notes": "First, hardening.",
+    "section": "Hardening",
+    "kind": "divider"
+  },
+  {
+    "number": 9,
+    "title": "Hardening program slots and list positions",
+    "source": null,
+    "notes": "The program has three slots over four symbols. The list has four positions over three integers. Hardening picks a maximum in each column, giving B, D, A and the list two, zero, one, two.",
+    "section": "Hardening",
+    "kind": "content"
+  },
+  {
+    "number": 10,
+    "title": "Validation accuracy at the end of training (%)",
+    "source": null,
+    "notes": "G is the generator and D is the interpreter. Each arrow gives the final training temperature. Read across a row to evaluate the same weights. At G 0.1 and D 0.5, hardening the program preserves 71.13 percent accuracy. Hardening the state as well brings it down to 49.87 percent.",
+    "section": "Hardening",
+    "kind": "content"
+  },
+  {
+    "number": 11,
+    "title": "Hard programs reach 90.18% at 63k updates",
+    "source": "Temperatures at this checkpoint: G \u2248 0.506, D \u2248 0.835  \u00b7  15,000 validation queries",
+    "notes": "At 63k, hardening the program costs only 0.32 percentage points with relaxed states.",
+    "section": "Hardening",
+    "kind": "content"
+  },
+  {
+    "number": 12,
+    "title": "Validation accuracy during annealing",
+    "source": null,
+    "notes": "All four modes lose accuracy late in training as both temperatures fall. The markers show where we measured the three hardening modes.",
+    "section": "Hardening",
+    "kind": "content"
+  },
+  {
+    "number": 13,
+    "title": "Interpretation",
+    "source": null,
+    "notes": "Now, interpretation.",
+    "section": "Interpretation",
+    "kind": "divider"
+  },
+  {
+    "number": 14,
+    "title": "Two learnt instructions",
+    "source": "63k checkpoint  \u00b7  hard program, relaxed states  \u00b7  first saved uniform query",
+    "notes": "Here are two instructions on the same query. Symbol 17 reverses the list. Symbol 56 adds five to each integer on these one-hot inputs. Both operations match every uniform test list. Relaxed states keep accuracy high while the hard program lets us name the instruction.",
+    "section": "Interpretation",
+    "kind": "content"
+  },
+  {
+    "number": 15,
+    "title": "Symbol 56 adds five or rotates left by two",
+    "source": null,
+    "notes": "Both states display the same list. Above, each entry puts all its mass on one integer. Below, we move less than one percent to the value three, chosen from the tail naturally left by prefix 433. The same hard symbol now rotates the list instead of adding five. This switch held across all 1,024 fresh lists.",
+    "section": "Interpretation",
+    "kind": "content"
+  },
+  {
+    "number": 16,
+    "title": "Program [433, 56] rotates a list left by two",
+    "source": null,
+    "notes": "Follow the highlighted pair. Symbol 433 preserves the argmax list. Symbol 56 then moves the first two values to the end. Both examples execute the learned symbols with relaxed states.",
+    "section": "Interpretation",
+    "kind": "content"
+  },
+  {
+    "number": 17,
+    "title": "Symbol 80 responds to values at other positions",
+    "source": null,
+    "notes": "On one-hot lists, 80 adds one. A value-three tail revealed context dependence in 445 of 2,048 surrounding-list replacements. Here only input eleven changes. Repeating that exact edit changes output five in 77 percent of pairs. Sometimes it tracks input eleven, and which value we put there matters.",
+    "section": "Interpretation",
+    "kind": "content"
+  },
+  {
+    "number": 18,
+    "title": "A 13-symbol executable library",
+    "source": null,
+    "notes": "Twelve active symbols plus skip suffice to execute the rewritten programs. For example, symbol 189 rotates left three positions. Using it twice replaces symbol 18, which rotates left six. We applied all three substitutions before running the frozen interpreter. Every validation output matched the original, and one previously correct familiar-test answer changed.",
+    "section": "Interpretation",
+    "kind": "content"
+  },
+  {
+    "number": 19,
+    "title": "Learning phrases",
+    "source": null,
+    "notes": "Exact integer programming selected phrases from ten thousand generated symbol sequences. Repeated skips account for much of the shortening. Removing skips first makes active phrases visible. With eight extra entries the fit selects 433 followed by 56, the same rotation we identified by execution.",
+    "section": "Interpretation",
+    "kind": "content"
+  },
+  {
+    "number": 20,
+    "title": "Accuracy after phrase-boundary hardening",
+    "source": null,
+    "notes": "Seed zero solves two of thirty thousand held-out composition queries when it must infer the entire program. When we supply both component programs for all 529 ordered pairs, the interpreter reaches 83.73 percent with the labelled join and 83.16 percent with learned phrase boundaries.",
+    "section": "Interpretation",
+    "kind": "content"
+  },
+  {
+    "number": 21,
+    "title": "Program meaning across interpreter checkpoints",
+    "source": null,
+    "notes": "Both axes are interpreter checkpoints. We execute the same hard program on the same input at each checkpoint and compare the entire output list. Agreement is 85 percent between 60k and 70k, and 52 percent between 80k and 90k. A match counts even when both outputs are wrong.",
+    "section": "Interpretation",
+    "kind": "content"
+  },
+  {
+    "number": 22,
+    "title": "Perturbation",
+    "source": null,
+    "notes": "Finally, perturbation.",
+    "section": "Perturbation",
+    "kind": "divider"
+  },
+  {
+    "number": 23,
+    "title": "Left rotations in NLI and our first seed",
+    "source": null,
+    "notes": "The paper reports tokens for shifts by one and two. Our seed uses a single instruction for one place. For two, a prefix changes what the next instruction does.",
+    "section": "Perturbation",
+    "kind": "content"
+  },
+  {
+    "number": 24,
+    "title": "Two seeds encode the same operations differently",
+    "source": null,
+    "notes": "The second seed uses one token for rotate-two, and repeats 31 for add-five. After the first 31, probability is split between plus two and plus three. Hardening that state drops exact accuracy from 1,021 out of 1,024 to zero.",
+    "section": "Perturbation",
+    "kind": "content"
+  },
+  {
+    "number": 25,
+    "title": "Meta-training with a fresh interpreter each episode",
+    "source": null,
+    "notes": "In the list pilot, a fresh interpreter takes four SGD steps. The generator reads three examples per task. On eight separate queries we average the negative log probability of the correct integer over all 160 positions, differentiating through all four updates to train the generator.",
+    "section": "Perturbation",
+    "kind": "content"
+  },
+  {
+    "number": 26,
+    "title": "Generator codes during meta-training",
+    "source": null,
+    "notes": "Start two meta-training streams from the same list generator. Across 32 outer episodes, add-five always keeps its original program. A few rotate-two examples switch. In stream B, rotate-one takes the parent\u2019s pair-swap phrase. After four learner updates all 16 fresh interpreters remain at zero exact accuracy.",
+    "section": "Perturbation",
+    "kind": "content"
+  }
+]
